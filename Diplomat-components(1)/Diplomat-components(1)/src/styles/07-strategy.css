@@ -1,0 +1,969 @@
+/* ================================================================
+   策略卡区 · 卡牌 / 行动点 / 结束本轮
+   ================================================================
+   对应组件：StrategyPanel.js
+
+   · 策略卡本体 .strategy-card：紧凑小卡（约 148×76），两列网格一次放下 14 张；
+   · 卡面结构 .card-top（族名 + 行动点菱形）→ .card-name → .card-tags（规则胶囊）；
+   · 六族配色由 data-family 决定，颜色取值在 01-tokens.css 的 --fam-*；
+   · 卡池数据来自 Huawei/card_registry.json（src/domain/cardRegistry.js）；
+   · 行动点 .point-diamonds、底部 .hand-footer。
+   · .hand-footer 必须保持单行且 min-height 恒定——多一行会把行动点顶上去、选卡时会跳动。
+   · 行动点的扣除动画（point-out / point-in / point-exhaust）在文件末尾。
+
+   本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
+   只改这个组件的外观，正常只动这一个文件即可。
+================================================================ */
+
+/* ================================================================
+   策略卡区 · 去外框（2026-11-17 重设计第一步）
+   ================================================================
+   现状：桌面端能看见的外框只有右侧那条竖分隔线，窄屏（≤900px）是一整圈 1px 边框；
+   面板底色本来就是透明的，这里连同模糊 / 投影一起显式置空，
+   让策略卡、教练建议、行动点直接落在舞台背景上，不再有「一块面板」的边界。
+
+   写在 07 里而不是改 04-layout.css，是为了让这次重设计的改动集中在一个文件里，
+   想恢复外框删掉这一段即可。注意：04 里窄屏的边框带了 !important，这里必须同样带。
+   ================================================================ */
+
+.strategy-panel {
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+@media (max-width:900px) {
+  .strategy-panel {
+    border: 0!important;
+  }
+}
+
+/* ================================================================
+   策略卡 · 双列叠牌（14 张一屏，保留展开滑动）
+   ----------------------------------------------------------------
+   卡面语言来自 策略卡UI/叠牌组件.html：族色渐变 + 族名 + AP 菱形 + 居中卡名，
+   悬停 / 键盘聚焦时整张卡展开，下面的卡顺势滑下去。
+   要一屏放下 14 张，所以拆成左右两摞（各 7 张）：
+     每张折叠高 100，露出 70；展开 160；一摞总高 7×70 + 30 = 520。
+   卡面文字来自 card_registry.json（src/domain/cardRegistry.js）。
+   ================================================================ */
+
+.strategy-cards {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 2px 4px 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* 每一摞是一个独立叠牌栈 */
+.sc-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.strategy-card {
+  --fam: var(--gold);
+  --sc-peek: 70px;
+  /* 折叠时露出多少 */
+  --sc-overlap: 30px;
+  /* 被下一张压住多少 */
+  --sc-open: 136px;
+  /* 展开高度 */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(var(--sc-peek) + var(--sc-overlap));
+  padding: 7px 9px 9px;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg,color-mix(in srgb,var(--fam) 30%,var(--card)) 0%,color-mix(in srgb,var(--fam) 10%,var(--bg-soft)) 70%);
+  transition: height .28s cubic-bezier(.2,.75,.25,1),transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,background .28s ease,border-color .28s ease;
+}
+
+.sc-col .strategy-card+.strategy-card {
+  margin-top: calc(var(--sc-overlap) * -1);
+}
+
+/* 每摞最后一张没被压住，自己裁掉多出来的 30，露出高度才和别张一致 */
+.sc-col .strategy-card:last-child {
+  height: var(--sc-peek);
+}
+
+.sc-col .strategy-card:hover, .sc-col .strategy-card:focus-visible {
+  height: var(--sc-open);
+  z-index: 10;
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb,var(--fam) 80%,transparent);
+  background: linear-gradient(135deg,color-mix(in srgb,var(--fam) 40%,var(--card)) 0%,color-mix(in srgb,var(--fam) 14%,var(--bg-soft)) 70%);
+  box-shadow: 0 20px 34px -18px color-mix(in srgb,var(--fam) 70%,#000);
+}
+
+.sc-col .strategy-card:last-child:hover, .sc-col .strategy-card:last-child:focus-visible {
+  height: var(--sc-open);
+}
+
+.strategy-card:focus-visible {
+  outline: 2px solid color-mix(in srgb,var(--fam) 60%,transparent);
+  outline-offset: 1px;
+}
+
+/* 选中：加深一族色描边并出现对勾；不改高度，免得整摞跟着跳 */
+.strategy-card.selected {
+  border-color: color-mix(in srgb,var(--fam) 92%,transparent);
+  background: linear-gradient(135deg,color-mix(in srgb,var(--fam) 46%,var(--card)) 0%,color-mix(in srgb,var(--fam) 16%,var(--bg-soft)) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--fam) 55%,transparent);
+}
+
+.strategy-card.selected:hover, .strategy-card.selected:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--fam) 55%,transparent),0 20px 34px -18px color-mix(in srgb,var(--fam) 70%,#000);
+}
+
+/* --- 顶栏：族名 左 ←→ 行动点 右 --- */
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  flex: none;
+}
+
+.card-fam {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 9.5px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--fam);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.card-fam svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.card-top .spacer {
+  flex: 1;
+}
+
+.card-cost {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background: color-mix(in srgb,var(--fam) 22%,transparent);
+  outline: 1px solid var(--gold);
+  color: var(--gold-bright);
+  font: 11px/1 Georgia,serif;
+  font-weight: 700;
+}
+
+/* 选中对勾：族色小圆点，放在 AP 菱形左边，不占额外行高 */
+.card-check {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fam);
+  color: var(--bg);
+}
+
+.card-check svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* --- 卡名 / 规则胶囊 --- */
+
+.card-name {
+  margin: 6px 0 0;
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .04em;
+  text-align: center;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 规则胶囊压在卡底：折叠时正好落在被压住的那 30px 里，展开才露出来 */
+.card-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  overflow: hidden;
+}
+
+.card-tag {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: .02em;
+  color: var(--fam);
+  white-space: nowrap;
+}
+
+.card-tag.is-dim {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.card-acts {
+  margin-top: 8px;
+  flex: none;
+  font-size: 8.5px;
+  letter-spacing: .02em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 冷却 / 已用尽：把「可执行」位置换成具体原因，折叠时也看得见 */
+.card-acts.is-locked {
+  color: color-mix(in srgb, var(--fam) 78%, var(--text));
+  opacity: 1;
+}
+
+/* --- 两种异常态：冷却中 ◷ / 已用尽 ✕ ---
+   不整张变灰（那样看不出是哪一族）：内容压暗 + 菱形位换符号；
+   冷却中带斜纹但悬停照常抬起（还能看规则），已用尽不抬、也点不动。 */
+
+.strategy-card[data-state="cooldown"], .strategy-card[data-state="used"] {
+  cursor: not-allowed;
+}
+
+.strategy-card[data-state="cooldown"] .card-fam, .strategy-card[data-state="cooldown"] .card-name, .strategy-card[data-state="cooldown"] .card-tags, .strategy-card[data-state="cooldown"] .card-acts {
+  opacity: .45;
+}
+
+.strategy-card[data-state="used"] .card-fam, .strategy-card[data-state="used"] .card-name, .strategy-card[data-state="used"] .card-tags, .strategy-card[data-state="used"] .card-acts {
+  opacity: .35;
+}
+
+/* 斜纹只给冷却，已用尽不加 */
+.strategy-card[data-state="cooldown"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg,rgba(0,0,0,.22) 0 7px,transparent 7px 15px);
+}
+
+/* 已用尽的卡不抬起：撤掉 hover / focus 的展开与上浮 */
+.sc-col .strategy-card[data-state="used"]:hover, .sc-col .strategy-card[data-state="used"]:focus-visible {
+  height: calc(var(--sc-peek) + var(--sc-overlap));
+  transform: none;
+  z-index: auto;
+  box-shadow: none;
+  border-color: color-mix(in srgb,var(--fam) 45%,transparent);
+  background: linear-gradient(135deg,color-mix(in srgb,var(--fam) 30%,var(--card)) 0%,color-mix(in srgb,var(--fam) 10%,var(--bg-soft)) 70%);
+}
+
+.sc-col .strategy-card[data-state="used"]:last-child:hover, .sc-col .strategy-card[data-state="used"]:last-child:focus-visible {
+  height: var(--sc-peek);
+}
+
+/* 菱形位置的状态标记 */
+.card-cost[data-locked] {
+  outline-color: color-mix(in srgb,var(--fam) 42%,transparent);
+  background: color-mix(in srgb,var(--fam) 9%,transparent);
+  color: color-mix(in srgb,var(--fam) 88%,var(--text));
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.strategy-card[data-state="used"] .card-cost[data-locked] {
+  outline-color: var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+
+/* ================================================================
+   悬停浮层：贴在卡右侧的详情面板（定位由 main.js 的 placeDetail 算）
+   ================================================================ */
+
+.card-detail {
+  --fam: var(--gold);
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 224px;
+  padding: 12px 13px;
+  border: 1px solid color-mix(in srgb,var(--fam) 42%,transparent);
+  border-radius: 12px;
+  background: linear-gradient(160deg,color-mix(in srgb,var(--fam) 18%,var(--panel-solid)) 0%,color-mix(in srgb,var(--fam) 5%,var(--bg-soft)) 72%);
+  box-shadow: 0 26px 52px -26px rgba(0,0,0,.95),0 2px 8px -4px rgba(0,0,0,.7);
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity .16s ease,transform .2s cubic-bezier(.2,.75,.25,1);
+  z-index: 40;
+}
+
+.card-detail.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.card-detail.is-left {
+  transform: translateX(6px);
+}
+
+.card-detail.is-left.is-on {
+  transform: none;
+}
+
+/* 左边缘一道族色细线，暗示它属于哪张卡 */
+.card-detail:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb,var(--fam) 70%,transparent);
+}
+
+.cd-fam {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--fam);
+}
+
+.cd-fam svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.cd-name {
+  margin: 7px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.cd-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.cd-tag {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.3;
+  color: var(--fam);
+  white-space: nowrap;
+}
+
+.cd-tag.is-dim {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.cd-desc {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.cd-eff {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.cd-eff span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: color-mix(in srgb,var(--fam) 75%,var(--text));
+  opacity: .85;
+}
+
+.cd-eff p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.cd-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.cd-foot b {
+  color: var(--fam);
+  font-weight: 700;
+}
+
+/* 不可用原因：冷却到第几回合 / 本局用完 */
+.cd-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb,var(--fam) 32%,transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb,var(--fam) 10%,transparent);
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.cd-state span {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--fam);
+  flex: none;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .strategy-card, .card-detail {
+    transition: none;
+  }
+}
+
+/* 窄屏是整页竖向排布，卡区两侧没有空间放浮层，直接不显示（卡面已有标签可执行） */
+@media (max-width:900px) {
+  .card-detail {
+    display: none;
+  }
+}
+
+/* --- 六族配色：--fam 由 data-family 决定 --- */
+
+.strategy-card[data-family="shaping"], .card-detail[data-family="shaping"] {
+  --fam: var(--fam-shaping);
+}
+
+.strategy-card[data-family="clause"], .card-detail[data-family="clause"] {
+  --fam: var(--fam-clause);
+}
+
+.strategy-card[data-family="info"], .card-detail[data-family="info"] {
+  --fam: var(--fam-info);
+}
+
+.strategy-card[data-family="procedure"], .card-detail[data-family="procedure"] {
+  --fam: var(--fam-procedure);
+}
+
+.strategy-card[data-family="stance"], .card-detail[data-family="stance"] {
+  --fam: var(--fam-stance);
+}
+
+.strategy-card[data-family="closing"], .card-detail[data-family="closing"] {
+  --fam: var(--fam-closing);
+}
+
+.hand-footer {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  flex-wrap: nowrap;
+  min-height: 58px;
+}
+
+.action-points {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-points>span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.action-points strong {
+  font: 700 14px Georgia,serif;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.point-diamonds {
+  display: flex;
+  gap: 7px;
+}
+
+.point-diamonds i {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border: 1px solid var(--line-strong);
+}
+
+.point-diamonds i.filled {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.end-turn {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 2px solid var(--line-strong);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 未选卡时按钮保持完整可见（只锁交互，不做透明化）；
+   悬浮变色只给「已选卡、可结束本轮」的可用态，见下一条。 */
+.end-turn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.end-turn:not(:disabled):hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.end-turn svg {
+  width: 13px;
+}
+
+@media (max-width:1180px) and (min-width:901px) {
+  .hand-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .end-turn {
+    justify-content: center;
+  }
+  .action-points {
+    justify-content: center;
+  }
+}
+
+/* 窄屏：卡区铺满整行，两摞仍是两列，卡略放大 */
+@media (max-width:900px) {
+  .strategy-cards {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    gap: 10px;
+  }
+  .strategy-card {
+    --sc-peek: 78px;
+    --sc-overlap: 32px;
+    --sc-open: 176px;
+  }
+  .card-name {
+    font-size: 15.5px;
+  }
+  .hand-footer {
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width:560px) {
+  .hand-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .action-points {
+    justify-content: center;
+  }
+  .end-turn {
+    justify-content: center;
+  }
+}
+
+/* --- Action point feedback --- */
+
+.point-diamonds i {
+  position: relative;
+}
+
+.point-diamonds i.out {
+  animation: point-out 260ms cubic-bezier(.4,.1,.3,1) both;
+  animation-delay: var(--pd,0ms);
+}
+
+.point-diamonds i.out::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  pointer-events: none;
+  animation: point-spark 300ms ease-out both;
+  animation-delay: var(--pd,0ms);
+}
+
+.point-diamonds i.in {
+  animation: point-in 280ms ease-out both;
+  animation-delay: var(--pd,0ms);
+}
+
+.point-diamonds.exhausted i {
+  animation: point-exhaust 360ms ease-out both;
+}
+
+.action-points.shake {
+  animation: point-shake 200ms ease-in-out;
+}
+
+@keyframes point-out {
+  0% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.18);
+  }
+  55% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.02);
+  }
+  100% {
+    background: transparent;
+    border-color: var(--line-strong);
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes point-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(-45deg) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-45deg) translateY(-12px) scale(.5);
+  }
+}
+
+@keyframes point-in {
+  0% {
+    background: transparent;
+    border-color: var(--line-strong);
+    transform: rotate(45deg) scale(1);
+  }
+  60% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.12);
+  }
+  100% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes point-exhaust {
+  0% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.14);
+  }
+  45% {
+    background: var(--red-bg);
+    border-color: var(--red);
+    transform: rotate(45deg) scale(1.04);
+  }
+  100% {
+    background: transparent;
+    border-color: var(--line-strong);
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes point-shake {
+  0%,100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .point-diamonds i.out::after {
+    display: none!important;
+  }
+}
+
+/* --- 手牌区底部：草稿提示 + 提交中 --- */
+
+.hand-footer {
+  flex-wrap: nowrap;
+}
+
+.end-turn[aria-busy="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  opacity: .92;
+}
+
+.end-turn[aria-busy="true"]:hover {
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  transform: none;
+}
+
+/* ================================================================
+   提交中的四点脉冲 loader
+   ================================================================
+   From Uiverse.io by Li-Deheng - https://uiverse.io/Li-Deheng/bright-firefox-37
+   MIT License, Copyright (c) Li-Deheng (李德恒)
+
+   只出现在 .end-turn[aria-busy="true"] 里，替掉原来的箭头图标。
+   原版 20px 圆点在 44px 高的按钮里太大，这里用 --sl-size / --sl-gap
+   等比缩小；颜色跟随按钮文字（currentColor），动画与延迟保持原样。
+   class / keyframes 全部加 submit-loader 前缀，避免与现有样式冲突。
+================================================================ */
+
+.submit-loader {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  --sl-color: currentColor;
+  --sl-size: 6px;
+  --sl-gap: 2px;
+  --sl-border: 1px;
+  --sl-animation: 2s ease-in-out infinite;
+}
+
+.submit-loader__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--sl-size);
+  height: var(--sl-size);
+  border: var(--sl-border) solid var(--sl-color);
+  border-radius: 50%;
+  margin: 0 var(--sl-gap);
+  background-color: transparent;
+  animation: submit-loader-circle var(--sl-animation);
+}
+
+.submit-loader__dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: calc(var(--sl-size) * .8);
+  height: calc(var(--sl-size) * .8);
+  border-radius: 50%;
+  background-color: var(--sl-color);
+  animation: submit-loader-dot var(--sl-animation);
+}
+
+.submit-loader__outline {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: var(--sl-size);
+  height: var(--sl-size);
+  border-radius: 50%;
+  animation: submit-loader-outline var(--sl-animation);
+}
+
+.submit-loader__circle:nth-child(2) {
+  animation-delay: .3s;
+}
+
+.submit-loader__circle:nth-child(3) {
+  animation-delay: .6s;
+}
+
+.submit-loader__circle:nth-child(4) {
+  animation-delay: .9s;
+}
+
+.submit-loader__circle:nth-child(2) .submit-loader__dot {
+  animation-delay: .3s;
+}
+
+.submit-loader__circle:nth-child(3) .submit-loader__dot {
+  animation-delay: .6s;
+}
+
+.submit-loader__circle:nth-child(4) .submit-loader__dot {
+  animation-delay: .9s;
+}
+
+.submit-loader__circle:nth-child(1) .submit-loader__outline {
+  animation-delay: .9s;
+}
+
+.submit-loader__circle:nth-child(2) .submit-loader__outline {
+  animation-delay: 1.2s;
+}
+
+.submit-loader__circle:nth-child(3) .submit-loader__outline {
+  animation-delay: 1.5s;
+}
+
+.submit-loader__circle:nth-child(4) .submit-loader__outline {
+  animation-delay: 1.8s;
+}
+
+@keyframes submit-loader-circle {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.5);
+    opacity: .5;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes submit-loader-dot {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes submit-loader-outline {
+  0% {
+    transform: scale(0);
+    outline: solid var(--sl-size) var(--sl-color);
+    outline-offset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    outline: solid 0 transparent;
+    outline-offset: var(--sl-size);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .submit-loader__circle,
+  .submit-loader__dot,
+  .submit-loader__outline {
+    animation: none;
+  }
+}
+
+.strategy-cards.is-readonly .strategy-card {
+  opacity: .5;
+  filter: saturate(.5);
+}
+
+/* --- 定位策略卡时的闪烁提示 --- */
+
+.strategy-cards.flash .strategy-card {
+  border-color: var(--amber);
+  animation: card-flash 700ms ease-out 2;
+}
+
+@keyframes card-flash {
+  0%,100% {
+    box-shadow: none;
+  }
+  40% {
+    box-shadow: 0 0 0 2px rgba(216,170,98,.38);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .strategy-cards.flash .strategy-card {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(216,170,98,.38);
+  }
+}
+
+.strategy-cards::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}

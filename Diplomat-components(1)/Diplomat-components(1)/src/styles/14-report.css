@@ -1,0 +1,174 @@
+/* ================================================================
+   战报弹窗内容
+   ================================================================
+   对应组件：content.js · ReportContent
+
+   · 战报头部 .report-hero（圆形图标 + 标题）、统计块 .report-stats、
+   · 日志列表 .report-log、
+   · 结局色调条 .endgame-tone（tone-gold / amber / neutral / danger）。
+   · .event-card 是旧版事件弹窗样式，已被 cards/ 组件库接管，保留但基本不再命中。
+   · 原报价板的三段摘要（.report-summary / .report-block / .report-kv）已随 UI 一起删除。
+
+   本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
+   只改这个组件的外观，正常只动这一个文件即可。
+================================================================ */
+
+
+.report-hero {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-hero img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+}
+
+.report-hero span {
+  font: 10px Georgia,serif;
+  letter-spacing: .16em;
+  color: var(--gold);
+}
+
+.report-hero h3 {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 5px 0;
+}
+
+.report-hero p {
+  font-size: 12px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  margin: 18px 0;
+  border: 1px solid var(--line);
+}
+
+.report-stats>div {
+  padding: 14px;
+  text-align: center;
+  border-right: 1px solid var(--line);
+}
+
+.report-stats>div:last-child {
+  border: 0;
+}
+
+.report-stats strong {
+  display: block;
+  font: 26px Georgia,serif;
+  color: var(--gold-bright);
+}
+
+.report-stats span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.report-log {
+  list-style: none;
+}
+
+.report-log li {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.report-log time {
+  font: 12px Georgia,serif;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.endgame-tone {
+  height: 2px;
+  margin: -22px -24px 16px;
+  background: var(--line-strong);
+}
+
+.endgame-tone.tone-gold {
+  background: var(--gold);
+}
+
+.endgame-tone.tone-amber {
+  background: var(--amber);
+}
+
+.endgame-tone.tone-neutral {
+  background: var(--muted);
+}
+
+.endgame-tone.tone-danger {
+  background: var(--red);
+}
+
+.endgame-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: -4px;
+}
+
+.event-card {
+  border: 1px solid rgba(216,170,98,.35);
+  background: var(--amber-bg);
+  padding: 18px;
+}
+
+.event-card>span {
+  font: 10px Georgia,serif;
+  letter-spacing: .18em;
+  color: var(--amber);
+}
+
+.event-card h3 {
+  font-size: 20px;
+  color: var(--text);
+  font-weight: 500;
+  margin: 8px 0;
+}
+
+.event-effects {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.event-effects span {
+  font-size: 11px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  color: var(--text-soft);
+}
+
+@media (max-width:560px) {
+  .report-hero {
+    grid-template-columns: 72px 1fr;
+    gap: 13px;
+  }
+  .report-hero img {
+    width: 72px;
+    height: 72px;
+  }
+  .report-hero h3 {
+    font-size: 16px;
+  }
+  .report-stats strong {
+    font-size: 22px;
+  }
+}

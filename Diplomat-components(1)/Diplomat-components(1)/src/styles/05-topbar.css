@@ -1,0 +1,260 @@
+/* ================================================================
+   顶栏 · 品牌 / 轮次 + 议题 / 两个入口 / 全局操作
+   ================================================================
+   对应组件：Topbar.js（中段的轮次与议题由 Topicbar.js 渲染）
+
+   · 只有一行：品牌在左、轮次 + 议题在正中、全局操作与两个入口在右。
+     三列用 minmax(0,1fr) | auto | minmax(0,1fr)，两侧列等宽，
+     所以中段那一组永远落在视口正中，不受左右按钮宽度影响。
+   · 突发事件 / 谈判树是右端独立的一组按钮（.topicbar-actions）：
+     只是两个圆角按钮，没有横条、底色或边框把它们框起来。
+   · 顶栏是页面上唯一一条横条；原来那条独立通栏议题条已并入这一行。
+   · .icon-button 是圆形图标按钮，也被抽屉头部复用，改尺寸会同时影响两处。
+
+   本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
+   只改这个组件的外观，正常只动这一个文件即可。
+=============================================================== */
+
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  column-gap: 18px;
+  padding: 0 24px;
+  min-height: 76px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  position: relative;
+  z-index: 20;
+}
+
+.brand-zone, .top-actions, .header-right, .topicbar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.brand-zone {
+  gap: 14px;
+  min-width: 0;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-copy strong {
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: 18px;
+  letter-spacing: .17em;
+  color: var(--gold-bright);
+}
+
+.brand-copy span {
+  font-size: 12px;
+  letter-spacing: .14em;
+  color: var(--text-soft);
+  margin-top: 6px;
+}
+
+/* 右端：全局操作 + 独立的两个入口按钮（组间留白比组内间距大，读起来是两组） */
+.header-right {
+  justify-self: end;
+  justify-content: flex-end;
+  gap: 22px;
+  min-width: 0;
+}
+
+.top-actions {
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.end-button {
+  color: var(--gold);
+  background: transparent;
+}
+
+.topicbar-actions {
+  gap: 9px;
+  min-width: 0;
+}
+
+.topic-button {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid rgba(216,170,98,.26);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: .06em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+
+.topic-button:hover {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+.topic-button svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.event-button {
+  background: var(--amber-bg);
+  border-color: rgba(216,170,98,.3);
+  color: var(--amber);
+}
+
+.event-count {
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--amber);
+  color: var(--bg);
+  font: 10px/1 Georgia,serif;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* 短屏把顶栏压矮一点（工作区优先） */
+@media (max-height:850px) and (min-width:1081px) {
+  .topbar {
+    min-height: 68px;
+  }
+}
+
+/* 一行放不下六个控件时先收掉两个入口的文字，只留图标 + 事件数 */
+@media (max-width:1400px) and (min-width:1081px) {
+  .topic-button-label {
+    display: none;
+  }
+  .topic-button {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .header-right {
+    gap: 18px;
+  }
+}
+
+@media (max-width:1180px) and (min-width:1081px) {
+  .topbar {
+    padding: 0 16px;
+    column-gap: 12px;
+  }
+  .brand-zone {
+    gap: 10px;
+  }
+  .brand-copy strong {
+    font-size: 15px;
+  }
+  .brand-copy span {
+    font-size: 10px;
+  }
+  .top-actions {
+    gap: 7px;
+  }
+}
+
+@media (max-width:1100px) and (min-width:1081px) {
+  .brand-copy span {
+    display: none;
+  }
+  .top-actions {
+    gap: 6px;
+  }
+}
+
+/* ≤1080：一行塞不下，退回两行——品牌 / 全局操作一行，轮次 + 议题 / 两个入口一行 */
+@media (max-width:1080px) {
+  .topbar {
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas:
+      "brand globals"
+      "cluster entries";
+    row-gap: 8px;
+    padding: 10px 16px;
+    min-height: 74px;
+  }
+  .header-right {
+    display: contents;
+  }
+  .brand-zone {
+    grid-area: brand;
+    gap: 10px;
+  }
+  .top-actions {
+    grid-area: globals;
+    gap: 7px;
+  }
+  .topicbar {
+    grid-area: cluster;
+  }
+  .topicbar-actions {
+    grid-area: entries;
+    justify-self: end;
+  }
+  .topic-button-label {
+    display: none;
+  }
+  .topic-button {
+    padding: 0 9px;
+    min-height: 32px;
+    gap: 4px;
+  }
+  .brand-copy strong {
+    font-size: 15px;
+  }
+}
+
+@media (max-width:560px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+  .brand-zone {
+    gap: 8px;
+  }
+  .brand-copy strong {
+    font-size: 13px;
+  }
+  .brand-copy span {
+    font-size: 9px;
+  }
+  .top-actions {
+    gap: 5px;
+  }
+  .topic-button {
+    padding: 0 7px;
+  }
+  .topic-button svg {
+    width: 14px;
+    height: 14px;
+  }
+  .event-count {
+    display: none;
+  }
+}
+
+/* 顶栏入口不折行：窄屏优先缩间距，反而不换行更难读 */
+
+.brand-zone, .top-actions, .header-right, .topicbar, .topicbar-actions {
+  flex-wrap: nowrap;
+}

@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0805">
+<script>
+  /* 主题引导：固定暗色，与主界面一致；?theme=light|dark 仅用于预览，不跟随时间自动切换 */
+  (function(){
+    try{
+      var forced = new URLSearchParams(location.search).get('theme');
+      var theme = (forced === 'light' || forced === 'dark') ? forced : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      var mt = document.querySelector('meta[name="theme-color"]');
+      if(mt) mt.setAttribute('content', theme === 'light' ? '#f7efdf' : '#0b0805');
+    }catch(e){}
+  })();
+</script>
+<title>外交谈判模拟器 · 正在生成复盘</title>
+<style>
+  :root{
+    --ink:#070402;
+    --ink-soft:#0c0703;
+    --gold:#c9a061;
+    --gold-bright:#efd7a8;
+    --gold-dim:#8b7149;
+    --ivory:#f4e9d4;
+    --muted:#a08a6a;
+    --serif:"Noto Serif SC","Songti SC",STSong,"SimSun","Source Han Serif SC",serif;
+    --latin:"Georgia","Times New Roman",serif;
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --stage-bg:#0b0805;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  html{background:var(--ink);}
+  body{
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:var(--serif);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button{font:inherit;}
+
+  .stage{
+    position:relative;
+    height:100vh;
+    height:100svh;
+    min-height:560px;
+    overflow:hidden;
+    isolation:isolate;
+  }
+
+  /* ---------- 舞台底图 ----------
+     与主界面同一套背景：--stage-bg 纯色 + 一层 GradientWaves 波浪（脚本在页面底部内联）。
+     想换底色只改 --stage-bg；波浪的三色在脚本里的 DUNE / DUNE_LIGHT 预设。 */
+  .stage-bg{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    background:var(--stage-bg);
+    animation:bg-in 1.4s var(--ease) both;
+  }
+  .gradient-waves-container{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+  }
+  .gradient-waves-canvas{
+    position:absolute;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
+  }
+  /* 拿不到 WebGL2 时的兜底：补一层沙丘暖光，不至于只剩纯色（由脚本加 .no-waves） */
+  .stage-bg.no-waves::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 78% 60% at 50% 80%,rgba(126,58,27,.46) 0%,rgba(84,40,19,.24) 46%,transparent 76%),
+      radial-gradient(ellipse 64% 52% at 50% 54%,rgba(58,27,11,.3) 0%,transparent 72%);
+  }
+  /* 压暗层：只压四周与中央文字区，沙丘的亮带仍然透出来 */
+  .shade{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:
+      radial-gradient(ellipse 70% 16% at 50% 68%,rgba(6,3,1,.46) 0%,rgba(6,3,1,.3) 60%,transparent 100%),
+      radial-gradient(ellipse 58% 66% at 50% 47%,rgba(6,3,1,.4) 0%,rgba(6,3,1,.2) 54%,rgba(5,3,1,.05) 76%,transparent 88%),
+      linear-gradient(180deg,rgba(4,2,1,.55) 0%,rgba(5,3,1,.16) 20%,rgba(5,3,1,.03) 48%,rgba(4,2,1,.16) 78%,rgba(4,2,1,.55) 100%),
+      linear-gradient(90deg,rgba(4,2,1,.44) 0%,rgba(4,2,1,.12) 14%,transparent 30%,transparent 70%,rgba(4,2,1,.12) 86%,rgba(4,2,1,.44) 100%);
+  }
+  .grain{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    opacity:.045;
+    pointer-events:none;
+    mix-blend-mode:soft-light;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    background-size:160px 160px;
+  }
+
+  /* ---------- 四角细线 ---------- */
+  .corner{
+    position:absolute;
+    z-index:4;
+    width:52px;
+    height:52px;
+    pointer-events:none;
+    opacity:.55;
+  }
+  .corner::before,.corner::after{
+    content:"";
+    position:absolute;
+    background:linear-gradient(90deg,rgba(201,160,97,.38),rgba(201,160,97,.06));
+  }
+  .corner::before{width:100%;height:1px;}
+  .corner::after{width:1px;height:100%;background:linear-gradient(180deg,rgba(201,160,97,.38),rgba(201,160,97,.06));}
+  .corner-tl{top:24px;left:24px;}
+  .corner-tr{top:24px;right:24px;transform:scaleX(-1);}
+  .corner-bl{bottom:24px;left:24px;transform:scaleY(-1);}
+  .corner-br{bottom:24px;right:24px;transform:scale(-1);}
+
+  /* ---------- 页首 ---------- */
+  .masthead{
+    position:absolute;
+    top:clamp(28px,4.3vh,44px);
+    left:0;
+    right:0;
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    pointer-events:none;
+    animation:fade-down 1s .15s var(--ease) both;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:clamp(10px,1vw,15px);
+  }
+  .brand-rule{
+    display:block;
+    width:clamp(28px,3.6vw,58px);
+    height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,160,97,.44));
+  }
+  .brand-rule:last-child{transform:scaleX(-1);}
+  .brand-tag{
+    font-family:var(--latin);
+    font-size:clamp(8px,.56vw,9px);
+    letter-spacing:.48em;
+    text-indent:.48em;
+    color:#b59563;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .wordmark{
+    margin-top:10px;
+    font-size:clamp(16px,1.3vw,21px);
+    font-weight:500;
+    letter-spacing:.34em;
+    text-indent:.34em;
+    color:#d9c29b;
+    text-shadow:0 2px 10px rgba(0,0,0,.85);
+  }
+  .wordmark-en{
+    margin-top:5px;
+    font-family:var(--latin);
+    font-size:clamp(6.5px,.48vw,8px);
+    letter-spacing:.38em;
+    text-indent:.38em;
+    color:#8f7553;
+    text-transform:uppercase;
+    text-shadow:0 2px 8px rgba(0,0,0,.8);
+  }
+
+  /* ---------- 中央加载区 ---------- */
+  .loader{
+    position:absolute;
+    left:50%;
+    top:50.2%;
+    z-index:5;
+    width:min(560px,86vw);
+    transform:translate(-50%,-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+  /* 正文区的软压暗：从徽记一直盖到进度条，让沙丘亮带不直接顶在字后面 */
+  .loader::before{
+    content:"";
+    position:absolute;
+    inset:-130px -170px -150px;
+    z-index:-2;
+    pointer-events:none;
+    background:radial-gradient(ellipse 52% 56% at 50% 54%,rgba(5,3,1,.56) 0%,rgba(5,3,1,.5) 50%,rgba(5,3,1,.34) 72%,rgba(5,3,1,.1) 88%,transparent 100%);
+    filter:blur(18px);
+  }
+
+  .beam{
+    position:absolute;
+    left:50%;
+    top:-138px;
+    width:410px;
+    height:580px;
+    transform:translateX(-50%);
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(180deg,rgba(235,195,131,.08) 0%,rgba(222,180,116,.03) 48%,transparent 78%);
+    clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);
+    filter:blur(18px);
+    opacity:.5;
+  }
+
+  .emblem-wrap{
+    position:relative;
+    width:198px;
+    height:198px;
+    display:grid;
+    place-items:center;
+  }
+  .emblem-halo{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:390px;
+    height:390px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    pointer-events:none;
+    background:radial-gradient(circle,rgba(221,172,100,.16) 0%,rgba(202,151,84,.075) 31%,rgba(170,120,62,.02) 53%,transparent 70%);
+    filter:blur(10px);
+    animation:halo 8s ease-in-out infinite;
+  }
+  .emblem-halo::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:224px;
+    height:224px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    border:1px solid rgba(214,172,107,.1);
+  }
+  .emblem{
+    position:relative;
+    z-index:2;
+    width:192px;
+    height:192px;
+    filter:drop-shadow(0 18px 34px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(201,151,85,.1));
+    animation:mark-in 1.15s .2s var(--ease) both;
+  }
+  .emblem svg{display:block;width:100%;height:100%;overflow:visible;}
+
+  .eyebrow{
+    margin-top:25px;
+    font-family:var(--latin);
+    font-size:clamp(7px,.52vw,8.5px);
+    letter-spacing:.44em;
+    text-indent:.44em;
+    color:#a3865d;
+    text-transform:uppercase;
+    text-shadow:0 2px 8px rgba(0,0,0,.9);
+    animation:fade-up .9s .58s var(--ease) both;
+  }
+  .status-title{
+    margin-top:9px;
+    font-size:clamp(23px,1.85vw,30px);
+    font-weight:600;
+    line-height:1.3;
+    letter-spacing:.2em;
+    text-indent:.2em;
+    background:linear-gradient(180deg,#fff5df 0%,#f0d8ad 42%,#d4ac73 68%,#b78a51 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 26px rgba(222,175,105,.1));
+    animation:fade-up .95s .66s var(--ease) both;
+  }
+  .title-rule{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-top:13px;
+    animation:fade-up .9s .74s var(--ease) both;
+  }
+  .title-rule i{
+    display:block;
+    width:42px;
+    height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,160,97,.45));
+  }
+  .title-rule i:last-child{transform:scaleX(-1);}
+  .title-rule b{
+    display:block;
+    width:4px;
+    height:4px;
+    border:1px solid rgba(218,177,113,.8);
+    transform:rotate(45deg);
+  }
+  .status-sub{
+    margin-top:12px;
+    font-size:clamp(10.5px,.82vw,12px);
+    letter-spacing:.13em;
+    text-indent:.13em;
+    color:#b59b74;
+    text-shadow:0 2px 8px rgba(0,0,0,.95);
+    animation:fade-up .9s .78s var(--ease) both;
+  }
+  .status-sub i{
+    display:inline-block;
+    width:3px;
+    height:3px;
+    margin:0 9px 2px;
+    border:1px solid rgba(201,160,97,.55);
+    transform:rotate(45deg);
+  }
+  .status-sub b{font-weight:400;color:#c6aa7c;}
+
+  /* ---------- 进度 ---------- */
+  .progress-panel{
+    width:min(500px,80vw);
+    margin-top:39px;
+    animation:fade-up .95s .86s var(--ease) both;
+  }
+  .progress-meta{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    margin-bottom:13px;
+  }
+  .progress-label{
+    font-size:clamp(9px,.68vw,10.5px);
+    letter-spacing:.23em;
+    text-indent:.23em;
+    color:#947a55;
+    text-shadow:0 2px 8px rgba(0,0,0,.9);
+  }
+  .progress-value{
+    display:flex;
+    align-items:baseline;
+    gap:3px;
+    font-family:var(--latin);
+    font-size:clamp(18px,1.5vw,24px);
+    line-height:.9;
+    color:#e9d0a3;
+    font-variant-numeric:tabular-nums;
+    text-shadow:0 2px 10px rgba(0,0,0,.8);
+  }
+  .progress-value small{
+    font-size:9px;
+    letter-spacing:.04em;
+    color:#9e8259;
+  }
+  .progress-track{
+    position:relative;
+    height:4px;
+    background:rgba(222,186,128,.08);
+    border:1px solid rgba(201,160,97,.16);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.6),0 1px 0 rgba(255,222,167,.035);
+  }
+  .progress-fill{
+    position:absolute;
+    inset:0 auto 0 0;
+    width:0;
+    background:linear-gradient(90deg,#73502b 0%,#a67a44 38%,#cfa267 72%,#ecd09c 100%);
+    box-shadow:0 0 12px rgba(220,175,107,.24);
+    overflow:hidden;
+    transition:width .45s var(--ease);
+  }
+  .progress-fill::after{
+    content:"";
+    position:absolute;
+    top:-2px;
+    bottom:-2px;
+    left:0;
+    width:70px;
+    background:linear-gradient(90deg,transparent,rgba(255,238,202,.34),transparent);
+    transform:translateX(-120%) skewX(-18deg);
+    animation:glint 6.5s 1.8s ease-in-out infinite;
+  }
+  .progress-thumb{
+    position:absolute;
+    top:50%;
+    left:0;
+    z-index:2;
+    width:8px;
+    height:8px;
+    border:1px solid rgba(69,44,20,.9);
+    background:linear-gradient(135deg,#f8e5bd,#d2a566 60%,#f2d7a7);
+    box-shadow:0 0 12px rgba(239,197,128,.55);
+    transform:translate(-50%,-50%) rotate(45deg);
+    transition:left .45s var(--ease);
+  }
+  .progress-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    margin-top:14px;
+    text-align:left;
+  }
+  .stage-line{
+    display:flex;
+    align-items:center;
+    min-width:0;
+    gap:8px;
+    font-size:clamp(9.5px,.74vw,11px);
+    letter-spacing:.09em;
+    color:#b39a76;
+    text-shadow:0 2px 8px rgba(0,0,0,.95);
+  }
+  .stage-dot{
+    flex:0 0 auto;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+    background:#d0a96d;
+    box-shadow:0 0 8px rgba(226,184,116,.6);
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+  .dots{
+    display:inline-flex;
+    gap:2px;
+    margin-left:2px;
+    transform:translateY(1px);
+  }
+  .dots i{
+    width:2px;
+    height:2px;
+    border-radius:50%;
+    background:#ae8f61;
+    animation:dot 1.5s infinite;
+  }
+  .dots i:nth-child(2){animation-delay:.2s;}
+  .dots i:nth-child(3){animation-delay:.4s;}
+  .step-count{
+    flex:0 0 auto;
+    font-family:var(--latin);
+    font-size:9px;
+    letter-spacing:.18em;
+    color:#7f6748;
+    white-space:nowrap;
+  }
+
+  /* ---------- 页脚 ---------- */
+  .page-foot{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:clamp(24px,3.6vh,36px);
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    pointer-events:none;
+    animation:fade-up 1s 1s var(--ease) both;
+  }
+  .foot-rule{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:min(310px,42vw);
+  }
+  .foot-rule i{
+    flex:1;
+    height:1px;
+    background:linear-gradient(90deg,transparent,rgba(201,160,97,.24));
+  }
+  .foot-rule i:last-child{transform:scaleX(-1);}
+  .foot-rule b{
+    width:3px;
+    height:3px;
+    border:1px solid rgba(201,160,97,.55);
+    transform:rotate(45deg);
+  }
+  .foot-text{
+    font-family:var(--latin);
+    font-size:clamp(6.5px,.5vw,8px);
+    letter-spacing:.34em;
+    text-indent:.34em;
+    color:#836b4c;
+    text-transform:uppercase;
+    text-align:center;
+    text-shadow:0 2px 8px rgba(0,0,0,.9);
+  }
+  .foot-text i{
+    display:inline-block;
+    width:2px;
+    height:2px;
+    margin:0 9px 2px;
+    border:1px solid rgba(201,160,97,.4);
+    transform:rotate(45deg);
+  }
+
+  .sr-only{
+    position:absolute!important;
+    width:1px!important;
+    height:1px!important;
+    padding:0!important;
+    margin:-1px!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    white-space:nowrap!important;
+    border:0!important;
+  }
+
+  /* ---------- 状态 ---------- */
+  .is-ready .status-title{
+    background:linear-gradient(180deg,#fff8e8 0%,#f8e4bc 38%,#e0b97b 70%,#c39658 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+  }
+  .is-ready .emblem-halo{
+    background:radial-gradient(circle,rgba(232,186,114,.22) 0%,rgba(205,155,88,.085) 33%,transparent 68%);
+  }
+  .is-ready .stage-dot{animation:none;background:#eed4a1;box-shadow:0 0 11px rgba(240,205,145,.75);}
+  .is-ready .dots{opacity:0;}
+  .is-ready .progress-thumb{animation:ready-thumb 2.4s ease-in-out infinite;}
+  .is-error .status-title{
+    background:linear-gradient(180deg,#f3e7d7 0%,#dcc0a0 55%,#a77c5c 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+  }
+  .is-error .stage-dot{background:#a87556;box-shadow:none;animation:none;}
+  .is-error .dots{opacity:0;}
+  .is-error .progress-fill{background:linear-gradient(90deg,#5e4030,#90674e);box-shadow:none;}
+
+  /* ---------- 动效 ---------- */
+  @keyframes bg-in{
+    from{opacity:0;}
+    to{opacity:1;}
+  }
+  @keyframes mark-in{
+    from{opacity:0;transform:translateY(12px) scale(.965);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+  @keyframes fade-down{
+    from{opacity:0;transform:translateY(-8px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  @keyframes fade-up{
+    from{opacity:0;transform:translateY(9px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  @keyframes halo{
+    0%,100%{opacity:.72;transform:translate(-50%,-50%) scale(.98);}
+    50%{opacity:1;transform:translate(-50%,-50%) scale(1.035);}
+  }
+  @keyframes pulse{
+    0%,100%{opacity:.45;transform:scale(.85);}
+    50%{opacity:1;transform:scale(1);}
+  }
+  @keyframes dot{
+    0%,100%{opacity:.2;}
+    50%{opacity:.85;}
+  }
+  @keyframes glint{
+    0%,64%{transform:translateX(-120%) skewX(-18deg);opacity:0;}
+    70%{opacity:.75;}
+    86%,100%{transform:translateX(760%) skewX(-18deg);opacity:0;}
+  }
+  @keyframes ready-thumb{
+    0%,100%{box-shadow:0 0 8px rgba(239,197,128,.4);}
+    50%{box-shadow:0 0 18px rgba(245,208,148,.75);}
+  }
+  /* ---------- 复盘徽记动效（只做旋转/透明度，不碰位移，避免跳动） ---------- */
+  .emblem .ring-arc,
+  .emblem .ring-arc-2,
+  .emblem .orbit,
+  .emblem .scan-ring{
+    transform-box:view-box;
+    transform-origin:120px 120px;
+  }
+  .emblem .ring-arc{animation:emblem-spin 12s linear infinite;}
+  .emblem .ring-arc-2{animation:emblem-spin-rev 8s linear infinite;}
+  .emblem .orbit{animation:emblem-spin 18s linear infinite;}
+  .emblem .scan-ring{animation:emblem-scan 3.8s cubic-bezier(.2,.55,.3,1) infinite;}
+  .emblem .core-glow{animation:core-breathe 4.2s ease-in-out infinite;}
+  .emblem .spark{animation:spark-pulse 2.8s ease-in-out infinite;}
+  @keyframes emblem-spin{to{transform:rotate(360deg);}}
+  @keyframes emblem-spin-rev{to{transform:rotate(-360deg);}}
+  @keyframes emblem-scan{
+    0%{transform:scale(.62);opacity:0;}
+    18%{opacity:.5;}
+    100%{transform:scale(1.42);opacity:0;}
+  }
+  @keyframes core-breathe{0%,100%{opacity:.62;}50%{opacity:1;}}
+  @keyframes spark-pulse{0%,100%{opacity:.8;}50%{opacity:1;}}
+  @media (prefers-reduced-motion:reduce){
+    .emblem .ring-arc,.emblem .ring-arc-2,.emblem .orbit,
+    .emblem .scan-ring,.emblem .core-glow,.emblem .spark{animation:none!important;}
+  }
+
+  /* 静态截图模式 */
+  .is-static .stage-bg,
+  .is-static .masthead,
+  .is-static .emblem,
+  .is-static .eyebrow,
+  .is-static .status-title,
+  .is-static .title-rule,
+  .is-static .status-sub,
+  .is-static .progress-panel,
+  .is-static .page-foot{
+    animation:none!important;
+    opacity:1!important;
+  }
+  .is-static .emblem-halo,
+  .is-static .stage-dot,
+  .is-static .dots i,
+  .is-static .progress-fill::after,
+  .is-static .progress-thumb{
+    animation:none!important;
+  }
+
+  /* ---------- 适配 ---------- */
+  @media (max-height:760px) and (min-width:721px){
+    .masthead{top:20px;}
+    .wordmark{font-size:15px;margin-top:7px;}
+    .wordmark-en{margin-top:4px;}
+    .emblem-wrap{width:152px;height:152px;}
+    .emblem{width:148px;height:148px;}
+    .emblem-halo{width:320px;height:320px;}
+    .emblem-halo::after{width:184px;height:184px;}
+    .eyebrow{margin-top:17px;}
+    .status-title{font-size:21px;margin-top:7px;}
+    .title-rule{margin-top:9px;}
+    .status-sub{margin-top:9px;}
+    .progress-panel{margin-top:25px;}
+    .page-foot{bottom:18px;}
+  }
+  @media (max-width:900px){
+    .corner{width:38px;height:38px;}
+    .corner-tl{top:16px;left:16px;}
+    .corner-tr{top:16px;right:16px;}
+    .corner-bl{bottom:16px;left:16px;}
+    .corner-br{bottom:16px;right:16px;}
+    .wordmark{letter-spacing:.24em;text-indent:.24em;}
+  }
+  @media (max-width:600px){
+    .masthead{top:24px;}
+    .brand-rule{width:24px;}
+    .brand-tag{font-size:6.5px;letter-spacing:.34em;text-indent:.34em;}
+    .wordmark{font-size:14px;letter-spacing:.2em;text-indent:.2em;}
+    .wordmark-en{font-size:5.5px;letter-spacing:.28em;text-indent:.28em;}
+    .loader{top:50%;width:88vw;}
+    .emblem-wrap{width:148px;height:148px;}
+    .emblem{width:144px;height:144px;}
+    .emblem-halo{width:300px;height:300px;}
+    .emblem-halo::after{width:182px;height:182px;}
+    .eyebrow{margin-top:23px;letter-spacing:.3em;text-indent:.3em;}
+    .status-title{font-size:21px;letter-spacing:.14em;text-indent:.14em;}
+    .status-sub{font-size:9.5px;letter-spacing:.05em;text-indent:.05em;line-height:1.9;padding:0 10px;}
+    .status-sub i{margin:0 4px 2px;}
+    .progress-panel{width:86vw;margin-top:30px;}
+    .progress-foot{gap:10px;}
+    .stage-line{font-size:9px;letter-spacing:.02em;}
+    .step-count{font-size:7.5px;letter-spacing:.1em;}
+    .page-foot{bottom:24px;}
+    .foot-rule{width:180px;}
+    .foot-text{font-size:5.5px;letter-spacing:.2em;text-indent:.2em;}
+  }
+  @media (max-width:380px){
+    .wordmark{font-size:12.5px;}
+    .emblem-wrap{width:132px;height:132px;}
+    .emblem{width:128px;height:128px;}
+    .status-title{font-size:19px;}
+    .progress-panel{width:89vw;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms!important;
+      animation-iteration-count:1!important;
+      transition-duration:.001ms!important;
+    }
+  }
+
+  /* ================= 亮色主题 ================= */
+  html[data-theme="light"],
+  html[data-theme="light"] body{background:#f7efdf;}
+  html[data-theme="light"] .stage-bg{background:#f7efdf;}
+  html[data-theme="light"] .stage-bg.no-waves::before{
+    background:
+      radial-gradient(ellipse 78% 60% at 50% 80%,rgba(194,65,12,.2) 0%,rgba(194,65,12,.09) 46%,transparent 76%),
+      radial-gradient(ellipse 64% 52% at 50% 54%,rgba(194,65,12,.1) 0%,transparent 72%);
+  }
+  html[data-theme="light"] .shade{
+    background:
+      radial-gradient(ellipse 70% 16% at 50% 68%,rgba(250,243,230,.5) 0%,rgba(250,243,230,.34) 60%,transparent 100%),
+      radial-gradient(ellipse 60% 68% at 50% 47%,rgba(250,243,230,.4) 0%,rgba(249,241,227,.28) 56%,rgba(247,238,222,.12) 78%,transparent 90%),
+      linear-gradient(180deg,rgba(249,242,227,.86) 0%,rgba(249,242,227,.34) 20%,rgba(249,242,227,.1) 48%,rgba(249,242,227,.38) 80%,rgba(249,242,227,.9) 100%),
+      linear-gradient(90deg,rgba(249,242,227,.8) 0%,rgba(249,242,227,.22) 14%,transparent 30%,transparent 70%,rgba(249,242,227,.22) 86%,rgba(249,242,227,.8) 100%);
+  }
+  html[data-theme="light"] .grain{opacity:.028;}
+  html[data-theme="light"] .corner{opacity:.7;}
+  html[data-theme="light"] .corner::before{background:linear-gradient(90deg,rgba(160,124,63,.45),rgba(160,124,63,.08));}
+  html[data-theme="light"] .corner::after{background:linear-gradient(180deg,rgba(160,124,63,.45),rgba(160,124,63,.08));}
+
+  html[data-theme="light"] .brand-rule{background:linear-gradient(90deg,transparent,rgba(160,124,63,.55));}
+  html[data-theme="light"] .brand-tag{color:#8a6a3d;}
+  html[data-theme="light"] .wordmark{color:#4f3a1e;text-shadow:0 1px 0 rgba(255,255,255,.7);}
+  html[data-theme="light"] .wordmark-en{color:#8f7650;text-shadow:none;}
+
+  html[data-theme="light"] .loader::before{
+    background:radial-gradient(ellipse 52% 56% at 50% 54%,rgba(255,252,244,.66) 0%,rgba(252,246,236,.56) 50%,rgba(250,243,230,.3) 72%,rgba(250,243,230,.08) 88%,transparent 100%);
+  }
+  html[data-theme="light"] .beam{
+    background:linear-gradient(180deg,rgba(201,160,97,.16) 0%,rgba(201,160,97,.05) 48%,transparent 78%);
+    opacity:.7;
+  }
+
+  html[data-theme="light"] .emblem{
+    filter:drop-shadow(0 12px 26px rgba(120,90,40,.22)) drop-shadow(0 0 20px rgba(201,151,85,.12));
+  }
+  html[data-theme="light"] .emblem-halo{
+    background:radial-gradient(circle,rgba(201,160,97,.2) 0%,rgba(201,160,97,.08) 31%,rgba(170,120,62,.02) 53%,transparent 70%);
+  }
+  html[data-theme="light"] .emblem-halo::after{border-color:rgba(160,124,63,.18);}
+  html[data-theme="light"] .disc-1{stop-color:#fffdf7;}
+  html[data-theme="light"] .disc-2{stop-color:#f8efdd;}
+  html[data-theme="light"] .disc-3{stop-color:#eddfc4;}
+  html[data-theme="light"] .rim-1{stop-color:#d9b77f;stop-opacity:.8;}
+  html[data-theme="light"] .rim-2{stop-color:#c9a061;stop-opacity:.5;}
+  html[data-theme="light"] .rim-3{stop-color:#a07c3f;stop-opacity:.65;}
+  html[data-theme="light"] .gold-1{stop-color:#e8c98f;}
+  html[data-theme="light"] .gold-2{stop-color:#c9a061;}
+  html[data-theme="light"] .gold-3{stop-color:#8a6532;}
+  html[data-theme="light"] .orbit circle{fill:#a07c3f;}
+  html[data-theme="light"] .emblem circle[stroke="#c9a061"]{stroke:#b08a4e;}
+  html[data-theme="light"] .emblem .scan-ring{stroke:#a07c3f;}
+  html[data-theme="light"] .emblem path[stroke="#c9a061"]{stroke:#a07c3f;}
+  html[data-theme="light"] .core path:first-child{fill:rgba(255,252,244,.55);}
+  html[data-theme="light"] .core-glow{opacity:.55;}
+
+  html[data-theme="light"] .eyebrow{color:#8a6a3d;text-shadow:none;}
+  html[data-theme="light"] .status-title{
+    background-image:linear-gradient(180deg,#6b4b24 0%,#9a7439 46%,#c9a061 100%);
+    -webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 1px 0 rgba(255,255,255,.6));
+  }
+  html[data-theme="light"] .status-sub{color:#6b5534;text-shadow:none;}
+  html[data-theme="light"] .status-sub b{color:#7c5a2e;}
+  html[data-theme="light"] .status-sub i{border-color:rgba(160,124,63,.6);}
+  html[data-theme="light"] .title-rule i{background:linear-gradient(90deg,transparent,rgba(160,124,63,.5));}
+  html[data-theme="light"] .title-rule b{border-color:rgba(160,124,63,.8);}
+
+  html[data-theme="light"] .progress-label{color:#6b5534;text-shadow:none;}
+  html[data-theme="light"] .progress-value{color:#5f4524;text-shadow:none;}
+  html[data-theme="light"] .progress-value small{color:#8a6f4a;}
+  html[data-theme="light"] .progress-track{
+    background:rgba(160,124,63,.09);
+    border-color:rgba(160,124,63,.3);
+    box-shadow:inset 0 1px 2px rgba(120,90,40,.12);
+  }
+  html[data-theme="light"] .progress-fill{
+    background:linear-gradient(90deg,#8a6532 0%,#b08a4e 42%,#d4ac73 100%);
+    box-shadow:0 0 12px rgba(160,124,63,.25);
+  }
+  html[data-theme="light"] .progress-thumb{
+    border-color:rgba(90,60,25,.8);
+    background:linear-gradient(135deg,#fff8e8,#d9b67c 60%,#f0d7a8);
+  }
+  html[data-theme="light"] .stage-line{color:#5f4a2c;text-shadow:none;}
+  html[data-theme="light"] .stage-dot{background:#a07c3f;box-shadow:0 0 8px rgba(160,124,63,.45);}
+  html[data-theme="light"] .dots i{background:#9a7c4e;}
+  html[data-theme="light"] .step-count{color:#8a6f4a;}
+  html[data-theme="light"] .foot-rule i{background:linear-gradient(90deg,transparent,rgba(160,124,63,.32));}
+  html[data-theme="light"] .foot-rule b{border-color:rgba(160,124,63,.65);}
+  html[data-theme="light"] .foot-text{color:#7c633f;text-shadow:none;}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="stage-bg" aria-hidden="true"><div class="gradient-waves-container" id="stageWaves"></div></div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <span class="corner corner-tl" aria-hidden="true"></span>
+  <span class="corner corner-tr" aria-hidden="true"></span>
+  <span class="corner corner-bl" aria-hidden="true"></span>
+  <span class="corner corner-br" aria-hidden="true"></span>
+
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-rule"></span>
+      <span class="brand-tag">DIPLOMACY SIMULATOR</span>
+      <span class="brand-rule"></span>
+    </div>
+    <h1 class="wordmark">外交谈判模拟器</h1>
+    <p class="wordmark-en">United Nations AI Governance Summit</p>
+  </header>
+
+  <main class="loader" id="loader" aria-busy="true" aria-labelledby="status-title">
+    <div class="beam" aria-hidden="true"></div>
+
+    <div class="emblem-wrap">
+      <div class="emblem-halo" aria-hidden="true"></div>
+      <div class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 240 240" role="img" aria-label="AI 正在生成复盘报告">
+          <defs>
+            <radialGradient id="disc" cx="50%" cy="34%" r="70%">
+              <stop class="disc-1" offset="0" stop-color="#2b1909"/>
+              <stop class="disc-2" offset=".55" stop-color="#160c05"/>
+              <stop class="disc-3" offset="1" stop-color="#070402"/>
+            </radialGradient>
+            <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+              <stop class="rim-1" offset="0" stop-color="#efd6a3" stop-opacity=".34"/>
+              <stop class="rim-2" offset=".45" stop-color="#b1834c" stop-opacity=".16"/>
+              <stop class="rim-3" offset="1" stop-color="#d1a86d" stop-opacity=".28"/>
+            </linearGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+              <stop class="gold-1" offset="0" stop-color="#f7e2b4"/>
+              <stop class="gold-2" offset=".5" stop-color="#dbae69"/>
+              <stop class="gold-3" offset="1" stop-color="#a1763f"/>
+            </linearGradient>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop class="glow-1" offset="0" stop-color="#f0cf94" stop-opacity=".48"/>
+              <stop class="glow-2" offset=".6" stop-color="#f0cf94" stop-opacity=".1"/>
+              <stop class="glow-3" offset="1" stop-color="#f0cf94" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <circle cx="120" cy="120" r="113" fill="none" stroke="#c9a061" stroke-opacity=".1"/>
+          <circle cx="120" cy="120" r="104" fill="url(#disc)" stroke="url(#rim)" stroke-width="1.2"/>
+          <circle cx="120" cy="120" r="96" fill="none" stroke="#c9a061" stroke-opacity=".13"/>
+
+          <!-- 静态虚线环 + 两道反向旋转的弧 -->
+          <circle cx="120" cy="120" r="91" fill="none" stroke="#c9a061"
+                  stroke-opacity=".3" stroke-width="1" stroke-dasharray="2 9" stroke-linecap="round"/>
+          <circle class="ring-arc" cx="120" cy="120" r="84" fill="none"
+                  stroke="url(#gold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="86 442"/>
+          <circle class="ring-arc-2" cx="120" cy="120" r="76" fill="none"
+                  stroke="#c9a061" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="26 452"/>
+          <circle cx="120" cy="120" r="68" fill="none" stroke="#c9a061" stroke-opacity=".09"/>
+
+          <!-- 扫描环 -->
+          <circle class="scan-ring" cx="120" cy="120" r="62" fill="none"
+                  stroke="#d8b276" stroke-opacity=".45" stroke-width="1"/>
+
+          <circle class="core-glow" cx="120" cy="120" r="62" fill="url(#coreGlow)"/>
+
+          <!-- 轨道光点 -->
+          <g class="orbit">
+            <circle cx="120" cy="29" r="5.6" fill="#f6dfae" opacity=".14"/>
+            <circle cx="120" cy="29" r="2.3" fill="#f6dfae"/>
+          </g>
+
+          <!-- 中心盾徽 + 星芒 -->
+          <g class="core">
+            <path d="M120 72 L154 89 V120 C154 146 138 163 120 172 C102 163 86 146 86 120 V89 Z"
+                  fill="rgba(201,160,97,.06)" stroke="url(#gold)" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M120 87 L142 98 V120 C142 138 132 150 120 157 C108 150 98 138 98 120 V98 Z"
+                  fill="none" stroke="#c9a061" stroke-opacity=".34" stroke-width="1" stroke-linejoin="round"/>
+            <path class="spark" d="M120 104 L123.8 115.2 L135 120 L123.8 124.8 L120 136 L116.2 124.8 L105 120 L116.2 115.2 Z"
+                  fill="url(#gold)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <p class="eyebrow" id="eyebrow">AI debrief · analysing the session</p>
+    <h2 class="status-title" id="status-title">正在生成复盘报告</h2>
+    <div class="title-rule" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p class="status-sub">
+      <span id="scene-topic">本局谈判</span>
+      <i aria-hidden="true"></i>
+      <b id="mode-name">AI 复盘分析</b>
+    </p>
+
+    <div class="progress-panel">
+      <div class="progress-meta">
+        <span class="progress-label">复盘生成进度</span>
+        <span class="progress-value"><span id="percent">0</span><small>%</small></span>
+      </div>
+      <div class="progress-track" id="progress-track" role="progressbar"
+           aria-label="复盘生成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-thumb" id="progress-thumb"></div>
+      </div>
+      <div class="progress-foot">
+        <span class="stage-line">
+          <i class="stage-dot" aria-hidden="true"></i>
+          <span id="stage-text">正在汇总本局发言与交锋记录</span>
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </span>
+        <span class="step-count" id="step-count">01 / 05</span>
+      </div>
+    </div>
+    <p class="sr-only" id="announcer" aria-live="polite"></p>
+  </main>
+
+  <footer class="page-foot">
+    <div class="foot-rule" aria-hidden="true"><i></i><b></b><i></i></div>
+    <p class="foot-text">United Nations <i></i> AI Governance Summit <i></i> Debrief Session</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var root = document.documentElement;
+  var loader = document.getElementById('loader');
+  var fill = document.getElementById('progress-fill');
+  var thumb = document.getElementById('progress-thumb');
+  var track = document.getElementById('progress-track');
+  var percentEl = document.getElementById('percent');
+  var eyebrowEl = document.getElementById('eyebrow');
+  var titleEl = document.getElementById('status-title');
+  var stageEl = document.getElementById('stage-text');
+  var stepEl = document.getElementById('step-count');
+  var modeEl = document.getElementById('mode-name');
+  var announcer = document.getElementById('announcer');
+
+  var params = new URLSearchParams(window.location.search);
+  var isStatic = params.get('freeze') === '1';
+  var isControlled = params.get('mode') === 'controlled' || params.get('auto') === '0';
+  var requested = parseFloat(params.get('progress'));
+  var initialMode = params.get('mode');
+  var NEXT_PAGE = params.get('next') || 'index.html';
+  var isEmbedded = window.parent !== window;
+
+  /* 起手式写入的 neg-scene / 谈判页写入的 neg-report：让等待页显示真实议题、模式与结果。
+     注意 mode 参数是 join / auto，session 是会话 id——早先误把 session 当模式，
+     结果把一串 UUID 打到了「双边对谈」那个位置。 */
+  (function(){
+    function read(key){
+      try{ return JSON.parse(localStorage.getItem(key) || 'null'); }catch(e){ return null; }
+    }
+    function esc(text){
+      return String(text == null ? '' : text).replace(/[&<>"]/g, function(c){
+        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+      });
+    }
+    var scene = read('neg-scene');
+    var report = read('neg-report');
+    var meta = (report && report.meta) || {};
+    var topic = meta.topic || (scene && scene.topic) || params.get('topicTitle') || '本局谈判';
+    var result = meta.resultLabel || '';
+
+    var topicEl = document.getElementById('scene-topic');
+    if(topicEl) topicEl.textContent = topic;
+
+    // 页脚原来写死「United Nations AI Governance Summit · Debrief Session」，
+    // 换成本局议题 + 结果，芯片/数字服务税场景才不会顶着联合国峰会的名头。
+    var foot = document.querySelector('.foot-text');
+    if(foot) foot.innerHTML = esc(topic) + ' <i></i> ' + esc(result || 'Debrief Session');
+
+    // eyebrow 会被本页 start() 重新写回英文默认值，所以等它跑完再盖
+    var eyebrow = document.getElementById('eyebrow');
+    if(eyebrow){
+      setTimeout(function(){
+        eyebrow.textContent = 'DEBRIEF · ' + (result ? 'SESSION CLOSED' : 'REVIEWING THE SESSION');
+      }, 0);
+    }
+
+    var label = scene && scene.version === 'observe' ? '观战复盘 · Observer'
+              : scene && scene.version === '1vn'     ? '多方对谈 · 1vN'
+              : '双边对谈 · 1v1';
+    if(initialMode === 'auto') label = '自动推演 · Auto';
+    else if(initialMode === 'join') label = '参与谈判 · 1v1';
+    setMode(label);
+  })();
+
+  var STEPS = [
+    {limit:20,  title:'正在汇总本局发言与交锋记录',       step:'01 / 05'},
+    {limit:42,  title:'正在还原关键回合与转折点',         step:'02 / 05'},
+    {limit:66,  title:'正在测算四维表现与综合评级',       step:'03 / 05'},
+    {limit:86,  title:'正在生成策略改进建议',             step:'04 / 05'},
+    {limit:100, title:'正在撰写复盘报告正文',             step:'05 / 05'},
+    {limit:101, title:'复盘报告已生成 · 即将呈现',        step:'05 / 05'}
+  ];
+
+  var current = 0;
+  var target = 0;
+  var frame = 0;
+  var ready = false;
+  var failed = false;
+  var autoStage = true;
+  var timers = [];
+  var readyCallback = null;
+
+  if (isStatic) root.classList.add('is-static');
+
+  function clamp(value){
+    value = Number(value);
+    if (!isFinite(value)) return 0;
+    return Math.max(0, Math.min(100, value));
+  }
+
+  function stepFor(value){
+    if (value >= 100) return STEPS[STEPS.length - 1];
+    for (var i = 0; i < STEPS.length; i++) {
+      if (value < STEPS[i].limit) return STEPS[i];
+    }
+    return STEPS[STEPS.length - 1];
+  }
+
+  function setStage(text, step){
+    if ((typeof text === 'string' && text) || (typeof step === 'string' && step)) {
+      autoStage = false;
+    }
+    if (typeof text === 'string' && text) stageEl.textContent = text;
+    if (typeof step === 'string' && step) stepEl.textContent = step;
+  }
+
+  function render(value){
+    var v = clamp(value);
+    var whole = Math.round(v);
+    fill.style.width = v + '%';
+    thumb.style.left = v + '%';
+    percentEl.textContent = whole;
+    track.setAttribute('aria-valuenow', whole);
+
+    if (v < 100 && autoStage) {
+      var step = stepFor(v);
+      stageEl.textContent = step.title;
+      stepEl.textContent = step.step;
+    }
+  }
+
+  function markReady(){
+    if (ready || failed) return;
+    ready = true;
+    root.classList.remove('is-error');
+    root.classList.add('is-ready');
+    loader.setAttribute('aria-busy', 'false');
+    eyebrowEl.textContent = 'Debrief complete';
+    titleEl.textContent = '复盘报告已生成';
+    setStage('报告已就绪 · 即将呈现', '05 / 05');
+    announcer.textContent = '复盘报告已生成，即将进入复盘页。';
+    window.dispatchEvent(new CustomEvent('diplomacy-loader:ready'));
+    notifyParent('ready', {progress:100});
+    if (typeof readyCallback === 'function') {
+      var callback = readyCallback;
+      readyCallback = null;
+      setTimeout(callback, 260);
+    }
+    if (!isStatic && !isEmbedded) {
+      later(function(){ window.location.replace(nextUrl()); }, 1200);
+    }
+  }
+
+  function markFailed(message){
+    failed = true;
+    ready = false;
+    readyCallback = null;
+    clearTimers();
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    target = current;
+    root.classList.remove('is-ready');
+    root.classList.add('is-error');
+    loader.setAttribute('aria-busy', 'false');
+    eyebrowEl.textContent = 'Debrief interrupted';
+    titleEl.textContent = '复盘生成未完成';
+    setStage(message || '生成中断，请返回谈判页重试', '— / 05');
+    announcer.textContent = '复盘生成未完成：' + (message || '生成中断，请返回谈判页重试');
+    window.dispatchEvent(new CustomEvent('diplomacy-loader:error', {detail:{message:message || ''}}));
+    notifyParent('error', {message:message || ''});
+  }
+
+  function tick(){
+    var diff = target - current;
+    if (Math.abs(diff) < 0.06) {
+      current = target;
+      render(current);
+      frame = 0;
+      if (target >= 100 && !ready && !failed) markReady();
+      return;
+    }
+    current += diff * 0.075 + (diff > 0 ? 0.018 : -0.018);
+    render(current);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function animateTo(value, options){
+    options = options || {};
+    target = clamp(value);
+    if (options.immediate || root.classList.contains('is-static')) {
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      current = target;
+      render(current);
+      if (target >= 100 && !ready && !failed) markReady();
+      return;
+    }
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  /* 本页只负责“过渡”：除加载器自身的控制参数外，其余查询参数
+     （player / topic / rivals / scene …）原样透传给下一个页面。 */
+  var PASSTHROUGH_SKIP = ['next', 'freeze', 'progress', 'mode', 'auto', 'theme'];
+
+  function nextUrl(){
+    var extra = [];
+    params.forEach(function(value, key){
+      if (!value) return;
+      if (PASSTHROUGH_SKIP.indexOf(key) !== -1) return;
+      extra.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+    });
+    if (!extra.length) return NEXT_PAGE;
+    return NEXT_PAGE + (NEXT_PAGE.indexOf('?') === -1 ? '?' : '&') + extra.join('&');
+  }
+
+  function notifyParent(eventName, detail){
+    if (window.parent === window) return;
+    try {
+      window.parent.postMessage({
+        namespace: 'diplomacy-loader',
+        event: eventName,
+        detail: detail || {}
+      }, '*');
+    } catch (error) {}
+  }
+
+  function clearTimers(){
+    timers.forEach(function(id){ clearTimeout(id); });
+    timers = [];
+  }
+
+  function later(fn, delay){
+    var id = setTimeout(fn, delay);
+    timers.push(id);
+    return id;
+  }
+
+  function start(){
+    clearTimers();
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    ready = false;
+    failed = false;
+    root.classList.remove('is-ready', 'is-error');
+    loader.setAttribute('aria-busy', 'true');
+    eyebrowEl.textContent = 'AI debrief · analysing the session';
+    titleEl.textContent = '正在生成复盘报告';
+    current = 0;
+    target = 0;
+    autoStage = true;
+    render(0);
+
+    var route = [
+      {at:260,  to:13},
+      {at:1350, to:34},
+      {at:2850, to:58},
+      {at:4400, to:79},
+      {at:5900, to:94},
+      {at:7000, to:100}
+    ];
+
+    route.forEach(function(point){
+      later(function(){ animateTo(point.to); }, point.at);
+    });
+  }
+
+  function setProgress(value, options){
+    options = options || {};
+    clearTimers();
+    failed = false;
+    if (value < 100) {
+      ready = false;
+      root.classList.remove('is-ready', 'is-error');
+      loader.setAttribute('aria-busy', 'true');
+      eyebrowEl.textContent = 'AI debrief · analysing the session';
+      if (typeof options.title !== 'string' || !options.title) {
+        titleEl.textContent = '正在生成复盘报告';
+      }
+    }
+    if (typeof options.title === 'string' && options.title) titleEl.textContent = options.title;
+    var hasCustomStage = (typeof options.stage === 'string' && !!options.stage)
+      || (typeof options.step === 'string' && !!options.step);
+    autoStage = !hasCustomStage;
+    if (hasCustomStage) {
+      setStage(options.stage, options.step);
+    }
+    animateTo(value, {immediate:!!options.immediate});
+  }
+
+  function complete(callback){
+    clearTimers();
+    if (typeof callback === 'function') readyCallback = callback;
+    if (failed) {
+      failed = false;
+      root.classList.remove('is-error');
+      loader.setAttribute('aria-busy', 'true');
+    }
+    eyebrowEl.textContent = 'AI debrief · analysing the session';
+    titleEl.textContent = '正在生成复盘报告';
+    autoStage = true;
+    animateTo(100);
+  }
+
+  function reset(){
+    clearTimers();
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    ready = false;
+    failed = false;
+    readyCallback = null;
+    current = 0;
+    target = 0;
+    root.classList.remove('is-ready', 'is-error');
+    loader.setAttribute('aria-busy', 'true');
+    eyebrowEl.textContent = 'AI debrief · analysing the session';
+    titleEl.textContent = '正在生成复盘报告';
+    autoStage = true;
+    render(0);
+    announcer.textContent = '';
+  }
+
+  function setMode(name){
+    if (typeof name === 'string' && name.trim()) modeEl.textContent = name.trim();
+  }
+
+  window.DiplomacyLoader = {
+    start: start,
+    setProgress: setProgress,
+    setStage: setStage,
+    setMode: setMode,
+    complete: complete,
+    fail: markFailed,
+    reset: reset,
+    get progress(){ return current; },
+    get ready(){ return ready; }
+  };
+
+  window.addEventListener('message', function(event){
+    var data = event.data;
+    if (!data || data.namespace !== 'diplomacy-loader') return;
+    switch (data.action) {
+      case 'start': start(); break;
+      case 'setProgress': setProgress(data.value, data.options || {}); break;
+      case 'setStage': setStage(data.stage, data.step); break;
+      case 'setMode': setMode(data.mode); break;
+      case 'complete': complete(); break;
+      case 'fail': markFailed(data.message); break;
+      case 'reset': reset(); break;
+    }
+  });
+
+  /* mode 是 join / auto 这种机读值，页面要的是人话标签，别再把它原样打上去 */
+  if (initialMode === 'auto') setMode('自动推演 · Auto');
+  else if (initialMode === 'join') setMode('参与谈判 · 1v1');
+
+  if (isStatic) {
+    var staticValue = isFinite(requested) ? clamp(requested) : 64;
+    animateTo(staticValue, {immediate:true});
+    if (staticValue >= 100) {
+      titleEl.textContent = '复盘报告已生成';
+      setStage('报告已就绪 · 即将呈现', '05 / 05');
+    }
+  } else if (isControlled) {
+    reset();
+  } else {
+    start();
+  }
+})();
+</script>
+
+<script>
+(function(){
+  try{
+    var r = JSON.parse(localStorage.getItem('neg-report') || 'null');
+    var label = r && r.meta && r.meta.resultLabel;
+    if(!label) return;
+    var host = document.querySelector('main') || document.body;
+    var tag = document.createElement('div');
+    tag.textContent = '本局结果 · ' + label;
+    tag.style.cssText = 'margin:14px auto 0;text-align:center;font-size:13px;letter-spacing:.18em;color:#c9a061;';
+    host.insertBefore(tag, host.firstChild);
+  }catch(e){}
+})();
+</script>
+
+<script>
+/* ============================================================
+   舞台背景 · GradientWaves（dune 预设）
+   ------------------------------------------------------------
+   与主界面（Diplomat-单文件版.html）同一套背景：
+   --stage-bg 纯色 + 一层 WebGL2 波浪。
+
+   下面这一大段是 src/background/gradientWaves.js 的原样内联版：
+   着色器、DUNE 参数、帧循环全部照抄，只做两处改动——
+     1. 去掉 ES module 的 export，改由 IIFE 收口；
+     2. 末尾接上「挂载 + 跟随 data-theme 切换」。
+   上游：https://www.reactbits.dev/backgrounds/gradient-waves
+   需要 WebGL2：拿不到时不挂 canvas，露出 --stage-bg 纯色，并由
+   .no-waves 补一层沙丘暖光，观感不至于塌成一块死色。
+   ============================================================ */
+(function(){
+  'use strict';
+
+  /**
+   * GradientWaves —— React Bits 的 GradientWaves 背景，移植为原生 JS（无 React）。
+   *
+   * 上游：https://www.reactbits.dev/backgrounds/gradient-waves
+   * 着色器与数学全部沿用原实现，只把「组件生命周期」换成挂载/销毁函数。
+   * 参数为 Background Studio 的 dune 预设 + 链接里的覆盖值。
+   *
+   * 用法：
+   *   const waves = initGradientWaves(container, { theme: 'dark' });
+   *   waves.setTheme('light');   // 切换明暗时调用
+   *   waves.destroy();
+   *
+   * 注意：需要 WebGL2。拿不到上下文时直接不挂 canvas，露出底层的 --stage-bg 纯色。
+   */
+
+  const MAX_SWELLS = 4;
+  const INTRO_SECONDS = 2.6;
+  const CAMERA_HEIGHT = 30;
+  const QUALITY = { low: 56, medium: 84, high: 120 };
+
+  const VERTEX = `#version 300 es
+  in vec2 aPosition;
+  void main() {
+    gl_Position = vec4(aPosition, 0.0, 1.0);
+  }`;
+
+  const FRAGMENT = `#version 300 es
+  precision highp float;
+  uniform vec2 uResolution;
+  uniform float uTime;
+  uniform float uClock;
+  uniform float uAmplitude;
+  uniform float uWaveScale;
+  uniform float uWaveRatio;
+  uniform float uSwell;
+  uniform float uTurbulence;
+  uniform float uHeight;
+  uniform float uTilt;
+  uniform float uZoom;
+  uniform vec2 uLook;
+  uniform float uFogDepth;
+  uniform float uBrightness;
+  uniform float uOpacity;
+  uniform float uGrain;
+  uniform vec3 uHorizon;
+  uniform vec3 uWave;
+  uniform vec3 uCrest;
+  uniform vec3 uBackground;
+  uniform float uOpaque;
+  uniform float uLight;
+  uniform vec3 uSun;
+  uniform float uRelief;
+  uniform float uSheen;
+  uniform float uSteps;
+  uniform float uStride;
+  uniform vec3 uIntro;
+  uniform vec3 uSwells[${MAX_SWELLS}];
+  uniform float uSwellWidth;
+  out vec4 outColor;
+
+  const float FAR = 4000.0;
+
+  float hash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  vec3 surface(vec2 xy) {
+    vec2 freq = vec2(uWaveScale / 7.0, (uWaveScale * uWaveRatio) / 3.0);
+    vec4 tc = vec4(uTime / 0.130, uTime / 0.810, uTime / 0.200, uTime / 0.710);
+    float a = xy.x + tc.x;
+    float swellPhase = (xy.y + a) / 20.0 + tc.y;
+    float bend = uSwell * cos(swellPhase) / 20.0;
+    float mx = a + uSwell * sin(swellPhase);
+    float crossPhase = xy.x / 23.0 + tc.w;
+    float my = xy.y - tc.z + uTurbulence * cos(crossPhase);
+    float twist = -uTurbulence * sin(crossPhase) / 23.0;
+    float cx = cos(mx * freq.x);
+    float cy = cos(my * freq.y);
+    float rise = 1.0;
+    if (uIntro.z > 0.0) rise = mix(1.0, smoothstep(uIntro.y * 0.45, uIntro.y * 1.6, xy.x), uIntro.z);
+    float amp = uAmplitude * rise;
+    float h = (sin(mx * freq.x) + sin(my * freq.y)) * amp + uHeight;
+    float dx = amp * (freq.x * cx * (1.0 + bend) + freq.y * cy * twist);
+    float dy = amp * (freq.x * cx * bend + freq.y * cy);
+    for (int k = 0; k < ${MAX_SWELLS}; k++) {
+      vec3 sw = uSwells[k];
+      if (sw.z <= 0.0) continue;
+      float u = (xy.x - sw.x) / uSwellWidth;
+      float v = (xy.y - sw.y) / (uSwellWidth * 3.5);
+      float bump = sw.z * exp(-u * u - v * v);
+      h += bump;
+      dx += bump * (-2.0 * u / uSwellWidth);
+      dy += bump * (-2.0 * v / (uSwellWidth * 3.5));
+    }
+    return vec3(h, dx, dy);
+  }
+
+  float march(vec3 origin, vec3 dir) {
+    float dist = 0.0;
+    for (int i = 0; i < 128; i++) {
+      if (float(i) >= uSteps) break;
+      float gap = origin.z + dist * dir.z - surface(origin.xy + dist * dir.xy).x;
+      if (abs(gap) < 0.002 * dist + 0.01) break;
+      dist += uStride * gap;
+      if (!(abs(dist) < FAR)) return FAR;
+    }
+    return dist;
+  }
+
+  void main() {
+    float c;
+    float s;
+    float vfov = (3.14159 / 2.3) / max(uZoom, 0.05);
+    vec3 cam = vec3(0.0, 0.0, ${CAMERA_HEIGHT.toFixed(1)});
+    vec2 uv = gl_FragCoord.xy / uResolution - 0.5;
+    uv.x *= uResolution.x / uResolution.y;
+    uv.y *= -1.0;
+
+    vec3 dir = vec3(0.0, 0.0, -1.0);
+    float ulen = length(uv);
+    float xrot = vfov * ulen;
+    c = cos(xrot);
+    s = sin(xrot);
+    dir = mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c) * dir;
+    vec2 nuv = ulen > 1e-5 ? uv / ulen : vec2(1.0, 0.0);
+    dir = mat3(nuv.x, -nuv.y, 0.0, nuv.y, nuv.x, 0.0, 0.0, 0.0, 1.0) * dir;
+    c = cos(uTilt + uLook.y);
+    s = sin(uTilt + uLook.y);
+    dir = mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c) * dir;
+    c = cos(uLook.x);
+    s = sin(uLook.x);
+    dir = mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0) * dir;
+
+    float dist = march(cam, dir);
+    vec3 pos = cam + dist * dir;
+    vec3 field = surface(pos.xy);
+    vec3 view = -dir;
+
+    float crest = clamp((field.x - uHeight) / max(2.0 * uAmplitude, 0.001) * 0.5 + 0.5, 0.0, 1.0);
+    vec3 body = mix(uWave, uCrest, smoothstep(0.45, 1.0, crest) * 0.5);
+    vec3 normal = normalize(vec3(-field.yz * (1.0 + 1.5 * uRelief), 1.0));
+    float diffuse = clamp(dot(normal, uSun) * 0.5 + 0.5, 0.0, 1.0);
+    float lightness = mix(1.0, diffuse * diffuse * (3.0 - 2.0 * diffuse), uRelief);
+    float sheen = pow(clamp(dot(normal, normalize(uSun + view)), 0.0, 1.0), 14.0) * uSheen * (0.4 + 0.6 * uRelief);
+    float rim = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 3.0);
+
+    vec3 col;
+    float alpha;
+    float haze = 1.0 - exp(-dist / (uFogDepth * 5.0));
+    float fade = 1.0 - smoothstep(0.35, 1.0, haze);
+    if (uLight < 0.5) {
+      vec3 lit = mix(uHorizon * 0.18, body, lightness) + uCrest * sheen;
+      lit = mix(lit, uHorizon, rim * 0.15 * uRelief);
+      col = mix(lit, uHorizon, smoothstep(0.0, 1.0, haze)) * 0.85 * uBrightness;
+      alpha = fade;
+    } else {
+      vec3 hue = mix(uHorizon, body, 0.35 + 0.65 * lightness);
+      float density = mix(0.16, 0.9, 1.0 - lightness);
+      density *= 1.0 - clamp(sheen, 0.0, 1.0) * 0.85;
+      density *= 1.0 - 0.5 * smoothstep(0.0, 1.0, haze);
+      col = hue;
+      alpha = fade * clamp(density * uBrightness, 0.0, 1.0);
+    }
+
+    float reveal = uIntro.x;
+    col = clamp(col, 0.0, 1.0);
+    float grain = (hash(gl_FragCoord.xy + fract(uClock) * 64.0) - 0.5) * uGrain;
+    alpha = clamp(alpha * (1.0 + grain), 0.0, 1.0) * reveal * uOpacity;
+    if (uOpaque > 0.5) {
+      outColor = vec4(mix(uBackground, col, alpha), 1.0);
+    } else {
+      outColor = vec4(col * alpha, alpha);
+    }
+  }`;
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  /** Background Studio 链接里的参数：dune 预设 + 该链接的覆盖值 */
+  const DUNE = {
+    horizonColor: '#7c2d12',
+    waveColor: '#fb923c',
+    crestColor: '#fef3c7',
+    lightMode: false,
+    speed: 0.29,
+    amplitude: 1.3,
+    waveScale: 0.49,
+    waveRatio: 0.62,
+    swell: 29,
+    turbulence: 14,
+    tilt: 58,
+    zoom: 0.93,
+    height: 3.6,
+    fogDepth: 15,
+    relief: 1,
+    lightAngle: 60,
+    sheen: 0,
+    brightness: 1,
+    opacity: 1,
+    grain: 0,
+    quality: 'medium',
+    intro: true,
+    // 上游默认 2。这里压到 1.5：它是柔和渐变，肉眼几乎看不出差别，
+    // 但像素量少了 ~44%，在没有独显的演示机 / 投影上更稳。
+    dpr: 1.5
+  };
+
+  /** 明色主题沿用上游的 LIGHT_SWAP.dune：只换三色并打开 lightMode */
+  const DUNE_LIGHT = {
+    ...DUNE,
+    lightMode: true,
+    horizonColor: '#c2410c',
+    waveColor: '#fb923c',
+    crestColor: '#ffedd5'
+  };
+
+  let probe = null;
+
+  const parseColor = (value, fallback) => {
+    if (value === 'transparent') return null;
+    if (typeof document === 'undefined') return fallback;
+    if (!probe) probe = document.createElement('canvas').getContext('2d');
+    if (!probe) return fallback;
+    probe.fillStyle = '#000000';
+    probe.fillStyle = value;
+    const text = probe.fillStyle;
+    if (text.startsWith('#')) {
+      const hex = parseInt(text.slice(1), 16);
+      return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+    }
+    const match = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(text);
+    if (!match) return fallback;
+    if (match[4] !== undefined && Number(match[4]) === 0) return null;
+    return [Number(match[1]) / 255, Number(match[2]) / 255, Number(match[3]) / 255];
+  };
+
+  const compile = (gl, type, source) => {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error('[gradient-waves] shader:', gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  };
+
+  const prefersReduced = () =>
+    typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+
+  function buildSettings(raw) {
+    const paper = parseColor('transparent', null);
+    return {
+      horizon: parseColor(raw.horizonColor, [0.32, 0.15, 1]),
+      wave: parseColor(raw.waveColor, [1, 0.62, 0.99]),
+      crest: parseColor(raw.crestColor, [1, 1, 1]),
+      paper,
+      lightMode: Boolean(raw.lightMode),
+      speed: raw.speed,
+      amplitude: Math.max(0, raw.amplitude),
+      waveScale: Math.max(0.01, raw.waveScale),
+      waveRatio: Math.max(0.01, raw.waveRatio),
+      swell: raw.swell,
+      turbulence: raw.turbulence,
+      tilt: (clamp(raw.tilt, 10, 85) * Math.PI) / 180,
+      zoom: Math.max(0.05, raw.zoom),
+      height: raw.height,
+      fogDepth: Math.max(0.5, raw.fogDepth),
+      relief: clamp(raw.relief, 0, 1),
+      lightAngle: (raw.lightAngle * Math.PI) / 180,
+      sheen: Math.max(0, raw.sheen),
+      brightness: Math.max(0, raw.brightness),
+      opacity: clamp(raw.opacity, 0, 1),
+      grain: Math.max(0, raw.grain),
+      steps: QUALITY[raw.quality] ?? QUALITY.medium,
+      intro: Boolean(raw.intro),
+      dpr: Math.max(0.5, raw.dpr)
+    };
+  }
+
+  const UNIFORMS = [
+    'uResolution', 'uTime', 'uClock', 'uAmplitude', 'uWaveScale', 'uWaveRatio', 'uSwell',
+    'uTurbulence', 'uHeight', 'uTilt', 'uZoom', 'uLook', 'uFogDepth', 'uBrightness',
+    'uOpacity', 'uGrain', 'uHorizon', 'uWave', 'uCrest', 'uBackground', 'uOpaque', 'uLight',
+    'uSun', 'uRelief', 'uSheen', 'uSteps', 'uStride', 'uIntro', 'uSwells', 'uSwellWidth'
+  ];
+
+  function initGradientWaves(container, { theme = 'dark' } = {}) {
+    if (!container) return null;
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'gradient-waves-canvas';
+    container.appendChild(canvas);
+
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+      powerPreference: 'high-performance'
+    });
+
+    if (!gl) {
+      canvas.remove();
+      return null;
+    }
+
+    const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
+    const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+    const program = gl.createProgram();
+    if (!vertex || !fragment || !program) {
+      canvas.remove();
+      return null;
+    }
+
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.bindAttribLocation(program, 0, 'aPosition');
+    gl.linkProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      canvas.remove();
+      return null;
+    }
+
+    const u = {};
+    UNIFORMS.forEach(name => { u[name] = gl.getUniformLocation(program, name); });
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.useProgram(program);
+
+    let settings = buildSettings(theme === 'light' ? DUNE_LIGHT : DUNE);
+    const swellData = new Float32Array(MAX_SWELLS * 3);
+
+    const state = {
+      width: 1,
+      height: 1,
+      cssWidth: 0,
+      cssHeight: 0,
+      time: 0,
+      clock: 0,
+      last: 0,
+      raf: 0,
+      visible: false,
+      introAt: -1,
+      quiet: 0,
+      seen: null
+    };
+
+    const fit = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, settings.dpr);
+      const width = Math.max(1, Math.round(state.cssWidth * ratio));
+      const height = Math.max(1, Math.round(state.cssHeight * ratio));
+      if (width === state.width && height === state.height) return;
+      state.quiet = 0;
+      state.width = width;
+      state.height = height;
+      canvas.width = width;
+      canvas.height = height;
+    };
+
+    const measure = () => {
+      state.cssWidth = container.clientWidth;
+      state.cssHeight = container.clientHeight;
+      state.quiet = 0;
+      wake();
+    };
+
+    const introProgress = reduced => {
+      if (!settings.intro || reduced || state.introAt < 0) return 1;
+      return clamp((state.clock - state.introAt) / INTRO_SECONDS, 0, 1);
+    };
+
+    const render = reduced => {
+      const s = settings;
+      gl.viewport(0, 0, state.width, state.height);
+      gl.uniform2f(u.uResolution, state.width, state.height);
+      gl.uniform1f(u.uTime, state.time);
+      gl.uniform1f(u.uClock, state.clock);
+      gl.uniform1f(u.uAmplitude, s.amplitude);
+      gl.uniform1f(u.uWaveScale, s.waveScale);
+      gl.uniform1f(u.uWaveRatio, s.waveRatio);
+      gl.uniform1f(u.uSwell, s.swell);
+      gl.uniform1f(u.uTurbulence, s.turbulence);
+      gl.uniform1f(u.uHeight, s.height);
+      gl.uniform1f(u.uTilt, s.tilt);
+      gl.uniform1f(u.uZoom, s.zoom);
+      gl.uniform2f(u.uLook, 0, 0);
+      gl.uniform1f(u.uFogDepth, s.fogDepth);
+      gl.uniform1f(u.uBrightness, s.brightness);
+      gl.uniform1f(u.uOpacity, s.opacity);
+      gl.uniform1f(u.uGrain, s.grain);
+      gl.uniform3fv(u.uHorizon, s.horizon);
+      gl.uniform3fv(u.uWave, s.wave);
+      gl.uniform3fv(u.uCrest, s.crest);
+      const paperColor = s.paper ?? [0, 0, 0];
+      gl.uniform3f(u.uBackground, paperColor[0], paperColor[1], paperColor[2]);
+      gl.uniform1f(u.uOpaque, s.paper ? 1 : 0);
+      gl.uniform1f(u.uLight, s.lightMode ? 1 : 0);
+
+      // 无鼠标交互：sun 只由 lightAngle 决定
+      const elevation = 0.52;
+      const angle = s.lightAngle;
+      const altitude = elevation;
+      gl.uniform3f(
+        u.uSun,
+        Math.cos(altitude) * Math.cos(angle),
+        Math.cos(altitude) * Math.sin(angle),
+        Math.sin(altitude)
+      );
+
+      gl.uniform1f(u.uRelief, s.relief);
+      gl.uniform1f(u.uSheen, s.sheen);
+      gl.uniform1f(u.uSteps, s.steps);
+
+      const slope =
+        s.amplitude *
+        ((s.waveScale / 7) * (1 + Math.abs(s.swell) / 20) +
+          ((s.waveScale * s.waveRatio) / 3) * (1 + Math.abs(s.turbulence) / 23));
+
+      const progress = introProgress(reduced);
+      const shown = Math.min(1, progress / 0.22);
+      const crest = 160 * Math.pow(3 / 160, easeInOut(Math.max(0, (progress - 0.1) / 0.9)));
+      const settle = clamp((progress - 0.75) / 0.25, 0, 1);
+      gl.uniform3f(u.uIntro, shown * shown * (3 - 2 * shown), crest, 1 - settle * settle * (3 - 2 * settle));
+
+      swellData.fill(0);
+      gl.uniform3fv(u.uSwells, swellData);
+      gl.uniform1f(u.uSwellWidth, 8);
+      gl.uniform1f(u.uStride, 0.9 / Math.max(1, slope / 1.5));
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const tick = now => {
+      state.raf = 0;
+      if (!state.visible || document.hidden) return;
+      const s = settings;
+      const dt = state.last ? Math.min((now - state.last) / 1000, 0.1) : 0;
+      state.last = now;
+      const reduced = prefersReduced();
+      state.clock += dt;
+      if (state.introAt < 0) state.introAt = state.clock;
+      if (!reduced) state.time += dt * s.speed;
+
+      const still = reduced;
+      const transient = introProgress(reduced) < 1;
+      if (state.seen !== s || transient || !still) state.quiet = 0;
+      else state.quiet += 1;
+      state.seen = s;
+      if (state.quiet > 3) return;
+
+      state.raf = requestAnimationFrame(tick);
+      fit();
+      render(reduced);
+    };
+
+    function wake() {
+      if (state.raf || !state.visible || document.hidden) return;
+      state.last = 0;
+      state.raf = requestAnimationFrame(tick);
+    }
+
+    const visibility = new IntersectionObserver(entries => {
+      state.visible = entries.some(entry => entry.isIntersecting);
+      wake();
+    });
+    visibility.observe(container);
+
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(container);
+    measure();
+    document.addEventListener('visibilitychange', wake);
+    state.raf = requestAnimationFrame(tick);
+
+    return {
+      setTheme(next) {
+        settings = buildSettings(next === 'light' ? DUNE_LIGHT : DUNE);
+        state.quiet = 0;
+        wake();
+      },
+      destroy() {
+        cancelAnimationFrame(state.raf);
+        document.removeEventListener('visibilitychange', wake);
+        visibility.disconnect();
+        sizes.disconnect();
+        gl.deleteProgram(program);
+        gl.deleteBuffer(buffer);
+        gl.deleteVertexArray(vao);
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        canvas.remove();
+      }
+    };
+  }
+
+
+  /* ---------- 挂载：跟随 data-theme ---------- */
+  var root = document.documentElement;
+  var readTheme = function(){
+    return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  };
+
+  var waves = initGradientWaves(document.getElementById('stageWaves'), { theme: readTheme() });
+
+  if (!waves) {
+    // 没有 WebGL2（老浏览器 / 显卡被禁）：退回纯色 + 暖光兜底
+    var shell = document.querySelector('.stage-bg');
+    if (shell) shell.classList.add('no-waves');
+  } else {
+    // ?theme=light 或外部脚本改了 data-theme 时，同步换波浪配色
+    new MutationObserver(function(){
+      waves.setTheme(readTheme());
+    }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+})();
+</script>
+
+</body>
+</html>
+
+
+

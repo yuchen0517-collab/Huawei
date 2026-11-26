@@ -1,0 +1,58 @@
+/* ============================================================
+   样式入口（index.html 只引用这一个文件）
+   ============================================================
+   真正的样式都拆在 src/styles/ 目录下，一个组件一个文件：
+
+     01-tokens.css         设计令牌 · 全局 CSS 变量
+     02-base.css           基础重置与排版
+     03-controls.css       基础控件 · 共享按钮与修饰类
+     04-layout.css         页面骨架 · 三栏栅格与侧栏
+     05-topbar.css         顶栏 · 品牌 / 全局操作 / 右侧两个入口按钮
+     06-topicbar.css       顶栏中段 · 轮次 + 议题
+     07-strategy.css       策略卡区 · 卡牌 / 行动点 / 结束本轮
+     08-actionbar.css      基础行动条（当前未上屏）
+     09-coach.css          顾问建议面板
+     10-dialogue.css       中栏对话流 · 发言 / 待表态条
+     11-situation.css      右侧态势面板 · 指标 / 折叠模块 / 关系矩阵
+     12-error.css          错误横幅
+     13-modal.css          弹窗
+     14-report.css         战报弹窗内容
+     15-drawer.css         谈判树抽屉
+     16-clauseboard.css    协议签署板
+     17-quoteboard.css     报价板弹窗
+     18-fab.css            报价悬浮球
+     19-toast.css          轻提示
+     20-content.css        辅助弹窗内容（对方态势 / 非正式沟通 / 突发事件清单）
+     21-glide-select.css   报价板立场下拉 · 滑动高亮（GlideSelect）
+     22-demo.css           自动演示角标（右下角「点此接管」）
+
+   ⚠ 下面的 @import 顺序就是级联顺序，请不要随意调换。
+     特别注意 03-controls.css 必须排在各组件之前：它放的是
+     .icon-button / .outline-button / .solid-button 这些「基础按钮类」，
+     组件里的修饰类（.collapse-button / .end-button / .secondary-button）
+     靠写在后面才生效。
+     新增文件时，把它插到语义上正确的位置（越靠后越优先）。
+   ============================================================ */
+
+@import './styles/01-tokens.css';
+@import './styles/02-base.css';
+@import './styles/03-controls.css';
+@import './styles/04-layout.css';
+@import './styles/05-topbar.css';
+@import './styles/06-topicbar.css';
+@import './styles/07-strategy.css';
+@import './styles/08-actionbar.css';
+@import './styles/09-coach.css';
+@import './styles/10-dialogue.css';
+@import './styles/11-situation.css';
+@import './styles/12-error.css';
+@import './styles/13-modal.css';
+@import './styles/14-report.css';
+@import './styles/15-drawer.css';
+@import './styles/16-clauseboard.css';
+@import './styles/17-quoteboard.css';
+@import './styles/18-fab.css';
+@import './styles/19-toast.css';
+@import './styles/20-content.css';
+@import './styles/21-glide-select.css';
+@import './styles/22-demo.css';

@@ -1,0 +1,253 @@
+{
+  "scenario_id": "scn-chip-controls-0001",
+  "title": "算力资源分配与芯片出口管制双边谈判",
+  "scenario_type": "hypothesis",
+  "background": "一方为算力与先进芯片的主要供给方，掌握出口许可与算力分配权；另一方为需求方，依赖外部先进算力支撑本国产业与科研。双方围绕可获算力规模、许可审批效率、转口限制与本地化生产展开交换，现状为既有限制框架下的有限供给。",
+  "assumptions": [
+    {
+      "assumption_id": "asm-001",
+      "text": "本场景为多边议题的双边简化，仅保留最具交换结构的两个主体。",
+      "reason": "算力与芯片管制涉及多方，但双边交换结构最清晰，便于训练。",
+      "affects": [
+        "iss-001",
+        "iss-002",
+        "iss-003",
+        "iss-004"
+      ]
+    },
+    {
+      "assumption_id": "asm-002",
+      "text": "议题缺乏可核实的公开一手来源，全部参数按教学假设设定。",
+      "reason": "调用方未提供已核实 facts，且议题参数随政策频繁变动，不宜伪装为事实。",
+      "affects": [
+        "iss-001",
+        "iss-002",
+        "iss-003",
+        "iss-004"
+      ]
+    },
+    {
+      "assumption_id": "asm-003",
+      "text": "开局现状取「受限供给」口径：可获算力为区间下段、许可审批时限偏长、转口限制为中等强度、本地化比例为低水平。",
+      "reason": "无单一事实来源，按既有限制框架下的保守现状取值。",
+      "affects": [
+        "iss-001",
+        "iss-002",
+        "iss-003",
+        "iss-004"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "party-cn",
+      "name": "需求方",
+      "role_label": "算力进口与产业应用方",
+      "public_position": "主张扩大可获算力供给、缩短许可审批时限、放宽转口限制，并以本地化产能作为长期保障。"
+    },
+    {
+      "party_id": "party-us",
+      "name": "供给方",
+      "role_label": "先进芯片与算力出口管理方",
+      "public_position": "强调国家安全优先，维持对先进算力的出口许可管理，要求可核查的最终用途与转口管控。"
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "iss-001",
+      "name": "年度可获算力规模",
+      "type": "numeric",
+      "unit": "万PFLOPS",
+      "range": {
+        "min": 10.0,
+        "max": 200.0,
+        "step": 10.0
+      },
+      "options": [],
+      "description": "供给方每年向需求方分配的先进算力总量上限。",
+      "initial": 40,
+      "initial_ref": "asm-003"
+    },
+    {
+      "issue_id": "iss-002",
+      "name": "许可审批时限",
+      "type": "numeric",
+      "unit": "工作日",
+      "range": {
+        "min": 10.0,
+        "max": 180.0,
+        "step": 10.0
+      },
+      "options": [],
+      "description": "出口许可申请从提交到批复的最长时限。",
+      "initial": 120,
+      "initial_ref": "asm-003"
+    },
+    {
+      "issue_id": "iss-003",
+      "name": "第三国转口限制",
+      "type": "enumerated",
+      "unit": "",
+      "range": null,
+      "options": [
+        {
+          "option_id": "opt-003-a",
+          "label": "取消转口限制",
+          "order": 1
+        },
+        {
+          "option_id": "opt-003-b",
+          "label": "仅对最终用途备案",
+          "order": 2
+        },
+        {
+          "option_id": "opt-003-c",
+          "label": "维持中等强度转口审查",
+          "order": 3
+        },
+        {
+          "option_id": "opt-003-d",
+          "label": "全面禁止第三国转口",
+          "order": 4
+        }
+      ],
+      "description": "对经第三国转口的先进芯片所施加的管控强度。",
+      "initial": "opt-003-c",
+      "initial_ref": "asm-003"
+    },
+    {
+      "issue_id": "iss-004",
+      "name": "本地化生产比例",
+      "type": "numeric",
+      "unit": "%",
+      "range": {
+        "min": 0.0,
+        "max": 60.0,
+        "step": 5.0
+      },
+      "options": [],
+      "description": "需求方境内先进芯片产能占其总需求的比例目标。",
+      "initial": 10,
+      "initial_ref": "asm-003"
+    }
+  ],
+  "public_facts": [],
+  "private_state_by_party": {
+    "party-cn": {
+      "goals": [
+        {
+          "issue_id": "iss-001",
+          "target": 160,
+          "weight": 0.4,
+          "direction": "higher_better"
+        },
+        {
+          "issue_id": "iss-002",
+          "target": 30,
+          "weight": 0.25,
+          "direction": "lower_better"
+        },
+        {
+          "issue_id": "iss-003",
+          "target": "opt-003-a",
+          "weight": 0.15,
+          "direction": "ranked"
+        },
+        {
+          "issue_id": "iss-004",
+          "target": 50,
+          "weight": 0.2,
+          "direction": "higher_better"
+        }
+      ],
+      "redlines": [
+        {
+          "issue_id": "iss-001",
+          "op": "min",
+          "value": 80,
+          "hard": true,
+          "reason": ""
+        }
+      ],
+      "batna": {
+        "utility": 25.0,
+        "description": "维持现状供给，产业增长受限，本地化推进缓慢。",
+        "basis": "按开局现状估算的保守效用。"
+      },
+      "hidden_task": "以本地化产能承诺换取更大算力配额，避免在转口条款上单独让步。",
+      "priority_ranking": [
+        "iss-001",
+        "iss-002",
+        "iss-004",
+        "iss-003"
+      ]
+    },
+    "party-us": {
+      "goals": [
+        {
+          "issue_id": "iss-001",
+          "target": 60,
+          "weight": 0.3,
+          "direction": "lower_better"
+        },
+        {
+          "issue_id": "iss-002",
+          "target": 90,
+          "weight": 0.15,
+          "direction": "higher_better"
+        },
+        {
+          "issue_id": "iss-003",
+          "target": "opt-003-d",
+          "weight": 0.3,
+          "direction": "ranked"
+        },
+        {
+          "issue_id": "iss-004",
+          "target": 20,
+          "weight": 0.25,
+          "direction": "lower_better"
+        }
+      ],
+      "redlines": [
+        {
+          "issue_id": "iss-003",
+          "op": "in",
+          "value": [
+            "opt-003-c",
+            "opt-003-d"
+          ],
+          "hard": true,
+          "reason": ""
+        }
+      ],
+      "batna": {
+        "utility": 30.0,
+        "description": "维持现有管控框架，安全目标达成但商业收益有限。",
+        "basis": "按开局现状估算的保守效用。"
+      },
+      "hidden_task": "以适度放宽算力配额换取可核查的最终用途与转口管控承诺。",
+      "priority_ranking": [
+        "iss-003",
+        "iss-001",
+        "iss-004",
+        "iss-002"
+      ]
+    }
+  },
+  "max_rounds": 8,
+  "terminal_rules": {
+    "allow_walk_away": true,
+    "accept_requires_no_open_issue": true,
+    "partial_agreement_allowed": true,
+    "deadlock_rounds": 2
+  },
+  "negotiability": {
+    "verdict": "direct",
+    "zopa_exists": true,
+    "notes": "算力配额与转口管控强度之间存在明显交换空间，审批时限与本地化比例可作为次级筹码。"
+  },
+  "runtime": {
+    "action_points_per_round": 3
+  }
+}

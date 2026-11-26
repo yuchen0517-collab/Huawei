@@ -1,2 +1,31 @@
-.codeartsdoer/
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.venv*/
+venv/
+
+# 本地运行产物（会话、日志）
+runtime/sessions/
 logs/
+
+# 本地模型 Key —— 绝不入库
+key.txt
+key*.txt
+
+# 前端依赖与构建缓存
+node_modules/
+.vite/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 交付包里不需要的本地工具缓存
+.codeartsdoer/
+.dsh-plugins/
+.pytest-of-*/
