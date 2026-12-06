@@ -8,20 +8,20 @@
  * - 任何异常都静默降级，绝不阻断谈判主流程；
  * - 同一时刻只朗读一条发言，新播报会先停掉旧的；
  * - 长文本按句号 / 分号切段，绕开 Chrome 约 15 秒的静默截断；
- * - 音色按 party 固定分配：我方女声、对方男声、系统中性。
+ * - 音色优先使用 zh 的 Online (Natural) 自然音色（我方晓晓、对方云希），
+ *   不可用时回退到本地 zh 音色并用 pitch 模拟性别差异（男 0.75 / 女 1.1）。
  */
 
 const PREFS_KEY = 'diplomat-tts-prefs';
-const DEFAULT_PREFS = { enabled: true, rate: 1.0, volume: 0.9 };
+const DEFAULT_PREFS = { enabled: true, rate: 1.0, volume: 0.9, voiceMap: { cn: '', us: '' } };
 
 const state = {
   mode: 'system',
   supported: typeof window !== 'undefined'
     && 'speechSynthesis' in window
     && 'SpeechSynthesisUtterance' in window,
-  prefs: { ...DEFAULT_PREFS },
+  prefs: { enabled: true, rate: 1.0, volume: 0.9, voiceMap: { cn: '', us: '' } },
   voices: [],
-  voiceMap: { cn: null, us: null, system: null },
   seq: 0,
   spokenKeys: new Set(),
   demoMode: false
@@ -29,6 +29,7 @@ const state = {
 
 let initialized = false;
 let readingHandler = null;
+let voicesHandler = null;
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -38,10 +39,15 @@ function loadPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (saved && typeof saved === 'object') {
+      const map = saved.voiceMap && typeof saved.voiceMap === 'object' ? saved.voiceMap : {};
       state.prefs = {
         enabled: saved.enabled !== false,
         rate: clamp(Number(saved.rate) || DEFAULT_PREFS.rate, 0.5, 2),
-        volume: clamp(Number(saved.volume) || DEFAULT_PREFS.volume, 0, 1)
+        volume: clamp(Number(saved.volume) || DEFAULT_PREFS.volume, 0, 1),
+        voiceMap: {
+          cn: typeof map.cn === 'string' ? map.cn : '',
+          us: typeof map.us === 'string' ? map.us : ''
+        }
       };
     }
   } catch (_) {
@@ -55,21 +61,92 @@ function savePrefs() {
   } catch (_) {}
 }
 
-function isChineseVoice(voice) {
+export function isChineseVoice(voice) {
   return /^zh/i.test(voice?.lang || '');
+}
+
+/** 名字含 Online (Natural) / Natural 即视为在线自然音色（Edge 需联网）。 */
+export function isNaturalVoiceName(name) {
+  return /online\s*\(natural\)|natural/i.test(String(name || ''));
+}
+
+/** 排序：Natural 优先，其次普通 zh 音色；同级保持系统原始顺序。 */
+export function sortVoiceList(list = []) {
+  return list
+    .map((voice, index) => ({ voice, index }))
+    .sort((left, right) => {
+      const naturalDiff = Number(Boolean(right.voice.natural)) - Number(Boolean(left.voice.natural));
+      return naturalDiff || left.index - right.index;
+    })
+    .map(item => item.voice);
+}
+
+/**
+ * 默认自然音色选择：我方优先晓晓、对方优先云希，否则取第 1/2 个自然音色。
+ * 返回音色全名，没有自然音色返回空串。
+ */
+export function chooseDefaultNatural(party, list = []) {
+  const naturals = sortVoiceList(list).filter(voice => voice.natural);
+  if (!naturals.length) return '';
+  if (party === 'cn') {
+    const xiaoxiao = naturals.find(voice => /xiaoxiao/i.test(voice.name || ''));
+    return (xiaoxiao || naturals[0]).name;
+  }
+  if (party === 'us') {
+    const yunxi = naturals.find(voice => /yunxi/i.test(voice.name || ''));
+    return (yunxi || naturals[1] || naturals[0]).name;
+  }
+  return naturals[0].name;
 }
 
 const FEMALE_RE = /(xiaoxiao|xiaoyi|huihui|yaoyao|hiumaan|hsiaochen|女|female)/i;
 const MALE_RE = /(yunxi|yunyang|yunjian|kangkang|liang|男|male)/i;
 
-function pickVoice(party) {
-  const candidates = state.voices.filter(isChineseVoice);
-  if (!candidates.length) return null;
-  const female = candidates.find(voice => FEMALE_RE.test(voice.name || ''));
-  const male = candidates.find(voice => MALE_RE.test(voice.name || ''));
-  if (party === 'cn') return female || candidates[0];
-  if (party === 'us') return male || candidates[1] || candidates[0];
-  return candidates[0];
+function findVoice(name) {
+  return state.voices.find(voice => voice.name === name) || null;
+}
+
+/** 当前全部 zh 音色（带 natural 标记），供下拉框与默认选择使用。 */
+function zhVoices() {
+  return state.voices
+    .filter(isChineseVoice)
+    .map(voice => ({ name: voice.name, lang: voice.lang, natural: isNaturalVoiceName(voice.name) }));
+}
+
+/** 本地（非自然）音色：供 pitch 模拟与 Online 停滞时的降级重读。 */
+function pickLocalVoice(party) {
+  const chinese = state.voices.filter(isChineseVoice);
+  const locals = chinese.filter(voice => !isNaturalVoiceName(voice.name));
+  const pool = locals.length ? locals : chinese;
+  if (!pool.length) return null;
+  const female = pool.find(voice => FEMALE_RE.test(voice.name || ''));
+  const male = pool.find(voice => MALE_RE.test(voice.name || ''));
+  if (party === 'cn') return female || pool[0];
+  if (party === 'us') return male || pool[1] || pool[0];
+  return pool[0];
+}
+
+/** 解析某阵营最终生效的音色全名（含默认自然音色与用户持久化选择）。 */
+export function resolveVoiceName(party) {
+  const saved = (state.prefs.voiceMap || {})[party];
+  if (saved && findVoice(saved)) return saved;
+  return chooseDefaultNatural(party, zhVoices());
+}
+
+function resolveVoiceInfo(party, system) {
+  if (system) {
+    const voice = pickLocalVoice('cn') || pickLocalVoice('us');
+    return { voice, pitch: 1, natural: false, name: voice?.name || '' };
+  }
+  const name = resolveVoiceName(party);
+  const chosen = name ? findVoice(name) : null;
+  if (chosen) {
+    // 明确选中（用户选择或默认自然音色）时用原声，不做 pitch 变形。
+    return { voice: chosen, pitch: 1.0, natural: isNaturalVoiceName(name), name };
+  }
+  // 无可用自然音色：回退本地音色 + pitch 模拟性别差异。
+  const voice = pickLocalVoice(party);
+  return { voice, pitch: party === 'cn' ? 1.1 : 0.75, natural: false, name: voice?.name || '' };
 }
 
 function enumerateVoices() {
@@ -78,11 +155,7 @@ function enumerateVoices() {
     const list = window.speechSynthesis.getVoices() || [];
     if (!list.length) return;
     state.voices = list;
-    state.voiceMap = {
-      cn: pickVoice('cn'),
-      us: pickVoice('us'),
-      system: pickVoice('system')
-    };
+    if (voicesHandler) voicesHandler();
   } catch (_) {}
 }
 
@@ -135,7 +208,7 @@ export function isSupported() {
 }
 
 export function getPrefs() {
-  return { ...state.prefs };
+  return { ...state.prefs, voiceMap: { ...(state.prefs.voiceMap || {}) } };
 }
 
 export function setPrefs(partial = {}) {
@@ -153,6 +226,25 @@ export function setPrefs(partial = {}) {
   return getPrefs();
 }
 
+/** 保存我方 / 对方音色选择（空串表示恢复默认）。 */
+export function setVoice(party, name) {
+  if (party !== 'cn' && party !== 'us') return getPrefs();
+  state.prefs.voiceMap = { ...(state.prefs.voiceMap || {}), [party]: String(name || '') };
+  savePrefs();
+  return getPrefs();
+}
+
+/** 下拉框选项：只列 zh 音色，Natural 在前。 */
+export function getVoiceOptions() {
+  return sortVoiceList(zhVoices());
+}
+
+/** 控制区展示用：当前生效音色全名与是否需联网。 */
+export function getVoiceInfo(party) {
+  const info = resolveVoiceInfo(party, false);
+  return { name: info.name || '', natural: Boolean(info.natural) };
+}
+
 /** 回放模式：自动播报关闭，仅保留手动重播（坑 4-A）。 */
 export function setDemoMode(value) {
   state.demoMode = Boolean(value);
@@ -161,6 +253,10 @@ export function setDemoMode(value) {
 
 export function setReadingHandler(fn) {
   readingHandler = typeof fn === 'function' ? fn : null;
+}
+
+export function setVoicesHandler(fn) {
+  voicesHandler = typeof fn === 'function' ? fn : null;
 }
 
 function notifyReading(index) {
@@ -199,50 +295,67 @@ function splitText(text, max = 72) {
   return chunks;
 }
 
-function speakChunk(text, party, system) {
+/**
+ * 朗读单段。返回 { ended }：ended=false 表示未收到 onend（疑似静默停滞/被取消）。
+ * 长文本用长度估算兜底超时，避免队列永久卡住。
+ */
+function speakChunk(text, info) {
   return new Promise(resolve => {
     let settled = false;
-    const finish = () => {
+    let timer = null;
+    const finish = ended => {
       if (settled) return;
       settled = true;
-      resolve();
+      if (timer) clearTimeout(timer);
+      resolve({ ended });
     };
     try {
-      const Utterance = window.SpeechSynthesisUtterance;
-      const utterance = new Utterance(text);
-      const voice = system ? state.voiceMap.system : state.voiceMap[party];
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang || 'zh-CN';
+      const utterance = new window.SpeechSynthesisUtterance(text);
+      if (info.voice) {
+        utterance.voice = info.voice;
+        utterance.lang = info.voice.lang || 'zh-CN';
       } else {
         utterance.lang = 'zh-CN';
       }
       utterance.rate = state.prefs.rate;
       utterance.volume = state.prefs.volume;
-      // 原生音色不足时用 pitch 模拟性别差异：男声 0.75、女声 1.1。
-      utterance.pitch = system ? 1 : party === 'cn' ? 1.1 : 0.75;
-      // Chrome 在长文本被取消时可能不触发 onend，用长度估算兜底。
-      const timer = setTimeout(finish, Math.max(4000, text.length * 320));
-      utterance.onend = () => {
-        clearTimeout(timer);
-        finish();
-      };
-      utterance.onerror = () => {
-        clearTimeout(timer);
-        finish();
-      };
+      utterance.pitch = info.pitch;
+      timer = setTimeout(() => finish(false), Math.max(4000, text.length * 320));
+      utterance.onend = () => finish(true);
+      utterance.onerror = () => finish(false);
       window.speechSynthesis.speak(utterance);
     } catch (_) {
-      finish();
+      finish(false);
     }
   });
 }
 
 async function runQueue(token, chunks, { party, system, onstart, onend }) {
   if (onstart) onstart();
+  const info = resolveVoiceInfo(party, system);
   for (let index = 0; index < chunks.length; index += 1) {
     if (token !== state.seq) return;
-    await speakChunk(chunks[index], party, system);
+    let result = await speakChunk(chunks[index], info);
+    if (token !== state.seq) return;
+    // 在线自然音色偶发静默停止：先 resume，再用本地音色把这一段重读一次。
+    if (!result.ended && info.natural) {
+      try { window.speechSynthesis.resume(); } catch (_) {}
+      const localVoice = pickLocalVoice(party);
+      const fallback = {
+        voice: localVoice,
+        pitch: party === 'cn' ? 1.1 : 0.75,
+        natural: false,
+        name: localVoice?.name || ''
+      };
+      if (localVoice && token === state.seq) {
+        await speakChunk(chunks[index], fallback);
+      }
+    }
+    // 队列停滞保护：任何时刻发现被暂停就恢复。
+    try {
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    } catch (_) {}
+    if (token !== state.seq) return;
   }
   if (token === state.seq) {
     if (onend) onend();

@@ -124,6 +124,44 @@
   color: var(--amber);
 }
 
+.tts-voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.tts-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tts-voice select {
+  min-height: 32px;
+  max-width: 320px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--text-soft);
+  font: inherit;
+}
+
+.tts-voice select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.tts-voice-note {
+  color: var(--gold-bright);
+  font-size: 12px;
+  word-break: break-all;
+}
+
 /* 每条发言的喇叭按钮：图标 + 文字，点击强制重播该条 */
 .speech-tts {
   display: inline-flex;

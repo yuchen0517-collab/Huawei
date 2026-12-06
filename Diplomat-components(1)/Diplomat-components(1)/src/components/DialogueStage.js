@@ -49,14 +49,29 @@ export function DialogueMessages({ speeches, readingIndex = -1 }) {
   })).join('');
 }
 
-/** 语音控制区：自动播报、音量、语速、音色档位、字号三档。 */
-export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', supported = true }) {
+/** 语音控制区：自动播报、音量、语速、音色下拉、字号三档。 */
+export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', supported = true, voices = [], voiceInfo = {} }) {
   const enabled = prefs.enabled !== false;
   const modeLabel = mode === 'ai' ? 'AI 音色' : '系统音色';
   const modeHint = mode === 'ai'
     ? '当前使用后端 AI 语音合成'
     : '当前使用浏览器系统音色，离线也可用';
   const sizeButton = (value, text) => `<button type="button" data-action="set-speech-size" data-size="${value}" aria-pressed="${size === value}" aria-label="发言字号：${text}">${text}</button>`;
+  const voiceOptions = party => {
+    const current = (voiceInfo[party] && voiceInfo[party].name) || '';
+    const rows = ['<option value="">默认（优先在线自然音色）</option>'];
+    voices.forEach(voice => {
+      const selected = voice.name === current ? ' selected' : '';
+      const suffix = voice.natural ? '（需联网）' : '';
+      rows.push(`<option value="${escapeHTML(voice.name)}"${selected}>${escapeHTML(voice.name + suffix)}</option>`);
+    });
+    return rows.join('');
+  };
+  const voiceNote = party => {
+    const info = voiceInfo[party] || {};
+    if (!info.name) return '自动模拟';
+    return escapeHTML(info.name) + (info.natural ? ' · 需联网' : '');
+  };
   return `<div class="tts-control-row">
     <button class="tts-toggle" type="button" data-action="toggle-tts" aria-pressed="${enabled}" aria-label="自动播报${enabled ? '已开启' : '已关闭'}"><span class="tts-dot" aria-hidden="true"></span>自动播报</button>
     <span class="tts-mode" title="${escapeHTML(modeHint)}">${modeLabel}</span>
@@ -64,13 +79,18 @@ export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', s
     <label class="tts-slider">语速<input type="range" min="0.5" max="2" step="0.1" value="${prefs.rate ?? 1}" data-tts="rate" aria-label="播报语速"></label>
     <span class="tts-size" role="group" aria-label="发言字号">${sizeButton('normal', '标准')}${sizeButton('large', '大')}${sizeButton('xlarge', '特大')}</span>
     ${supported ? '' : '<span class="tts-note" role="status">当前浏览器不支持语音播报</span>'}
+  </div>
+  <div class="tts-voice-row">
+    <label class="tts-voice">我方音色<select data-voice-party="cn" aria-label="我方音色">${voiceOptions('cn')}</select></label>
+    <label class="tts-voice">对方音色<select data-voice-party="us" aria-label="对方音色">${voiceOptions('us')}</select></label>
+    <span class="tts-voice-note" role="status">当前：我方 ${voiceNote('cn')}；对方 ${voiceNote('us')}</span>
   </div>`;
 }
 
-export function DialogueStage({ speeches, readingIndex = -1, ttsPrefs = {}, ttsMode = 'system', speechSize = 'normal', ttsSupported = true }) {
+export function DialogueStage({ speeches, readingIndex = -1, ttsPrefs = {}, ttsMode = 'system', speechSize = 'normal', ttsSupported = true, ttsVoices = [], ttsVoiceInfo = {} }) {
   return `<section class="main-stage" aria-label="谈判会场" tabindex="-1">
     <div class="error-slot" id="errorSlot"></div>
-    <div class="tts-controls" id="ttsControls" aria-label="语音播报控制">${SpeechControls({ prefs: ttsPrefs, mode: ttsMode, size: speechSize, supported: ttsSupported })}</div>
+    <div class="tts-controls" id="ttsControls" aria-label="语音播报控制">${SpeechControls({ prefs: ttsPrefs, mode: ttsMode, size: speechSize, supported: ttsSupported, voices: ttsVoices, voiceInfo: ttsVoiceInfo })}</div>
     <div class="dialogue-scroll speech-size-${escapeHTML(speechSize)}" id="dialogueScroll" aria-live="polite"><div class="status-strip-slot" id="statusStrip"></div>${DialogueMessages({ speeches, readingIndex })}</div>
   </section>`;
 }

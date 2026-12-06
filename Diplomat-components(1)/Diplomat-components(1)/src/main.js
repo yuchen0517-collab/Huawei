@@ -75,6 +75,7 @@ const speechRegistry = new Map();
 // 首屏先读偏好、加载系统音色；真正发声仍要等用户手势（浏览器自动播放策略）。
 tts.init();
 tts.setReadingHandler(setSpeechReading);
+tts.setVoicesHandler(renderTtsControls);
 
 $('#app').innerHTML = NegotiationApp({
   state: store.state,
@@ -84,7 +85,9 @@ $('#app').innerHTML = NegotiationApp({
   ttsPrefs: tts.getPrefs(),
   ttsMode: tts.getMode(),
   speechSize,
-  ttsSupported: tts.isSupported()
+  ttsSupported: tts.isSupported(),
+  ttsVoices: tts.getVoiceOptions(),
+  ttsVoiceInfo: { cn: tts.getVoiceInfo('cn'), us: tts.getVoiceInfo('us') }
 });
 
 // 教练栏挂着右栏手风琴的第一格：模板里只留空槽，首屏由这里填内容
@@ -574,7 +577,9 @@ function renderTtsControls() {
     prefs: tts.getPrefs(),
     mode: tts.getMode(),
     size: speechSize,
-    supported: tts.isSupported()
+    supported: tts.isSupported(),
+    voices: tts.getVoiceOptions(),
+    voiceInfo: { cn: tts.getVoiceInfo('cn'), us: tts.getVoiceInfo('us') }
   });
 }
 
@@ -1170,6 +1175,14 @@ document.addEventListener('input', event => {
   const key = ttsInput.dataset.tts;
   if (key === 'volume') tts.setPrefs({ volume: Number(ttsInput.value) });
   if (key === 'rate') tts.setPrefs({ rate: Number(ttsInput.value) });
+});
+
+document.addEventListener('change', event => {
+  // 语音控制：我方 / 对方音色选择，写入偏好并重画控制区。
+  const voiceSelect = event.target.closest ? event.target.closest('[data-voice-party]') : null;
+  if (!voiceSelect) return;
+  tts.setVoice(voiceSelect.dataset.voiceParty, voiceSelect.value);
+  renderTtsControls();
 });
 
 document.addEventListener('input', event => {
