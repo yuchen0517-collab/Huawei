@@ -3429,6 +3429,52 @@ def health() -> dict:
     return {"status": "ok", "mode": detect_mode()}
 
 
+@app.get("/tts")
+def tts_status() -> dict:
+    """AI 语音合成状态探针。
+
+    前端启动时探测一次：只有明确返回 mode=ai 才切到通道 B；未配置凭证、
+    请求失败等任何异常都静默使用浏览器系统音色，不阻断谈判主流程。
+    """
+    app_id = os.getenv("VOLC_TTS_APPID") or os.getenv("VOLCENGINE_TTS_APPID")
+    token = os.getenv("VOLC_TTS_TOKEN") or os.getenv("VOLCENGINE_TTS_TOKEN")
+    enabled = bool(app_id and token)
+    return {
+        "mode": "ai" if enabled else "system",
+        "available": enabled,
+        "provider": "volcengine-seed-tts",
+        "reason": "" if enabled else "未配置 VOLC_TTS_APPID / VOLC_TTS_TOKEN，自动使用浏览器系统音色。",
+    }
+
+
+@app.post("/tts")
+async def tts_synthesize() -> JSONResponse:
+    """AI 语音合成代理（骨架）。
+
+    endpoint、鉴权方式、音色 ID 与音频编码以火山引擎官方文档为准；当前只保证
+    「未配置时明确降级」，前端收到非 2xx 会静默改用系统音色。
+    """
+    app_id = os.getenv("VOLC_TTS_APPID") or os.getenv("VOLCENGINE_TTS_APPID")
+    token = os.getenv("VOLC_TTS_TOKEN") or os.getenv("VOLCENGINE_TTS_TOKEN")
+    if not (app_id and token):
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "TTS_NOT_CONFIGURED",
+                "mode": "system",
+                "detail": "未配置火山语音凭证，自动降级到系统音色。",
+            },
+        )
+    return JSONResponse(
+        status_code=501,
+        content={
+            "error": "TTS_NOT_IMPLEMENTED",
+            "mode": "system",
+            "detail": "火山鉴权与音色映射待按官方文档接入。",
+        },
+    )
+
+
 @app.post(
     "/session",
     response_model=StateProjection,

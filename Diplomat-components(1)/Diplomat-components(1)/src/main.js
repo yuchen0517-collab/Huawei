@@ -9,6 +9,7 @@ import {
   ReportContent,
 
   Speech,
+  SpeechControls,
   StrategyCards,
   HandFooterContent,
   StatusStrip,
@@ -44,9 +45,11 @@ import {
   postAction,
   autoStep,
   getDebrief,
-  buildActionBody
+  buildActionBody,
+  DEFAULT_BASE
 } from './services/serverApi.js';
 import { startReplay, replayInitialState, replayNextFrame, replayProgress } from './services/replay.js';
+import * as tts from './services/tts.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const store = new NegotiationStore();
@@ -58,11 +61,30 @@ let busyLeft = 0;
 let busyTimer = null;
 let waves = null;
 
+const SPEECH_SIZE_KEY = 'diplomat-speech-size';
+let speechSize = 'normal';
+try {
+  const savedSize = localStorage.getItem(SPEECH_SIZE_KEY);
+  if (['normal', 'large', 'xlarge'].includes(savedSize)) speechSize = savedSize;
+} catch (_) {}
+
+let readingIndex = -1;
+let ttsPrimed = false;
+const speechRegistry = new Map();
+
+// 首屏先读偏好、加载系统音色；真正发声仍要等用户手势（浏览器自动播放策略）。
+tts.init();
+tts.setReadingHandler(setSpeechReading);
+
 $('#app').innerHTML = NegotiationApp({
   state: store.state,
   usedActionPoints: store.usedActionPoints,
   canEndTurn: store.canEndTurn,
-  baseActions: store.baseActions
+  baseActions: store.baseActions,
+  ttsPrefs: tts.getPrefs(),
+  ttsMode: tts.getMode(),
+  speechSize,
+  ttsSupported: tts.isSupported()
 });
 
 // 教练栏挂着右栏手风琴的第一格：模板里只留空槽，首屏由这里填内容
@@ -530,10 +552,64 @@ function renderMetrics() {
   });
 }
 
+/** 朗读高亮：只切换当前气泡的 class，避免全量重绘时丢状态。 */
+function setSpeechReading(index) {
+  readingIndex = Number.isInteger(index) ? index : -1;
+  document.querySelectorAll('article.speech.is-reading').forEach(el => el.classList.remove('is-reading'));
+  if (readingIndex >= 0) {
+    const target = document.querySelector(`article.speech[data-speech-index="${readingIndex}"]`);
+    if (target) target.classList.add('is-reading');
+  }
+}
+
+function rebuildSpeechRegistry() {
+  speechRegistry.clear();
+  (store.state.speeches || []).forEach((speech, index) => speechRegistry.set(index, speech));
+}
+
+function renderTtsControls() {
+  const host = $('#ttsControls');
+  if (!host) return;
+  host.innerHTML = SpeechControls({
+    prefs: tts.getPrefs(),
+    mode: tts.getMode(),
+    size: speechSize,
+    supported: tts.isSupported()
+  });
+}
+
+function applySpeechSize() {
+  const scroll = $('#dialogueScroll');
+  if (!scroll) return;
+  scroll.classList.toggle('speech-size-large', speechSize === 'large');
+  scroll.classList.toggle('speech-size-xlarge', speechSize === 'xlarge');
+}
+
+/**
+ * 在线 / 回放路径的发言是全量重绘出来的，没有 appendSpeech 增量钩子。
+ * 这里用「已播指纹」游标只播新出现的发言，历史发言不重播。
+ */
+function syncTtsAfterState() {
+  if (!ttsPrimed) {
+    tts.prime(store.state.speeches);
+    ttsPrimed = true;
+    return;
+  }
+  tts.notifyNewSpeeches(store.state.speeches);
+}
+
 function appendSpeech(speech) {
   const dialogue = $('#dialogueScroll');
-  dialogue.insertAdjacentHTML('beforeend', Speech(speech));
+  if (!dialogue) return;
+  const speeches = store.state.speeches || [];
+  let index = speeches.lastIndexOf(speech);
+  // 窗口超时这类系统提示只渲染、不写回 store，索引取末尾。
+  if (index < 0) index = speeches.length;
+  speechRegistry.set(index, speech);
+  dialogue.insertAdjacentHTML('beforeend', Speech({ ...speech, index }));
   dialogue.scrollTo({ top: dialogue.scrollHeight, behavior: 'smooth' });
+  // 只有这里属于「真正的新增发言」；其余全量重绘一律不触发播报。
+  tts.speakSpeech(speech, index);
 }
 
 function openReport() {
@@ -652,9 +728,13 @@ function jumpToRound(round) {
   renderMetrics();
   renderError();
   renderCoach();
+  tts.stop();
+  rebuildSpeechRegistry();
   const dialogue = $('#dialogueScroll');
-  dialogue.innerHTML = DialogueMessages({ speeches: store.state.speeches });
+  dialogue.innerHTML = DialogueMessages({ speeches: store.state.speeches, readingIndex });
   dialogue.scrollTop = dialogue.scrollHeight;
+  renderTtsControls();
+  applySpeechSize();
   closeTree();
   toast.show(`已回到第 ${formatRound(store.state.round)} 轮，会场对话与策略已同步。`);
 }
@@ -711,13 +791,18 @@ function resetNegotiation() {
   renderMetrics();
   renderError();
   renderCoach();
-  $('#dialogueScroll').innerHTML = DialogueMessages({ speeches: store.state.speeches });
+  tts.stop();
+  rebuildSpeechRegistry();
+  $('#dialogueScroll').innerHTML = DialogueMessages({ speeches: store.state.speeches, readingIndex });
   $('#eventCount').textContent = String(store.unreadEventCount());
+  renderTtsControls();
+  applySpeechSize();
   modal.close();
   toast.show('已重置为第 1 轮，策略与态势均已恢复。');
 }
 
 async function endNegotiation(reason = 'withdraw') {
+  tts.stop();
   clearTimeout(replyTimer);
   await ensureReport();
   // 先回加载页（loading page/loading.html），由下一屏接管收尾流程；
@@ -1019,7 +1104,7 @@ const actions = {
     secondary: '重置谈判',
     // 大厅 = 首页（三选一模式卡）。谈判页就在 UI 根目录，所以是同级路径，
     // 不能再加 ../（加了会跳到 Diplomat-components(1)/ 上一层去找）。
-    onPrimary: () => { location.href = 'first%20page/first%20page%202.0.html'; },
+    onPrimary: () => { tts.stop(); location.href = 'first%20page/first%20page%202.0.html'; },
     onSecondary: resetNegotiation
   }),
   'show-event': () => openEventLog(),
@@ -1040,6 +1125,31 @@ const actions = {
   'collapse-strategy': () => collapsePanel(),
   'reopen-strategy': () => reopenPanel(),
 
+  'toggle-tts': () => {
+    const enabled = !tts.getPrefs().enabled;
+    tts.setPrefs({ enabled });
+    if (!enabled) setSpeechReading(-1);
+    renderTtsControls();
+    toast.show(enabled ? '已开启自动播报' : '已关闭自动播报');
+  },
+  'replay-speech': button => {
+    const index = Number(button.dataset.speechIndex);
+    const speech = speechRegistry.get(index) || store.state.speeches[index];
+    if (!speech) return;
+    if (!tts.speechText(speech)) {
+      toast.show('本条发言没有可朗读的文字。');
+      return;
+    }
+    tts.replay(speech, index);
+  },
+  'set-speech-size': button => {
+    const size = button.dataset.size || 'normal';
+    if (!['normal', 'large', 'xlarge'].includes(size)) return;
+    speechSize = size;
+    try { localStorage.setItem(SPEECH_SIZE_KEY, size); } catch (_) {}
+    applySpeechSize();
+    renderTtsControls();
+  },
   'close-modal': () => modal.close()
 };
 
@@ -1051,6 +1161,15 @@ document.addEventListener('click', event => {
   if (!button) return;
   const handler = actions[button.dataset.action];
   if (handler) handler(button, event);
+});
+
+document.addEventListener('input', event => {
+  // 语音控制：音量 / 语速即时生效并写入 localStorage。
+  const ttsInput = event.target.closest ? event.target.closest('[data-tts]') : null;
+  if (!ttsInput) return;
+  const key = ttsInput.dataset.tts;
+  if (key === 'volume') tts.setPrefs({ volume: Number(ttsInput.value) });
+  if (key === 'rate') tts.setPrefs({ rate: Number(ttsInput.value) });
 });
 
 document.addEventListener('input', event => {
@@ -1195,9 +1314,12 @@ function renderEverything() {
   renderError();
   renderCoach();
   renderStatusStrip();
+  rebuildSpeechRegistry();
+  renderTtsControls();
+  applySpeechSize();
   const dialogue = $('#dialogueScroll');
   if (dialogue) {
-    dialogue.innerHTML = DialogueMessages({ speeches: store.state.speeches });
+    dialogue.innerHTML = DialogueMessages({ speeches: store.state.speeches, readingIndex });
     dialogue.scrollTop = dialogue.scrollHeight;
   }
 }
@@ -1209,6 +1331,7 @@ async function hydrateFromServer({ quiet = false } = {}) {
     return false;
   }
   store.applyServerState(res.data);
+  syncTtsAfterState();
   syncEventCards();
   renderEverything();
   return true;
@@ -1298,6 +1421,7 @@ async function ensureReport() {
     });
     if (res.ok) {
       store.applyServerState(res.data);
+      syncTtsAfterState();
       renderEverything();
     }
   }
@@ -1386,6 +1510,7 @@ async function submitServerTurn() {
     if (res.data?.current_state) {
       // 版本冲突时服务端顺带给了最新局面，直接换基线重演，别让玩家自己猜。
       store.applyServerState(res.data.current_state);
+      syncTtsAfterState();
       renderEverything();
     }
     return 'error';
@@ -1393,6 +1518,7 @@ async function submitServerTurn() {
 
   consumeActionId();
   store.applyServerState(res.data);
+  syncTtsAfterState();
   syncEventCards();
   renderEverything();
 
@@ -1564,11 +1690,14 @@ async function demoRun() {
 
 function bootReplayDemo() {
   const data = startReplay();
+  // 回放手与手之间间隔很短，自动播报会互相打断；按坑 4-A 默认关闭，仅留手动重播。
+  tts.setDemoMode(true);
   configureApi({ sessionId: 'demo-replay' });
   // 顶栏议题：起手式带了 topicTitle 就用它；没带（直接开 ?demo=1）就用录制时的
   // 场景标题，别让顶栏挂着默认的「全球 AI 治理框架公约」而会场里谈的是芯片。
   if (!sessionParams.get('topicTitle') && data?.topic) topic.title = data.topic;
   store.applyServerState(replayInitialState());
+  syncTtsAfterState();
   syncEventCards();
   renderEverything();
   toast.show(`自动演示：规则引擎录制的整局（${(data?.frames || []).length} 手），不需要 Key 或后端`);
@@ -1578,8 +1707,15 @@ function bootReplayDemo() {
 async function bootSession() {
   if (demoMode) { bootReplayDemo(); return; }
   const sid = sessionParams.get('session');
-  if (!sid) return;
+  if (!sid) {
+    // 纯离线单文件：首屏已有的开场白不自动朗读，只播后续新增发言。
+    tts.prime(store.state.speeches);
+    ttsPrimed = true;
+    return;
+  }
   configureApi({ sessionId: sid });
+  // 探测后端 AI 语音是否可用；失败时静默保持系统音色。
+  tts.probe(`${DEFAULT_BASE}/tts`).then(() => renderTtsControls());
   const ok = await hydrateFromServer();
   if (!ok) {
     toast.show('后端没有返回本局局面，请从起手式重新开局。');
@@ -1593,6 +1729,19 @@ async function bootSession() {
     scheduleAuto();
   }
 }
+
+// 浏览器自动播放策略：首次真实用户手势后再解锁一次语音能力。
+let ttsUnlocked = false;
+function unlockTts() {
+  if (ttsUnlocked) return;
+  ttsUnlocked = true;
+  tts.init();
+  renderTtsControls();
+}
+document.addEventListener('pointerdown', unlockTts, { once: true, capture: true });
+document.addEventListener('keydown', unlockTts, { once: true, capture: true });
+// 页面切换 / 跳转复盘页时立即停声，避免声音跟到别的页面。
+window.addEventListener('pagehide', () => tts.stop());
 
 initReportFab();
 initPanelMode();
@@ -1613,5 +1762,6 @@ window.__diplomat = {
   coachRequests: () => coachRequestCount(),
   renderError,
   renderEndgame,
+  tts,
   judge: () => store.judge
 };

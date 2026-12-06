@@ -8,7 +8,7 @@ export { ActionBar } from './ActionBar.js';
 export { ClauseBoard } from './ClauseBoard.js';
 export { GlideSelect, mountGlideSelects } from './GlideSelect.js';
 export { StatusStrip } from './StatusStrip.js';
-export { DialogueStage, DialogueMessages, Speech, ReportFab } from './DialogueStage.js';
+export { DialogueStage, DialogueMessages, Speech, SpeechControls, ReportFab } from './DialogueStage.js';
 export { SituationPanel, MetricList, RelationMatrix } from './SituationPanel.js';
 export { Modal, ModalController } from './Modal.js';
 export { TreeDrawer, TreeDrawerHeader } from './Drawer.js';

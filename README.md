@@ -298,6 +298,12 @@ A：不需要。字体、卡面、图片、回放数据全部在仓库里；只�
 - **改突发事件**：`Huawei/event_cards.json` + `neg_events.py`；密度可用
   `NEG_EVENT_PROB` / `NEG_EVENT_FIRST_AT` / `NEG_EVENT_MAX` 环境变量调。
 - **Key 只从环境变量读**：`DEEPSEEK_API_KEY`。代码与文档里没有任何真实 Key。
+- **语音播报（TTS）**：默认走浏览器原生 Web Speech API，零配置、离线可用；我方女声、
+  对方男声按 `party` 固定分配，系统中文音色不足时用 pitch（男 0.75 / 女 1.1）补偿。
+  后端启动时前端会探测 `GET /tts`，配置 `VOLC_TTS_APPID` / `VOLC_TTS_TOKEN` 后才会
+  切到 AI 音色（通道 B 目前是骨架，未配置或请求失败会静默降级到系统音色）。
+  自动播报 / 音量 / 语速存在 `diplomat-tts-prefs`，发言字号存在
+  `diplomat-speech-size`；回放演示默认关闭自动播报，只保留每条发言的「重播」按钮。
 
 ---
 

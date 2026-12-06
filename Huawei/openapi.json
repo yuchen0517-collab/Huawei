@@ -25,6 +25,42 @@
         }
       }
     },
+    "/tts": {
+      "get": {
+        "summary": "Tts Status",
+        "description": "AI 语音合成状态探针。\n\n前端启动时探测一次：只有明确返回 mode=ai 才切到通道 B；未配置凭证、\n请求失败等任何异常都静默使用浏览器系统音色，不阻断谈判主流程。",
+        "operationId": "tts_status_tts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Tts Status Tts Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Tts Synthesize",
+        "description": "AI 语音合成代理（骨架）。\n\nendpoint、鉴权方式、音色 ID 与音频编码以火山引擎官方文档为准；当前只保证\n「未配置时明确降级」，前端收到非 2xx 会静默改用系统音色。",
+        "operationId": "tts_synthesize_tts_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/session": {
       "post": {
         "summary": "Create Session Endpoint",

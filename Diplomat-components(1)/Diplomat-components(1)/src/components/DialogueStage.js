@@ -2,14 +2,23 @@ import { Avatar, escapeHTML, formatRound } from './ui.js';
 import { parties } from '../domain/negotiation.js';
 import { formatDiff } from '../domain/clauses.js';
 
+function speakerIcon() {
+  return '<svg class="speech-tts-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+}
+
+function replayButton(index) {
+  return `<button class="speech-tts" type="button" data-action="replay-speech" data-speech-index="${index}" aria-label="重播本条发言" title="重播本条发言">${speakerIcon()}<span class="speech-tts-text">重播</span></button>`;
+}
+
 /**
  * 单条发言。气泡头显示代表团名 + 轮次（`ROUND 02`）+ 可选徽标，
  * 但不再带「开场陈述 / 立场回应 / 策略出牌 / 对方回应」这类描述词；
  * `label` 只给系统提示（例如「窗口超时」）用。
  */
-export function Speech({ party = 'us', round, label, text = '', html = null, badge = '', clauseDiff = null, quote = '', system = false }) {
+export function Speech({ party = 'us', round, label, text = '', html = null, badge = '', clauseDiff = null, quote = '', system = false, index = -1, reading = false }) {
+  const button = index >= 0 ? replayButton(index) : '';
   if (system) {
-    return `<article class="speech system-speech"><div class="speech-body"><div class="speech-meta"><strong>系统提示</strong><span>${escapeHTML(label || '')}</span></div><p>${escapeHTML(text)}</p></div></article>`;
+    return `<article class="speech system-speech${reading ? ' is-reading' : ''}" data-speech-index="${index}"><div class="speech-body"><div class="speech-meta"><strong>系统提示</strong><span>${escapeHTML(label || '')}</span>${button}</div><p>${escapeHTML(text)}</p></div></article>`;
   }
   const delegation = parties[party];
   const self = Boolean(delegation.self);
@@ -27,13 +36,43 @@ export function Speech({ party = 'us', round, label, text = '', html = null, bad
   const quoteLine = quote
     ? `<div class="speech-quote"><span>对方报价</span><strong>${quote}</strong></div>`
     : '';
-  return `<article class="speech${self ? ' self-speech' : ''}">
-    ${Avatar({ party: delegation })}<div class="speech-body"><div class="speech-meta"><strong>${escapeHTML(delegation.name)}</strong>${roundTag}${badge ? `<em>${escapeHTML(badge)}</em>` : ''}</div>${quoteLine}${diffLine}<p>${html ?? escapeHTML(text)}</p></div>
+  return `<article class="speech${self ? ' self-speech' : ''}${reading ? ' is-reading' : ''}" data-speech-index="${index}">
+    ${Avatar({ party: delegation })}<div class="speech-body"><div class="speech-meta"><strong>${escapeHTML(delegation.name)}</strong>${roundTag}${badge ? `<em>${escapeHTML(badge)}</em>` : ''}${button}</div>${quoteLine}${diffLine}<p>${html ?? escapeHTML(text)}</p></div>
   </article>`;
 }
 
-export function DialogueMessages({ speeches }) {
-  return speeches.map(speech => Speech(speech)).join('');
+export function DialogueMessages({ speeches, readingIndex = -1 }) {
+  return speeches.map((speech, index) => Speech({
+    ...speech,
+    index,
+    reading: index === readingIndex
+  })).join('');
+}
+
+/** 语音控制区：自动播报、音量、语速、音色档位、字号三档。 */
+export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', supported = true }) {
+  const enabled = prefs.enabled !== false;
+  const modeLabel = mode === 'ai' ? 'AI 音色' : '系统音色';
+  const modeHint = mode === 'ai'
+    ? '当前使用后端 AI 语音合成'
+    : '当前使用浏览器系统音色，离线也可用';
+  const sizeButton = (value, text) => `<button type="button" data-action="set-speech-size" data-size="${value}" aria-pressed="${size === value}" aria-label="发言字号：${text}">${text}</button>`;
+  return `<div class="tts-control-row">
+    <button class="tts-toggle" type="button" data-action="toggle-tts" aria-pressed="${enabled}" aria-label="自动播报${enabled ? '已开启' : '已关闭'}"><span class="tts-dot" aria-hidden="true"></span>自动播报</button>
+    <span class="tts-mode" title="${escapeHTML(modeHint)}">${modeLabel}</span>
+    <label class="tts-slider">音量<input type="range" min="0" max="1" step="0.05" value="${prefs.volume ?? 0.9}" data-tts="volume" aria-label="播报音量"></label>
+    <label class="tts-slider">语速<input type="range" min="0.5" max="2" step="0.1" value="${prefs.rate ?? 1}" data-tts="rate" aria-label="播报语速"></label>
+    <span class="tts-size" role="group" aria-label="发言字号">${sizeButton('normal', '标准')}${sizeButton('large', '大')}${sizeButton('xlarge', '特大')}</span>
+    ${supported ? '' : '<span class="tts-note" role="status">当前浏览器不支持语音播报</span>'}
+  </div>`;
+}
+
+export function DialogueStage({ speeches, readingIndex = -1, ttsPrefs = {}, ttsMode = 'system', speechSize = 'normal', ttsSupported = true }) {
+  return `<section class="main-stage" aria-label="谈判会场" tabindex="-1">
+    <div class="error-slot" id="errorSlot"></div>
+    <div class="tts-controls" id="ttsControls" aria-label="语音播报控制">${SpeechControls({ prefs: ttsPrefs, mode: ttsMode, size: speechSize, supported: ttsSupported })}</div>
+    <div class="dialogue-scroll speech-size-${escapeHTML(speechSize)}" id="dialogueScroll" aria-live="polite"><div class="status-strip-slot" id="statusStrip"></div>${DialogueMessages({ speeches, readingIndex })}</div>
+  </section>`;
 }
 
 export function ReportFab() {
@@ -49,11 +88,4 @@ export function ReportFab() {
       </span>
     </span>
   </button>`;
-}
-
-export function DialogueStage({ speeches }) {
-  return `<section class="main-stage" aria-label="谈判会场" tabindex="-1">
-    <div class="error-slot" id="errorSlot"></div>
-    <div class="dialogue-scroll" id="dialogueScroll" aria-live="polite"><div class="status-strip-slot" id="statusStrip"></div>${DialogueMessages({ speeches })}</div>
-  </section>`;
 }
