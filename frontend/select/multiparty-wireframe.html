@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0805">
+  <title>Diplomat · 多边桌线框</title>
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="./multiparty-wireframe.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="./start.html">← 案例库</a>
+    <div class="brand"><strong>DIPLOMAT 3.1</strong><span>多边桌线框 · 12/09 开发依据</span></div>
+    <span class="wireframe-badge">WIREFRAME</span>
+  </header>
+
+  <main>
+    <section class="session-strip" aria-label="会话状态">
+      <div><small>案例</small><strong>2005 · 六方会谈第四轮</strong></div>
+      <div><small>当前回合</small><strong>03 / 10</strong></div>
+      <div><small>阶段</small><strong>行动 · NEGOTIATING</strong></div>
+      <div><small>AI 模式</small><strong>离线 · OFFLINE</strong></div>
+    </section>
+
+    <section class="order-panel" aria-labelledby="order-title">
+      <div class="section-heading"><h2 id="order-title">发言顺序</h2><span>actors · 每方每轮一手 · 串行写状态</span></div>
+      <ol class="speaker-order">
+        <li class="done">中国<small>已行动</small></li>
+        <li class="current">美国<small>正在回应</small></li>
+        <li>朝鲜<small>等待</small></li>
+        <li>韩国<small>等待</small></li>
+        <li>日本<small>等待</small></li>
+        <li>俄罗斯<small>等待</small></li>
+      </ol>
+    </section>
+
+    <div class="table-layout">
+      <section class="round-table" aria-labelledby="table-title">
+        <div class="section-heading"><h2 id="table-title">六席圆桌</h2><span>seats · viewer=cn</span></div>
+        <div class="table-stage">
+          <article class="seat seat-cn is-player"><span>01</span><strong>中国</strong><small>你 · 已签署 v2</small></article>
+          <article class="seat seat-us is-speaking"><span>02</span><strong>美国</strong><small>AI · 正在发言</small></article>
+          <article class="seat seat-kp"><span>03</span><strong>朝鲜</strong><small>AI · 未签署</small></article>
+          <article class="seat seat-kr"><span>04</span><strong>韩国</strong><small>AI · 已签署 v2</small></article>
+          <article class="seat seat-jp"><span>05</span><strong>日本</strong><small>AI · 未签署</small></article>
+          <article class="seat seat-ru"><span>06</span><strong>俄罗斯</strong><small>AI · 未签署</small></article>
+          <div class="shared-text"><small>SHARED TEXT</small><strong>共同声明草案</strong><span>文本版本 v2 · 5 项条款</span><p>弃核、安全保证与能源援助按“承诺对承诺、行动对行动”分阶段推进。</p></div>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="module signature-module" aria-labelledby="signature-title">
+          <div class="section-heading"><h2 id="signature-title">签署进度</h2><span>2 / 6</span></div>
+          <div class="progress-track"><span style="width:33.333%"></span></div>
+          <ul class="compact-list"><li>中国 <b>v2</b></li><li>韩国 <b>v2</b></li><li>其余四方 <b>未签署</b></li></ul>
+          <div class="vote-rule">表决规则：2/3 · 4 票通过 · 当前未发起</div>
+        </section>
+        <section class="module" aria-labelledby="event-title">
+          <div class="section-heading"><h2 id="event-title">事件流 / 指数</h2><span>events · indices</span></div>
+          <ol class="event-list">
+            <li><time>R03</time><div><strong>共同文本更新至 v2</strong><p>中国提交分阶段交换，五方将依次回应。</p></div></li>
+            <li><time>R02</time><div><strong>会场磋商窗口开启</strong><p>公开事件结算：各方信任变化由服务端返回。</p></div></li>
+            <li><time>R01</time><div><strong>六方确认发言顺序</strong><p>共同文本 v1 建立。</p></div></li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <div class="lower-grid">
+      <section class="module quote-module" aria-labelledby="quote-title">
+        <div class="section-heading"><h2 id="quote-title">单文本 / 报价板</h2><span>clauses · version 2</span></div>
+        <div class="quote-head"><span>条款</span><span>共同文本</span><span>我方下一报价</span></div>
+        <div class="quote-row"><strong>弃核范围与时限</strong><span>O1 · 全面弃核</span><span>O2 · 冻结加分阶段弃核</span></div>
+        <div class="quote-row"><strong>安全保障形式</strong><span>O2 · 多边安全框架</span><span>维持 O2</span></div>
+        <div class="quote-row"><strong>能源与经济援助</strong><span>0 万吨重油/年</span><span>50 万吨重油/年</span></div>
+        <div class="quote-row"><strong>核查与履约</strong><span>O1 · IAEA 核查</span><span>O3 · 行动对行动</span></div>
+      </section>
+
+      <section class="module action-module" aria-labelledby="action-title">
+        <div class="section-heading"><h2 id="action-title">玩家行动区</h2><span>等待本人回合</span></div>
+        <div class="action-placeholder"><strong>卡牌 + 公开声明 + 报价</strong><p>仅在 viewer 当前回合开放；提交后锁定，AI 按顺序回应。</p><span>此处 12/09 接正式 ActionBar，不在线框中伪造行动。</span></div>
+      </section>
+
+      <section class="module matrix-module" aria-labelledby="matrix-title">
+        <div class="section-heading"><h2 id="matrix-title">N×N 关系矩阵</h2><span>只读 state · 不在前端推算</span></div>
+        <div class="matrix-scroll">
+          <table>
+            <thead><tr><th>关系</th><th>中</th><th>美</th><th>朝</th><th>韩</th><th>日</th><th>俄</th></tr></thead>
+            <tbody>
+              <tr><th>中</th><td>—</td><td>42</td><td>55</td><td>68</td><td>51</td><td>63</td></tr>
+              <tr><th>美</th><td>42</td><td>—</td><td>25</td><td>74</td><td>78</td><td>35</td></tr>
+              <tr><th>朝</th><td>55</td><td>25</td><td>—</td><td>38</td><td>22</td><td>48</td></tr>
+              <tr><th>韩</th><td>68</td><td>74</td><td>38</td><td>—</td><td>46</td><td>52</td></tr>
+              <tr><th>日</th><td>51</td><td>78</td><td>22</td><td>46</td><td>—</td><td>41</td></tr>
+              <tr><th>俄</th><td>63</td><td>35</td><td>48</td><td>52</td><td>41</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="handoff-note"><strong>12/09 接口交接：</strong>所有数字均为线框占位，不是本地规则；开发时整体替换为服务端 `state`，补充加载、空数据、失败及 AI 降级状态。</footer>
+  </main>
+</body>
+</html>

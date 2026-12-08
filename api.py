@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import threading
+import traceback
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -18,12 +19,12 @@ from typing import Any, Literal
 
 import neg_cli as neg
 import session_store
-from fastapi import Body, FastAPI, Request
+from fastapi import Body, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from jsonschema import Draft202012Validator
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -43,9 +44,10 @@ from load_scenario_bridge import (
     make_scenario,
     submit_for,
 )
+from adapter import ScenarioContractError, adapt_scenario
 
 from engine.core import IllegalDebriefAccess, RulesEngine
-from engine.indices import initial_indices
+from engine.indices import initial_indices, score as clause_score, utility as package_utility
 from engine.state import NegotiationState, Offer
 from engine.terminal import TERMINAL_TYPES
 from engine.validator import ERRORS as ENGINE_ERRORS
@@ -54,6 +56,7 @@ from engine.validator import effective_plan as engine_effective_plan
 from engine.validator import is_redline_violation, is_soft_redline_violation
 from engine.validator import validate_action as validate_engine_action
 
+import neg_events
 import negotiation_rules
 import offline_opponent
 from prompt_context import build_scenario_prompt
@@ -66,6 +69,232 @@ from scenario_overrides import apply_overrides, role_clause
 DEFAULT_SCENARIO_PATH = (
     BASE_DIR / "scenario agent v2" / "data" / "scenarios" / "main_chip_controls.json"
 )
+# 交付里内置的场景都在这一个目录：/session 只拿到 scenario_id 时按 id 反查文件。
+# 前端起手式的「议题 → 场景」映射就靠它（芯片 / 数字服务税 / 无 ZOPA 变体）。
+SCENARIO_DIR = BASE_DIR / "scenario agent v2" / "data" / "scenarios"
+CASES_DIR = BASE_DIR / "cases"
+CASE_SCENARIO_IDS = {"chip-2025": "scn-chip-controls-0001"}
+_SCENARIO_PATH_CACHE: dict[str, "Path"] = {}
+
+
+def load_case(case_id: str) -> dict:
+    if not isinstance(case_id, str) or not re.fullmatch(r"[a-z0-9-]+", case_id):
+        raise ApiError(400, "INVALID_CASE_ID", "case_id 只能包含小写字母、数字和连字符。")
+    path = CASES_DIR / case_id / "case.json"
+    if not path.exists():
+        raise ApiError(404, "CASE_NOT_FOUND", f"案例 {case_id!r} 不存在。")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ApiError(500, "CASE_CORRUPT", f"案例 {case_id!r} 无法读取：{exc}")
+    if not isinstance(data, dict):
+        raise ApiError(500, "CASE_CORRUPT", f"案例 {case_id!r} 顶层必须是对象。")
+    return data
+
+
+def scenario_from_case(case_data: dict, player_seat: str, opponent_seat: str) -> dict:
+    """把已冻结的案例包投影成 C 的双方规则引擎入参。
+
+    这里只做字段装配，转换与校验继续复用 C 的 adapter，不另写规则，也
+    不读取其他案例的场景。六方的完整 actors/seats 仍保留在会话层；当前
+    双方引擎先装载玩家席与首个对手席，后续由多边调度替换这一执行内核。
+    """
+    meta = case_data.get("meta") or {}
+    case_id = meta.get("case_id")
+    party_by_id = {
+        party.get("party_id"): party
+        for party in case_data.get("parties") or []
+        if isinstance(party, dict)
+    }
+    selected = [party_by_id[actor] for actor in (player_seat, opponent_seat)]
+    private_state = {
+        party["party_id"]: copy.deepcopy(party.get("private") or {})
+        for party in selected
+    }
+    raw = {
+        "scenario_id": f"case-{case_id}",
+        "title": meta.get("title") or case_id,
+        "scenario_type": "hypothesis" if "推演" in (meta.get("case_type_label") or "") else "documented",
+        "background": case_data.get("background") or "",
+        "assumptions": copy.deepcopy(case_data.get("assumptions") or []),
+        "parties": [
+            {
+                "party_id": party["party_id"],
+                "name": party.get("name") or party["party_id"],
+                "role_label": "我方" if party["party_id"] == player_seat else "对方",
+                "public_position": (party.get("public") or {}).get("position") or "",
+            }
+            for party in selected
+        ],
+        "issues": copy.deepcopy(case_data.get("issues") or []),
+        "public_facts": copy.deepcopy(case_data.get("public_facts") or []),
+        "private_state_by_party": private_state,
+        "max_rounds": meta.get("max_rounds") or 10,
+        "terminal_rules": copy.deepcopy(case_data.get("terminal_rules") or {
+            "allow_walk_away": True,
+            "accept_requires_no_open_issue": True,
+            "partial_agreement_allowed": True,
+        }),
+        "clause_roles": copy.deepcopy(case_data.get("clause_roles") or {}),
+    }
+    if case_data.get("index_rules"):
+        raw["index_rules"] = copy.deepcopy(case_data["index_rules"])
+    return adapt_scenario(raw)
+
+
+def briefing_sources(data: dict) -> list[dict]:
+    """材料卡只出 3–5 条：优先显式精选，再按 A/B/C 置信级稳定排序。"""
+    sources = [source for source in data.get("sources") or [] if isinstance(source, dict)]
+    selected_ids = (data.get("meta") or {}).get("briefing_source_ids")
+    if isinstance(selected_ids, list) and selected_ids:
+        by_id = {source.get("source_id"): source for source in sources}
+        selected = [by_id[source_id] for source_id in selected_ids if source_id in by_id]
+    else:
+        rank = {"A": 0, "B": 1, "C": 2}
+        selected = sorted(sources, key=lambda source: rank.get(source.get("confidence"), 3))
+    return copy.deepcopy(selected[:5])
+
+
+def briefing_issues(data: dict) -> list[dict]:
+    """棋盘卡只出公开条款定义，绝不下发各方 positions/redlines。"""
+    allowed = ("issue_id", "name", "type", "unit", "options", "range", "initial", "description")
+    return [
+        {key: copy.deepcopy(issue[key]) for key in allowed if key in issue}
+        for issue in data.get("issues") or []
+        if isinstance(issue, dict)
+    ]
+
+
+def scenario_path_for_id(scenario_id: str) -> "Path | None":
+    """按 scenario_id 在交付场景目录里找文件；找不到返回 None。
+
+    早先 /session 不认 scenario_id，只认 scenario_path，于是前端选「数字服务税」
+    （cnyeur）时只传 id，后端却拿默认芯片场景比对，必然 400 —— 议题明明有数据，
+    却只能落到本地演示。这里补上按 id 反查，前端不用再自己拼路径。
+    """
+    if not isinstance(scenario_id, str) or not scenario_id:
+        return None
+    if scenario_id in _SCENARIO_PATH_CACHE:
+        return _SCENARIO_PATH_CACHE[scenario_id]
+    try:
+        candidates = sorted(SCENARIO_DIR.glob("*.json"))
+    except OSError:
+        return None
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("scenario_id") == scenario_id:
+            _SCENARIO_PATH_CACHE[scenario_id] = path
+            return path
+    return None
+
+
+def default_scenario_id() -> "str | None":
+    """默认场景的 scenario_id：/session/compile 失败时给前端的兜底 id。"""
+    try:
+        data = json.loads(DEFAULT_SCENARIO_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get("scenario_id") if isinstance(data, dict) else None
+    return value if isinstance(value, str) and value else None
+
+
+def _scenario_negotiability(scenario_path: "str | Path") -> dict | None:
+    """建局时现算一次 ZOPA，给前端做「该局没有成交区间」的提示。
+
+    只读场景文件、不碰引擎状态；算不出来就返回 None，
+    宁可没有提示，也不能让提示把建局拖垮。
+    """
+    try:
+        raw = json.loads(Path(scenario_path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict) or not raw.get("issues"):
+        return None
+    _ensure_scenario_agent_importable()
+    try:
+        from agent.scenario.zopa import scenario_feasibility
+
+        feasibility = scenario_feasibility(raw)
+    except Exception:
+        return None
+
+    issue_names = {
+        issue.get("issue_id"): issue.get("name")
+        for issue in raw.get("issues") or []
+        if isinstance(issue, dict)
+    }
+    party_names = {
+        party.get("party_id"): party.get("name")
+        for party in raw.get("parties") or []
+        if isinstance(party, dict)
+    }
+    batna = {}
+    for party_id, state in (raw.get("private_state_by_party") or {}).items():
+        value = ((state or {}).get("batna") or {}).get("utility")
+        if isinstance(value, (int, float)):
+            batna[party_id] = value
+
+    def _number(value) -> str:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return str(value)
+        return f"{value:g}"
+
+    def _redline_text(redline: dict, issue: dict) -> str:
+        op, value = redline.get("op"), redline.get("value")
+        if op == "min":
+            return f"不低于 {_number(value)}"
+        if op == "max":
+            return f"不高于 {_number(value)}"
+        if op == "eq":
+            return f"必须等于 {_number(value)}"
+        if op == "in" and isinstance(value, list):
+            labels = {
+                option.get("option_id"): option.get("label")
+                for option in issue.get("options") or []
+                if isinstance(option, dict)
+            }
+            return "只能选 " + " / ".join(str(labels.get(item) or item) for item in value)
+        return str(value)
+
+    issue_by_id = {
+        issue.get("issue_id"): issue
+        for issue in raw.get("issues") or []
+        if isinstance(issue, dict)
+    }
+    infeasible = set(feasibility.get("infeasible_issues") or [])
+    hard_redlines = []
+    for party_id, state in (raw.get("private_state_by_party") or {}).items():
+        for redline in (state or {}).get("redlines") or []:
+            if not isinstance(redline, dict) or not redline.get("hard"):
+                continue
+            issue_id = redline.get("issue_id")
+            if issue_id not in infeasible:
+                continue
+            issue = issue_by_id.get(issue_id) or {}
+            hard_redlines.append({
+                "party": party_id,
+                "issue_id": issue_id,
+                "issue": issue.get("name"),
+                "text": _redline_text(redline, issue),
+                "reason": redline.get("reason") or "",
+            })
+
+    return {
+        "zopa_exists": bool(feasibility.get("zopa_exists")),
+        "infeasible_issues": [
+            {"issue_id": issue_id, "name": issue_names.get(issue_id) or issue_id}
+            for issue_id in feasibility.get("infeasible_issues") or []
+        ],
+        "hard_redlines": hard_redlines,
+        "per_issue": feasibility.get("per_issue") or {},
+        "batna": batna,
+        "party_names": party_names,
+    }
+
+
 MY_ACTOR = "cn"
 IDENTITY_FIELDS = ("action_id", "actor", "card_id")
 TRANSPORT_FIELDS = ("client_action_id", "base_version")
@@ -88,6 +317,18 @@ PUBLIC_STATE_KEYS = (
     "action_points_left",
     "coach_advice", "available_cards", "pending_hint",
     "speaker_score",
+    # 11/22：起手式选完场景后，谈判页要按场景标题/背景/轮数/席位渲染。
+    # 幂等账本缓存的就是这份投影，键集必须同步扩，否则回放时被判非法。
+    "scenario",
+    # 11/22：三项指数（双方公开态势），谈判页两侧栏都要。
+    "indices",
+    # 11/23：突发事件卡。事件本身由 public_events 的 index_change 反推，
+    # 这里只投影「已发生的卡 + 各方实际指数变化」，不另存事件表。
+    "events",
+    # 12/08：3.1 多边会话契约。以下 10 键与 PRD 6.2 一一对应，
+    # 在旧 21 键之后追加，旧前端按键读取，无需同步升级。
+    "case_id", "actors", "viewer", "seats", "signatures", "votes",
+    "vote_rule", "ending_id", "side_talks", "ai_mode",
 )
 # 11/16 及以前的投影只有 9 个字段。旧幂等账本里的缓存投影无法按新契约回放，
 # 加载时会被丢弃；旧意图号是前端已废弃的 `act-` 前缀，不会被再次提交。
@@ -222,7 +463,7 @@ class AutoStatusResponse(BaseModel):
 
 # ---------------------------------------------------------------------------
 # 对外投影模型：同时作为 openapi.json 的 schema 来源。
-# 状态投影的 17 个字段必须与 PUBLIC_STATE_KEYS 一一对应。
+# 状态投影的 31 个字段必须与 PUBLIC_STATE_KEYS 一一对应。
 # ---------------------------------------------------------------------------
 class ClauseRange(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -238,7 +479,49 @@ class ClauseDef(BaseModel):
     unit: str
     range: ClauseRange | None = None
     options: list[str] | None = None
+    # 枚举选项的可读文案：{"O1": "逐案终端用户许可", ...}。
+    # 旧字段 options（id 列表）语义一字不动，前端可以只认 id，也可以直接渲染 label。
+    option_labels: dict[str, str] | None = None
     initial: int | float | str | None = None
+
+
+class ScenarioParty(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    name: str
+    role: str = ""
+    public_position: str = ""
+    # cn / us 这类会话角色；起手式与谈判页靠它把「我方/对手」对上座。
+    actor: str
+
+
+class ScenarioRedline(BaseModel):
+    """我方硬红线的一条，已翻成人话，前端直接渲染。"""
+
+    model_config = ConfigDict(extra="forbid")
+    clause: str
+    text: str
+
+
+class ScenarioMeta(BaseModel):
+    """场景元数据：谈判页与起手式展示用。
+
+    只放公开信息。参与方的 private（底线、优先序）永不投影——那是私牌。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    title: str
+    background: str = ""
+    max_rounds: int
+    parties: list[ScenarioParty]
+    my_party: str
+    opponent_party: str
+    # 角色条款：{"condition": "协议退出与救济安排", ...}。条款控制类卡牌必须写到对应条款，
+    # 前端据此提示「这张卡要先给哪条报价」，不用等后端 400。
+    clause_roles: dict[str, str] = Field(default_factory=dict)
+    # 我方自己的硬红线，已翻成人话；只给 viewer=我方，对方的红线一条都不出。
+    redlines: list[ScenarioRedline] = Field(default_factory=list)
 
 
 class OfferView(BaseModel):
@@ -297,6 +580,8 @@ class AvailableCard(BaseModel):
     family: str
     quote_board: bool
     available: bool
+    # 前端置灰用的结构化状态：ready / cooldown / used。
+    state: Literal["ready", "cooldown", "used"] = "ready"
     reason: str
     target_clause: str | None = None
 
@@ -324,6 +609,47 @@ class SpeakerScore(BaseModel):
     source: Literal["rule"]
 
 
+class EventImpact(BaseModel):
+    """一张事件卡对某一组代表团的实际指数影响（取自引擎的 index_change）。"""
+
+    model_config = ConfigDict(extra="forbid")
+    keys: list[str]
+    label: str
+    role: str
+    count: int
+    deltas: dict[str, int]
+
+
+class NegotiationEvent(BaseModel):
+    """已发生的一张突发事件卡。
+
+    字段与前端 `EventCardView` 的入参一一对应；服务端保持 snake_case，
+    由 `serverMap` 翻成界面模型。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    kind: str
+    title: str
+    text: str
+    flavor: str = ""
+    round: int
+    impacts: list[EventImpact] = Field(default_factory=list)
+    no_effect: bool = False
+
+
+class SeatProjection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    party_id: str
+    label: str
+    player_selectable: bool = True
+
+
+class SideTalkProjection(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    participants: list[str]
+
+
 class StateProjection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     session_id: str
@@ -341,12 +667,30 @@ class StateProjection(BaseModel):
     # 真实剩余手数走 action_points_left，旧字段一个都不改。
     action_points: int = Field(description="每回合预算（上限）")
     action_points_per_round: int = Field(description="我方每回合可出手数")
-    action_points_left: int = Field(description="本回合我方剩余手数，逐手递减")
+    action_points_left: int = Field(description="本回合我方剩余手数；一手即一回合，每次提交后回满")
     coach_advice: CoachAdvice | None = None
     available_cards: list[AvailableCard]
     pending_hint: PendingHint | None = None
     # 未评分给 null，不补 0：0 是“算出来很差”，null 是“本轮未评分”。
     speaker_score: SpeakerScore | None = None
+    # 起手式选完场景后，谈判页要靠这块渲染标题/背景/轮数/双方席位。
+    scenario: ScenarioMeta
+    # 三项指数（interest / image / trust），按会话角色分组：{"cn": {...}, "us": {...}}。
+    # 谈判页左右两栏都要用；这是双方公开态势，不是私牌。
+    indices: dict[str, dict[str, int | float]]
+    # 已发生的突发事件卡（按轮次）。开局为空数组，不是 null——前端直接遍历。
+    events: list[NegotiationEvent] = Field(default_factory=list)
+    # 3.1 多边会话：前 9 项公开；side_talks 只投影参与者可见的记录。
+    case_id: str
+    actors: list[str]
+    viewer: str
+    seats: list[SeatProjection]
+    signatures: dict[str, int]
+    votes: dict[str, Literal["yes", "no", "abstain"]]
+    vote_rule: dict
+    ending_id: str | None = None
+    side_talks: list[SideTalkProjection]
+    ai_mode: Literal["online", "offline", "auto"]
 
 
 class ApiErrorCode(str, Enum):
@@ -417,10 +761,25 @@ class SessionRecord:
     my_hands_in_round: int = 0
     # 按手快照（服务端存档，含 god_view engine_state）。最多 SNAPSHOT_LIMIT 条。
     snapshots: list = field(default_factory=list)
+    # 3.1 新增字段均有兼容默认值，旧会话恢复与旧测试构造不需要改。
+    case_id: str = ""
+    actors: list[str] = field(default_factory=list)
+    viewer: str = ""
+    seats: list[dict] = field(default_factory=list)
+    signatures: dict[str, int] = field(default_factory=dict)
+    votes: dict[str, str] = field(default_factory=dict)
+    vote_rule: dict = field(default_factory=dict)
+    ending_id: str | None = None
+    side_talks: list[dict] = field(default_factory=list)
+    ai_mode: str = "auto"
 
 
 SESSIONS: dict[str, SessionRecord] = {}
 SESSIONS_LOCK = threading.Lock()
+
+# 建局时算出的 ZOPA 结论（session_id -> payload）。只存在内存里，不参与
+# 公共投影与幂等账本；会话没了，它也就没意义了。
+NEGOTIABILITY: dict[str, dict | None] = {}
 
 
 def detect_mode() -> str:
@@ -431,6 +790,34 @@ def detect_mode() -> str:
     return "online"
 
 
+def load_api_key_from_file() -> str | None:
+    """没设 DEEPSEEK_API_KEY 时从 key.txt 兜底读一次，返回读到的 Key。
+
+    只给「直接起服务」这条路兜底：`python api.py`（README 第一节的命令行写法）
+    不会经过 run_online.bat，早先这里只认环境变量，key.txt 就白放了，
+    GET / 一直回 mode=offline，前端据此把「自动推演」降级成回放，看着像
+    「Key 没被读取」。启动Demo.bat 走 run_online.bat 已把 key.txt 注进环境变量，
+    这里读不到也不会覆盖它（环境变量优先）。
+
+    刻意不放进 detect_mode()：测试全程只靠环境变量表达「有 Key / 没 Key」，
+    若检测时顺手读仓库里的 key.txt，「无 Key 应降级离线」那批用例会随本机
+    有没有 key.txt 而变红。
+    """
+    current = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if current:
+        return current
+    # 与 smoke_online.py 同一套回落顺序：仓库根（Huawei 的上一级）优先，其次本目录。
+    for candidate in (BASE_DIR.parent / "key.txt", BASE_DIR / "key.txt"):
+        try:
+            text = candidate.read_text(encoding="utf-8-sig").strip()
+        except OSError:
+            continue
+        if text:
+            os.environ["DEEPSEEK_API_KEY"] = text
+            return text
+    return None
+
+
 def get_session_store() -> session_store.SessionStore:
     configured = os.environ.get("NEG_SESSION_STORE_DIR", "").strip()
     root = Path(configured) if configured else BASE_DIR / "runtime" / "sessions"
@@ -438,6 +825,8 @@ def get_session_store() -> session_store.SessionStore:
 
 
 def internal_api_error() -> ApiError:
+    if os.environ.get("NEG_DEBUG_500"):
+        traceback.print_stack()
     return ApiError(500, "INTERNAL_ERROR", INTERNAL_ERROR_DETAIL)
 
 
@@ -804,11 +1193,23 @@ def encode_session_document(
             "idempotency_ledger": ledger,
             "my_hands_in_round": hands,
             "coach_cache": encode_coach_cache(rec, engine, runtime),
+            "case_id": rec.case_id,
+            "actors": session_actors(rec),
+            "viewer": rec.viewer or rec.my_actor,
+            "seats": session_seats(rec),
+            "signatures": copy.deepcopy(rec.signatures),
+            "votes": copy.deepcopy(rec.votes),
+            "vote_rule": copy.deepcopy(rec.vote_rule),
+            "ending_id": rec.ending_id,
+            "side_talks": copy.deepcopy(rec.side_talks),
+            "ai_mode": rec.ai_mode,
             "auto_status": auto_status,
             "auto_terminal_type": auto_terminal_type,
             "auto_last_error": error_data,
         }
     except (AttributeError, KeyError, TypeError, ValueError):
+        if os.environ.get("NEG_DEBUG_500"):
+            traceback.print_exc()
         raise internal_api_error()
 
 
@@ -832,6 +1233,8 @@ def decode_session_document(document: dict) -> SessionRecord:
             raise ValueError()
         if set(document) - required - set(AUTO_FIELDS) - {
             "schema_version", "coach_cache", "my_hands_in_round", "snapshots",
+            "case_id", "actors", "viewer", "seats", "signatures", "votes",
+            "vote_rule", "ending_id", "side_talks", "ai_mode",
         }:
             raise ValueError()
         if "schema_version" in document and (
@@ -930,6 +1333,36 @@ def decode_session_document(document: dict) -> SessionRecord:
             or my_hands_in_round < 0
         ):
             raise ValueError()
+        actors = document.get("actors", [my_actor, opponent_actor])
+        seats = document.get("seats", [])
+        signatures = document.get("signatures", {})
+        votes = document.get("votes", {})
+        vote_rule = document.get("vote_rule", {})
+        side_talks = document.get("side_talks", [])
+        case_id = document.get("case_id", "")
+        viewer = document.get("viewer", my_actor)
+        ending_id = document.get("ending_id")
+        ai_mode = document.get("ai_mode", "auto")
+        if (
+            not isinstance(actors, list)
+            or any(not isinstance(actor, str) or not actor for actor in actors)
+            or len(set(actors)) != len(actors)
+            or not {my_actor, opponent_actor}.issubset(set(actors))
+            or viewer not in actors
+            or not isinstance(case_id, str)
+            or not isinstance(seats, list)
+            or any(not isinstance(seat, dict) for seat in seats)
+            or not isinstance(signatures, dict)
+            or any(not isinstance(party, str) or isinstance(version, bool) or not isinstance(version, int) for party, version in signatures.items())
+            or not isinstance(votes, dict)
+            or any(not isinstance(party, str) or vote not in ("yes", "no", "abstain") for party, vote in votes.items())
+            or not isinstance(vote_rule, dict)
+            or not isinstance(side_talks, list)
+            or any(not isinstance(item, dict) for item in side_talks)
+            or (ending_id is not None and not isinstance(ending_id, str))
+            or ai_mode not in ("online", "offline", "auto")
+        ):
+            raise ValueError()
         rec = SessionRecord(
             session_id=session_id,
             scenario_id=scenario_id,
@@ -949,6 +1382,16 @@ def decode_session_document(document: dict) -> SessionRecord:
             idempotency_ledger=ledger,
             my_hands_in_round=my_hands_in_round,
             snapshots=validate_snapshots(document.get("snapshots")),
+            case_id=case_id,
+            actors=copy.deepcopy(actors),
+            viewer=viewer,
+            seats=copy.deepcopy(seats),
+            signatures=copy.deepcopy(signatures),
+            votes=copy.deepcopy(votes),
+            vote_rule=copy.deepcopy(vote_rule),
+            ending_id=ending_id,
+            side_talks=copy.deepcopy(side_talks),
+            ai_mode=ai_mode,
         )
         coach_cache = decode_coach_cache(document.get("coach_cache"))
         if coach_cache is not None:
@@ -1108,6 +1551,7 @@ def project_clause_defs(scenario: dict, my_offers: dict) -> list[dict]:
                     "step": _clean_number(step),
                 },
                 "options": None,
+                "option_labels": None,
                 "initial": _clean_number(initial),
             })
             continue
@@ -1116,6 +1560,15 @@ def project_clause_defs(scenario: dict, my_offers: dict) -> list[dict]:
             for option in clause.get("options") or []
             if isinstance(option, dict) and isinstance(option.get("id"), str)
         ]
+        labels = {
+            option.get("id"): option["label"]
+            for option in clause.get("options") or []
+            if isinstance(option, dict)
+            and isinstance(option.get("id"), str)
+            and isinstance(option.get("label"), str)
+            and option["label"].strip()
+            and option["label"] != option.get("id")
+        }
         initial = offered if isinstance(offered, str) and offered in options else clause.get("initial")
         if initial not in options:
             initial = options[0] if options else None
@@ -1125,6 +1578,7 @@ def project_clause_defs(scenario: dict, my_offers: dict) -> list[dict]:
             "unit": unit,
             "range": None,
             "options": options,
+            "option_labels": labels or None,
             "initial": initial,
         })
     return defs
@@ -1700,21 +2154,194 @@ def coach_advice_for(
         return copy.deepcopy(advice)
 
 
+def session_actors(rec: SessionRecord) -> list[str]:
+    """全部席位；旧双边会话没有 actors 字段时按原两方推导。"""
+    actors = [actor for actor in rec.actors if isinstance(actor, str) and actor]
+    if actors:
+        return list(dict.fromkeys(actors))
+    return list(dict.fromkeys((rec.my_actor, rec.opponent_actor)))
+
+
+def session_seats(rec: SessionRecord) -> list[dict]:
+    if rec.seats:
+        return copy.deepcopy(rec.seats)
+    return [
+        {
+            "party_id": actor,
+            "label": actor,
+            "player_selectable": True,
+        }
+        for actor in session_actors(rec)
+    ]
+
+
+def resolve_viewer(rec: SessionRecord, viewer: str | None = None) -> str:
+    selected = viewer or rec.my_actor
+    if selected not in session_actors(rec):
+        raise ApiError(
+            400, "INVALID_VIEWER",
+            f"viewer 必须是本会话席位之一：{', '.join(session_actors(rec))}。",
+        )
+    return selected
+
+
+def visible_side_talks(rec: SessionRecord, viewer: str) -> list[dict]:
+    """暗线正文仅参与者可见；非参与者连账本条目也不返回。"""
+    visible = []
+    for item in rec.side_talks:
+        if not isinstance(item, dict):
+            continue
+        participants = item.get("participants")
+        if isinstance(participants, list) and viewer in participants:
+            visible.append(copy.deepcopy(item))
+    return visible
+
+
+def scenario_meta_for(rec: SessionRecord, engine: RulesEngine, viewer: str | None = None) -> dict:
+    """把引擎场景投影成谈判页要的元数据。
+
+    只取公开字段。participant.private（底线、优先序、BATNA 说明）一律不出去——
+    那是私牌，泄露了后端就没法玩了。
+    """
+    scenario = engine.scenario if isinstance(engine.scenario, dict) else {}
+    viewer_actor = resolve_viewer(rec, viewer)
+    parties: list[dict] = []
+    for index, party in enumerate(scenario.get("parties") or []):
+        if not isinstance(party, dict):
+            continue
+        party_id = party.get("id") or f"P{index + 1}"
+        role = party.get("role") if isinstance(party.get("role"), str) else ""
+        # B 的 role_label 是「我方 / 对方」；缺省按顺序，第一个是我方。
+        if role == "我方" or (not role and index == 0):
+            actor = rec.my_actor
+        elif role == "对方":
+            actor = rec.opponent_actor
+        else:
+            actor = rec.my_actor if index == 0 else rec.opponent_actor
+        parties.append({
+            "id": str(party_id),
+            "name": str(party.get("name") or party_id),
+            "role": role,
+            "public_position": (
+                party.get("public_position")
+                if isinstance(party.get("public_position"), str)
+                else ""
+            ),
+            "actor": actor,
+        })
+    if not parties:
+        parties = [
+            {"id": "P1", "name": rec.my_actor, "role": "我方", "public_position": "", "actor": rec.my_actor},
+            {"id": "P2", "name": rec.opponent_actor, "role": "对方", "public_position": "", "actor": rec.opponent_actor},
+        ]
+    # role 永远是 viewer 相对身份，不能因切换视角把原我方继续标成「我方」。
+    for party in parties:
+        party["role"] = "我方" if party["actor"] == viewer_actor else "对方"
+    my_party = next((p["id"] for p in parties if p["actor"] == viewer_actor), parties[0]["id"])
+    opponent_party = next(
+        (p["id"] for p in parties if p["actor"] != viewer_actor),
+        parties[-1]["id"],
+    )
+    try:
+        max_rounds = int(scenario.get("max_rounds") or 12)
+    except (TypeError, ValueError):
+        max_rounds = 12
+    return {
+        "id": str(scenario.get("scenario_id") or rec.scenario_id),
+        "title": str(scenario.get("title") or rec.scenario_id),
+        "background": scenario.get("background") if isinstance(scenario.get("background"), str) else "",
+        "max_rounds": max_rounds,
+        "parties": parties,
+        "my_party": my_party,
+        "opponent_party": opponent_party,
+        "clause_roles": {
+            str(role): str(name)
+            for role, name in (scenario.get("clause_roles") or {}).items()
+            if isinstance(role, str) and isinstance(name, str)
+        },
+        "redlines": my_redlines(viewer_actor, scenario),
+    }
+
+
+def my_redlines(actor: str, scenario: dict) -> list[dict]:
+    """把我方硬红线翻成人话。
+
+    数值条款看 positions[actor] 的 redline / redline_direction；
+    枚举条款看 redlines[actor]（里面列的是「禁止取值」）。软红线不列——
+    软红线是倾向，不是底线，混在一起反而让人不敢谈。
+    """
+    out: list[dict] = []
+    for clause in scenario.get("clauses") or []:
+        if not isinstance(clause, dict):
+            continue
+        name = clause.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        unit = clause.get("unit") if isinstance(clause.get("unit"), str) else ""
+        suffix = f" {unit}" if unit else ""
+        if clause.get("type") == "numeric":
+            position = (clause.get("positions") or {}).get(actor) or {}
+            redline = position.get("redline") if isinstance(position, dict) else None
+            if not _is_number(redline):
+                continue
+            direction = position.get("redline_direction")
+            if direction == "above_is_violation":
+                out.append({"clause": name, "text": f"不得高于 {_clean_number(redline)}{suffix}"})
+            else:
+                out.append({"clause": name, "text": f"不得低于 {_clean_number(redline)}{suffix}"})
+            continue
+        banned = [item for item in ((clause.get("redlines") or {}).get(actor) or []) if isinstance(item, str)]
+        labels = {
+            option.get("id"): option.get("label")
+            for option in clause.get("options") or []
+            if isinstance(option, dict) and isinstance(option.get("id"), str)
+        }
+        for option in banned:
+            label = labels.get(option) or option
+            out.append({"clause": name, "text": f"不接受「{label}」"})
+    return out
+
+
+def indices_view(engine: RulesEngine) -> dict[str, dict[str, int | float]]:
+    """三项指数投影（双方都出），只做数值清洗，不重算任何口径。"""
+    raw = getattr(engine.state, "indices", None)
+    if not isinstance(raw, dict):
+        raw = getattr(engine.state, "init_indices", None)
+    result: dict[str, dict[str, int | float]] = {}
+    if not isinstance(raw, dict):
+        return result
+    for actor, values in raw.items():
+        if not isinstance(actor, str) or not isinstance(values, dict):
+            continue
+        cleaned = {
+            key: _clean_number(value)
+            for key, value in values.items()
+            if isinstance(key, str) and _is_number(value)
+        }
+        if cleaned:
+            result[actor] = cleaned
+    return result
+
+
 def project_engine_state(
     rec: SessionRecord,
     engine: RulesEngine,
     runtime: RuntimeMetadata,
     hands_used: int | None = None,
+    viewer: str | None = None,
 ) -> dict:
-    public = engine.public_state(MY_ACTOR)
+    viewer_actor = resolve_viewer(rec, viewer)
+    opponent_actor = next(actor for actor in session_actors(rec) if actor != viewer_actor)
+    public = engine.public_state(viewer_actor)
     history = action_history_view(public, runtime)
     # 同一次遍历里得到 version：已提交行动数，不另建计数器、不落库。
     version = len(history)
-    my_offer = latest_offer(public, rec.my_actor)
-    opponent_offer = latest_offer(public, rec.opponent_actor)
+    my_offer = latest_offer(public, viewer_actor)
+    opponent_offer = latest_offer(public, opponent_actor)
     clauses = project_clause_defs(engine.scenario, my_offer["offers"])
     budget = scenario_budget(engine.scenario)
     open_issues = copy.deepcopy(public["open_issues"])
+    # 教练含我方私牌与候选着法，非默认玩家视角不返回原玩家教练内容。
     coach_advice = coach_advice_for(
         rec,
         version,
@@ -1724,10 +2351,10 @@ def project_engine_state(
         my_offer["offers"],
         opponent_offer["offers"],
         clauses,
-    )
+    ) if viewer_actor == rec.my_actor else None
     registry = negotiation_rules.load_registry()
     card_specs = {card["id"]: card for card in registry.get("cards", [])}
-    available_cards = negotiation_rules.available_cards(MY_ACTOR, engine.state, registry)
+    available_cards = negotiation_rules.available_cards(viewer_actor, engine.state, registry)
     for card in available_cards:
         role = (card_specs[card["id"]].get("payload") or {}).get("clause_role")
         card["target_clause"] = role_clause(engine.scenario, role) if role else None
@@ -1736,6 +2363,15 @@ def project_engine_state(
     if isinstance(used, bool) or not isinstance(used, int):
         used = 0
     action_points_left = max(0, min(budget, budget - used))
+    if viewer_actor != rec.my_actor:
+        action_points_left = budget
+    scenario_meta = scenario_meta_for(rec, engine, viewer_actor)
+    events = neg_events.events_view(
+        public.get("public_events"),
+        engine.scenario,
+        viewer_actor,
+        scenario_meta.get("parties"),
+    )
     return {
         "session_id": rec.session_id,
         "round": public["round"],
@@ -1757,13 +2393,28 @@ def project_engine_state(
         "coach_advice": coach_advice,
         "available_cards": available_cards,
         "pending_hint": pending_hint,
-        "speaker_score": speaker_score_for(rec, engine, public, history),
+        "speaker_score": speaker_score_for(rec, engine, public, history) if viewer_actor == rec.my_actor else None,
+        "scenario": scenario_meta,
+        "indices": indices_view(engine),
+        "events": events,
+        "case_id": rec.case_id or rec.scenario_id,
+        "actors": session_actors(rec),
+        "viewer": viewer_actor,
+        "seats": session_seats(rec),
+        "signatures": copy.deepcopy(rec.signatures),
+        "votes": copy.deepcopy(rec.votes),
+        "vote_rule": copy.deepcopy(rec.vote_rule) or {
+            "mode": "unanimity", "threshold": 1.0, "veto": [],
+        },
+        "ending_id": rec.ending_id,
+        "side_talks": visible_side_talks(rec, viewer_actor),
+        "ai_mode": rec.ai_mode,
     }
 
 
-def project_state(rec: SessionRecord) -> dict:
+def project_state(rec: SessionRecord, viewer: str | None = None) -> dict:
     with rec.state_lock:
-        return project_engine_state(rec, rec.engine, rec.runtime)
+        return project_engine_state(rec, rec.engine, rec.runtime, viewer=viewer)
 
 
 def lookup_snapshot(rec: SessionRecord, at_version: int, at_action_id: str | None) -> dict | None:
@@ -1908,6 +2559,16 @@ def fork_session(
             auto_terminal_type=terminal_type,
             auto_last_error=None,
             my_hands_in_round=hands_used,
+            case_id=rec.case_id,
+            actors=session_actors(rec),
+            viewer=rec.my_actor,
+            seats=session_seats(rec),
+            signatures=copy.deepcopy(rec.signatures),
+            votes=copy.deepcopy(rec.votes),
+            vote_rule=copy.deepcopy(rec.vote_rule),
+            ending_id=rec.ending_id,
+            side_talks=copy.deepcopy(rec.side_talks),
+            ai_mode=rec.ai_mode,
         )
         try:
             persist_session(
@@ -2037,26 +2698,69 @@ def takeover_session(rec: SessionRecord) -> AutoStatusResponse:
 
 
 def create_session(req: "CreateSessionRequest") -> dict:
-    # 不传 scenario_path 时用默认的芯片场景（B 交付的真实场景）。
-    # 相对路径仍按进程 cwd 解析，与 README 的 curl 示例一致；默认值用绝对路径，
-    # 避免从别的目录启动服务时找不到文件。
-    scenario_path = req.scenario_path or str(DEFAULT_SCENARIO_PATH)
-    try:
-        scenario = apply_overrides(load_scenario(scenario_path))
-    except (OSError, ValueError) as exc:
-        raise ApiError(400, "INVALID_SCENARIO", f"场景文件加载失败：{exc}")
+    # 新旧建局入口共用同一引擎。案例模式绝不回退芯片；旧 scenario 模式也
+    # 对未知 id 明确报错，避免「点了 A 案，实际开了 B 案」。
+    case_data = load_case(req.case_id) if req.case_id else None
+    my_actor = MY_ACTOR
+    agent = req.agent
+    requested_scenario_id = req.scenario_id
+    seats: list[dict] = []
+    vote_rule: dict = {}
+    scenario: dict | None = None
+    if case_data is not None:
+        meta = case_data.get("meta") or {}
+        seats = copy.deepcopy(meta.get("seats") or [])
+        vote_rule = copy.deepcopy(meta.get("vote_rule") or {})
+        seat = next((item for item in seats if item.get("party_id") == req.player_seat), None)
+        if not req.player_seat or seat is None or not seat.get("player_selectable", False):
+            raise ApiError(400, "INVALID_PLAYER_SEAT", "player_seat 必须是本案例可选择席位。")
+        my_actor = req.player_seat
+        agent = next(item["party_id"] for item in seats if item["party_id"] != my_actor)
+        if req.case_id in CASE_SCENARIO_IDS:
+            requested_scenario_id = CASE_SCENARIO_IDS[req.case_id]
+        else:
+            requested_scenario_id = f"case-{req.case_id}"
+            try:
+                scenario = scenario_from_case(case_data, my_actor, agent)
+            except (ScenarioContractError, ValueError, KeyError) as exc:
+                raise ApiError(500, "CASE_CORRUPT", f"案例 {req.case_id!r} 无法转为可执行场景：{exc}")
+    scenario_path = req.scenario_path
+    if scenario is None:
+        if not scenario_path:
+            matched = scenario_path_for_id(requested_scenario_id)
+            if matched is None:
+                raise ApiError(400, "INVALID_SCENARIO", f"未知 scenario_id：{requested_scenario_id!r}。")
+            scenario_path = str(matched)
+        try:
+            scenario = apply_overrides(load_scenario(scenario_path))
+        except (OSError, ValueError) as exc:
+            raise ApiError(400, "INVALID_SCENARIO", f"场景文件加载失败：{exc}")
+    if case_data is not None:
+        # 案例卡、简报和谈判桌必须使用同一个案例包的公开命名与背景。
+        meta = case_data.get("meta") or {}
+        scenario["title"] = meta.get("title") or scenario.get("title")
+        scenario["background"] = case_data.get("background") or scenario.get("background")
+        scenario["max_rounds"] = meta.get("max_rounds") or scenario.get("max_rounds")
     scenario_id = scenario.get("scenario_id")
     if not scenario_id:
         raise ApiError(400, "INVALID_SCENARIO", "场景文件缺少 scenario_id。")
-    if req.scenario_id != scenario_id:
+    if requested_scenario_id != scenario_id:
         raise ApiError(
             400, "INVALID_SCENARIO",
-            f"scenario_id 应为 {scenario_id!r}，收到 {req.scenario_id!r}。",
+            f"scenario_id 应为 {scenario_id!r}，收到 {requested_scenario_id!r}。",
         )
-    agent = req.agent
-    if agent != "us" or agent not in AGENTS or not isinstance(AGENTS.get(agent), dict):
+    if case_data is None and (agent != "us" or agent not in AGENTS or not isinstance(AGENTS.get(agent), dict)):
         raise ApiError(400, "INVALID_AGENT", f"临时场景仅支持对手国家代码 'us'，收到 {agent!r}。")
-    cfg = AGENTS[agent]
+    cfg = AGENTS.get(agent) or AGENTS["us"]
+    if not seats:
+        scenario_parties = [party for party in (scenario.get("parties") or []) if isinstance(party, dict)]
+        for index, actor in enumerate((my_actor, agent)):
+            party = scenario_parties[index] if index < len(scenario_parties) else {}
+            seats.append({
+                "party_id": actor,
+                "label": str(party.get("name") or actor),
+                "player_selectable": True,
+            })
     # prompt 与初始指数一律从场景派生：默认场景与自定义场景走同一条路径，
     # 不再有「默认场景用手写文案」的特例（BACKLOG #3 的收尾）。
     indexes = initial_indices(scenario).get(agent) or {
@@ -2080,9 +2784,9 @@ def create_session(req: "CreateSessionRequest") -> dict:
         rec = SessionRecord(
             session_id=session_id,
             scenario_id=scenario_id,
-            my_actor=MY_ACTOR,
+            my_actor=my_actor,
             opponent_actor=agent,
-            mode=detect_mode(),
+            mode=detect_mode() if req.ai_mode == "auto" else req.ai_mode,
             system_prompt=prompt,
             initial_indexes=indexes,
             model_options=SimpleNamespace(no_json_mode=False, temperature=0.7),
@@ -2093,6 +2797,16 @@ def create_session(req: "CreateSessionRequest") -> dict:
             auto_status="paused",
             auto_terminal_type=None,
             auto_last_error=None,
+            case_id=req.case_id or "",
+            actors=list(dict.fromkeys([
+                my_actor,
+                agent,
+                *(item.get("party_id") for item in seats if item.get("party_id")),
+            ])),
+            viewer=my_actor,
+            seats=seats,
+            vote_rule=vote_rule,
+            ai_mode=req.ai_mode,
         )
         initial_state = project_engine_state(rec, engine, runtime)
         json.dumps(initial_state, ensure_ascii=False)
@@ -2109,6 +2823,9 @@ def create_session(req: "CreateSessionRequest") -> dict:
         except Exception:
             raise internal_api_error()
         SESSIONS[session_id] = rec
+        # 建局时就地把 ZOPA 结论存下来（只在内存里），前端进桌前用一次。
+        # 不放公共投影：那 21 个字段是锁定契约，改就要动幂等账本。
+        NEGOTIABILITY[session_id] = _scenario_negotiability(scenario_path) if scenario_path else None
     return initial_state
 
 
@@ -2200,6 +2917,100 @@ def adapt_client_action(payload: Any, rec: SessionRecord, action_id: str) -> tup
     warns = run_validate_action(wrapped)
     flat["public_message"] = flat["public_message"].strip()
     return flat, warns
+
+
+def auto_floor_package(engine: RulesEngine) -> dict:
+    """自动推演的「中间包」：双方红线都能接受的折中方案，用来还价与设签字门槛。
+
+    复用离线对手的 bridge_plan（它本来就是按双方红线取可接受值），避免自动推演
+    再维护第二套折中口径。取满 cursor 即拿到覆盖全部条款的完整中间包。
+    """
+    clauses = engine.scenario.get("clauses") or []
+    if not clauses:
+        return {}
+    try:
+        return offline_opponent.bridge_plan(engine.scenario, len(clauses))
+    except Exception:
+        return {}
+
+
+def auto_package_value(engine: RulesEngine, clauses: dict | None, actor: str) -> float:
+    """按场景权重算一版方案对 actor 的效用（0~1）；算不出来按 0 处理。"""
+    if not isinstance(clauses, dict) or not clauses:
+        return 0.0
+    try:
+        return float(package_utility(clauses, actor, engine.scenario))
+    except Exception:
+        return 0.0
+
+
+def auto_counter_package(engine: RulesEngine, rec: SessionRecord, their_offer) -> dict:
+    """还价：逐条取「我方中间包 / 对方最新值」里对我方更有利的那个。
+
+    既不会照抄对方的一揽子方案（等于一步投降），也不会死守理想值；
+    对方改一条，我方的还价就跟着动一条，看起来才像在谈。
+    """
+    floor = auto_floor_package(engine)
+    their_clauses = their_offer.clauses if their_offer is not None else {}
+    counter = {}
+    for clause in engine.scenario.get("clauses") or []:
+        name = clause.get("name")
+        mine = (floor.get(name) or {}).get("option")
+        theirs = (their_clauses.get(name) or {}).get("option")
+        if mine is None and theirs is None:
+            continue
+        if mine is None:
+            value = theirs
+        elif theirs is None:
+            value = mine
+        else:
+            # score 已按各方红线锚定过，直接比大小即可，不用自己判断方向。
+            mine_score = clause_score(clause, mine, rec.my_actor)
+            theirs_score = clause_score(clause, theirs, rec.my_actor)
+            value = mine if mine_score >= theirs_score else theirs
+        counter[name] = {"option": value, "note": "我方还价：按中间包收口"}
+    return counter
+
+
+# 临近轮次上限还没谈拢就收口：留 3 个回合的余量，不再死磕，
+# 接受对方当前方案，避免自动演示空手收场。上限本身来自场景（现在 20 轮）。
+AUTO_SIGN_DEADLINE_RESERVE = 3
+
+
+def auto_sign_deadline(engine: RulesEngine) -> int:
+    """自动推演的收口回合 = 场景轮次上限 − 3（至少留到第 3 回合）。"""
+    max_rounds = int(engine.scenario.get("max_rounds") or 12)
+    return max(3, max_rounds - AUTO_SIGN_DEADLINE_RESERVE)
+
+
+def auto_accept_ready(rec: SessionRecord, engine: RulesEngine) -> bool:
+    """自动推演要不要签字。
+
+    三条都满足才签：
+      1) 引擎判定没有未决条款（双方取值一致或只有一方表态）；
+      2) 我方已经提过自己的方案——不对自己没参与的一揽子方案签字；
+      3) 对方最新方案对我方的效用不低于「双方都能接受的中间包」；
+         但到了 auto_sign_deadline(engine) 之后降级为「能签就签」，别空手收场。
+    """
+    if engine.state.open_issues:
+        return False
+    if int(engine.state.round) >= auto_sign_deadline(engine):
+        return True
+    my_offer = next(
+        (offer for offer in reversed(engine.state.offers) if offer.actor == rec.my_actor),
+        None,
+    )
+    if my_offer is None:
+        return False
+    their_offer = next(
+        (offer for offer in reversed(engine.state.offers) if offer.actor != rec.my_actor),
+        None,
+    )
+    their_value = auto_package_value(
+        engine, their_offer.clauses if their_offer is not None else None, rec.my_actor
+    )
+    floor_value = auto_package_value(engine, auto_floor_package(engine), rec.my_actor)
+    return their_value + 1e-9 >= floor_value
 
 
 def build_auto_action(rec: SessionRecord, engine: RulesEngine, action_id: str) -> tuple[dict, list]:
@@ -2331,16 +3142,160 @@ def normalize_opponent_turn(raw_obj: Any, rec: SessionRecord, action_id: str) ->
     return opp_flat, list(warns), checked
 
 
-def engine_action_error(code: str | None, engine: RulesEngine | None = None) -> ApiError:
+def repair_opponent_action(
+    flat: dict, engine: RulesEngine, actor: str
+) -> dict:
+    """把对手模型给的行动补成引擎可接受的形状。
+
+    背景：模型 Prompt 的行动契约里没有 card_id（卡牌是前端概念），所以模型
+    说「我方先核实」「本代表发表声明」时会给出 action_type=probe/statement
+    但不带卡。`negotiation_rules` 会判 `EMPTY_TURN`（probe 必须挂靠一张策略
+    卡），而这一手是跟玩家已经合法的行动一起提交的，整轮都会回滚——玩家
+    看到的就是「我选了核查履约能力，却提示 probe 必须挂靠一张策略卡」。
+
+    这里只补结构性缺陷，不改模型表达的内容：
+      · probe / statement 没有卡 → 按 TRANSITION_PREFERENCE 挂一张；
+      · 卡在冷却 / 用尽 / 行动类型不匹配 → 换一张当前可用的同类卡；
+      · 卡对了但载荷缺 target / option / text → 用公开信息和对手席位补齐；
+      · 报价 / 接受 / 拒绝 / 退出本身都是 card_free 的基础行动，模型若给了
+        一张不匹配或已冷却的卡（如 anchor_offer + counter_offer），丢掉卡、
+        保留条款，按基础行动提交，不能因此回滚整轮。
+    """
+    action_type = flat.get("action_type")
+    registry = negotiation_rules.load_registry()
+    specs = {
+        str(card.get("id")): card
+        for card in registry.get("cards", [])
+        if isinstance(card, dict) and card.get("id")
+    }
+    rows = {
+        str(row.get("id")): row
+        for row in negotiation_rules.available_cards(actor, engine.state, registry)
+    }
+    party_ids = [
+        str(party.get("id"))
+        for party in engine.scenario.get("parties") or []
+        if isinstance(party, dict) and party.get("id")
+    ]
+    target = next((pid for pid in party_ids if pid != actor), None)
+    if target is None and party_ids:
+        target = party_ids[0]
+    message = str(flat.get("public_message") or "").strip()
+    payload_in = flat.get("card_payload")
+    payload_in = payload_in if isinstance(payload_in, dict) else {}
+
+    def usable(card_id: str, action: str) -> bool:
+        spec = specs.get(card_id)
+        row = rows.get(card_id)
+        if not spec or not row or not row.get("available"):
+            return False
+        return action in (spec.get("action_types") or [])
+
+    # 非过渡行动（offer / counter_offer / accept / reject / walk_away）本身
+    # 就是 card_free 的合法基础行动。模型如果从历史里学会了 card_id、又给了
+    # 一张不匹配或已冷却的卡（例如 anchor_offer + counter_offer），最简单且
+    # 不改变其条款意图的修复是——丢掉卡，按基础行动提交。
+    if action_type not in ("probe", "statement"):
+        current = flat.get("card_id")
+        if isinstance(current, str) and current and not usable(current, action_type):
+            fixed = copy.deepcopy(flat)
+            fixed["card_id"] = None
+            fixed.pop("card_payload", None)
+            fixed["offer_patch"] = copy.deepcopy(flat.get("offer_patch") or {})
+            return fixed
+        return flat
+
+    def payload_for(spec: dict) -> dict:
+        kind = (spec.get("payload") or {}).get("kind")
+        name = str(spec.get("name") or spec.get("id") or "")
+        if kind == "probe":
+            payload: dict = {"target": target or "cn"}
+            clause = payload_in.get("clause")
+            if isinstance(clause, str) and clause.strip():
+                payload["clause"] = clause.strip()[:120]
+            return payload
+        if kind == "procedure":
+            option = payload_in.get("option") or (
+                f"{name}：{message[:40]}" if message else name
+            )
+            return {"option": str(option)[:200]}
+        if kind == "commitment":
+            text = payload_in.get("text") or message or f"{name}：我方就当前议题作出公开承诺。"
+            payload = {"text": str(text)[:300]}
+            condition = payload_in.get("condition")
+            if isinstance(condition, str) and condition.strip():
+                payload["condition"] = condition.strip()[:200]
+            return payload
+        return {}
+
+    def rebuilt(card_id: str, next_type: str | None = None) -> dict:
+        spec = specs[card_id]
+        fixed = copy.deepcopy(flat)
+        fixed["action_type"] = next_type or action_type
+        fixed["card_id"] = card_id
+        fixed["offer_patch"] = {}
+        fixed["card_payload"] = payload_for(spec)
+        return fixed
+
+    # 1) 模型自己带了可用且类型匹配的卡：只修载荷。
+    current = flat.get("card_id")
+    if isinstance(current, str) and usable(current, action_type):
+        return rebuilt(current)
+
+    # 2) 换一张同类型的可用过渡卡。
+    for card_id in offline_opponent.TRANSITION_PREFERENCE:
+        if usable(card_id, action_type):
+            return rebuilt(card_id)
+
+    # 3) 同类卡全在冷却 / 用尽：保留表态语义，改用另一类过渡卡的行动类型。
+    for card_id in offline_opponent.TRANSITION_PREFERENCE:
+        spec = specs.get(card_id)
+        row = rows.get(card_id)
+        if spec and row and row.get("available"):
+            fallback_type = (spec.get("action_types") or ["statement"])[0]
+            return rebuilt(card_id, fallback_type)
+
+    # 4) 一张过渡卡都不可用：原样交回引擎，让上层走重试 / 报错。
+    return flat
+
+
+def sync_opponent_checked(checked: dict, fixed: dict) -> None:
+    """把修复后的行动同步回模型对话历史。
+
+    只同步 action_type / offer_patch 这类模型自己也会输出的字段；card_id 与
+    card_payload 是前端/规则层概念，Prompt 契约里没有，写回历史会让模型在
+    下一轮模仿输出 card_id，反而制造「anchor_offer + counter_offer」这类
+    卡牌与行动类型不匹配的脏数据。
+    """
+    action = checked.get("action") if isinstance(checked, dict) else None
+    if not isinstance(action, dict):
+        return
+    if action.get("action_type") != fixed.get("action_type"):
+        action["action_type"] = fixed.get("action_type")
+    if (action.get("offer_patch") or {}) != (fixed.get("offer_patch") or {}):
+        action["offer_patch"] = copy.deepcopy(fixed.get("offer_patch") or {})
+    action.pop("card_id", None)
+    action.pop("card_payload", None)
+
+
+def engine_action_error(
+    code: str | None,
+    engine: RulesEngine | None = None,
+    engine_detail: str | None = None,
+) -> ApiError:
     """引擎码 → 对外六码；原始码一律放进 engine_error。
 
     映射表没覆盖到的引擎码归 INVALID_ACTION（不发明第七个对外码）。
+    引擎自己的 detail 优先（例如「X 触碰 cn 红线」），否则退回码表文案——
+    只说「方案触碰红线」等于让玩家自己猜是哪条，没法修。
     """
     if code is None:
         return ApiError(500, "INTERNAL_ERROR", SESSION_RECORD_ERROR_DETAIL)
     api_code = ENGINE_ERROR_TO_API.get(code, "INVALID_ACTION")
     status_code = API_ERROR_STATUS[api_code]
-    detail = ENGINE_ERRORS.get(code, "规则引擎拒绝了该行动，本轮未推进。")
+    detail = (engine_detail or "").strip() or ENGINE_ERRORS.get(
+        code, "规则引擎拒绝了该行动，本轮未推进。"
+    )
     extra: dict = {"engine_error": code}
     if api_code == "VERSION_CONFLICT" and engine is not None:
         # 六码契约要求 VERSION_CONFLICT 带顶层 version（行动数口径）。
@@ -2351,10 +3306,10 @@ def engine_action_error(code: str | None, engine: RulesEngine | None = None) -> 
 def submit_engine_action(engine: RulesEngine, flat: dict) -> list:
     # 身份收口走 C 侧 submit_for（强制 actor=viewer，丢弃客户端自带 actor），
     # 与 adapt_client_action 的 flat["actor"] = rec.my_actor 同一口径。
-    ok, code, _, events = submit_for(engine, flat["actor"], copy.deepcopy(flat))
+    ok, code, engine_detail, events = submit_for(engine, flat["actor"], copy.deepcopy(flat))
     if ok:
         return events
-    raise engine_action_error(code, engine)
+    raise engine_action_error(code, engine, engine_detail)
 
 
 def build_clause_board(engine: RulesEngine, viewer: str) -> list[dict]:
@@ -2505,6 +3460,9 @@ def auto_error_for(exc: ApiError) -> AutoError:
 def can_accept_now(engine: RulesEngine, actor: str) -> bool:
     """双方最新报价都已存在，且引擎的 accept 前置已通过。
 
+    （13:xx 起回合粒度改为「一手一回合」，轮次推进不再调用这个判定；
+    保留它作为规则查询工具，别再把它接回 run_turn 的推进条件。）
+
     这是回合结束条件 c) 的实现口径（11/19 D 确认）：真实引擎里报价
     version 全局递增，同一 version 只会挂一条 Offer，双方
     latest_offer.version 永远不同；能用真实状态表达的「可以 accept」
@@ -2618,7 +3576,7 @@ def run_turn(
                         "version": current_state["version"],
                     },
                 )
-        current_round = candidate.public_state(MY_ACTOR)["round"]
+        current_round = candidate.public_state(rec.my_actor)["round"]
         my_id = make_action_id(runtime.action_seq + 1)
         opp_id = make_action_id(runtime.action_seq + 2)
         if auto:
@@ -2632,7 +3590,7 @@ def run_turn(
         candidate_seq = runtime.action_seq + 1
         candidate_cursor = runtime.offline_cursor
         # 条款板要在我方行动提交之后取，这样对手看到的是最新局面。
-        clause_board = build_clause_board(candidate, MY_ACTOR)
+        clause_board = build_clause_board(candidate, rec.my_actor)
         user_msg = neg.build_user_message(
             current_round,
             rec.initial_indexes,
@@ -2642,9 +3600,13 @@ def run_turn(
         candidate_messages = list(runtime.messages) + [
             {"role": "user", "content": user_msg}
         ]
-        if candidate.public_state(MY_ACTOR)["status"] != "ended":
+        if candidate.public_state(rec.my_actor)["status"] != "ended":
             raw_opp = generate_opponent_turn(rec, candidate_messages, runtime, candidate)
             opp_flat, opp_warns, opp_checked = normalize_opponent_turn(raw_opp, rec, opp_id)
+            repaired = repair_opponent_action(opp_flat, candidate, rec.opponent_actor)
+            if repaired is not opp_flat:
+                sync_opponent_checked(opp_checked, repaired)
+                opp_flat = repaired
             try:
                 submit_engine_action(candidate, opp_flat)
             except ApiError as first_error:
@@ -2660,6 +3622,10 @@ def run_turn(
                 opp_flat, opp_warns, opp_checked = normalize_opponent_turn(
                     raw_opp, rec, opp_id
                 )
+                repaired = repair_opponent_action(opp_flat, candidate, rec.opponent_actor)
+                if repaired is not opp_flat:
+                    sync_opponent_checked(opp_checked, repaired)
+                    opp_flat = repaired
                 try:
                     submit_engine_action(candidate, opp_flat)
                 except ApiError:
@@ -2671,7 +3637,7 @@ def run_turn(
             candidate_meta += ((opp_id, "opponent_ai", tuple(opp_warns)),)
             candidate_seq += 1
             candidate_cursor += 1 if rec.mode == "offline" else 0
-        candidate_public = candidate.public_state(MY_ACTOR)
+        candidate_public = candidate.public_state(rec.my_actor)
         hands_used += 1
         ended = candidate_public["status"] == "ended"
         # 回合结束三条件（满足其一才调 next_round；不把「手数用完」当终局）：
@@ -2679,13 +3645,16 @@ def run_turn(
         #   b) 本手之后到达终局；
         #   c) 双方都已报价且当前可直接 accept（引擎 accept 前置通过）。
         # 都不满足时保持同一 round，action_points_left 继续逐手递减。
-        if ended or hands_used >= budget or can_accept_now(candidate, MY_ACTOR):
-            round_before = candidate.state.round
+        round_before = candidate.state.round
+        if ended or hands_used >= budget or can_accept_now(candidate, rec.my_actor):
             candidate.next_round()
             if candidate.state.round != round_before:
                 hands_used = 0
                 # next_round 把引擎 AP 重置回场景值；新回合仍须铺满 2×预算。
                 candidate.state.action_points = 2 * budget
+        # 只有真正换回合时才抽事件；同一回合内的多次出手不重复抽卡。
+        if candidate.state.round != round_before:
+            neg_events.maybe_fire(candidate, rec.my_actor, rec.opponent_actor)
         new_runtime = RuntimeMetadata(
             messages=tuple(candidate_messages),
             offline_cursor=candidate_cursor,
@@ -2780,9 +3749,21 @@ def run_turn(
 
 class CreateSessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    scenario_id: str
-    agent: str
+    # 旧契约：scenario_id + agent；3.1 新契约：case_id + player_seat + mode + ai_mode。
+    scenario_id: str | None = None
+    agent: str | None = None
     scenario_path: str | None = None
+    case_id: str | None = None
+    player_seat: str | None = None
+    mode: Literal["join", "auto"] = "join"
+    ai_mode: Literal["online", "offline", "auto"] = "auto"
+
+    @model_validator(mode="after")
+    def validate_request_mode(self):
+        # 案例请求不强迫携带旧字段；旧请求仍保持 scenario_id/agent 必填。
+        if self.case_id is None and (self.scenario_id is None or self.agent is None):
+            raise ValueError("旧建局模式必须同时提供 scenario_id 和 agent；案例建局请提供 case_id。")
+        return self
 
 
 class ForkRequest(BaseModel):
@@ -2869,6 +3850,8 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException) 
 
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    # 对外只回笼统文案；栈打到 stderr，否则真机上一个 500 完全没法查。
+    traceback.print_exception(type(exc), exc, exc.__traceback__)
     return JSONResponse(
         status_code=500,
         content={"error": "INTERNAL_ERROR", "detail": "服务内部错误，请稍后重试。"},
@@ -2877,7 +3860,81 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 @app.get("/")
 def health() -> dict:
-    return {"status": "ok"}
+    # mode 让前端在建局前就能判断「有没有 Key」：起手式选「自动推演」时，
+    # 没 Key 就改播引擎录制的一局（离线对手的 auto_step 也能跑，但没有报价板的
+    # 导演脚本可看，评审看到的是一手一手的自动结算，不如回放清楚）。
+    return {"status": "ok", "mode": detect_mode()}
+
+
+@app.get("/cases")
+def list_cases() -> dict:
+    """案例库索引（project/cases/index.json）。
+
+    前端起手式只读这一份；没有数据就返回 404，让前端显示「案例库未就绪」，
+    不再静默回落到某个内置场景。
+    """
+    path = CASES_DIR / "index.json"
+    if not path.exists():
+        raise ApiError(404, "CASES_NOT_FOUND", "案例库索引不存在。")
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ApiError(500, "CASES_CORRUPT", f"案例库索引无法读取：{exc}")
+
+
+@app.get("/cases/{case_id}/briefing")
+def case_briefing(case_id: str, viewer: str = Query("", description="查看者 party_id；为空则只返回公开档案")) -> dict:
+    """谈判前简报投影：背景 + 时间线 + 各方公开档案 + 本人机密页。
+
+    私牌只在 viewer 等于该 party_id 时返回；其他人一律只看 public。
+    briefing.md 不能直接下发，必须走这个投影。
+    """
+    data = load_case(case_id)
+    valid_viewers = {
+        party.get("party_id")
+        for party in data.get("parties") or []
+        if isinstance(party, dict)
+    }
+    if viewer and viewer not in valid_viewers:
+        raise ApiError(400, "INVALID_VIEWER", "viewer 必须是本案例的 party_id。")
+    parties = []
+    for party in data.get("parties") or []:
+        entry = {
+            "party_id": party.get("party_id"),
+            "name": party.get("name"),
+            "role_label": party.get("role_label"),
+            "public": party.get("public") or {},
+        }
+        if viewer and viewer == party.get("party_id"):
+            entry["private"] = party.get("private") or {}
+        parties.append(entry)
+    return {
+        "case_id": data.get("meta", {}).get("case_id"),
+        "meta": data.get("meta") or {},
+        "background": data.get("background") or "",
+        "timeline": data.get("timeline") or [],
+        "sources": briefing_sources(data),
+        "issues": briefing_issues(data),
+        "parties": parties,
+        "viewer": viewer,
+    }
+
+
+@app.get("/cases/{case_id}/gallery")
+def case_gallery(case_id: str) -> dict:
+    """图鉴公开定义；求值 condition 与私牌不下发，解锁状态仍由前端按 case_id 存储。"""
+    data = load_case(case_id)
+    fields = ("ending_id", "title", "type", "summary", "epilogue", "unlock_hint", "rarity")
+    endings = [
+        {key: copy.deepcopy(ending[key]) for key in fields if key in ending}
+        for ending in data.get("endings") or []
+        if isinstance(ending, dict)
+    ]
+    return {
+        "case_id": case_id,
+        "decision_nodes": copy.deepcopy((data.get("meta") or {}).get("decision_nodes") or []),
+        "endings": endings,
+    }
 
 
 @app.post(
@@ -2892,13 +3949,141 @@ def create_session_endpoint(req: CreateSessionRequest) -> dict:
     return create_session(req)
 
 
+# ---------------------------------------------------------------------------
+# 按议题现生成场景（起手式里没有现成场景数据的那几个议题）
+#
+# 编译器属于 B（scenario agent v2）。这里只做三件事：延迟导入、把生成的场景
+# 落到 runtime/compiled/、用同一个 create_session 建会话。离线/无 Key 时
+# compile_scenario 会抛 stage="llm" 的错，统一变成 503，前端据此提示改用固定场景。
+# ---------------------------------------------------------------------------
+SCENARIO_AGENT_DIR = BASE_DIR / "scenario agent v2"
+COMPILED_DIR = BASE_DIR / "runtime" / "compiled"
+
+COMPILE_ERRORS = {
+    422: {"model": ErrorEnvelope, "description": "议题没有可谈区间（SCENARIO_NOT_NEGOTIABLE）"},
+    503: {"model": ErrorEnvelope, "description": "场景编译器不可用或缺模型 Key（SCENARIO_COMPILE_FAILED）"},
+}
+
+
+class CompileSessionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    topic: str
+    agent: str = "us"
+
+
+def _ensure_scenario_agent_importable() -> None:
+    """让 `agent.scenario` 能被导入。
+
+    坑：引擎目录里也有一个 `agent` 包（`agent/audit`），而且它先被引擎导入，
+    于是 `sys.modules['agent'].__path__` 被钉在引擎目录上，光加 sys.path 没用。
+    这里把 B 的 `agent/` 目录追加进同一个包的 __path__，两个包共存。
+    """
+    extra = str(SCENARIO_AGENT_DIR / "agent")
+    if str(SCENARIO_AGENT_DIR) not in sys.path:
+        sys.path.insert(0, str(SCENARIO_AGENT_DIR))
+    try:
+        import agent as agent_pkg  # noqa: F401 - 只是为了拿到已加载的包对象
+    except ImportError:
+        return
+    package_path = getattr(agent_pkg, "__path__", None)
+    if package_path is not None and extra not in list(package_path):
+        package_path.append(extra)
+
+
+def _compile_fallback_extra() -> dict:
+    """编译失败时随错误一起给前端一个可用的内置场景 id。
+
+    前端拿到就退回默认芯片场景并把话说明白（「该议题暂无内置场景」），
+    比直接甩一句「场景搭建失败」体面——评审点任何议题都还能继续演。
+    """
+    default_id = default_scenario_id()
+    return {"fallback_scenario_id": default_id} if default_id else {}
+
+
+def compile_scenario_for_topic(topic: str) -> dict:
+    text = (topic or "").strip()
+    if not text:
+        raise ApiError(422, "INVALID_TOPIC", "topic 不能为空。")
+    _ensure_scenario_agent_importable()
+    try:
+        from agent.scenario.compiler import ScenarioCompileError, compile_scenario
+    except Exception as exc:  # 包缺失、依赖缺失都归到这里
+        raise ApiError(
+            503, "SCENARIO_AGENT_UNAVAILABLE",
+            f"场景编译器不可用：{type(exc).__name__}。",
+            extra=_compile_fallback_extra(),
+        )
+    try:
+        result = compile_scenario(text, mode="auto")
+    except ScenarioCompileError as exc:
+        status = 503 if getattr(exc, "stage", "") == "llm" else 422
+        extra = {"fail_reason": "场景生成失败，请改用固定议题"}
+        if status == 503:
+            extra.update(_compile_fallback_extra())
+        raise ApiError(
+            status, "SCENARIO_COMPILE_FAILED", str(exc),
+            extra=extra,
+        )
+    if result.scenario is None:
+        raise ApiError(
+            422, "SCENARIO_NOT_NEGOTIABLE",
+            "该议题算下来没有可谈区间，换一个更具体的说法再试。",
+            extra={"fail_reason": "没有可谈区间"},
+        )
+    return result.scenario.to_dict()
+
+
+@app.post(
+    "/session/compile",
+    response_model=StateProjection,
+    responses=COMPILE_ERRORS,
+)
+def compile_session_endpoint(req: CompileSessionRequest) -> dict:
+    scenario = compile_scenario_for_topic(req.topic)
+    scenario_id = scenario.get("scenario_id")
+    if not isinstance(scenario_id, str) or not scenario_id:
+        raise ApiError(422, "SCENARIO_COMPILE_FAILED", "生成的场景缺少 scenario_id。")
+    COMPILED_DIR.mkdir(parents=True, exist_ok=True)
+    path = COMPILED_DIR / f"{scenario_id}-{uuid.uuid4().hex[:8]}.json"
+    try:
+        path.write_text(json.dumps(scenario, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError as exc:
+        raise ApiError(500, "INTERNAL_ERROR", f"场景落盘失败：{exc}")
+    return create_session(
+        CreateSessionRequest(
+            scenario_id=scenario_id,
+            agent=req.agent,
+            scenario_path=str(path),
+        )
+    )
+
+
+# B 的场景服务（列表 / 详情 / 自检 / 依据检索）挂在 /api 前缀下，编译走上面的
+# /session/compile。挂不上只影响 /api/*，不影响主接口，所以吞掉异常只打日志。
+def _mount_scenario_router() -> None:
+    _ensure_scenario_agent_importable()
+    try:
+        from agent.scenario.api import create_router
+
+        app.include_router(create_router())
+    except Exception as exc:  # noqa: BLE001 - 场景服务是可选的
+        print(f"[warn] 场景 API 未挂载：{type(exc).__name__}: {exc}", file=sys.stderr)
+
+
+_mount_scenario_router()
+
+
 @app.get(
     "/session/{session_id}/state",
     response_model=StateProjection,
     responses={404: {"model": ErrorEnvelope, "description": "会话不存在"}},
 )
-def state_endpoint(session_id: str) -> dict:
-    return project_state(get_session(session_id))
+def state_endpoint(
+    session_id: str,
+    viewer: str = Query("", description="查看视角 party_id；为空则沿用建局玩家席位"),
+) -> dict:
+    rec = get_session(session_id)
+    return project_state(rec, viewer or None)
 
 
 @app.post(
@@ -2946,6 +4131,25 @@ def takeover_endpoint(session_id: str) -> AutoStatusResponse:
 @app.get("/session/{session_id}/auto_status")
 def auto_status_endpoint(session_id: str) -> AutoStatusResponse:
     return project_auto_status(get_session(session_id))
+
+
+@app.get(
+    "/session/{session_id}/negotiability",
+    responses={404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"}},
+)
+def session_negotiability_endpoint(session_id: str) -> dict:
+    """建局时现算的 ZOPA 结论，前端进桌前查一次。
+
+    只在「没有成交区间」时返回细节（哪条议题、双方硬红线、BATNA）——
+    有交集的局只回 zopa_exists=true，否则等于开局前把双方底牌递给玩家。
+    """
+    get_session(session_id)
+    payload = NEGOTIABILITY.get(session_id)
+    if payload is None:
+        return {"session_id": session_id, "negotiability": None}
+    if payload.get("zopa_exists"):
+        return {"session_id": session_id, "negotiability": {"zopa_exists": True}}
+    return {"session_id": session_id, "negotiability": payload}
 
 
 @app.post(
@@ -3020,5 +4224,13 @@ def debrief_endpoint(session_id: str) -> dict:
 
 if __name__ == "__main__":
     import uvicorn
+
+    # 直接 `python api.py` 时也要能用 key.txt，否则 README 里这条「等价」的命令
+    # 会静默降级成离线对手（key.txt 只在 run_online.bat 那条路上被注入环境变量）。
+    key = load_api_key_from_file()
+    if detect_mode() == "online":
+        print(f"[mode] online  - 对手由真模型生成（Key 长度 {len(key or '')}），每手约 4-5 秒")
+    else:
+        print("[mode] offline - 没读到 DEEPSEEK_API_KEY / key.txt，使用离线对手")
 
     uvicorn.run(app, host="127.0.0.1", port=8765)

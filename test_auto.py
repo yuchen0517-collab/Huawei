@@ -114,7 +114,7 @@ def test_chip_scripted_opponent_five_steps_to_full_agreement(monkeypatch):
     rec = api.SESSIONS[sid]
     assert rec.engine.scenario["scenario_id"] == REAL_SCENARIO_ID
     assert [clause["name"] for clause in rec.engine.scenario["clauses"]] == list(FULL_PATCH)
-    assert rec.engine.scenario["max_rounds"] == 8
+    assert rec.engine.scenario["max_rounds"] == 15
     opponent_calls = script_opponent(
         monkeypatch, [NUMERIC_PATCH, NUMERIC_PATCH, NUMERIC_PATCH, FULL_PATCH]
     )

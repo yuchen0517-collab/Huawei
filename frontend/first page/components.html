@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sellix — Component Library</title>
+<meta name="description" content="A visual component library for the Sellix warm hero system.">
+<!--
+  ════════════════════════════════════════════════════════════════════
+  SELLIX / COMPONENT LIBRARY — components.html
+  Visual companion to first page.html
+  ════════════════════════════════════════════════════════════════════
+
+  QUICK EDIT / 快速修改
+  ─ Colours / 颜色 ........ :root --brown / --orange / --cream
+  ─ Surfaces / 表面 ........ :root --page-bg / --panel / --glass
+  ─ Video grade / 视频调色 .. :root --video-filter
+  ─ Display face / 标题字体 .. .lib-title / .type-display
+  ─ Components / 组件 ....... search the ALL-CAPS CSS section comments
+  ─ Demo scale / 演示缩放 .... .hero-demo { --u: … }
+
+  SECTIONS
+  01 Colour & tokens   02 Typography     03 Buttons
+  04 Navigation        05 Mobile menu    06 Hero
+  07 Video stage       08 Motion         09 Responsive
+  10 Usage
+
+  All styling lives in the single <style> block below. The only external
+  assets are the requested Google font, poster and video.
+  ════════════════════════════════════════════════════════════════════
+-->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @font-face{
+    font-family:'PJS';
+    src:url('https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2') format('woff2');
+    font-weight:300 800;
+    font-style:normal;
+    font-display:block;
+  }
+
+  :root{
+    /* Brand palette — the three colours that drive the system */
+    --brown:      #7c2d12;
+    --orange:     #fb923c;
+    --cream:      #fef3c7;
+
+    /* Surface + ink */
+    --page-bg:    #120601;
+    --ink:        var(--cream);
+    --ink-muted:  rgba(254,243,199,.68);
+    --ink-faint:  rgba(254,243,199,.42);
+    --line:       rgba(254,243,199,.11);
+    --line-strong:rgba(254,243,199,.20);
+    --panel:      rgba(124,45,18,.14);
+    --panel-deep: rgba(124,45,18,.24);
+    --on-accent:  #3a1207;
+    --accent-hover:#fdba74;
+
+    /* Component surfaces */
+    --glass:      rgba(42,13,4,.76);
+    --glass-line: rgba(254,243,199,.18);
+    --focus-ring: var(--cream);
+    --video-filter: hue-rotate(132deg) saturate(1.08) brightness(.78) contrast(1.07);
+    --poster: url("https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/82e7eb75-c65f-490a-99b5-f3d1cad54200.webp");
+
+    /* Hero component coordinates */
+    --dx: 8.5;
+    --dy: 13.1;
+    --u: 1px;
+
+    /* Motion */
+    --e-reveal: cubic-bezier(.16, 1, .3, 1);
+    --e-soft:   cubic-bezier(.25, .8, .3, 1);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  *{box-sizing:border-box}
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    overflow-x:hidden;
+    color:var(--ink);
+    font-family:'PJS', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:geometricPrecision;
+    background:
+      radial-gradient(1100px 700px at 50% -10%, rgba(251,146,60,.15), transparent 62%),
+      radial-gradient(900px 640px at 102% 16%, rgba(124,45,18,.26), transparent 66%),
+      var(--page-bg);
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(rgba(254,243,199,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(254,243,199,.035) 1px, transparent 1px);
+    background-size:72px 72px;
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 82%);
+    mask-image:linear-gradient(180deg, rgba(0,0,0,.85), transparent 82%);
+  }
+  ::selection{background:var(--orange);color:var(--on-accent)}
+  a{color:inherit}
+  button{font:inherit}
+  .icon-sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+  .arw{flex:0 0 auto;display:block}
+
+  a:focus-visible,
+  button:focus-visible{
+    outline:2px solid var(--focus-ring);
+    outline-offset:3px;
+    border-radius:999px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────────────────── */
+
+  .lib-header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    min-height:72px;
+    padding:0 clamp(18px,4vw,48px);
+    background:rgba(18,6,2,.78);
+    border-bottom:1px solid var(--line);
+    -webkit-backdrop-filter:blur(20px);
+    backdrop-filter:blur(20px);
+  }
+  .lib-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+    text-decoration:none;
+  }
+  .brand-dot{
+    width:8px;
+    height:8px;
+    flex:0 0 auto;
+    border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 18px rgba(251,146,60,.8);
+  }
+  .brand-name{
+    font-size:22px;
+    font-weight:800;
+    line-height:1;
+    letter-spacing:.1px;
+    white-space:nowrap;
+  }
+  .brand-divider{
+    width:1px;
+    height:18px;
+    flex:0 0 auto;
+    background:var(--line-strong);
+  }
+  .brand-sub{
+    overflow:hidden;
+    color:var(--ink-muted);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .lib-header-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex:0 0 auto;
+  }
+  .lib-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    height:28px;
+    padding:0 11px;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    color:var(--ink-muted);
+    font-size:10.5px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .lib-chip i{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--orange);
+    box-shadow:0 0 10px rgba(251,146,60,.7);
+  }
+  .lib-cta{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    height:38px;
+    padding:0 16px;
+    border-radius:999px;
+    background:var(--orange);
+    color:var(--on-accent);
+    font-size:12.5px;
+    font-weight:600;
+    text-decoration:none;
+    white-space:nowrap;
+    transition:background .18s ease,transform .18s ease;
+  }
+  .lib-cta:hover{background:var(--accent-hover);transform:translateY(-1px)}
+  .lib-cta .arw{width:12px;height:10px}
+
+  /* ── PAGE SHELL ─────────────────────────────────────────────────── */
+
+  .lib-layout{
+    position:relative;
+    z-index:1;
+    width:min(1320px, calc(100% - clamp(36px,8vw,96px)));
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:220px minmax(0,1fr);
+    gap:clamp(28px,4vw,64px);
+    padding:44px 0 96px;
+  }
+  .lib-side{
+    position:sticky;
+    top:104px;
+    align-self:start;
+    min-width:0;
+    max-height:calc(100dvh - 128px);
+    overflow:auto;
+    padding-right:4px;
+    scrollbar-width:none;
+  }
+  .lib-side::-webkit-scrollbar{display:none}
+  .side-label{
+    margin:0 0 12px;
+    color:var(--ink-faint);
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .side-nav{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .side-nav a{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    height:36px;
+    padding:0 12px 0 16px;
+    border-left:1px solid var(--line);
+    color:var(--ink-muted);
+    font-size:12.5px;
+    font-weight:500;
+    text-decoration:none;
+    transition:color .18s ease,background .18s ease;
+  }
+  .side-nav a::before{
+    content:"";
+    position:absolute;
+    left:-1px;
+    top:50%;
+    width:2px;
+    height:0;
+    border-radius:1px;
+    background:var(--orange);
+    transform:translateY(-50%);
+    transition:height .2s ease;
+  }
+  .side-nav a:hover{color:var(--ink);background:rgba(254,243,199,.035)}
+  .side-nav a.is-active{color:var(--ink)}
+  .side-nav a.is-active::before{height:18px}
+  .side-nav .num{
+    width:14px;
+    color:var(--ink-faint);
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:.04em;
+  }
+  .side-palette{
+    display:flex;
+    gap:5px;
+    margin-top:24px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+  .side-palette span{flex:1;height:6px;border-radius:99px}
+  .side-palette span:nth-child(1){background:var(--brown)}
+  .side-palette span:nth-child(2){background:var(--orange)}
+  .side-palette span:nth-child(3){background:var(--cream)}
+  .side-palette-note{
+    margin:9px 0 0;
+    color:var(--ink-faint);
+    font-size:9.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+
+  .lib-content{min-width:0}
+
+  /* ── INTRO ──────────────────────────────────────────────────────── */
+
+  .lib-intro{
+    padding:8px 0 42px;
+    border-bottom:1px solid var(--line);
+  }
+  .intro-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 270px;
+    gap:36px;
+    align-items:end;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    color:var(--orange);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--orange)}
+  .lib-title{
+    margin:18px 0 18px;
+    font-size:clamp(44px,5.7vw,82px);
+    font-weight:500;
+    line-height:.96;
+    letter-spacing:-.05em;
+    text-wrap:balance;
+  }
+  .lib-title em{font-style:normal;color:var(--orange)}
+  .lib-lede{
+    max-width:62ch;
+    margin:0;
+    color:var(--ink-muted);
+    font-size:clamp(14.5px,1.35vw,17.5px);
+    font-weight:300;
+    line-height:1.7;
+  }
+  .lib-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px}
+  .meta-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:rgba(254,243,199,.025);
+    color:var(--ink-muted);
+    font-size:10.5px;
+    line-height:1;
+  }
+  .meta-chip strong{color:var(--orange);font-weight:600}
+  .intro-card{
+    padding:20px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:linear-gradient(180deg, rgba(124,45,18,.24), rgba(124,45,18,.07));
+    box-shadow:inset 0 1px 0 rgba(254,243,199,.06), 0 20px 50px rgba(0,0,0,.16);
+  }
+  .intro-card-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .intro-card-top span{
+    color:var(--ink-faint);
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+  }
+  .intro-card-top strong{font-size:13px;font-weight:600;color:var(--orange)}
+  .intro-swatches{
+    display:grid;
+    grid-template-columns:1.1fr 1fr .9fr;
+    height:42px;
+    overflow:hidden;
+    border-radius:12px;
+    border:1px solid rgba(254,243,199,.12);
+  }
+  .intro-swatches span:nth-child(1){background:var(--brown)}
+  .intro-swatches span:nth-child(2){background:var(--orange)}
+  .intro-swatches span:nth-child(3){background:var(--cream)}
+  .intro-stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:18px 0 0;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .intro-stats dt{
+    margin:0 0 4px;
+    color:var(--ink-faint);
+    font-size:9px;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+  }
+  .intro-stats dd{margin:0;font-size:12.5px;font-weight:600;color:var(--ink)}
+
+  /* ── SECTIONS + PANELS ──────────────────────────────────────────── */
+
+  .lib-section{padding-top:64px;scroll-margin-top:96px}
+  .section-head{
+    display:grid;
+    grid-template-columns:38px minmax(0,1fr);
+    gap:14px;
+    align-items:start;
+    margin-bottom:20px;
+  }
+  .section-index{
+    padding-top:8px;
+    border-top:1px solid rgba(251,146,60,.52);
+    color:var(--orange);
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.08em;
+  }
+  .section-title{
+    margin:0;
+    font-size:clamp(24px,2.5vw,32px);
+    font-weight:500;
+    line-height:1.1;
+    letter-spacing:-.035em;
+  }
+  .section-desc{
+    max-width:72ch;
+    margin:7px 0 0;
+    color:var(--ink-muted);
+    font-size:13px;
+    line-height:1.65;
+  }
+  .panel{
+    padding:clamp(18px,2.6vw,32px);
+    border:1px solid var(--line);
+    border-radius:26px;
+    background:linear-gradient(180deg, rgba(124,45,18,.16), rgba(124,45,18,.05));
+    box-shadow:inset 0 1px 0 rgba(254,243,199,.05), 0 24px 80px rgba(0,0,0,.16);
+  }
+  .panel-pad-lg{padding:clamp(22px,3vw,38px)}
+  .panel.panel-flush{padding:0;overflow:hidden}
+  .panel-note{
+    position:relative;
+    margin:16px 0 0;
+    padding-left:14px;
+    color:var(--ink-faint);
+    font-size:11px;
+    line-height:1.55;
+  }
+  .panel-note::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:.62em;
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--orange);
+  }
+  .mono{font-family:var(--mono);font-size:.94em}
+
+  /* ── COLOUR SWATCHES ────────────────────────────────────────────── */
+
+  .swatch-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+  .swatch{
+    min-height:194px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    padding:18px;
+    border:1px solid rgba(254,243,199,.12);
+    border-radius:20px;
+  }
+  .swatch-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    font-size:9.5px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    opacity:.74;
+  }
+  .swatch-name{
+    margin-top:34px;
+    font-size:25px;
+    font-weight:600;
+    line-height:1;
+    letter-spacing:-.04em;
+  }
+  .swatch-hex{
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    opacity:.82;
+  }
+  .swatch-role{
+    margin-top:5px;
+    font-size:11px;
+    line-height:1.5;
+    opacity:.72;
+  }
+  .swatch--brown{background:var(--brown);color:var(--cream)}
+  .swatch--orange{background:var(--orange);color:var(--on-accent)}
+  .swatch--cream{background:var(--cream);color:var(--on-accent)}
+
+  .token-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin-top:22px;
+  }
+  .token{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    min-width:0;
+    padding:11px 13px;
+    border:1px solid var(--line);
+    border-radius:11px;
+    background:rgba(18,6,2,.26);
+  }
+  .token code{
+    overflow:hidden;
+    color:var(--ink);
+    font-family:var(--mono);
+    font-size:10.5px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .token span{
+    flex:0 0 auto;
+    color:var(--ink-faint);
+    font-family:var(--mono);
+    font-size:10px;
+  }
+  .token-dot{
+    display:inline-block;
+    width:6px;
+    height:6px;
+    margin-right:8px;
+    border-radius:50%;
+    background:var(--orange);
+    vertical-align:middle;
+  }
+
+  /* ── TYPOGRAPHY ─────────────────────────────────────────────────── */
+
+  .type-display{
+    margin:0;
+    font-size:clamp(48px,7.3vw,94px);
+    font-weight:500;
+    line-height:.96;
+    letter-spacing:-.055em;
+    text-wrap:balance;
+  }
+  .type-display span{color:var(--orange)}
+  .type-rows{margin-top:30px;border-top:1px solid var(--line)}
+  .type-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:20px;
+    align-items:baseline;
+    padding:17px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .type-sample{line-height:1.15}
+  .type-sample--logo{font-size:26px;font-weight:800;letter-spacing:.4px}
+  .type-sample--nav{font-size:11.5px;font-weight:500;letter-spacing:-.15px;color:var(--ink-muted)}
+  .type-sample--sub{font-size:17.4px;font-weight:300;letter-spacing:-.3px;color:var(--ink-muted)}
+  .type-sample--weight{font-size:26px;letter-spacing:-.03em}
+  .type-sample--w300{font-weight:300}
+  .type-sample--w500{font-weight:500}
+  .type-sample--w800{font-weight:800}
+  .type-spec{
+    color:var(--ink-faint);
+    font-family:var(--mono);
+    font-size:9.5px;
+    white-space:nowrap;
+  }
+
+  /* ── BUTTON COMPONENT ───────────────────────────────────────────── */
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-family:inherit;
+    text-decoration:none;
+    white-space:nowrap;
+    border:0;
+    cursor:pointer;
+    line-height:1;
+  }
+  .btn-login{
+    height:calc(28 * var(--u));
+    padding:0 calc(12.9 * var(--u));
+    border-radius:calc(14 * var(--u));
+    background:var(--brown);
+    color:var(--cream);
+    font-size:calc(11.5 * var(--u));
+    font-weight:500;
+    letter-spacing:calc(-.15 * var(--u));
+    transition:background .18s ease,color .18s ease;
+  }
+  .btn-login:hover{background:#5f210d;color:var(--ink)}
+  .btn-nav-start{
+    height:calc(28 * var(--u));
+    padding-left:calc(13.5 * var(--u));
+    padding-right:calc(14.5 * var(--u));
+    border-radius:calc(14 * var(--u));
+    background:var(--orange);
+    color:var(--on-accent);
+    font-size:calc(11.1 * var(--u));
+    font-weight:500;
+    letter-spacing:0;
+    gap:calc(7 * var(--u));
+    transition:background .18s ease;
+  }
+  .btn-nav-start:hover{background:var(--accent-hover)}
+  .btn-nav-start .arw{width:calc(11.5 * var(--u));height:calc(9.6 * var(--u))}
+  .btn-lg{
+    height:calc(39 * var(--u));
+    border-radius:calc(19.5 * var(--u));
+    font-size:calc(13.3 * var(--u));
+    font-weight:500;
+    letter-spacing:calc(-.3 * var(--u));
+    gap:calc(9 * var(--u));
+  }
+  .btn-primary{
+    background:var(--orange);
+    color:var(--on-accent);
+    padding-left:calc(18.2 * var(--u));
+    padding-right:calc(19.2 * var(--u));
+    transition:background .18s ease,transform .18s ease;
+  }
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost{
+    background:var(--glass);
+    color:rgba(254,243,199,.82);
+    padding:0 calc(17.4 * var(--u));
+    border:1px solid var(--glass-line);
+    -webkit-backdrop-filter:blur(2px);
+    backdrop-filter:blur(2px);
+    transition:background .18s ease,border-color .18s ease;
+  }
+  .btn-ghost:hover{background:rgba(35,10,3,.80);border-color:rgba(254,243,199,.34)}
+  .btn-lg .arw{width:calc(13 * var(--u));height:calc(10.8 * var(--u))}
+
+  .button-panel{--u:1px}
+  .btn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .btn-tile{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:22px;
+    min-height:124px;
+    padding:16px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:rgba(18,6,2,.22);
+  }
+  .btn-tile-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    width:100%;
+    color:var(--ink-faint);
+    font-size:9.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .btn-tile-top code{
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:0;
+    text-transform:none;
+  }
+  .button-foot{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:16px;
+  }
+  .state-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    color:var(--ink-faint);
+    font-size:10px;
+  }
+  .state-chip i{width:5px;height:5px;border-radius:50%;background:var(--orange)}
+
+  /* ── NAVBAR COMPONENT ───────────────────────────────────────────── */
+
+  .nav-specimen{
+    --u:1px;
+    position:relative;
+    height:67px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:17px;
+    background:
+      radial-gradient(500px 160px at 50% 0%, rgba(251,146,60,.10), transparent 70%),
+      rgba(18,6,2,.58);
+  }
+  .nav-specimen::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-image:linear-gradient(90deg, rgba(254,243,199,.025) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:.55;
+  }
+  .nav{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    z-index:3;
+    display:flex;
+    align-items:center;
+    height:67px;
+    padding-left:24.5px;
+    padding-right:50.7px;
+  }
+  .logo{
+    color:var(--ink);
+    font-size:26px;
+    font-weight:800;
+    line-height:1;
+    letter-spacing:.45px;
+    text-decoration:none;
+    white-space:nowrap;
+    transform:translateY(-2.4px);
+  }
+  .nav-links{
+    position:absolute;
+    left:50%;
+    top:50%;
+    display:flex;
+    align-items:center;
+    gap:24.3px;
+    white-space:nowrap;
+    transform:translate(-50%,-50%) translateX(-23px);
+  }
+  .nav-links a{
+    color:rgba(254,243,199,.72);
+    font-size:11.5px;
+    font-weight:500;
+    line-height:1;
+    letter-spacing:-.15px;
+    text-decoration:none;
+    transition:color .18s ease;
+  }
+  .nav-links a:hover{color:var(--cream)}
+  .nav-actions{
+    display:flex;
+    align-items:center;
+    gap:6.8px;
+    margin-left:auto;
+  }
+  .burger{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    width:40px;
+    height:28px;
+    margin-left:auto;
+    padding:0;
+    border:0;
+    border-radius:14px;
+    background:var(--brown);
+    cursor:pointer;
+  }
+  .burger span{
+    position:relative;
+    display:block;
+    width:16px;
+    height:1.5px;
+    border-radius:2px;
+    background:var(--cream);
+  }
+  .burger span::before,
+  .burger span::after{
+    content:"";
+    position:absolute;
+    left:0;
+    width:16px;
+    height:1.5px;
+    border-radius:2px;
+    background:var(--cream);
+  }
+  .burger span::before{top:-5px}
+  .burger span::after{top:5px}
+  .nav-caption{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:14px;
+  }
+
+  /* ── MOBILE MENU COMPONENT ──────────────────────────────────────── */
+
+  .menu-layout{
+    display:grid;
+    grid-template-columns:minmax(0,330px) minmax(0,1fr);
+    gap:clamp(24px,4vw,46px);
+    align-items:center;
+  }
+  .phone-wrap{display:flex;flex-direction:column;gap:10px}
+  .phone{
+    --u:1px;
+    position:relative;
+    isolation:isolate;
+    width:min(330px,100%);
+    height:560px;
+    overflow:hidden;
+    border:1px solid var(--line-strong);
+    border-radius:38px;
+    background:var(--page-bg);
+    box-shadow:0 30px 80px rgba(0,0,0,.4), inset 0 1px 0 rgba(254,243,199,.1);
+  }
+  .phone::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    background-image:var(--poster);
+    background-position:51% 8%;
+    background-size:cover;
+    background-repeat:no-repeat;
+    filter:var(--video-filter);
+    transform:scale(1.02);
+  }
+  .phone::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    background:linear-gradient(180deg, rgba(18,6,2,.15), rgba(18,6,2,.5));
+  }
+  .phone-nav{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    z-index:4;
+    display:flex;
+    align-items:center;
+    height:56px;
+    padding:0 20px;
+  }
+  .phone-logo{
+    color:var(--ink);
+    font-size:22px;
+    font-weight:800;
+    line-height:1;
+    letter-spacing:-.4px;
+    transform:translateY(-1.5px);
+  }
+  .phone .burger{
+    display:flex;
+    width:42px;
+    height:36px;
+    margin-left:auto;
+    border-radius:999px;
+  }
+  .phone-hero{
+    position:absolute;
+    top:92px;
+    left:20px;
+    right:20px;
+    z-index:2;
+    text-align:center;
+    pointer-events:none;
+  }
+  .phone-hero strong{
+    display:block;
+    font-size:35px;
+    font-weight:500;
+    line-height:1.02;
+    letter-spacing:-.045em;
+  }
+  .phone-hero p{
+    max-width:230px;
+    margin:14px auto 0;
+    color:var(--ink-muted);
+    font-size:9.5px;
+    font-weight:300;
+    line-height:1.55;
+  }
+  .menu-demo{
+    position:absolute;
+    top:50px;
+    left:16px;
+    right:16px;
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    padding:10px 8px 12px;
+    border:1px solid rgba(254,243,199,.16);
+    border-radius:20px;
+    background:rgba(124,45,18,.90);
+    box-shadow:0 24px 60px rgba(20,6,2,.62);
+    -webkit-backdrop-filter:blur(22px);
+    backdrop-filter:blur(22px);
+  }
+  .menu-demo a{
+    padding:12px 14px;
+    border-radius:12px;
+    color:var(--ink-muted);
+    font-size:15px;
+    font-weight:500;
+    text-decoration:none;
+    transition:background .18s ease,color .18s ease;
+  }
+  .menu-demo a:hover{background:rgba(254,243,199,.10);color:var(--cream)}
+  .menu-demo .divider{height:1px;margin:8px 14px;background:rgba(254,243,199,.16)}
+  .menu-demo .m-start{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    margin:6px 8px 0;
+    padding:13px 16px;
+    border-radius:14px;
+    background:var(--orange);
+    color:var(--on-accent);
+    font-size:15px;
+    font-weight:600;
+  }
+  .menu-demo .m-start:hover{background:var(--accent-hover);color:var(--on-accent)}
+  .menu-demo .m-start .arw{width:13px;height:11px}
+  .phone-caption{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    color:var(--ink-faint);
+    font-family:var(--mono);
+    font-size:9.5px;
+  }
+  .phone-caption span:last-child{color:var(--orange)}
+  .menu-copy h3{
+    margin:0 0 10px;
+    font-size:18px;
+    font-weight:500;
+    letter-spacing:-.03em;
+  }
+  .menu-copy p{
+    max-width:44ch;
+    margin:0 0 18px;
+    color:var(--ink-muted);
+    font-size:12.5px;
+    line-height:1.65;
+  }
+  .class-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  .class-list li{
+    padding:6px 9px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--ink-muted);
+    font-family:var(--mono);
+    font-size:9.5px;
+  }
+
+  /* ── HERO COMPONENT ─────────────────────────────────────────────── */
+
+  .hero-demo{
+    --u:.78px;
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    width:100%;
+    min-height:470px;
+    aspect-ratio:16 / 9;
+    background:var(--page-bg);
+  }
+  .hero-demo::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:0;
+    background-image:var(--poster);
+    background-position:51% 8%;
+    background-size:cover;
+    background-repeat:no-repeat;
+    filter:var(--video-filter);
+  }
+  .hero-demo::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    background:
+      radial-gradient(ellipse at 50% 34%, rgba(251,146,60,.08), transparent 58%),
+      linear-gradient(180deg, rgba(18,6,2,.25), rgba(18,6,2,.46));
+  }
+  .hero-demo .hero-inner{
+    position:absolute;
+    left:50%;
+    top:50%;
+    z-index:2;
+    width:max-content;
+    text-align:center;
+    transform:translate(-50%,-50%) translate(calc(var(--dx) * var(--u)), calc(var(--dy) * var(--u)));
+  }
+  .hero-demo h1{
+    margin:0;
+    color:var(--ink);
+    font-size:calc(89 * var(--u));
+    font-weight:500;
+    line-height:calc(90 * var(--u));
+    letter-spacing:calc(-1 * var(--u));
+  }
+  .hero-demo .ln{display:block}
+  .hero-demo .ln-i{display:block;white-space:nowrap}
+  .hero-demo .sub{
+    margin:calc(16.1 * var(--u)) 0 0;
+    color:var(--cream);
+    font-size:calc(17.4 * var(--u));
+    font-weight:300;
+    line-height:calc(27 * var(--u));
+    letter-spacing:calc(-.30 * var(--u));
+  }
+  .hero-demo .ctas{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:calc(7 * var(--u));
+    margin-top:calc(21.8 * var(--u));
+    transform:translateX(calc(-.75 * var(--u)));
+  }
+  .hero-demo .btn{pointer-events:auto}
+  .demo-badge{
+    position:absolute;
+    top:16px;
+    left:16px;
+    z-index:3;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 10px;
+    border:1px solid rgba(254,243,199,.14);
+    border-radius:999px;
+    background:rgba(18,6,2,.56);
+    color:rgba(254,243,199,.66);
+    font-family:var(--mono);
+    font-size:9px;
+    letter-spacing:.05em;
+    -webkit-backdrop-filter:blur(12px);
+    backdrop-filter:blur(12px);
+  }
+  .demo-badge i{width:5px;height:5px;border-radius:50%;background:var(--orange)}
+
+  /* ── VIDEO STAGE ────────────────────────────────────────────────── */
+
+  .stage-demo{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    width:100%;
+    aspect-ratio:16 / 9;
+    min-height:280px;
+    background:var(--page-bg);
+  }
+  .stage-video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:51% 8%;
+    filter:var(--video-filter);
+  }
+  .stage-demo::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    background:linear-gradient(180deg, rgba(18,6,2,.04) 30%, rgba(18,6,2,.6) 100%);
+  }
+  .stage-meta{
+    position:absolute;
+    left:16px;
+    right:16px;
+    bottom:16px;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    pointer-events:none;
+  }
+  .stage-meta span{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 10px;
+    border:1px solid rgba(254,243,199,.14);
+    border-radius:999px;
+    background:rgba(18,6,2,.5);
+    color:rgba(254,243,199,.7);
+    font-family:var(--mono);
+    font-size:9px;
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+  }
+  .stage-meta span:first-child{color:var(--cream)}
+  .stage-meta i{width:5px;height:5px;border-radius:50%;background:var(--orange)}
+
+  /* ── MOTION ─────────────────────────────────────────────────────── */
+
+  @keyframes libLineRise{
+    from{transform:translateY(105%)}
+    to{transform:translateY(0)}
+  }
+  @keyframes libSubIn{
+    from{opacity:0;transform:translateY(14px);filter:blur(4px)}
+    to{opacity:1;transform:none;filter:blur(0)}
+  }
+  @keyframes libPillIn{
+    from{opacity:0;transform:translateY(8px) scale(.972)}
+    to{opacity:1;transform:none}
+  }
+  .motion-layout{
+    display:grid;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:22px;
+    align-items:stretch;
+  }
+  .motion-demo{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    min-height:248px;
+    padding:clamp(24px,4vw,42px);
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:
+      radial-gradient(500px 200px at 50% 0%, rgba(251,146,60,.12), transparent 70%),
+      rgba(18,6,2,.3);
+  }
+  .m-line{
+    display:block;
+    overflow:hidden;
+    padding-top:.18em;
+    margin-top:-.18em;
+  }
+  .m-line span{
+    display:block;
+    font-size:clamp(34px,4.2vw,56px);
+    font-weight:500;
+    line-height:1.04;
+    letter-spacing:-.04em;
+    transform:translateY(0);
+  }
+  .m-sub{
+    max-width:44ch;
+    margin:14px 0 0;
+    color:var(--ink-muted);
+    font-size:12.5px;
+    font-weight:300;
+    line-height:1.65;
+    opacity:1;
+  }
+  .m-pill{
+    display:inline-flex;
+    align-items:center;
+    align-self:flex-start;
+    gap:8px;
+    margin-top:18px;
+    padding:10px 14px;
+    border-radius:999px;
+    background:var(--orange);
+    color:var(--on-accent);
+    font-size:11.5px;
+    font-weight:600;
+    opacity:1;
+  }
+  .m-pill .arw{width:12px;height:10px}
+  .motion-ready .m-line span{transform:translateY(105%)}
+  .motion-ready .m-sub{opacity:0}
+  .motion-ready .m-pill{opacity:0}
+  .motion-ready.is-playing .m-line:nth-child(1) span{animation:libLineRise 1.05s var(--e-reveal) .12s both}
+  .motion-ready.is-playing .m-line:nth-child(2) span{animation:libLineRise 1.05s var(--e-reveal) .22s both}
+  .motion-ready.is-playing .m-sub{animation:libSubIn .85s var(--e-reveal) .58s both}
+  .motion-ready.is-playing .m-pill{animation:libPillIn .70s var(--e-reveal) .90s both}
+  .motion-side{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+  .timeline{
+    margin:0;
+    padding:0;
+    list-style:none;
+    border-top:1px solid var(--line);
+  }
+  .timeline li{
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr);
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+    color:var(--ink-muted);
+    font-size:11.5px;
+  }
+  .timeline li span{
+    color:var(--orange);
+    font-family:var(--mono);
+    font-size:9.5px;
+  }
+  .motion-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lib-action{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:38px;
+    padding:0 15px;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    background:rgba(254,243,199,.03);
+    color:var(--ink);
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .18s ease,border-color .18s ease;
+  }
+  .lib-action:hover{background:rgba(254,243,199,.07);border-color:rgba(254,243,199,.32)}
+  .lib-action .arw{width:12px;height:10px}
+
+  /* ── BREAKPOINTS ────────────────────────────────────────────────── */
+
+  .bp-list{border-top:1px solid var(--line)}
+  .bp-row{
+    display:grid;
+    grid-template-columns:124px minmax(0,1fr) auto;
+    gap:18px;
+    align-items:center;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .bp-row code{
+    color:var(--orange);
+    font-family:var(--mono);
+    font-size:10.5px;
+  }
+  .bp-row p{margin:0;color:var(--ink-muted);font-size:12px;line-height:1.55}
+  .bp-row span{
+    padding:5px 8px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    color:var(--ink-faint);
+    font-size:9px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  /* ── USAGE / CODE ───────────────────────────────────────────────── */
+
+  .usage-grid{
+    display:grid;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:26px;
+    align-items:start;
+  }
+  .steps{
+    margin:0;
+    padding:0;
+    list-style:none;
+    counter-reset:step;
+  }
+  .steps li{
+    position:relative;
+    padding:0 0 20px 38px;
+    color:var(--ink-muted);
+    font-size:12.5px;
+    line-height:1.6;
+  }
+  .steps li::before{
+    counter-increment:step;
+    content:counter(step,decimal-leading-zero);
+    position:absolute;
+    left:0;
+    top:0;
+    color:var(--orange);
+    font-family:var(--mono);
+    font-size:10px;
+  }
+  .steps li::after{
+    content:"";
+    position:absolute;
+    left:11px;
+    top:20px;
+    bottom:2px;
+    width:1px;
+    background:var(--line);
+  }
+  .steps li:last-child::after{display:none}
+  .steps strong{display:block;margin-bottom:4px;color:var(--ink);font-weight:600}
+  .steps code{
+    padding:1px 5px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    background:rgba(18,6,2,.3);
+    color:var(--orange);
+    font-family:var(--mono);
+    font-size:10.5px;
+  }
+  .code-block{
+    margin:0;
+    padding:18px;
+    overflow:auto;
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:rgba(8,2,1,.66);
+    color:rgba(254,243,199,.78);
+    font-family:var(--mono);
+    font-size:10.5px;
+    line-height:1.75;
+    tab-size:2;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(251,146,60,.4) transparent;
+  }
+  .code-block .tag{color:var(--orange)}
+  .code-block .attr{color:#fef3c7}
+  .code-block .str{color:rgba(254,243,199,.55)}
+  .file-card{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    margin-top:18px;
+    padding:14px 16px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:rgba(124,45,18,.12);
+  }
+  .file-card p{margin:0;color:var(--ink-faint);font-size:10.5px;line-height:1.5}
+  .file-card p strong{display:block;color:var(--ink);font-size:12px;font-weight:600}
+  .file-card a{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    color:var(--orange);
+    font-size:11px;
+    font-weight:600;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .file-card a:hover{color:var(--cream)}
+  .file-card .arw{width:11px;height:9px}
+
+  /* ── FOOTER ─────────────────────────────────────────────────────── */
+
+  .lib-footer{
+    position:relative;
+    z-index:1;
+    width:min(1320px, calc(100% - clamp(36px,8vw,96px)));
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:28px 0 44px;
+    border-top:1px solid var(--line);
+    color:var(--ink-faint);
+    font-size:10.5px;
+  }
+  .lib-footer span:last-child{font-family:var(--mono);font-size:9.5px}
+  [hidden]{display:none!important}
+
+  /* ── RESPONSIVE ─────────────────────────────────────────────────── */
+
+  @media (max-width:1160px){
+    .nav-specimen .nav{padding-right:24.5px}
+    .nav-specimen .nav-links,
+    .nav-specimen .nav-actions{display:none}
+    .nav-specimen .burger{display:flex;width:46px;height:38px;border-radius:999px}
+  }
+  @media (max-width:1100px){
+    .intro-grid{grid-template-columns:1fr 240px;gap:26px}
+    .motion-layout{grid-template-columns:1fr}
+  }
+  @media (max-width:1240px){
+    .lib-layout{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:24px}
+    .lib-side{
+      position:sticky;
+      top:72px;
+      z-index:20;
+      max-height:none;
+      overflow:visible;
+      padding:9px 0;
+      background:rgba(18,6,2,.86);
+      border-bottom:1px solid var(--line);
+      -webkit-backdrop-filter:blur(16px);
+      backdrop-filter:blur(16px);
+    }
+    .side-label,.side-palette,.side-palette-note{display:none}
+    .side-nav{
+      flex-direction:row;
+      gap:4px;
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    .side-nav::-webkit-scrollbar{display:none}
+    .side-nav a{
+      height:34px;
+      padding:0 11px;
+      border-left:0;
+      border-bottom:1px solid transparent;
+      white-space:nowrap;
+    }
+    .side-nav a::before{
+      left:50%;
+      top:auto;
+      bottom:-1px;
+      width:0;
+      height:2px;
+      transform:translateX(-50%);
+      transition:width .2s ease;
+    }
+    .side-nav a.is-active::before{width:18px;height:2px}
+    .lib-section{scroll-margin-top:132px}
+  }
+  @media (max-width:900px){
+    .nav-specimen{border-radius:15px}
+    .hero-demo{--u:.64px;min-height:410px}
+  }
+  @media (max-width:760px){
+    .brand-sub,.brand-divider{display:none}
+    .intro-grid{grid-template-columns:1fr}
+    .intro-card{max-width:360px}
+    .swatch-grid{grid-template-columns:1fr}
+    .swatch{min-height:142px}
+    .swatch-name{margin-top:18px}
+    .menu-layout{grid-template-columns:1fr}
+    .phone{height:540px;margin:0 auto}
+    .menu-copy{max-width:520px}
+    .hero-demo{--u:.52px;min-height:360px}
+    .usage-grid{grid-template-columns:1fr}
+    .bp-row{grid-template-columns:104px minmax(0,1fr)}
+    .bp-row span{display:none}
+    .token-grid{grid-template-columns:1fr}
+    .lib-footer{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+  @media (max-width:600px){
+    .lib-header{min-height:64px;padding:0 18px}
+    .brand-name{font-size:20px}
+    .lib-chip{display:none}
+    .lib-cta{height:34px;padding:0 13px;font-size:11.5px}
+    .lib-layout{padding-top:18px}
+    .lib-side{top:64px}
+    .lib-title{font-size:clamp(38px,11.5vw,58px)}
+    .type-display{font-size:clamp(36px,10.5vw,64px)}
+    .lib-intro{padding-bottom:32px}
+    .lib-meta{margin-top:18px}
+    .lib-section{padding-top:48px;scroll-margin-top:124px}
+    .section-head{grid-template-columns:30px minmax(0,1fr);gap:10px}
+    .section-desc{font-size:12.5px}
+    .panel{padding:16px;border-radius:20px}
+    .btn-grid{grid-template-columns:1fr}
+    .btn-tile{min-height:112px}
+    .type-row{grid-template-columns:1fr;gap:5px}
+    .type-spec{font-size:9px}
+    .stage-meta span:last-child{display:none}
+    .demo-badge{top:10px;left:10px}
+    .hero-demo{--u:.46px;min-height:340px}
+    .phone{height:520px}
+    .phone-hero strong{font-size:31px}
+    .bp-row{grid-template-columns:88px minmax(0,1fr);gap:12px}
+    .bp-row code{font-size:9.5px}
+    .lib-footer{width:calc(100% - 36px)}
+  }
+  @media (max-width:380px){
+    .brand-name{font-size:18px}
+    .lib-cta{padding:0 11px;font-size:10.5px}
+    .lib-cta .arw{display:none}
+    .lib-title{font-size:38px}
+    .side-nav a{font-size:11.5px;padding:0 9px}
+    .swatch{padding:16px}
+    .swatch-name{font-size:22px}
+    .phone{height:500px;border-radius:32px}
+    .menu-demo{top:48px;left:12px;right:12px}
+    .menu-demo a{padding:11px 13px}
+    .hero-demo{--u:.43px;min-height:330px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .motion-ready .m-line span{transform:none!important}
+    .motion-ready .m-sub,
+    .motion-ready .m-pill{opacity:1!important}
+  }
+</style>
+</head>
+<body>
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="icon-arrow" viewBox="0 0 12 10">
+      <path d="M0.8 5h10M7.1 1.4 10.9 5l-3.8 3.6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="lib-header">
+  <a class="lib-brand" href="#overview" aria-label="Sellix component library">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span class="brand-name">Sellix</span>
+    <span class="brand-divider" aria-hidden="true"></span>
+    <span class="brand-sub">Component Library</span>
+  </a>
+  <div class="lib-header-actions">
+    <span class="lib-chip"><i aria-hidden="true"></i>Warm Edition</span>
+    <a class="lib-cta" href="first page.html" target="_blank" rel="noopener">Open page
+      <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+    </a>
+  </div>
+</header>
+
+<main class="lib-layout">
+  <aside class="lib-side" aria-label="Library sections">
+    <p class="side-label">Index</p>
+    <nav class="side-nav" aria-label="Component sections">
+      <a href="#overview" class="is-active"><span class="num">00</span>Overview</a>
+      <a href="#tokens"><span class="num">01</span>Tokens</a>
+      <a href="#typography"><span class="num">02</span>Typography</a>
+      <a href="#buttons"><span class="num">03</span>Buttons</a>
+      <a href="#navigation"><span class="num">04</span>Navigation</a>
+      <a href="#menu"><span class="num">05</span>Mobile menu</a>
+      <a href="#hero"><span class="num">06</span>Hero</a>
+      <a href="#stage"><span class="num">07</span>Video stage</a>
+      <a href="#motion"><span class="num">08</span>Motion</a>
+      <a href="#responsive"><span class="num">09</span>Responsive</a>
+      <a href="#usage"><span class="num">10</span>Usage</a>
+    </nav>
+    <div class="side-palette" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <p class="side-palette-note">Warm system / v1.0</p>
+  </aside>
+
+  <div class="lib-content">
+    <section class="lib-intro" id="overview">
+      <div class="intro-grid">
+        <div>
+          <span class="eyebrow">Single-file component system</span>
+          <h1 class="lib-title">One warm system.<br><em>Every component.</em></h1>
+          <p class="lib-lede">The surface, controls and motion behind the Sellix hero, isolated into editable building blocks. Same palette, same proportions, no framework and no build step.</p>
+          <div class="lib-meta">
+            <span class="meta-chip"><strong>3</strong> brand colours</span>
+            <span class="meta-chip"><strong>10</strong> sections</span>
+            <span class="meta-chip"><strong>PJS</strong> 300–800</span>
+            <span class="meta-chip">Single file</span>
+          </div>
+        </div>
+        <aside class="intro-card" aria-label="System summary">
+          <div class="intro-card-top"><span>Release</span><strong>v1.0</strong></div>
+          <div class="intro-swatches" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <dl class="intro-stats">
+            <div><dt>Theme</dt><dd>Warm</dd></div>
+            <div><dt>Canvas</dt><dd>1280 × 800</dd></div>
+            <div><dt>Breakpoints</dt><dd>4</dd></div>
+            <div><dt>Runtime</dt><dd>Zero</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="lib-section" id="tokens">
+      <div class="section-head">
+        <span class="section-index">01</span>
+        <div>
+          <h2 class="section-title">Colour &amp; tokens</h2>
+          <p class="section-desc">Three brand colours carry the whole system. Semantic tokens translate them into surfaces, text and interaction states.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="swatch-grid">
+          <article class="swatch swatch--brown">
+            <div class="swatch-top"><span>Surface</span><span>01</span></div>
+            <div>
+              <div class="swatch-name">Burnt Brown</div>
+              <div class="swatch-hex">#7C2D12</div>
+              <div class="swatch-role">Panels, nav pill, menu shell</div>
+            </div>
+          </article>
+          <article class="swatch swatch--orange">
+            <div class="swatch-top"><span>Accent</span><span>02</span></div>
+            <div>
+              <div class="swatch-name">Signal Orange</div>
+              <div class="swatch-hex">#FB923C</div>
+              <div class="swatch-role">Primary CTA, active state, glow</div>
+            </div>
+          </article>
+          <article class="swatch swatch--cream">
+            <div class="swatch-top"><span>Ink</span><span>03</span></div>
+            <div>
+              <div class="swatch-name">Warm Cream</div>
+              <div class="swatch-hex">#FEF3C7</div>
+              <div class="swatch-role">Headlines, body copy, borders</div>
+            </div>
+          </article>
+        </div>
+        <div class="token-grid">
+          <div class="token"><code><i class="token-dot" aria-hidden="true"></i>--brown</code><span>#7c2d12</span></div>
+          <div class="token"><code><i class="token-dot" aria-hidden="true"></i>--orange</code><span>#fb923c</span></div>
+          <div class="token"><code><i class="token-dot" aria-hidden="true"></i>--cream</code><span>#fef3c7</span></div>
+          <div class="token"><code>--page-bg</code><span>#120601</span></div>
+          <div class="token"><code>--ink-muted</code><span>rgba(…,.68)</span></div>
+          <div class="token"><code>--video-filter</code><span>hue-rotate(132deg)</span></div>
+        </div>
+        <p class="panel-note">Edit the three brand variables once in <span class="mono">:root</span>; every component inherits the change. The video grade is a single CSS filter token.</p>
+      </div>
+    </section>
+
+    <section class="lib-section" id="typography">
+      <div class="section-head">
+        <span class="section-index">02</span>
+        <div>
+          <h2 class="section-title">Typography</h2>
+          <p class="section-desc">Plus Jakarta Sans at 300, 500 and 800. Display type is tight and quiet; supporting copy stays light and open.</p>
+        </div>
+      </div>
+      <div class="panel panel-pad-lg">
+        <div class="type-display">Cross-border<br><span>finance</span></div>
+        <div class="type-rows">
+          <div class="type-row">
+            <div class="type-sample type-sample--logo">Sellix</div>
+            <div class="type-spec">800 / 26 / +0.45</div>
+          </div>
+          <div class="type-row">
+            <div class="type-sample type-sample--nav">Products&nbsp;&nbsp;&nbsp;Pricing&nbsp;&nbsp;&nbsp;Developers</div>
+            <div class="type-spec">500 / 11.5 / −0.15</div>
+          </div>
+          <div class="type-row">
+            <div class="type-sample type-sample--sub">Accept payments, manage and custody your assets with ease.</div>
+            <div class="type-spec">300 / 17.4 / −0.30</div>
+          </div>
+          <div class="type-row">
+            <div class="type-sample type-sample--weight type-sample--w300">Light 300</div>
+            <div class="type-spec">Supporting copy</div>
+          </div>
+          <div class="type-row">
+            <div class="type-sample type-sample--weight type-sample--w500">Medium 500</div>
+            <div class="type-spec">Headlines / UI</div>
+          </div>
+          <div class="type-row">
+            <div class="type-sample type-sample--weight type-sample--w800">ExtraBold 800</div>
+            <div class="type-spec">Wordmark only</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lib-section" id="buttons">
+      <div class="section-head">
+        <span class="section-index">03</span>
+        <div>
+          <h2 class="section-title">Buttons</h2>
+          <p class="section-desc">One base class, four variants. Sizes scale from the shared control unit; icons reuse a single SVG sprite.</p>
+        </div>
+      </div>
+      <div class="panel button-panel">
+        <div class="btn-grid">
+          <article class="btn-tile">
+            <div class="btn-tile-top"><span>Login</span><code>.btn-login</code></div>
+            <button class="btn btn-login" type="button">Login</button>
+          </article>
+          <article class="btn-tile">
+            <div class="btn-tile-top"><span>Nav primary</span><code>.btn-nav-start</code></div>
+            <button class="btn btn-nav-start" type="button">Get Started
+              <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </article>
+          <article class="btn-tile">
+            <div class="btn-tile-top"><span>Primary</span><code>.btn-primary</code></div>
+            <button class="btn btn-lg btn-primary" type="button">Get Started
+              <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </article>
+          <article class="btn-tile">
+            <div class="btn-tile-top"><span>Secondary</span><code>.btn-ghost</code></div>
+            <button class="btn btn-lg btn-ghost" type="button">Contact Sales
+              <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </article>
+        </div>
+        <div class="button-foot">
+          <span class="state-chip"><i aria-hidden="true"></i>Hover to inspect</span>
+          <span class="state-chip"><i aria-hidden="true"></i>Tab for focus ring</span>
+          <span class="state-chip"><i aria-hidden="true"></i>Arrow via #icon-arrow</span>
+        </div>
+        <p class="panel-note">Use <span class="mono">.btn.btn-lg.btn-primary</span> for the hero CTA and <span class="mono">.btn.btn-lg.btn-ghost</span> for the secondary action.</p>
+      </div>
+    </section>
+
+    <section class="lib-section" id="navigation">
+      <div class="section-head">
+        <span class="section-index">04</span>
+        <div>
+          <h2 class="section-title">Navigation</h2>
+          <p class="section-desc">A centred link cluster, a wordmark and two compact actions. Below 1160px the links fold into the burger.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="nav-specimen">
+          <header class="nav" aria-label="Example navigation">
+            <a class="logo" href="#navigation">Sellix</a>
+            <nav class="nav-links" aria-label="Example primary">
+              <a href="#navigation">Products</a>
+              <a href="#navigation">Pricing</a>
+              <a href="#navigation">Developers</a>
+              <a href="#navigation">Resources</a>
+              <a href="#navigation">Contact Sales</a>
+            </nav>
+            <div class="nav-actions">
+              <a class="btn btn-login" href="#navigation">Login</a>
+              <a class="btn btn-nav-start" href="#navigation">Get Started
+                <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+              </a>
+            </div>
+            <span class="burger" aria-hidden="true"><span></span></span>
+          </header>
+        </div>
+        <div class="nav-caption">
+          <span class="state-chip"><i aria-hidden="true"></i>.nav</span>
+          <span class="state-chip"><i aria-hidden="true"></i>.logo</span>
+          <span class="state-chip"><i aria-hidden="true"></i>.nav-links</span>
+          <span class="state-chip"><i aria-hidden="true"></i>.nav-actions</span>
+          <span class="state-chip"><i aria-hidden="true"></i>.burger</span>
+        </div>
+        <p class="panel-note">The centered links are optically offset by −23 units; the whole navigation reads as one balanced row at 1280.</p>
+      </div>
+    </section>
+
+    <section class="lib-section" id="menu">
+      <div class="section-head">
+        <span class="section-index">05</span>
+        <div>
+          <h2 class="section-title">Mobile menu</h2>
+          <p class="section-desc">A floating warm-glass panel, anchored under the burger. Open state shown inside a 390px viewport.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="menu-layout">
+          <div class="phone-wrap">
+            <div class="phone" aria-label="Mobile menu example">
+              <div class="phone-nav">
+                <span class="phone-logo">Sellix</span>
+                <span class="burger" aria-hidden="true"><span></span></span>
+              </div>
+              <div class="phone-hero">
+                <strong>Cross-border<br>finance</strong>
+                <p>Accept payments, manage and custody your assets with ease.</p>
+              </div>
+              <nav class="menu-demo" aria-label="Example mobile menu">
+                <a href="#menu">Products</a>
+                <a href="#menu">Pricing</a>
+                <a href="#menu">Developers</a>
+                <a href="#menu">Resources</a>
+                <a href="#menu">Contact Sales</a>
+                <div class="divider" aria-hidden="true"></div>
+                <a href="#menu">Login</a>
+                <a class="m-start" href="#menu">Get Started
+                  <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+                </a>
+              </nav>
+            </div>
+            <div class="phone-caption"><span>390 × 844</span><span>open</span></div>
+          </div>
+          <div class="menu-copy">
+            <h3>Warm glass, top-right</h3>
+            <p>The panel uses the same brown as the login pill, a cream hairline and a 22px backdrop blur. Items close the menu; Escape returns focus to the burger.</p>
+            <ul class="class-list" aria-label="Menu component classes">
+              <li>.menu</li>
+              <li>.menu.open</li>
+              <li>.menu a</li>
+              <li>.divider</li>
+              <li>.m-start</li>
+            </ul>
+            <p class="panel-note">The live page ships the panel inside a ≤1160px media query; this specimen mirrors its open state.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lib-section" id="hero">
+      <div class="section-head">
+        <span class="section-index">06</span>
+        <div>
+          <h2 class="section-title">Hero composition</h2>
+          <p class="section-desc">Two masked lines, a three-line supporting paragraph and a paired CTA. Shown here at a scaled 1280 × 800 ratio.</p>
+        </div>
+      </div>
+      <div class="panel panel-flush">
+        <div class="hero-demo">
+          <span class="demo-badge"><i aria-hidden="true"></i>1280 × 800 / scaled</span>
+          <div class="hero-inner">
+            <h1><span class="ln"><span class="ln-i">Cross-border</span></span><span class="ln"><span class="ln-i">finance</span></span></h1>
+            <p class="sub">Accept payments, manage and custody your assets with ease,<br>enjoy seamless on/off-ramping between cryptocurrencies and fiat,<br>and explore integrated eCommerce solutions.</p>
+            <div class="ctas">
+              <a class="btn btn-lg btn-primary" href="#hero">Get Started
+                <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+              </a>
+              <a class="btn btn-lg btn-ghost" href="#hero">Contact Sales
+                <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="panel-note">The hero block sits at a +8.5u / +13.1u optical offset. Both headline lines are separate masks, never a <span class="mono">&lt;br&gt;</span>.</p>
+    </section>
+
+    <section class="lib-section" id="stage">
+      <div class="section-head">
+        <span class="section-index">07</span>
+        <div>
+          <h2 class="section-title">Video stage</h2>
+          <p class="section-desc">A locked-off dot-matrix globe, re-graded from violet into the warm palette with one CSS filter.</p>
+        </div>
+      </div>
+      <div class="panel panel-flush">
+        <div class="stage-demo">
+          <video class="stage-video" autoplay muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true" poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/82e7eb75-c65f-490a-99b5-f3d1cad54200.webp">
+            <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104036_bd6924f6-3c8e-417e-8465-6d03c8c2e9e6.mp4" type="video/mp4">
+          </video>
+          <div class="stage-meta">
+            <span><i aria-hidden="true"></i>LIVE STAGE</span>
+            <span>10.04s · silent · 1920×1080</span>
+          </div>
+        </div>
+      </div>
+      <p class="panel-note">This specimen loops a single layer. The production stage uses two stacked videos and a 0.9s cross-fade at each loop point.</p>
+    </section>
+
+    <section class="lib-section" id="motion">
+      <div class="section-head">
+        <span class="section-index">08</span>
+        <div>
+          <h2 class="section-title">Entrance motion</h2>
+          <p class="section-desc">The signature line rise, a soft focus pull for supporting copy, and a small settle for the pill. Replay it here.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="motion-layout">
+          <div class="motion-demo" id="motionDemo">
+            <div class="m-line"><span>Cross-border</span></div>
+            <div class="m-line"><span>finance</span></div>
+            <p class="m-sub">Accept payments, manage and custody your assets with ease.</p>
+            <span class="m-pill">Get Started
+              <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </span>
+          </div>
+          <div class="motion-side">
+            <ol class="timeline" aria-label="Entrance timeline">
+              <li><span>0.12s</span>Headline line one</li>
+              <li><span>0.46s</span>Logo lift</li>
+              <li><span>0.58s</span>Subtitle focus</li>
+              <li><span>0.90s</span>Primary CTA settle</li>
+            </ol>
+            <div class="motion-actions">
+              <button class="lib-action" id="replayMotion" type="button">Replay entrance
+                <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="panel-note">The sequence self-cleans: after the secondary CTA finishes, both motion classes are removed so the page rests as a static design.</p>
+      </div>
+    </section>
+
+    <section class="lib-section" id="responsive">
+      <div class="section-head">
+        <span class="section-index">09</span>
+        <div>
+          <h2 class="section-title">Responsive rules</h2>
+          <p class="section-desc">The desktop canvas folds at four designed breakpoints — not stock device widths.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="bp-list">
+          <div class="bp-row"><code>≤ 1160px</code><p>Navigation folds into the burger; menu appears top-right; controls gain 44px minimums.</p><span>Tablet</span></div>
+          <div class="bp-row"><code>≤ 552px</code><p>Fluid subtitle measure, width-derived headline, full-bleed header, stacked CTAs.</p><span>Mobile</span></div>
+          <div class="bp-row"><code>≤ 353px</code><p>The CTA pair can no longer fit side by side; both buttons stack at 272px.</p><span>Narrow</span></div>
+          <div class="bp-row"><code>≤ 460px h</code><p>Short landscape reduces the headline and recenters the hero block.</p><span>Landscape</span></div>
+        </div>
+        <p class="panel-note"><span class="mono">--u</span> is the single desktop unit: <span class="mono">min(100vw / 1280, 100dvh / 760)</span>. Every desktop measurement is authored as a multiple of it.</p>
+      </div>
+    </section>
+
+    <section class="lib-section" id="usage">
+      <div class="section-head">
+        <span class="section-index">10</span>
+        <div>
+          <h2 class="section-title">Using the library</h2>
+          <p class="section-desc">Everything is in one file. Change a token, choose a component, keep the page.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="usage-grid">
+          <ol class="steps">
+            <li><strong>Set the palette</strong>Edit <code>--brown</code>, <code>--orange</code> and <code>--cream</code> in <code>:root</code>.</li>
+            <li><strong>Re-grade the stage</strong>Change <code>--video-filter</code> once to shift the globe.</li>
+            <li><strong>Reuse a block</strong>Copy a <code>.btn.btn-lg</code> pair, a nav row or the full <code>.hero-inner</code>.</li>
+            <li><strong>Keep the icon</strong>Arrows reference <code>#icon-arrow</code>; add new symbols to the sprite.</li>
+          </ol>
+          <div>
+<pre class="code-block"><code><span class="tag">&lt;a</span> <span class="attr">class</span>=<span class="str">"btn btn-lg btn-primary"</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>
+  Get Started
+  <span class="tag">&lt;svg</span> <span class="attr">class</span>=<span class="str">"arw"</span> <span class="attr">viewBox</span>=<span class="str">"0 0 12 10"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;use</span> <span class="attr">href</span>=<span class="str">"#icon-arrow"</span><span class="tag">/&gt;</span>
+  <span class="tag">&lt;/svg&gt;</span>
+<span class="tag">&lt;/a&gt;</span></code></pre>
+            <div class="file-card">
+              <p><strong>Open the composed page</strong>first page.html</p>
+              <a href="first page.html" target="_blank" rel="noopener">View live
+                <svg class="arw" viewBox="0 0 12 10" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="lib-footer">
+  <span>Sellix — warm single-file system. Built with HTML, CSS and a little vanilla JS.</span>
+  <span>components.html / v1.0</span>
+</footer>
+
+<script>
+(function(){
+  var reduce = false;
+  try{
+    reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }catch(e){}
+
+  /* Respect reduced motion for the stage video preview. */
+  if(reduce){
+    document.querySelectorAll('video').forEach(function(video){
+      video.removeAttribute('autoplay');
+      try{ video.pause(); }catch(e){}
+      try{ video.currentTime = 0; }catch(e){}
+    });
+  }else{
+    document.querySelectorAll('video').forEach(function(video){
+      try{
+        var p = video.play();
+        if(p && typeof p.catch === 'function') p.catch(function(){});
+      }catch(e){}
+    });
+  }
+
+  /* Active section indicator. */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.side-nav a'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.lib-content section[id]'));
+  var byId = {};
+  links.forEach(function(link){ byId[link.getAttribute('href').slice(1)] = link; });
+
+  function setActive(id){
+    links.forEach(function(link){ link.classList.toggle('is-active', link === byId[id]); });
+  }
+
+  function updateActive(){
+    var line = window.scrollY + (window.innerWidth <= 600 ? 150 : 170);
+    var current = sections.length ? sections[0].id : '';
+    sections.forEach(function(section){
+      var top = section.getBoundingClientRect().top + window.scrollY;
+      if(top <= line) current = section.id;
+    });
+    if(current) setActive(current);
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if(ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function(){
+      updateActive();
+      ticking = false;
+    });
+  }, {passive:true});
+  updateActive();
+
+  /* Motion demo replay. */
+  var motion = document.getElementById('motionDemo');
+  var replay = document.getElementById('replayMotion');
+
+  if(motion){
+    if(!reduce){
+      motion.classList.add('motion-ready');
+
+      var playMotion = function(){
+        motion.classList.remove('is-playing');
+        // Force a reflow so the animation can restart.
+        void motion.offsetWidth;
+        motion.classList.add('is-playing');
+      };
+
+      var played = false;
+      if('IntersectionObserver' in window){
+        var observer = new IntersectionObserver(function(entries){
+          entries.forEach(function(entry){
+            if(entry.isIntersecting && !played){
+              played = true;
+              playMotion();
+              observer.disconnect();
+            }
+          });
+        }, {threshold:.35});
+        observer.observe(motion);
+      }else{
+        setTimeout(playMotion, 600);
+      }
+
+      if(replay){
+        replay.addEventListener('click', playMotion);
+      }
+    }else if(replay){
+      replay.hidden = true;
+    }
+  }
+})();
+</script>
+</body>
+</html>

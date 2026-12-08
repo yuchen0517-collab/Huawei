@@ -89,7 +89,7 @@ def flat_action(action_id="engine-1", actor="cn", action_type="offer", patch=Non
 def test_health():
     resp = client.get("/")
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok"}
+    assert resp.json() == {"status": "ok", "mode": "offline"}
 
 
 def test_create_session_initial_state():

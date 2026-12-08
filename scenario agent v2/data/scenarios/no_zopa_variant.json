@@ -476,7 +476,7 @@
       ]
     }
   },
-  "max_rounds": 8,
+  "max_rounds": 15,
   "terminal_rules": {
     "allow_walk_away": true,
     "accept_requires_no_open_issue": true,

@@ -1,0 +1,248 @@
+/* ================================================================
+   弹窗
+   ================================================================
+   对应组件：Modal.js
+
+   · 遮罩 .modal-overlay、卡片 .modal-card、头 / 身 / 脚三段。
+   · .solid-button 主按钮与 .secondary-button 次按钮只在这里定义，全站共用。
+   · .modal-note 是脚注（在报价板里占左侧）。
+
+   本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
+   只改这个组件的外观，正常只动这一个文件即可。
+================================================================ */
+
+
+.modal-header>div.no-kicker h2 {
+  margin-top: 0;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4,2,1,.76);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: min(680px,96vw);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  transform: translateY(10px) scale(.98);
+  transition: transform .22s ease;
+}
+
+.modal-overlay.open .modal-card {
+  transform: none;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(110deg,var(--gold-soft),transparent);
+}
+
+.modal-header>div>span {
+  font: 10px Georgia,serif;
+  letter-spacing: .2em;
+  color: var(--gold);
+}
+
+.modal-header h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  margin-top: 6px;
+}
+
+.modal-content {
+  padding: 22px 24px;
+  overflow-y: auto;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.modal-content p {
+  margin-bottom: 12px;
+}
+
+.modal-content strong {
+  color: var(--text);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* ================================================================
+   报价板主按钮：提交中 / 成功动效
+   ================================================================
+   胶囊按钮 → 点击后收成圆、文字淡出、转圈（.ld）→ 成功后变绿、
+   对勾描边（.ok）。状态由 main.js 的 openReport.onPrimary 驱动，
+   时长跟随真实请求，不写死 demo 的 1.4s / 3s。
+================================================================ */
+
+.fx-submit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  min-width: 0;
+  padding: 0 16px;
+  border-radius: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  --fx-c: var(--gold);
+  background-color: var(--fx-c);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -3px 0 rgba(0, 0, 0, .16), 0 12px 24px -10px color-mix(in srgb, var(--fx-c) 80%, transparent), 0 2px 4px rgba(0, 0, 0, .08);
+  transition: width .35s cubic-bezier(.5, 0, .2, 1), background-color .3s, border-color .3s, color .3s;
+}
+
+.fx-submit.ld,
+.fx-submit.ok {
+  width: 44px;
+  padding: 0;
+}
+
+.fx-submit.ok {
+  background-color: var(--green);
+  border-color: var(--green);
+}
+
+.fx-submit .tx {
+  transition: opacity .15s;
+  white-space: nowrap;
+}
+
+.fx-submit.ld .tx,
+.fx-submit.ok .tx {
+  opacity: 0;
+}
+
+.fx-submit .sp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--bg) 22%, transparent);
+  border-top-color: currentColor;
+  opacity: 0;
+  animation: fx-submit-spin .7s linear infinite;
+}
+
+.fx-submit.ld .sp {
+  opacity: 1;
+}
+
+.fx-submit .ck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset .4s .1s;
+}
+
+.fx-submit.ok .ck {
+  stroke-dashoffset: 0;
+}
+
+.fx-submit:not(:disabled):active {
+  translate: 0 1px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(0, 0, 0, .16), 0 6px 14px -8px color-mix(in srgb, var(--fx-c) 80%, transparent);
+}
+
+@keyframes fx-submit-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .fx-submit {
+    transition: none;
+  }
+  .fx-submit .sp {
+    animation: none;
+  }
+  .fx-submit .ck {
+    transition: none;
+  }
+}
+
+@media (max-width:560px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+  .modal-header {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .modal-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .modal-actions {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+  .modal-actions button {
+    flex: 1;
+  }
+}
+
+.modal-note {
+  margin-right: auto;
+  align-self: center;
+  max-width: 62%;
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width:560px) {
+  .modal-note {
+    flex: 1 0 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+}

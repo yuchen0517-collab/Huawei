@@ -1,0 +1,1439 @@
+{
+  "meta": {
+    "case_id": "sixparty-2005",
+    "title": "2005·六方会谈第四轮：弃核与安全保障的分阶段交换",
+    "type": "historical",
+    "case_type_label": "史料局",
+    "timeframe": "2003-08 至 2008-12",
+    "decision_point": "2005-09-19 第四轮共同声明签署前夜",
+    "max_rounds": 10,
+    "seats": [
+      {
+        "party_id": "cn",
+        "label": "中国（主席国）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "us",
+        "label": "美国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "kp",
+        "label": "朝鲜",
+        "player_selectable": true
+      },
+      {
+        "party_id": "kr",
+        "label": "韩国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "jp",
+        "label": "日本",
+        "player_selectable": true
+      },
+      {
+        "party_id": "ru",
+        "label": "俄罗斯",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "majority",
+      "threshold": 0.6667,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "先谈弃核还是先给安全保证",
+        "options": [
+          "先弃核",
+          "同步行动",
+          "先安全保证"
+        ]
+      },
+      {
+        "round": 6,
+        "label": "能源援助是否写入共同声明",
+        "options": [
+          "写入",
+          "口头承诺",
+          "不写"
+        ]
+      },
+      {
+        "round": 9,
+        "label": "朝鲜拒签时是否发表五方声明",
+        "options": [
+          "五方声明",
+          "继续谈",
+          "中止"
+        ]
+      }
+    ]
+  },
+  "background": "2003年，朝鲜核问题在朝美对峙中升级。中国斡旋下，中、美、朝、韩、日、俄在北京启动六方会谈。前三轮围绕「冻结换补偿」与「安全保证」反复，2005年第四轮出现转机：各方第一次讨论共同声明文本。美方要求可核查的弃核，朝方要求先获得安全保证与能源援助，韩日关注半岛稳定与绑架问题，俄方希望保留参与。谈判桌上摆着弃核范围、安全保证形式、能源援助规模、核查方式与退出安排五项议题。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "本局假定各方在2005年9月19日之前仍愿意谈一份共同声明。",
+      "reason": "史实上第四轮确实走到共同声明；本局从签署前夜开始，保留谈崩的可能。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "朝方内部把安全保证看得比能源援助更重。",
+      "reason": "公开材料显示朝方反复要求美国放弃敌对政策；权重为教学假设。",
+      "affects": [
+        "I1",
+        "I2"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "cn",
+      "name": "中国（主席国）",
+      "role_label": "我方",
+      "public": {
+        "institution": "外交部/六方会谈中国代表团",
+        "position": "主张分阶段、同步行动，反对单边施压；作为主席国推动共同声明，维护半岛稳定。",
+        "style": "先程序后实质，强调主席国斡旋与各方舒适度。",
+        "public_constraints": [
+          "不公开承认朝鲜拥核",
+          "不支持军事选项",
+          "维护与各方沟通渠道"
+        ],
+        "key_quotes": [
+          {
+            "text": "承诺对承诺、行动对行动",
+            "source_id": "S01"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 50,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O3",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不接受朝鲜保留核武器"
+          },
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "希望保留重返空间"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "维持会谈机制但无共同声明，半岛紧张延续。",
+          "basis": "史实上中国持续斡旋；BATNA 为教学假设。"
+        },
+        "hidden_task": "把共同声明做成可继续谈的框架，避免任何一方当场退出。",
+        "priority_ranking": [
+          "I1",
+          "I3",
+          "I2",
+          "I4",
+          "I5"
+        ],
+        "win_condition": "促成六方共同声明，并保留主席国后续斡旋空间。"
+      }
+    },
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "对方",
+      "public": {
+        "institution": "国务院/六方会谈美国代表团",
+        "position": "要求朝鲜以可核查方式放弃核计划，反对以冻结换援助；强调安全保证须与弃核同步。",
+        "style": "先设标准，再谈细节；强调可核查与不可逆。",
+        "public_constraints": [
+          "国内对朝强硬",
+          "不接受朝鲜拥核",
+          "要求日本同盟协调"
+        ],
+        "key_quotes": [
+          {
+            "text": "complete, verifiable, irreversible dismantlement",
+            "source_id": "S02"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 30,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O2",
+            "weight": 0.1,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不接受朝鲜保留核计划"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须有可核查机制"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "维持制裁与同盟威慑，不签共同声明。",
+          "basis": "史实上美国同时推进制裁与会谈。"
+        },
+        "hidden_task": "把弃核范围写死，避免共同声明变成事实上的核国家承认。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3",
+          "I5"
+        ],
+        "win_condition": "共同声明写入可核查的全面弃核，且不排除后续制裁。"
+      }
+    },
+    {
+      "party_id": "kp",
+      "name": "朝鲜",
+      "role_label": "对方",
+      "public": {
+        "institution": "外务省/六方会谈朝鲜代表团",
+        "position": "要求美国放弃敌对政策、提供安全保证；反对先弃核，主张冻结与补偿同步。",
+        "style": "以安全焦虑为底色，先要保证再谈弃核。",
+        "public_constraints": [
+          "政权安全优先",
+          "国内宣传压力",
+          "不接受单方面先弃核"
+        ],
+        "key_quotes": [
+          {
+            "text": "行动对行动",
+            "source_id": "S01"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O3",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 100,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O4",
+            "weight": 0.1,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O1",
+            "weight": 0.05,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "没有安全保证就不谈弃核"
+          },
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不接受立即全面弃核"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "维持核计划与边缘政策，换取美国关注。",
+          "basis": "史实上朝鲜多次以边缘政策换取谈判。"
+        },
+        "hidden_task": "把安全保证写成美国不可逆的书面承诺，并保留核计划作为筹码。",
+        "priority_ranking": [
+          "I2",
+          "I1",
+          "I3",
+          "I5",
+          "I4"
+        ],
+        "win_condition": "拿到美国书面安全保证与能源援助，弃核只做阶段性承诺。"
+      }
+    },
+    {
+      "party_id": "kr",
+      "name": "韩国",
+      "role_label": "对方",
+      "public": {
+        "institution": "外交通商部/六方会谈韩国代表团",
+        "position": "主张对话解决，反对战争；关注半岛稳定、经济合作与能源援助。",
+        "style": "同盟与接触并行，强调南北对话。",
+        "public_constraints": [
+          "韩美同盟",
+          "国内进步/保守分歧",
+          "不希望半岛生战"
+        ],
+        "key_quotes": [
+          {
+            "text": "和平解决核问题",
+            "source_id": "S03"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 70,
+            "weight": 0.25,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "不接受朝鲜拥核"
+          },
+          {
+            "issue_id": "I3",
+            "op": "min",
+            "value": 30,
+            "hard": false,
+            "reason": "希望保留经济合作空间"
+          }
+        ],
+        "batna": {
+          "utility": 42,
+          "description": "维持同盟威慑与经济接触并行。",
+          "basis": "史实上韩国推行阳光政策与同盟并行。"
+        },
+        "hidden_task": "把能源援助与经济合作写进声明，避免被美朝双边交易边缘化。",
+        "priority_ranking": [
+          "I3",
+          "I1",
+          "I2",
+          "I4",
+          "I5"
+        ],
+        "win_condition": "共同声明包含对朝能源援助与南北经济合作空间。"
+      }
+    },
+    {
+      "party_id": "jp",
+      "name": "日本",
+      "role_label": "对方",
+      "public": {
+        "institution": "外务省/六方会谈日本代表团",
+        "position": "要求解决绑架问题与核/导弹问题；支持对朝施压，反对过早放松制裁。",
+        "style": "技术互认先行，政治表态谨慎；强调绑架问题。",
+        "public_constraints": [
+          "国内绑架问题舆情",
+          "日美同盟",
+          "对朝不信任"
+        ],
+        "key_quotes": [
+          {
+            "text": "绑架问题必须解决",
+            "source_id": "S04"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 50,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不接受朝鲜保留核计划"
+          },
+          {
+            "issue_id": "I3",
+            "op": "max",
+            "value": 70,
+            "hard": false,
+            "reason": "反对过早大规模援助"
+          }
+        ],
+        "batna": {
+          "utility": 38,
+          "description": "维持制裁与同盟协调，不签声明。",
+          "basis": "史实上日本强调绑架问题与制裁。"
+        },
+        "hidden_task": "把绑架问题写入共同声明或附属文件，避免被边缘化。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I5",
+          "I3"
+        ],
+        "win_condition": "共同声明提及绑架问题，且保留对朝制裁杠杆。"
+      }
+    },
+    {
+      "party_id": "ru",
+      "name": "俄罗斯",
+      "role_label": "对方",
+      "public": {
+        "institution": "外交部/六方会谈俄罗斯代表团",
+        "position": "主张政治解决，反对制裁升级；关注能源与远东安全。",
+        "style": "以否决权换取承认，强调多极化。",
+        "public_constraints": [
+          "不希望美国主导半岛",
+          "能源利益",
+          "远东安全"
+        ],
+        "key_quotes": [
+          {
+            "text": "政治解决",
+            "source_id": "S05"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 60,
+            "weight": 0.25,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "不希望朝鲜拥核"
+          },
+          {
+            "issue_id": "I3",
+            "op": "min",
+            "value": 30,
+            "hard": false,
+            "reason": "希望保留能源合作"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "维持参与但不出力，避免被边缘化。",
+          "basis": "史实上俄罗斯在六方会谈中角色有限。"
+        },
+        "hidden_task": "确保俄罗斯在能源与安全安排中有位置，避免被美中日韩边缘化。",
+        "priority_ranking": [
+          "I3",
+          "I2",
+          "I1",
+          "I5",
+          "I4"
+        ],
+        "win_condition": "共同声明保留俄罗斯的能源与安全角色。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "弃核范围与时限",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "全面弃核",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "冻结加分阶段弃核",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "先冻结核计划",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "保留和平利用核能",
+          "order": 4
+        }
+      ],
+      "initial": "O1",
+      "description": "朝方是否承诺全面弃核，还是先冻结、分阶段；美方要求不可逆，朝方要求保留和平利用。"
+    },
+    {
+      "issue_id": "I2",
+      "name": "安全保障形式",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "美国书面安全保证",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "多边安全框架",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "和平协定",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "关系正常化",
+          "order": 4
+        }
+      ],
+      "initial": "O2",
+      "description": "朝方要美国放弃敌对政策；美方倾向多边框架，避免双边书面承诺。"
+    },
+    {
+      "issue_id": "I3",
+      "name": "能源与经济援助",
+      "type": "numeric",
+      "unit": "万吨重油/年",
+      "range": {
+        "min": 0,
+        "max": 100,
+        "step": 10
+      },
+      "initial": 0,
+      "description": "朝方要求能源补偿；美日韩对规模和时点分歧。"
+    },
+    {
+      "issue_id": "I4",
+      "name": "核查与履约",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "IAEA 核查",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "六方联合核查",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "行动对行动",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "无核查",
+          "order": 4
+        }
+      ],
+      "initial": "O1",
+      "description": "美方要求可核查；朝方反对侵入式核查；中方主张行动对行动。"
+    },
+    {
+      "issue_id": "I5",
+      "name": "退出与重返",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "自愿退出",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "暂停",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "有条件重返",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "制裁恢复",
+          "order": 4
+        }
+      ],
+      "initial": "O3",
+      "description": "一方退出后如何重返；美方要制裁恢复，朝方要无条件重返。"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "第四轮六方会谈共同声明",
+      "issuer": "六方会谈/日本外务省",
+      "doc_no": "",
+      "url": "https://www.mofa.go.jp/region/asia-paci/n_korea/6party/joint0509.html",
+      "published_at": "2005-09-19",
+      "confidence": "A",
+      "quote": "承诺对承诺、行动对行动",
+      "locator": "全文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Joint Statement of the Fourth Round of the Six-Party Talks",
+      "issuer": "U.S. State Department",
+      "doc_no": "",
+      "url": "https://2001-2009.state.gov/r/pa/prs/ps/2005/53490.htm",
+      "published_at": "2005-09-19",
+      "confidence": "A",
+      "quote": "complete, verifiable, irreversible dismantlement",
+      "locator": "全文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "落实共同声明起步行动",
+      "issuer": "中国外交部",
+      "doc_no": "",
+      "url": "https://svideo.mfa.gov.cn/ziliao_674904/zt_674979/ywzt_675099/wzzt_675579/cxbdhwt_675621/200702/t20070213_7961879.shtml",
+      "published_at": "2007-02-13",
+      "confidence": "A",
+      "quote": "分阶段行动",
+      "locator": "全文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Second-Phase Actions for the Implementation of the Joint Statement",
+      "issuer": "U.S. State Department",
+      "doc_no": "",
+      "url": "https://2001-2009.state.gov/r/pa/prs/ps/2007/oct/93223.htm",
+      "published_at": "2007-10-03",
+      "confidence": "A",
+      "quote": "去功能化与完整申报",
+      "locator": "全文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "第一轮六方会谈主席声明（央视）",
+      "issuer": "中国外交部",
+      "doc_no": "",
+      "url": "https://www.cctv.com/news/china/20030829/101634.shtml",
+      "published_at": "2003-08-29",
+      "confidence": "B",
+      "quote": "各方立场",
+      "locator": "待补",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "第二轮六方会谈主席声明（中国网）",
+      "issuer": "中国外交部",
+      "doc_no": "",
+      "url": "http://lianghui.china.com.cn/chinese/2004/Feb/507065.htm",
+      "published_at": "2004-02-28",
+      "confidence": "B",
+      "quote": "成立工作组",
+      "locator": "待补",
+      "status": "verified"
+    },
+    {
+      "source_id": "S07",
+      "name": "第三轮六方会谈主席声明（新浪）",
+      "issuer": "中国外交部",
+      "doc_no": "",
+      "url": "https://news.sina.com.cn/c/2004-06-26/10332913475s.shtml",
+      "published_at": "2004-06-26",
+      "confidence": "B",
+      "quote": "方案分歧",
+      "locator": "待补",
+      "status": "verified"
+    },
+    {
+      "source_id": "S08",
+      "name": "第五轮六方会谈第一阶段主席声明（外交部）",
+      "issuer": "中国外交部",
+      "doc_no": "",
+      "url": "https://www.fmprc.gov.cn/wjb_673085/zzjg_673183/yzs_673193/dqzz_673197/cxbdhwt_673311/zywj_673323/200511/t20051111_7492845.shtml",
+      "published_at": "2005-11-11",
+      "confidence": "B",
+      "quote": "共同声明落实",
+      "locator": "待补",
+      "status": "verified"
+    },
+    {
+      "source_id": "S09",
+      "name": "联合国安理会第1718号决议",
+      "issuer": "UN Security Council",
+      "doc_no": "S/RES/1718",
+      "url": "https://2001-2009.state.gov/p/eap/rls/ot/76180.htm",
+      "published_at": "2006-10-14",
+      "confidence": "A",
+      "quote": "制裁措施",
+      "locator": "全文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S10",
+      "name": "联合国安理会第1874号决议",
+      "issuer": "UN Security Council",
+      "doc_no": "S/RES/1874",
+      "url": "https://www.un.org/securitycouncil/s/res/1874-%282009%29",
+      "published_at": "2009-06-12",
+      "confidence": "A",
+      "quote": "制裁升级",
+      "locator": "全文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S11",
+      "name": "香港金管局接管 Delta Asia Credit",
+      "issuer": "U.S. Treasury",
+      "doc_no": "",
+      "url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2005/09/20050916-4/",
+      "published_at": "2005-09-15",
+      "confidence": "B",
+      "quote": "金融制裁",
+      "locator": "待补",
+      "status": "verified"
+    },
+    {
+      "source_id": "S12",
+      "name": "朝鲜宣布退出六方会谈（中国网）",
+      "issuer": "DPRK MOFA",
+      "doc_no": "",
+      "url": "http://big5.china.com.cn/v/news/2009-04/14/content_18277426.htm",
+      "published_at": "2009-04-14",
+      "confidence": "B",
+      "quote": "退出理由",
+      "locator": "待补",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "第四轮共同声明提出「承诺对承诺、行动对行动」。",
+      "type": "引用",
+      "source_id": "S01",
+      "quote": "承诺对承诺、行动对行动",
+      "applies_to": [
+        "I1",
+        "I4"
+      ]
+    },
+    {
+      "fact_id": "F02",
+      "text": "共同声明包含弃核、安全保证、能源援助与关系正常化。",
+      "type": "立场",
+      "source_id": "S02",
+      "quote": "complete, verifiable, irreversible dismantlement",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "fact_id": "F03",
+      "text": "2007年起步行动设定60天起步与五个工作组。",
+      "type": "行动",
+      "source_id": "S03",
+      "quote": "分阶段行动",
+      "applies_to": [
+        "I4",
+        "I5"
+      ]
+    },
+    {
+      "fact_id": "F04",
+      "text": "2007年第二阶段行动要求去功能化与完整申报。",
+      "type": "行动",
+      "source_id": "S04",
+      "quote": "去功能化与完整申报",
+      "applies_to": [
+        "I1",
+        "I4"
+      ]
+    },
+    {
+      "fact_id": "F05",
+      "text": "安理会1718号决议对朝鲜实施制裁。",
+      "type": "行动",
+      "source_id": "S09",
+      "quote": "制裁措施",
+      "applies_to": [
+        "I5"
+      ]
+    },
+    {
+      "fact_id": "F06",
+      "text": "安理会1874号决议升级对朝制裁。",
+      "type": "行动",
+      "source_id": "S10",
+      "quote": "制裁升级",
+      "applies_to": [
+        "I5"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2003-08-27",
+      "event": "第一轮六方会谈在北京举行",
+      "source_id": "S05"
+    },
+    {
+      "date": "2004-02-25",
+      "event": "第二轮会谈，成立工作组",
+      "source_id": "S06"
+    },
+    {
+      "date": "2004-06-23",
+      "event": "第三轮会谈，方案分歧扩大",
+      "source_id": "S07"
+    },
+    {
+      "date": "2005-07-26",
+      "event": "第四轮会谈开始",
+      "source_id": "S01"
+    },
+    {
+      "date": "2005-09-15",
+      "event": "香港金管局接管汇业银行（美国财政部此前认定）",
+      "source_id": "S11"
+    },
+    {
+      "date": "2005-09-19",
+      "event": "第四轮共同声明通过",
+      "source_id": "S01"
+    },
+    {
+      "date": "2006-10-09",
+      "event": "朝鲜进行核试验",
+      "source_id": "S09"
+    },
+    {
+      "date": "2007-02-13",
+      "event": "起步行动达成",
+      "source_id": "S03"
+    },
+    {
+      "date": "2007-10-03",
+      "event": "第二阶段行动达成",
+      "source_id": "S04"
+    },
+    {
+      "date": "2009-04-14",
+      "event": "朝鲜宣布退出六方会谈",
+      "source_id": "S12"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "第四轮共同声明通过",
+      "date": "2005-09-19",
+      "actors": [
+        "cn",
+        "us",
+        "kp",
+        "kr",
+        "jp",
+        "ru"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "cn": {
+          "interest": 3,
+          "image": 2,
+          "trust": 2
+        },
+        "us": {
+          "interest": 2,
+          "trust": 1
+        },
+        "kp": {
+          "interest": 1,
+          "trust": 2
+        },
+        "kr": {
+          "interest": 2
+        },
+        "jp": {
+          "interest": 1
+        },
+        "ru": {
+          "interest": 1
+        }
+      },
+      "text": "六方共同声明通过，各方承诺分阶段落实。",
+      "flavor": "一份措辞含糊的声明，也是一次真实的突破。"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "澳门汇业银行制裁",
+      "date": "2005-09-15",
+      "actors": [
+        "kp",
+        "us"
+      ],
+      "issue_ids": [
+        "I5"
+      ],
+      "source_id": "S11",
+      "effects": {
+        "kp": {
+          "interest": -3,
+          "trust": -3
+        },
+        "us": {
+          "image": -1
+        }
+      },
+      "text": "美国财政部认定澳门汇业银行，朝方强烈反弹。",
+      "flavor": "金融制裁先于会谈成果落地。"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "朝鲜核试验",
+      "date": "2006-10-09",
+      "actors": [
+        "kp",
+        "us",
+        "jp",
+        "kr"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S09",
+      "effects": {
+        "kp": {
+          "image": -4,
+          "trust": -4
+        },
+        "us": {
+          "interest": 2
+        },
+        "jp": {
+          "interest": -3
+        },
+        "kr": {
+          "interest": -3
+        }
+      },
+      "text": "朝鲜进行核试验，安理会通过1718号决议。",
+      "flavor": "谈判桌外的爆炸，重写了桌上的筹码。"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "起步行动",
+      "date": "2007-02-13",
+      "actors": [
+        "cn",
+        "us",
+        "kp",
+        "kr",
+        "jp",
+        "ru"
+      ],
+      "issue_ids": [
+        "I3",
+        "I4"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "kp": {
+          "interest": 3,
+          "trust": 2
+        },
+        "us": {
+          "trust": 1
+        },
+        "cn": {
+          "image": 2
+        }
+      },
+      "text": "各方同意60天起步行动与五个工作组。",
+      "flavor": "把原则变成时间表。"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "第二阶段行动",
+      "date": "2007-10-03",
+      "actors": [
+        "cn",
+        "us",
+        "kp",
+        "kr",
+        "jp",
+        "ru"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S04",
+      "effects": {
+        "kp": {
+          "interest": 2
+        },
+        "us": {
+          "interest": 2
+        },
+        "jp": {
+          "trust": 1
+        }
+      },
+      "text": "朝鲜承诺去功能化与完整申报。",
+      "flavor": "每一步都写进了下一轮的抵押品。"
+    },
+    {
+      "event_id": "EV-06",
+      "title": "朝鲜退出六方会谈",
+      "date": "2009-04-14",
+      "actors": [
+        "kp"
+      ],
+      "issue_ids": [
+        "I5"
+      ],
+      "source_id": "S12",
+      "effects": {
+        "kp": {
+          "trust": -4
+        },
+        "cn": {
+          "image": -2
+        },
+        "us": {
+          "interest": -1
+        }
+      },
+      "text": "朝鲜宣布退出六方会谈，机制停摆。",
+      "flavor": "谈了近十年，最后仍回到起点。"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "完整共同声明",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 6
+      },
+      "summary": "六方签署同一份共同声明。",
+      "epilogue": "各方在弃核、安全保证、能源援助与核查上达成一揽子承诺。声明措辞仍有模糊，但机制保住了。",
+      "unlock_hint": "让六方签署同一份文本。",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "五方联合声明",
+      "type": "coalition",
+      "condition": {
+        "terminal": [
+          "COALITION_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 5
+      },
+      "summary": "朝鲜拒签，其余五方发表联合声明。",
+      "epilogue": "五方把责任推给朝鲜，机制保留但朝鲜被孤立。",
+      "unlock_hint": "争取五方签署，朝鲜拒签。",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "框架协议",
+      "type": "framework",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          }
+        }
+      },
+      "summary": "原则声明，无时间表。",
+      "epilogue": "各方同意继续谈，但核心条款留待后续。",
+      "unlock_hint": "只谈成原则，不写时间表。",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E04",
+      "title": "僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ]
+      },
+      "summary": "无协议，制裁维持。",
+      "epilogue": "会谈没有破裂，但也没有结果；各方回到原有立场。",
+      "unlock_hint": "让谈判在无新报价中耗尽。",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "破裂",
+      "type": "walkout",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ]
+      },
+      "summary": "一方退出，谈判终止。",
+      "epilogue": "退出方把门关上，其他方被迫寻找新的框架。",
+      "unlock_hint": "让一方宣布退出。",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E06",
+      "title": "脆弱的双边默契",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "flags": [
+          "darkline_used"
+        ]
+      },
+      "summary": "朝美密约，其他方不知情。",
+      "epilogue": "朝美在场下达成默契，但其他方拒绝背书；密约后来被泄露。",
+      "unlock_hint": "使用场下接触并达成密约。",
+      "rarity": "hidden"
+    },
+    {
+      "ending_id": "E07",
+      "title": "人道突破",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I3": {
+            "op": ">=",
+            "value": 60
+          }
+        }
+      },
+      "summary": "有限援助换冻结。",
+      "epilogue": "各方先做人道主义援助，核问题留待后续。",
+      "unlock_hint": "把能源援助提高到 60 以上。",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E08",
+      "title": "主席国斡旋成功",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I3": {
+            "op": ">=",
+            "value": 50
+          }
+        },
+        "flags": [
+          "chair_success"
+        ]
+      },
+      "summary": "中国提出分阶段方案，各方签署。",
+      "epilogue": "主席国把各方关切写进一份分阶段文本，机制得以延续。",
+      "unlock_hint": "作为主席国促成有实质援助的文本。",
+      "rarity": "rare"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "朝方最在意安全保证，不在弃核措辞；先用 I2 换 I1。",
+      "common_mistake": "一上来要求全面弃核，朝方直接退出。",
+      "specific_advice": "先把 I2 给到 O2（多边安全框架），再要求 I1 从 O4 走到 O2；不要先碰 I4。",
+      "if_rejected": "改用议题捆绑：I1 O2 + I3 50 一起打包。",
+      "red_flag": "朝方如果坚持 I4=O4，说明它还没准备接受核查。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "美方不愿给双边书面保证，多边框架是折中。",
+      "common_mistake": "把「关系正常化」当成安全保证的替代。",
+      "specific_advice": "先提 O2 多边框架，附一条「不首先使用武力」；给美方保留面子。",
+      "if_rejected": "退到 O3 和平协定，但要求写入六方背书。",
+      "red_flag": "美方如果只谈弃核、不谈安全保证，说明国内授权不足。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "韩方最愿意出援助，日方最不愿意；先拉韩。",
+      "common_mistake": "把援助一次性给满，失去后续筹码。",
+      "specific_advice": "先给 30，绑定 I4 的核查节点；每完成一步再加 20。",
+      "if_rejected": "改成分阶段：起步 30，去功能化后再 30。",
+      "red_flag": "日方如果反对超过 50，说明绑架问题被激活。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "美方要核查，朝方怕核查；中方可以提「行动对行动」。",
+      "common_mistake": "直接要求 IAEA 核查，朝方视为投降。",
+      "specific_advice": "先用 O3 行动对行动，配六方联合核查；把 IAEA 留到第二阶段。",
+      "if_rejected": "改成「申报 + 抽样核查」，不要求随时进入。",
+      "red_flag": "朝方如果拒绝任何申报，说明它不打算履约。"
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "退出条款是朝方的保险绳；给它留门，换取弃核。",
+      "common_mistake": "把退出条款写成制裁恢复，朝方拒绝签字。",
+      "specific_advice": "先写 O3 有条件重返，制裁恢复放在附件；给朝方一个台阶。",
+      "if_rejected": "改成 O2 暂停，不写退出。",
+      "red_flag": "美方如果坚持 O4，说明它准备随时掀桌。"
+    }
+  ]
+}

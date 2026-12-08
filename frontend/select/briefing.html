@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b0805">
+  <title>外交谈判模拟器 · 谈判前简报</title>
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="./briefing.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backButton" class="text-button" type="button">← 返回案例库</button>
+    <div class="brand"><strong>DIPLOMAT</strong><span>谈判前简报 · CLASSIFIED BRIEFING</span></div>
+    <button id="enterButtonTop" class="primary-button" type="button" disabled>进入谈判桌 →</button>
+  </header>
+  <main id="briefing" class="briefing" aria-live="polite">
+    <div class="loading">正在读取简报并按你的席位裁剪…</div>
+  </main>
+  <footer class="footer">
+    <p>公开档案所有席位可见；机密页仅显示你当前选择的席位。</p>
+    <button id="enterButton" class="primary-button" type="button" disabled>确认简报 · 进入谈判桌 →</button>
+  </footer>
+  <script type="module" src="./briefing.js"></script>
+</body>
+</html>

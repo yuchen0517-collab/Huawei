@@ -1,0 +1,16 @@
+发给 A
+A，我今天要和 A 定 coach_advice JSON 契约，先把需要你确认的点列出来（分工 D §4.1）：
+
+字段命名：
+why 是否复用前端已有的 text？
+cost 保留 ap_cost:int，还是改成结构化 {ap, cooldown, risk}？（前端 CoachPanel.js:18 现在渲染的是 ap_cost，改结构会影响渲染）
+expected 先用字符串还是对象？
+evidence.label：由后端拼好（≤20 字）是否满足？前端 coach.js 的 evidenceOk 现在校验 round / clause / action_id / kind，CoachPanel.js 渲染 R{round} · {label}。
+moves.from/to：需要约定类型——numeric 议题填 number，enumerated 议题填 option_id。
+card_id：对齐 card_registry.json 里的哪个键？注意文件里字段名是 id（如 anchor_offer），不是 card_id。
+渲染改动：后端 kind 是三值 risk / opportunity / next_move（见 api.py），但 CoachPanel.js:3 现在是 stage / alternative 两值映射，需要你统一；另外 moves / card_id / fallback / expected 都不渲染，还要能把 moves 定位到报价板行——这些由你改。
+前端 mock：替换 readyCoach 写死的两条和提交后的本地 mock，字段按上面契约；保留旧 fetchCoach 作回退。
+我今天先出契约草案给你，12/10 前给你 coach_advice JSON、失败降级和评测结果。麻烦今天回一下 1–4 的取值。
+
+12.8 B问A
+A：/cases、/briefing、事件卡、图鉴各需要哪些字段（尤其 briefing.md 的裁剪规则）

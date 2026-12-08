@@ -1,0 +1,14 @@
+/* 字体令牌
+   ============================================================
+   之前五个页面都 <link> 到这里但文件不存在（每次 404），字体实际上一直在
+   靠各页内联的 --serif / --latin 生效。这份文件只做两件事：
+     1. 把两个令牌的默认值补上，谁没内联定义也不会掉字体；
+     2. 说明用的是哪些字体（不引外链、不打包字体文件，离线也能跑）。
+   中文衬线：Noto Serif SC → Songti SC → STSong → SimSun → Source Han Serif SC
+   拉丁衬线：Georgia → Times New Roman
+   想换成别的字体，改这两行即可；引用方都用 var(--serif) / var(--latin)。
+   ============================================================ */
+:root {
+  --serif: "Noto Serif SC", "Songti SC", STSong, "SimSun", "Source Han Serif SC", serif;
+  --latin: Georgia, "Times New Roman", serif;
+}

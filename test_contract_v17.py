@@ -30,7 +30,7 @@ SIX_CODES = {
     "INVALID_ACTION", "ROUND_LOCKED", "VERSION_CONFLICT",
     "SESSION_BUSY", "MODEL_UNAVAILABLE", "TIMEOUT",
 }
-CLAUSE_KEYS = {"name", "type", "unit", "range", "options", "initial"}
+CLAUSE_KEYS = {"name", "type", "unit", "range", "options", "option_labels", "initial"}
 
 OFFER = {
     "action_type": "offer",
@@ -130,10 +130,9 @@ def coach_pieces(sid: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 任务 1：投影 18 字段（v2 新增 available_cards / pending_hint；
-# 11/19 新增 action_points_left；11/20 封板新增 speaker_score，其余语义不动）
+# 任务 1：31 键投影（旧 21 键语义不动，12/08 追加多边会话 10 键）
 # ---------------------------------------------------------------------------
-def test_projection_has_eighteen_fields_and_no_more():
+def test_projection_has_thirty_one_fields_and_no_more():
     sid = new_session()
     state = get_state(sid)
     expected = {
@@ -143,9 +142,16 @@ def test_projection_has_eighteen_fields_and_no_more():
         "action_points_left",
         "coach_advice", "available_cards", "pending_hint",
         "speaker_score",
+        # 11/22 起手式接场景：谈判页要按场景标题/背景/轮数/席位渲染。
+        "scenario",
+        # 11/22 三项指数（双方公开态势）；11/23 突发事件卡。
+        "indices", "events",
+        # 12/08 多边会话新增 10 键。
+        "case_id", "actors", "viewer", "seats", "signatures", "votes",
+        "vote_rule", "ending_id", "side_talks", "ai_mode",
     }
     assert expected == set(api.PUBLIC_STATE_KEYS)
-    assert len(expected) == 18
+    assert len(expected) == 31
     assert set(state) == expected
     assert state["version"] == 0
     assert state["speaker_score"] is None
