@@ -1,0 +1,338 @@
+/* ================================================================
+   页面骨架 · 三栏栅格与侧栏
+   ================================================================
+   对应组件：NegotiationApp.js
+
+   · .app-shell 两行（顶栏 / 工作区）、.workspace 三栏列宽、.side-panel 面板底色。
+   · 只有左栏（策略卡区）可收起：.strategy-collapsed 靠透明与位移，不回收栅格列，
+     所以中栏 .main-stage 的 left / width 始终不变——改列宽时注意别破坏这一点。
+   · 右栏（态势）不再有「收起 / 展开」：面板常驻右列，内部模块自己折叠（见 11-situation.css）。
+   · 全页背景色在 --stage-bg，侧栏底色也指向同一个变量。
+
+   本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
+   只改这个组件的外观，正常只动这一个文件即可。
+================================================================ */
+
+
+.app-shell {
+  height: 100dvh;
+  min-height: 600px;
+  display: grid;
+  /* 顶栏行高由 Topbar 自己决定（单行 76px，窄屏两行更高），工作区吃掉剩下的高度 */
+  grid-template-rows: auto minmax(0,1fr);
+  background: transparent;
+}
+
+.workspace {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(250px,23%) minmax(420px,1fr) minmax(290px,27%);
+  position: relative;
+}
+
+.workspace.strategy-collapsed {
+}
+
+.strategy-collapsed .strategy-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.side-panel {
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 16px 14px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.strategy-panel {
+  border-right: 1px solid color-mix(in srgb,var(--line) 55%,transparent);
+}
+
+.situation-panel {
+  border-left: 0;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 13px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.panel-heading>div>span {
+  font-family: Georgia,serif;
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: var(--muted);
+}
+
+.panel-heading h2 {
+  font-size: 18px;
+  letter-spacing: .1em;
+  font-weight: 500;
+  margin-top: 5px;
+}
+
+.panel-heading>div>h2:first-child {
+  margin-top: 0;
+}
+
+.reopen-rail {
+  display: none;
+  position: absolute;
+  top: 45%;
+  z-index: 12;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  color: var(--gold);
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  min-height: 80px;
+}
+
+.reopen-rail svg {
+  width: 14px;
+}
+
+.reopen-left {
+  left: 0;
+}
+
+.strategy-collapsed .reopen-left {
+  display: flex;
+}
+
+.main-stage {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  overflow: hidden;
+}
+
+@media (min-width:1600px) {
+  .workspace {
+    grid-template-columns: minmax(300px,23%) minmax(600px,1fr) minmax(340px,26%);
+  }
+  .side-panel {
+    padding: 20px;
+  }
+}
+
+@media (max-height:850px) and (min-width:901px) {
+  .side-panel {
+    padding-top: 12px;
+    gap: 9px;
+  }
+  .panel-heading {
+    padding-bottom: 9px;
+  }
+}
+
+@media (max-width:1180px) and (min-width:901px) {
+  .workspace {
+    grid-template-columns: 240px minmax(360px,1fr) 280px;
+  }
+  .workspace.strategy-collapsed {
+  }
+  .side-panel {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+}
+
+@media (max-width:900px) {
+  .app-shell {
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace.strategy-collapsed {
+    display: flex;
+    flex-direction: column;
+  }
+  .main-stage {
+    order: 1;
+    min-height: 680px;
+  }
+  .strategy-panel {
+    order: 2;
+    visibility: visible!important;
+    overflow: visible!important;
+    padding: 18px!important;
+    border: 1px solid var(--line)!important;
+    margin: 14px;
+  }
+  .situation-panel {
+    order: 3;
+    visibility: visible!important;
+    overflow: visible!important;
+    padding: 18px!important;
+    border: 0!important;
+    margin: 0 14px 18px;
+  }
+  .reopen-rail {
+    display: none!important;
+  }
+  .side-panel .fold-section {
+    flex: none;
+  }
+  .panel-heading {
+    padding-bottom: 12px;
+  }
+}
+
+@media (max-width:560px) {
+  .main-stage {
+    min-height: 650px;
+  }
+}
+
+/* --- Side panels: glass, collapse, focus mode --- */
+
+.side-panel {
+  position: relative;
+  z-index: 30;
+  background: var(--panel-glass);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  box-shadow: var(--panel-shadow);
+  transition: opacity .25s ease,transform .25s ease,visibility .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .side-panel {
+    background: var(--panel-glass-fallback);
+  }
+}
+
+.workspace.strategy-collapsed .strategy-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-16px);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.reopen-rail {
+  z-index: 28;
+  background: var(--panel-glass);
+  border: 0;
+  color: var(--muted);
+  backdrop-filter: blur(var(--panel-blur));
+  -webkit-backdrop-filter: blur(var(--panel-blur));
+  transition: color .2s ease,background .2s ease;
+}
+
+.reopen-rail:hover {
+  color: var(--gold);
+}
+
+@media (max-width:900px) {
+  .workspace.strategy-collapsed .strategy-panel {
+    opacity: 1!important;
+    visibility: visible!important;
+    transform: none!important;
+    pointer-events: auto!important;
+  }
+  .side-panel {
+    background: var(--panel-glass-fallback);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* --- Global stage backdrop ---
+   背景 = 静态底色 --stage-bg + 一层 WebGL2 波浪（React Bits GradientWaves，见下方 .gradient-waves-*）。
+   原先的径向暖光、四周渐暗、中栏竖向压暗都已去掉，
+   所以中栏与左右两侧面板底色完全一致，看不出分界。
+   想换底色只改 --stage-bg；侧栏因为 --panel-glass 也指向它，会一起变。 */
+
+.stage-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--stage-bg);
+}
+
+/* GradientWaves 画布：铺满 .stage-bg。参数在 src/background/gradientWaves.js 的 DUNE。 */
+.gradient-waves-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gradient-waves-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+   Path B 对接层：错误横幅 / 教练面板 / 草稿提示 / 演示面板
+   ============================================================ */
+
+/* --- 会场新增错误槽位：stage 由两行变三行 --- */
+
+.main-stage {
+  grid-template-rows: auto minmax(0,1fr);
+}
+
+@media (max-width:900px) {
+  .main-stage {
+    grid-template-rows: auto minmax(0,1fr);
+  }
+}
+
+/* ============================================================
+   侧栏收起：栅格列固定不变，中间舞台不位移、不换宽度
+   收起只做「面板淡出」——列宽始终为展开时的值，所以舞台的
+   left / width 在收起前后完全一致，对话不会重排、不会跳动。
+   空出来的那一列露出全幅背景图，配合顶部竖向「展开」把手使用。
+   ============================================================ */
+
+.workspace.strategy-collapsed .strategy-panel {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* ============================================================
+   可滚动但不出现滚动条：策略卡列表 / 两侧面板
+   手牌行高度恒定，选卡只改卡面，不把行动点往上顶。
+   ============================================================ */
+
+.side-panel::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.side-panel {
+  scrollbar-width: none;
+}

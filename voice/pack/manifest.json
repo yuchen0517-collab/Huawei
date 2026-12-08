@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-07T23:23:44+0800",
+  "engine": "sapi5",
+  "items": [
+    {
+      "id": "C01",
+      "kind": "event",
+      "party": "cn",
+      "text": "先进芯片管制升级。美国商务部把先进计算芯片与半导体制造设备纳入新管制，对华出口需逐案许可，全球供应链被迫重排",
+      "file": "event-C01.wav",
+      "seconds": 13.24,
+      "bytes": 583828,
+      "_ms": 1484
+    },
+    {
+      "id": "C02",
+      "kind": "event",
+      "party": "cn",
+      "text": "镓锗出口反制。中国对镓、锗相关物项实施出口管制，半导体材料供应收紧，欧美日买家紧急寻找替代来源",
+      "file": "event-C02.wav",
+      "seconds": 11.62,
+      "bytes": 512500,
+      "_ms": 1428
+    },
+    {
+      "id": "C03",
+      "kind": "event",
+      "party": "cn",
+      "text": "荷兰光刻机许可收紧。荷兰把部分先进光刻设备纳入出口许可，ASML 对华交付周期拉长，欧洲设备链被卷入管制",
+      "file": "event-C03.wav",
+      "seconds": 12.16,
+      "bytes": 536464,
+      "_ms": 1473
+    },
+    {
+      "id": "C04",
+      "kind": "event",
+      "party": "cn",
+      "text": "H20 许可与 55 亿美元减记。美国要求 H20 对华出口逐案许可，英伟达计提约 55 亿美元减值，AI 芯片交付被迫中止",
+      "file": "event-C04.wav",
+      "seconds": 13.34,
+      "bytes": 588554,
+      "_ms": 1455
+    },
+    {
+      "id": "C05",
+      "kind": "event",
+      "party": "cn",
+      "text": "DeepSeek R1 冲击。中国团队发布 R1 推理模型，以更低算力成本逼近前沿水平，市场开始重估算力壁垒与出口管制的效果",
+      "file": "event-C05.wav",
+      "seconds": 12.37,
+      "bytes": 545764,
+      "_ms": 1498
+    },
+    {
+      "id": "C06",
+      "kind": "event",
+      "party": "cn",
+      "text": "AI 扩散规则撤销。美国商务部撤销拜登时期的 AI 扩散框架，改为逐案审批，盟友与对手同时面对政策不确定性",
+      "file": "event-C06.wav",
+      "seconds": 11.8,
+      "bytes": 520624,
+      "_ms": 1435
+    },
+    {
+      "id": "C07",
+      "kind": "event",
+      "party": "cn",
+      "text": "新加坡芯片转运案。新加坡检方加控涉嫌经第三地转运英伟达芯片的嫌疑人，转口贸易与最终用户审查成为焦点",
+      "file": "event-C07.wav",
+      "seconds": 11.72,
+      "bytes": 517064,
+      "_ms": 1429
+    },
+    {
+      "id": "C08",
+      "kind": "event",
+      "party": "cn",
+      "text": "昇腾 910C 量产。华为昇腾 910C 良率与产能爬坡，国产算力替代提速，海外供应链重新评估中国市场",
+      "file": "event-C08.wav",
+      "seconds": 11.53,
+      "bytes": 508406,
+      "_ms": 1393
+    },
+    {
+      "id": "C09",
+      "kind": "event",
+      "party": "cn",
+      "text": "联合国 AI 科学小组。联合国大会通过设立 AI 科学小组与全球对话机制，发展中国家要求在治理议程中有平等席位",
+      "file": "event-C09.wav",
+      "seconds": 11.78,
+      "bytes": 519668,
+      "_ms": 1472
+    },
+    {
+      "id": "C10",
+      "kind": "event",
+      "party": "cn",
+      "text": "Stargate 5000 亿美元算力计划。美国宣布 Stargate 计划，拟投入 5000 亿美元建设 AI 数据中心，全球算力军备竞赛升温",
+      "file": "event-C10.wav",
+      "seconds": 11.9,
+      "bytes": 524994,
+      "_ms": 1478
+    },
+    {
+      "id": "line-deadlock",
+      "kind": "line",
+      "party": "cn",
+      "text": "谈判陷入僵局，本场谈判结束。",
+      "file": "line-deadlock.wav",
+      "seconds": 4.26,
+      "bytes": 188054,
+      "_ms": 1421
+    },
+    {
+      "id": "line-deal",
+      "kind": "line",
+      "party": "cn",
+      "text": "双方达成协议，本场谈判结束。",
+      "file": "line-deal.wav",
+      "seconds": 4.24,
+      "bytes": 187170,
+      "_ms": 2
+    },
+    {
+      "id": "line-event",
+      "kind": "line",
+      "party": "cn",
+      "text": "突发事件。",
+      "file": "line-event.wav",
+      "seconds": 1.74,
+      "bytes": 76736,
+      "_ms": 1403
+    },
+    {
+      "id": "line-open",
+      "kind": "line",
+      "party": "cn",
+      "text": "本轮谈判开始。你可以直接发言，也可以先听对方怎么说。",
+      "file": "line-open.wav",
+      "seconds": 7.4,
+      "bytes": 326256,
+      "_ms": 1412
+    },
+    {
+      "id": "line-sign",
+      "kind": "line",
+      "party": "cn",
+      "text": "协议已签署。",
+      "file": "line-sign.wav",
+      "seconds": 2.2,
+      "bytes": 97242,
+      "_ms": 1462
+    },
+    {
+      "id": "line-timeout",
+      "kind": "line",
+      "party": "cn",
+      "text": "回合耗尽，本场谈判结束。",
+      "file": "line-timeout.wav",
+      "seconds": 3.74,
+      "bytes": 164918,
+      "_ms": 1369
+    },
+    {
+      "id": "line-vote",
+      "kind": "line",
+      "party": "cn",
+      "text": "现在开始表决。",
+      "file": "line-vote.wav",
+      "seconds": 2.36,
+      "bytes": 104064,
+      "_ms": 1454
+    },
+    {
+      "id": "line-your-turn",
+      "kind": "line",
+      "party": "cn",
+      "text": "轮到你方发言。",
+      "file": "line-your-turn.wav",
+      "seconds": 2.28,
+      "bytes": 100768,
+      "_ms": 1469
+    }
+  ]
+}

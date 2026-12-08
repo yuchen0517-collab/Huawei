@@ -1,0 +1,22 @@
+IconSprite: add book icon
+Topbar: add briefing button
+DialogueStage: add PlayGuide + Composer
+DialogueStage: mount guide + composer
+DialogueStage: import icon
+Briefing.js: created
+styles.css: import 24-composer
+24-composer.css: created
+store: canEndTurn allows typed speech
+store: prefer typed speech in prepareTurn
+store: clear draft after offline turn
+store: clear draft on server state
+domain: add draftSpeech
+main: import BriefingContent
+main: register briefing/guide actions
+main: briefing + composer helpers
+main: ctrl+enter submits
+main: clear draft after server turn
+main: clear draft after offline turn
+main: auto briefing in offline demo
+main: auto briefing after hydrate
+main: restore guide dismissal

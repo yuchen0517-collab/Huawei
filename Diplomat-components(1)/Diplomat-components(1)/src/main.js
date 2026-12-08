@@ -29,6 +29,7 @@ import { strategyCatalog } from './domain/negotiation.js';
 import { CoachPanel } from './components/CoachPanel.js';
 import { SituationPanel } from './components/SituationPanel.js';
 import { CardDetail } from './components/StrategyPanel.js';
+import { BriefingContent } from './components/Briefing.js';
 import { resolveCardState, cardUsesFromActions } from './domain/cardState.js';
 import { timelineFromHistory, groupHistoryByRound } from './domain/summary.js';
 import { ErrorBanner } from './components/ErrorBanner.js';
@@ -1001,6 +1002,7 @@ async function submitTurn(options = {}) {
 
   // 成功：先落地事实状态，再触发教练（教练不进 await）
   const turn = store.applyTurn(payload, { actionId, version: response.patch.version });
+  clearSpeechDraft();
   const windowTimedOut = store.checkWindowTimeout();
   consumeActionId();
   stopBusyCountdown();
@@ -1051,6 +1053,92 @@ async function submitTurn(options = {}) {
   return 'ok';
 }
 
+
+// ---------------------------------------------------------------------------
+// 战前简报 + 我方自由发言
+//
+// 简报数据全部来自 /state.scenario（background / parties / redlines）与当前
+// 条款；离线演示局没有服务端场景，退回一段固定的 AI 治理背景，不装成真数据。
+// ---------------------------------------------------------------------------
+
+function briefingData() {
+  const meta = store.state.serverScenario || null;
+  const clauses = (store.state.clauses || []).map(clause => ({
+    name: clause.name,
+    type: clause.type,
+    unit: clause.unit || '',
+    range: clause.range || null,
+    options: clause.options || []
+  }));
+  if (meta) {
+    return {
+      offline: false,
+      background: meta.background || '本局没有提供背景段落。',
+      parties: meta.parties || [],
+      redlines: meta.redlines || [],
+      clauses
+    };
+  }
+  return {
+    offline: true,
+    background: '你与美方就「全球 AI 治理框架公约」做双边磋商：审查范围、复核周期、算力配额与数据跨境四条要一条条谈成文本。',
+    parties: [
+      { name: '中国代表团（我方）', role: '我方', public_position: '主张审查范围明确、期限有限、程序透明，反对把安全审查变成技术壁垒。' },
+      { name: '美国代表团（对方）', role: '对方', public_position: '要求可追溯的安全审查；核心技术与数据跨境不接受无条件开放。' }
+    ],
+    redlines: [],
+    clauses
+  };
+}
+
+function openBriefing() {
+  modal.open({
+    title: '战前简报',
+    kicker: 'BRIEFING',
+    content: BriefingContent(briefingData()),
+    primary: '知道了，进入会场'
+  });
+}
+
+/** 每个会话只自动弹一次；手动点顶栏「简报」随时可回看。 */
+function maybeAutoBriefing(sessionKey) {
+  const key = `diplomat-briefed:${sessionKey}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch (_) {}
+  openBriefing();
+}
+
+function updateComposerCount() {
+  const input = $('#speechInput');
+  const counter = $('#composerCount');
+  if (!input || !counter) return;
+  const max = input.maxLength > 0 ? input.maxLength : 600;
+  counter.textContent = `${input.value.length} / ${max}`;
+}
+
+/** 提交成功后清空草稿：state 由 store 清，输入框在这里清。 */
+function clearSpeechDraft() {
+  store.state.draftSpeech = '';
+  const input = $('#speechInput');
+  if (input) input.value = '';
+  updateComposerCount();
+}
+
+function dismissGuide() {
+  $('#playGuide')?.remove();
+  try { localStorage.setItem('diplomat-guide-dismissed', '1'); } catch (_) {}
+}
+
+// 发言框走事件委托：重画对话流不会把已绑定的监听器丢掉。
+document.addEventListener('input', event => {
+  if (!event.target || event.target.id !== 'speechInput') return;
+  store.state.draftSpeech = event.target.value;
+  updateComposerCount();
+  updateHandFooter();
+});
+
 const actions = {
   'toggle-strategy': toggleStrategy,
   'base-action': button => pickBaseAction(button.dataset.kind),
@@ -1084,6 +1172,8 @@ const actions = {
     cards.classList.add('flash');
     cards.addEventListener('animationend', () => cards.classList.remove('flash'), { once: true });
   },
+  'show-briefing': () => openBriefing(),
+  'dismiss-guide': () => dismissGuide(),
   'show-report': openReport,
   restart: () => modal.open({
     title: '重新开启谈判？',
@@ -1249,6 +1339,11 @@ document.addEventListener('keydown', event => {
   const drawer = $('#treeDrawer');
   if (drawer && drawer.classList.contains('open')) {
     if (event.key === 'Escape') { event.preventDefault(); closeTree(); }
+    return;
+  }
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && document.activeElement?.id === 'speechInput') {
+    event.preventDefault();
+    submitTurn();
     return;
   }
   if (event.key === 'Escape' && appShell.classList.contains('focus-strategy')) closePanelFocus();
@@ -1531,6 +1626,7 @@ async function submitServerTurn() {
 
   consumeActionId();
   store.applyServerState(res.data);
+  clearSpeechDraft();
   syncTtsAfterState();
   syncEventCards();
   renderEverything();
@@ -1724,6 +1820,7 @@ async function bootSession() {
     // 纯离线单文件：首屏已有的开场白不自动朗读，只播后续新增发言。
     tts.prime(store.state.speeches);
     ttsPrimed = true;
+    maybeAutoBriefing('offline-demo');
     return;
   }
   configureApi({ sessionId: sid });
@@ -1736,6 +1833,7 @@ async function bootSession() {
   }
   // 起手式选的议题名优先：场景自带的是完整官方标题，用户看到的应该是自己选的那句
   applyTopicOverride();
+  maybeAutoBriefing(sid);
   if (requestedTopicTitle) renderEverything();
   if (runMode === 'auto') {
     toast.show('自动推演模式：双方交给规则引擎与对手 Agent，你只需看');
@@ -1755,6 +1853,8 @@ document.addEventListener('pointerdown', unlockTts, { once: true, capture: true 
 document.addEventListener('keydown', unlockTts, { once: true, capture: true });
 // 页面切换 / 跳转复盘页时立即停声，避免声音跟到别的页面。
 window.addEventListener('pagehide', () => tts.stop());
+
+if (localStorage.getItem('diplomat-guide-dismissed') === '1') $('#playGuide')?.remove();
 
 initReportFab();
 initPanelMode();

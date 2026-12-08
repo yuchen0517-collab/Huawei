@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "case_id": "sixparty-default",
+  "note": "12/08 六方结局占位表。condition 只允许 terminal / clauses / signatories_min / indices / flags 五键；条款名、阈值与 summary 以 TODO 标注，等 B 按 PRD 回填，不得把案例文案硬编码进引擎。",
+  "endings": [
+    {
+      "id": "FULL_AGREEMENT",
+      "title": "六方完整协议",
+      "condition": {
+        "terminal": ["FULL_AGREEMENT"],
+        "clauses": ["TODO_CLAUSE_1", "TODO_CLAUSE_2", "TODO_CLAUSE_3"],
+        "signatories_min": 6,
+        "indices": {"interest": 0},
+        "flags": []
+      },
+      "summary": "TODO: 六方在全部条款上签署且达到完整协议阈值，摘要待 B 按 PRD 回填。"
+    },
+    {
+      "id": "COALITION_AGREEMENT",
+      "title": "六方联合协议",
+      "condition": {
+        "terminal": ["PARTIAL_AGREEMENT"],
+        "clauses": ["TODO_CLAUSE_1", "TODO_CLAUSE_2"],
+        "signatories_min": 4,
+        "indices": {"interest": 0},
+        "flags": []
+      },
+      "summary": "TODO: 六方中至少 4 方（2/3）签署联合协议，摘要待 B 按 PRD 回填。"
+    },
+    {
+      "id": "DEADLOCK",
+      "title": "六方僵局",
+      "condition": {
+        "terminal": ["DEADLOCK"],
+        "clauses": [],
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "TODO: 未达签署阈值且轮次内无法推进，摘要待 B 按 PRD 回填。"
+    },
+    {
+      "id": "WALK_AWAY",
+      "title": "六方退出谈判",
+      "condition": {
+        "terminal": ["WITHDRAWAL"],
+        "clauses": [],
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "TODO: 有参与方退出谈判，摘要待 B 按 PRD 回填。"
+    },
+    {
+      "id": "TIMEOUT",
+      "title": "六方轮次耗尽",
+      "condition": {
+        "terminal": ["ROUNDS_EXHAUSTED"],
+        "clauses": [],
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "TODO: 轮次上限耗尽，摘要待 B 按 PRD 回填。"
+    },
+    {
+      "id": "REDLINE_BREACH",
+      "title": "六方红线破例",
+      "condition": {
+        "terminal": ["REDLINE_BREACH"],
+        "clauses": [],
+        "signatories_min": 0,
+        "indices": {},
+        "flags": ["redline_breach"]
+      },
+      "summary": "TODO: 出现红线破例标记，摘要待 B 按 PRD 回填。"
+    }
+  ]
+}

@@ -17,5 +17,6 @@ export function IconSprite() {
     <symbol id="i-fam-procedure" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7.5 3v2.5L12 11l4.5-5.5V3M7.5 21v-2.5L12 13l4.5 5.5V21"/></symbol>
     <symbol id="i-fam-stance" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></symbol>
     <symbol id="i-fam-closing" viewBox="0 0 24 24"><path d="M6 21V4h9l-2.2 3.2L15 10H6"/><path d="M6 21h9"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h11v16H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 2h11"/></symbol>
   </svg>`;
 }

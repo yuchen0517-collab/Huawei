@@ -73,7 +73,7 @@ export class NegotiationStore {
   }
 
   get canEndTurn() {
-    return (this.state.selectedIds.length > 0 || this.state.baseAction.kind !== 'none' || Object.keys(this.state.stanceDrafts || {}).length > 0)
+    return (this.state.selectedIds.length > 0 || this.state.baseAction.kind !== 'none' || Object.keys(this.state.stanceDrafts || {}).length > 0 || String(this.state.draftSpeech || '').trim().length > 0)
       && !this.state.ended
       && !this.state.roundLocked
       && this.state.phase !== 'loading'
@@ -200,7 +200,8 @@ export class NegotiationStore {
       clauseId,
       stance: this.state.stanceDrafts[clauseId]
     }));
-    const text = composeTurnText({
+    // 玩家自己写的话优先；留空才用「卡名 + 报价」拼出来的模板句。
+    const text = String(this.state.draftSpeech || '').trim() || composeTurnText({
       strategies: selected,
       baseKind: this.state.baseAction.kind,
       clauses: this.state.clauses,
@@ -289,6 +290,7 @@ export class NegotiationStore {
     if (baseKind !== 'none') this.closeResponseWindow();
     state.baseAction = { kind: 'none', atRound: 0, atVersion: 0 };
     state.selectedIds = [];
+    state.draftSpeech = '';
     state.round += 1;
     state.version = version;
     state.stagnantRounds = state.clausesVersion > clausesVersionBefore ? 0 : state.stagnantRounds + 1;
@@ -478,6 +480,7 @@ if (patches.length > 0) {
     this.state.baseAction = { kind: 'none', atRound: 0, atVersion: 0 };
     this.state.selectedIds = [];
     this.state.stanceDrafts = {};
+    this.state.draftSpeech = '';
     this.state.offerDrafts = {};
     return this.state;
   }

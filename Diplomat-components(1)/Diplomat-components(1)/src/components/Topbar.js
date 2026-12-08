@@ -19,6 +19,7 @@ export function Topbar({ topic, round, maxRounds, unreadEvents = 0 }) {
         <button class="outline-button end-button" data-action="end-negotiation">中止谈判</button>
       </div>
       <div class="topicbar-actions">
+        <button class="topic-button" data-action="show-briefing" aria-label="战前简报" title="战前简报">${icon('book')}<span class="topic-button-label">简报</span></button>
         <button class="topic-button event-button" data-action="show-event" aria-label="突发事件" title="突发事件">${icon('bolt')}<span class="topic-button-label">突发事件</span><span id="eventCount" class="event-count">${unreadEvents}</span></button>
         <button class="topic-button" data-action="show-tree" aria-label="谈判树" title="谈判树">${icon('tree')}<span class="topic-button-label">谈判树</span></button>
       </div>

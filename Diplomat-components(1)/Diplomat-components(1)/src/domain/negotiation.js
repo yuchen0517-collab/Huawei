@@ -57,6 +57,8 @@ export function createInitialNegotiation() {
     selectedIds: [],
     baseAction: { kind: 'none', atRound: 0, atVersion: 0 },
     stanceDrafts: {},
+    // 玩家自己写的公开发言草稿：非空时优先于模板句（见 NegotiationStore.prepareTurn）
+    draftSpeech: '',
     finalOfferUsed: false,
     endReason: null,
     stagnantRounds: 0,

@@ -549,6 +549,21 @@ class SessionRecord:
     my_hands_in_round: int = 0
     # 按手快照（服务端存档，含 god_view engine_state）。最多 SNAPSHOT_LIMIT 条。
     snapshots: list = field(default_factory=list)
+    # 12/08 增量预留：多边签署 / 投票 / 私聊与离线策略降级字段。
+    # 只占位，不参与 /state 投影、不进持久化 schema，等 12/09 与 A/D 对齐后接线。
+    # 双边旧字段 my_actor / opponent_actor 一字不动，仍按「两方签」兼容。
+    case_id: str = ""
+    actors: list = field(default_factory=list)
+    viewer: str = ""
+    seats: list = field(default_factory=list)
+    signatures: dict = field(default_factory=dict)
+    votes: dict = field(default_factory=dict)
+    vote_rule: dict = field(
+        default_factory=lambda: {"mode": "2/3", "threshold": 0.667, "veto": []}
+    )
+    ending_id: str | None = None
+    side_talks: list = field(default_factory=list)
+    ai_mode: str = "offline"
 
 
 SESSIONS: dict[str, SessionRecord] = {}
@@ -1086,6 +1101,11 @@ def decode_session_document(document: dict) -> SessionRecord:
             my_hands_in_round=my_hands_in_round,
             snapshots=validate_snapshots(document.get("snapshots")),
         )
+        # 12/08 增量：旧记录恢复时补齐只读视图字段，不写回 document。
+        rec.case_id = rec.scenario_id
+        rec.actors = [rec.my_actor, rec.opponent_actor]
+        rec.viewer = rec.my_actor
+        rec.ai_mode = rec.mode
         coach_cache = decode_coach_cache(document.get("coach_cache"))
         if coach_cache is not None:
             coach_version, coach_fingerprint, coach_advice = coach_cache
@@ -2376,6 +2396,11 @@ def create_session(req: "CreateSessionRequest") -> dict:
             auto_terminal_type=None,
             auto_last_error=None,
         )
+        # 12/08 增量：新会话的只读视图字段；不参与 /state 投影。
+        rec.case_id = scenario_id
+        rec.actors = [MY_ACTOR, agent]
+        rec.viewer = MY_ACTOR
+        rec.ai_mode = rec.mode
         initial_state = project_engine_state(rec, engine, runtime)
         json.dumps(initial_state, ensure_ascii=False)
         try:

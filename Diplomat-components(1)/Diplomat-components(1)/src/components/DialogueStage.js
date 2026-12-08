@@ -1,4 +1,4 @@
-import { Avatar, escapeHTML, formatRound } from './ui.js';
+import { Avatar, escapeHTML, formatRound, icon } from './ui.js';
 import { parties } from '../domain/negotiation.js';
 import { formatDiff } from '../domain/clauses.js';
 
@@ -87,11 +87,31 @@ export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', s
   </div>`;
 }
 
+/** 场内三步引导：一进来就告诉玩家「先选卡、再报价、最后结束本轮」。 */
+export function PlayGuide() {
+  return `<div class="play-guide" id="playGuide" role="note">
+    <span class="play-guide-mark" aria-hidden="true">?</span>
+    <p><b>一回合三步</b>① 左栏选一张策略卡（鼠标停住看这张卡干什么）　② 点右下金色按钮打开报价板，逐条填「我方报价」　③ 点「结束本轮」——你一手 + 美方一手一起结算。想自己说话，就写在下面的「你方发言」里。</p>
+    <button type="button" class="play-guide-close" data-action="dismiss-guide" aria-label="隐藏本引导" title="隐藏本引导">${icon('close')}</button>
+  </div>`;
+}
+
+/** 我方自由发言：玩家真写的字优先，留空则由 store 用「卡名 + 报价」拼模板句。 */
+export function Composer() {
+  return `<div class="composer" id="composer">
+    <label class="composer-label" for="speechInput">你方发言<small>写你真正想说的话；留空则按所选卡与报价自动起草</small></label>
+    <textarea id="speechInput" class="composer-input" rows="2" maxlength="600" placeholder="例：贵方要求我方接受 1200 TFLOPS 门槛。我方可以谈，但前提是第三国再出口只对实体清单对象设限——请贵方先把这一条写进文本。"></textarea>
+    <div class="composer-foot"><span>Ctrl + Enter 提交本轮 · 发言会记入会谈记录与复盘</span><span id="composerCount">0 / 600</span></div>
+  </div>`;
+}
+
 export function DialogueStage({ speeches, readingIndex = -1, ttsPrefs = {}, ttsMode = 'system', speechSize = 'normal', ttsSupported = true, ttsVoices = [], ttsVoiceInfo = {} }) {
   return `<section class="main-stage" aria-label="谈判会场" tabindex="-1">
     <div class="error-slot" id="errorSlot"></div>
     <div class="tts-controls" id="ttsControls" aria-label="语音播报控制">${SpeechControls({ prefs: ttsPrefs, mode: ttsMode, size: speechSize, supported: ttsSupported, voices: ttsVoices, voiceInfo: ttsVoiceInfo })}</div>
+    ${PlayGuide()}
     <div class="dialogue-scroll speech-size-${escapeHTML(speechSize)}" id="dialogueScroll" aria-live="polite"><div class="status-strip-slot" id="statusStrip"></div>${DialogueMessages({ speeches, readingIndex })}</div>
+    ${Composer()}
   </section>`;
 }
 

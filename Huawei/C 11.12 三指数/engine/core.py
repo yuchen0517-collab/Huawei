@@ -11,6 +11,7 @@ from .indices import (
     initial_indices,
     replay_indices,
 )
+from .endings import resolve_ending
 from .state import NegotiationState, Offer
 from .terminal import (
     TERMINAL_LABELS,
@@ -349,6 +350,10 @@ class RulesEngine:
         data = self.state.to_archive_dict()
         data["visibility"] = "debrief"
         data["requester"] = requester
+        # 12/08：终局结局由以此为准的唯一入口计算；/debrief 与 /fork 共用
+        # endings.resolve_ending，禁止分支各算一套。
+        terminal_type = (self.state.terminal or {}).get("type") or "DEADLOCK"
+        data["ending"] = resolve_ending(self.state, self.scenario, terminal_type)
         return data
 
     def replay(self) -> dict:
