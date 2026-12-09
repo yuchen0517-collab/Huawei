@@ -46,6 +46,7 @@ from load_scenario_bridge import (
 )
 
 from engine.core import IllegalDebriefAccess, RulesEngine
+from engine.endings import resolve_ending
 from engine.indices import initial_indices, score as clause_score, utility as package_utility
 from engine.state import NegotiationState, Offer
 from engine.terminal import TERMINAL_TYPES
@@ -141,6 +142,63 @@ PUBLIC_STATE_KEYS = (
     # 这里只投影「已发生的卡 + 各方实际指数变化」，不另存事件表。
     "events",
 )
+# 12/09 多边字段：只在多边会话（len(actors) > 2）里追加到 /state。
+# 双边会话仍只出上面 21 个字段（「双边视角与现在逐字段一致」），
+# 保证既有契约测试的 21 字段快照不被打破。
+MULTILATERAL_STATE_KEYS = (
+    "case_id", "actors", "viewer", "seats", "signatures", "votes",
+    "vote_rule", "ending_id", "side_talks", "ai_mode",
+)
+VOTE_VALUES = ("yes", "no", "abstain")
+# 数据里禁止出现的运行时 flag（B 的场景数据出现即报错；由结局装载器使用）。
+RUNTIME_FLAG_NAMES = frozenset({"redline_breached", "redline_soft_touched"})
+
+
+def vote_threshold(actor_count: int, vote_rule: dict | None) -> int:
+    """按投票规则算「通过」所需的最少 yes 票数。
+
+    - ``two_thirds`` / ``2/3``：整数判定 ``ceil(2N/3)``，六方 4、三方 2、双边 2。
+      与 ``yes*3 >= 2*N`` 完全等价，杜绝 0.6667*6=4.0002 被上取整成 5 的浮点坑。
+    - ``majority``：``ceil(threshold*N)``，threshold 缺省按 2/3。
+    """
+    if actor_count <= 0:
+        return 0
+    rule = vote_rule or {}
+    mode = rule.get("mode") or "two_thirds"
+    if mode in ("two_thirds", "2/3"):
+        return (2 * actor_count + 2) // 3
+    try:
+        ratio = float(rule.get("threshold"))
+    except (TypeError, ValueError):
+        ratio = 2.0 / 3.0
+    product = actor_count * ratio
+    rounded = int(product)
+    return rounded if product == rounded else rounded + 1
+
+
+def tally_vote(votes: dict, actors: list, vote_rule: dict | None) -> dict:
+    """统计一轮投票。纯函数：不读不写 state。
+
+    返回 ``yes/no/abstain/cast/total/threshold/passed/remaining``。
+    ``passed`` 用 ``yes >= threshold``，与 two_thirds 的 ``yes*3 >= 2N`` 等价。
+    """
+    party_list = list(actors or [])
+    n = len(party_list)
+    counts = {"yes": 0, "no": 0, "abstain": 0}
+    for party in party_list:
+        value = (votes or {}).get(party)
+        if value in counts:
+            counts[value] += 1
+    cast = counts["yes"] + counts["no"] + counts["abstain"]
+    threshold = vote_threshold(n, vote_rule)
+    return {
+        **counts,
+        "cast": cast,
+        "total": n,
+        "threshold": threshold,
+        "passed": n > 0 and counts["yes"] >= threshold,
+        "remaining": n - cast,
+    }
 # 11/16 及以前的投影只有 9 个字段。旧幂等账本里的缓存投影无法按新契约回放，
 # 加载时会被丢弃；旧意图号是前端已废弃的 `act-` 前缀，不会被再次提交。
 IDEMPOTENCY_HEADER = "Idempotency-Key"
@@ -479,6 +537,19 @@ class StateProjection(BaseModel):
     indices: dict[str, dict[str, int | float]]
     # 已发生的突发事件卡（按轮次）。开局为空数组，不是 null——前端直接遍历。
     events: list[NegotiationEvent] = Field(default_factory=list)
+    # 12/09 多边字段。默认 None / 不赋值：端点用 response_model_exclude_unset=True
+    # 序列化，双边会话里这些键「未被 set」→ 不出现在 /state，21 字段契约不变。
+    # 多边会话才在 project_engine_state 里显式赋值，此时才随响应下发。
+    case_id: str | None = None
+    actors: list[str] | None = None
+    viewer: str | None = None
+    seats: list[dict] | None = None
+    signatures: dict | None = None
+    votes: dict | None = None
+    vote_rule: dict | None = None
+    ending_id: str | None = None
+    side_talks: list[dict] | None = None
+    ai_mode: str | None = None
 
 
 class ApiErrorCode(str, Enum):
@@ -559,7 +630,12 @@ class SessionRecord:
     signatures: dict = field(default_factory=dict)
     votes: dict = field(default_factory=dict)
     vote_rule: dict = field(
-        default_factory=lambda: {"mode": "2/3", "threshold": 0.667, "veto": []}
+        default_factory=lambda: {
+            "mode": "two_thirds",
+            "threshold": None,
+            "veto": [],
+            "on_fail": "continue",
+        }
     )
     ending_id: str | None = None
     side_talks: list = field(default_factory=list)
@@ -849,7 +925,14 @@ def validate_idempotency_ledger(ledger: dict, session_id: str, mode: str) -> dic
     for client_action_id, state in ledger.items():
         if not isinstance(client_action_id, str) or not client_action_id:
             raise ValueError()
-        if not isinstance(state, dict) or set(state) != set(PUBLIC_STATE_KEYS):
+        if not isinstance(state, dict):
+            raise ValueError()
+        # 双边投影是 21 键；多边投影再多 10 键。两种键集都合法，其余一律拒绝。
+        allowed_key_sets = (
+            set(PUBLIC_STATE_KEYS),
+            set(PUBLIC_STATE_KEYS) | set(MULTILATERAL_STATE_KEYS),
+        )
+        if set(state) not in allowed_key_sets:
             raise ValueError()
         if state.get("session_id") != session_id or state.get("mode") != mode:
             raise ValueError()
@@ -956,6 +1039,18 @@ def encode_session_document(
             "auto_status": auto_status,
             "auto_terminal_type": auto_terminal_type,
             "auto_last_error": error_data,
+            # 12/09 多边运行时字段：签名/投票以引擎态为准；flags 含 vote_failed。
+            "case_id": rec.case_id,
+            "actors": copy.deepcopy(list(rec.actors or [])),
+            "viewer": rec.viewer,
+            "seats": copy.deepcopy(list(rec.seats or [])),
+            "vote_rule": copy.deepcopy(dict(rec.vote_rule or {})),
+            "signatures": copy.deepcopy(dict(getattr(engine.state, "signatures", {}) or {})),
+            "votes": copy.deepcopy(dict(getattr(engine.state, "votes", {}) or {})),
+            "flags": list(getattr(engine.state, "flags", []) or []),
+            "ending_id": rec.ending_id,
+            "side_talks": copy.deepcopy(list(rec.side_talks or [])),
+            "ai_mode": rec.ai_mode or rec.mode,
         }
     except (AttributeError, KeyError, TypeError, ValueError):
         if os.environ.get("NEG_DEBUG_500"):
@@ -983,6 +1078,8 @@ def decode_session_document(document: dict) -> SessionRecord:
             raise ValueError()
         if set(document) - required - set(AUTO_FIELDS) - {
             "schema_version", "coach_cache", "my_hands_in_round", "snapshots",
+            "case_id", "actors", "viewer", "seats", "vote_rule", "signatures",
+            "votes", "flags", "ending_id", "side_talks", "ai_mode",
         }:
             raise ValueError()
         if "schema_version" in document and (
@@ -1101,11 +1198,23 @@ def decode_session_document(document: dict) -> SessionRecord:
             my_hands_in_round=my_hands_in_round,
             snapshots=validate_snapshots(document.get("snapshots")),
         )
-        # 12/08 增量：旧记录恢复时补齐只读视图字段，不写回 document。
-        rec.case_id = rec.scenario_id
-        rec.actors = [rec.my_actor, rec.opponent_actor]
-        rec.viewer = rec.my_actor
-        rec.ai_mode = rec.mode
+        # 12/09：多边字段优先从 document 恢复；旧记录缺省回落双边视图。
+        rec.case_id = document.get("case_id") or rec.scenario_id
+        rec.actors = list(document.get("actors") or [rec.my_actor, rec.opponent_actor])
+        rec.viewer = document.get("viewer") or rec.my_actor
+        rec.seats = copy.deepcopy(list(document.get("seats") or []))
+        stored_rule = document.get("vote_rule")
+        if isinstance(stored_rule, dict) and stored_rule:
+            rec.vote_rule = copy.deepcopy(stored_rule)
+        rec.signatures = copy.deepcopy(dict(document.get("signatures") or {}))
+        rec.votes = copy.deepcopy(dict(document.get("votes") or {}))
+        rec.ending_id = document.get("ending_id")
+        rec.side_talks = copy.deepcopy(list(document.get("side_talks") or []))
+        rec.ai_mode = document.get("ai_mode") or rec.mode
+        # 把签名/投票/flag 回填引擎运行时态，供结局求值与投影读取。
+        rec.engine.state.signatures = dict(rec.signatures)
+        rec.engine.state.votes = dict(rec.votes)
+        rec.engine.state.flags = list(document.get("flags") or [])
         coach_cache = decode_coach_cache(document.get("coach_cache"))
         if coach_cache is not None:
             coach_version, coach_fingerprint, coach_advice = coach_cache
@@ -1995,7 +2104,9 @@ def project_engine_state(
     runtime: RuntimeMetadata,
     hands_used: int | None = None,
 ) -> dict:
-    public = engine.public_state(MY_ACTOR)
+    # 视角用会话自身 my_actor（双边时 == MY_ACTOR == "cn"，旧行为不变；
+    # 多边六方时才能取到 P1 的正确私牌与视图）。
+    public = engine.public_state(rec.my_actor or MY_ACTOR)
     history = action_history_view(public, runtime)
     # 同一次遍历里得到 version：已提交行动数，不另建计数器、不落库。
     version = len(history)
@@ -2016,7 +2127,7 @@ def project_engine_state(
     )
     registry = negotiation_rules.load_registry()
     card_specs = {card["id"]: card for card in registry.get("cards", [])}
-    available_cards = negotiation_rules.available_cards(MY_ACTOR, engine.state, registry)
+    available_cards = negotiation_rules.available_cards(rec.my_actor or MY_ACTOR, engine.state, registry)
     for card in available_cards:
         role = (card_specs[card["id"]].get("payload") or {}).get("clause_role")
         card["target_clause"] = role_clause(engine.scenario, role) if role else None
@@ -2032,7 +2143,7 @@ def project_engine_state(
         rec.my_actor,
         scenario_meta.get("parties"),
     )
-    return {
+    result = {
         "session_id": rec.session_id,
         "round": public["round"],
         "phase": public["phase"],
@@ -2058,11 +2169,257 @@ def project_engine_state(
         "indices": indices_view(engine),
         "events": events,
     }
+    # 多边会话追加 10 个字段（按 viewer 裁剪）；双边保持 21 字段不变。
+    if is_multilateral(rec):
+        result.update(project_multilateral(rec, engine))
+    return result
 
 
 def project_state(rec: SessionRecord) -> dict:
     with rec.state_lock:
         return project_engine_state(rec, rec.engine, rec.runtime)
+
+
+def is_multilateral(rec: SessionRecord) -> bool:
+    """是否多边会话：显式 actors 超过 2 方，或场景 parties 超过 2 方。"""
+    if isinstance(rec.actors, list) and len(rec.actors) > 2:
+        return True
+    parties = rec.engine.scenario.get("parties")
+    return isinstance(parties, list) and len(parties) > 2
+
+
+def project_multilateral(rec: SessionRecord, engine: RulesEngine) -> dict:
+    """多边专属字段投影，按 viewer 裁剪。
+
+    - signatures：己方给具体 version；别方只给布尔（是否已签当前版本）；
+    - votes：己方给具体表态；另给 ``counts`` 汇总（yes/no/abstain）；
+    - side_talks：只保留 viewer 参与的私聊；
+    - 其余（case_id/actors/viewer/seats/vote_rule/ending_id/ai_mode）为公开元数据。
+    """
+    actors = [str(p) for p in (rec.actors or [])]
+    if not actors:
+        actors = [
+            str(p.get("id"))
+            for p in (engine.scenario.get("parties") or [])
+            if isinstance(p, dict) and isinstance(p.get("id"), str)
+        ]
+    viewer = rec.viewer or rec.my_actor
+    state = engine.state
+    version = int(getattr(state, "current_version", 0))
+    raw_sigs = dict(getattr(state, "signatures", {}) or {})
+    raw_votes = dict(getattr(state, "votes", {}) or {})
+
+    signatures: dict = {}
+    for party in actors:
+        signed = raw_sigs.get(party)
+        if party == viewer:
+            signatures[party] = signed if isinstance(signed, int) else None
+        else:
+            signatures[party] = bool(isinstance(signed, int) and signed == version)
+
+    votes: dict = {}
+    for party in actors:
+        if party == viewer:
+            votes[party] = raw_votes.get(party)
+    counts = {"yes": 0, "no": 0, "abstain": 0}
+    for party in actors:
+        value = raw_votes.get(party)
+        if value in counts:
+            counts[value] += 1
+    votes["counts"] = counts
+
+    side_talks = []
+    for item in rec.side_talks or []:
+        if not isinstance(item, dict):
+            continue
+        participants = item.get("participants") or item.get("parties") or []
+        if isinstance(participants, list) and viewer in participants:
+            side_talks.append(copy.deepcopy(item))
+
+    return {
+        "case_id": rec.case_id or rec.scenario_id,
+        "actors": actors,
+        "viewer": viewer,
+        "seats": copy.deepcopy(rec.seats or []),
+        "signatures": signatures,
+        "votes": votes,
+        "vote_rule": copy.deepcopy(rec.vote_rule),
+        "ending_id": rec.ending_id,
+        "side_talks": side_talks,
+        "ai_mode": rec.ai_mode or rec.mode,
+    }
+
+
+def _actor_list(rec: SessionRecord, engine: RulesEngine) -> list[str]:
+    actors = [str(p) for p in (rec.actors or [])]
+    if not actors:
+        actors = [
+            str(p.get("id"))
+            for p in (engine.scenario.get("parties") or [])
+            if isinstance(p, dict) and isinstance(p.get("id"), str)
+        ]
+    return actors
+
+
+def _sync_runtime_truth(candidate: RulesEngine, engine: RulesEngine) -> None:
+    """把票/签名/flag 从当前引擎态搬到候选态（restore_engine 不含这三个字段）。"""
+    candidate.state.signatures = dict(getattr(engine.state, "signatures", {}) or {})
+    candidate.state.votes = dict(getattr(engine.state, "votes", {}) or {})
+    candidate.state.flags = list(getattr(engine.state, "flags", []) or [])
+
+
+def cast_vote(
+    rec: SessionRecord,
+    party: str,
+    vote_value: str,
+    client_action_id: str | None = None,
+    base_version: int | None = None,
+) -> dict:
+    """多边投票：记录单方表态；全员投完后结算，按 vote_rule 决定通过/继续/终局。
+
+    - 通过：yes 方记签名，全员 yes → FULL_AGREEMENT，否则 COALITION_AGREEMENT，直接终局；
+    - 不通过：on_fail="deadlock" → DEADLOCK 终局；否则写 vote_failed，会话保持 active。
+    - 幂等：client_action_id 重放直接回放上次投影。
+    """
+    if not rec.mutation_lock.acquire(blocking=False):
+        raise ApiError(
+            429, "SESSION_BUSY",
+            "本会话有另一轮正在处理，请稍后重试；本次未投票。",
+            extra={"retry_after": 1},
+        )
+    try:
+        with rec.state_lock:
+            engine = rec.engine
+            runtime = rec.runtime
+            ledger = copy.deepcopy(rec.idempotency_ledger)
+        actors = _actor_list(rec, engine)
+        if party not in actors:
+            raise ApiError(400, "INVALID_PARTY", f"未知参与方 {party!r}，本局参与方为 {actors}。")
+        if vote_value not in VOTE_VALUES:
+            raise ApiError(400, "INVALID_VOTE", "vote 只能是 yes / no / abstain。")
+        if engine.state.status != "active" or engine.state.phase == "ended":
+            raise ApiError(
+                409, "ROUND_LOCKED",
+                ENGINE_ERRORS.get("PHASE_CLOSED", "谈判已结束，不能再投票。"),
+                extra={"engine_error": "PHASE_CLOSED"},
+            )
+        current_version = project_engine_state(rec, engine, runtime)["version"]
+        if base_version is not None and base_version != current_version:
+            raise ApiError(
+                409, "VERSION_CONFLICT",
+                "客户端基线版本与服务端不一致，请按 current_state 刷新后重试。",
+                extra={"version": current_version},
+            )
+        if client_action_id:
+            cached = ledger.get(client_action_id)
+            if cached is not None:
+                return copy.deepcopy(cached)
+        candidate = restore_engine(engine)
+        _sync_runtime_truth(candidate, engine)
+        candidate.state.votes[party] = vote_value
+        tally = tally_vote(candidate.state.votes, actors, rec.vote_rule)
+        final_auto_status = rec.auto_status
+        final_terminal_type = rec.auto_terminal_type
+        final_auto_error = rec.auto_last_error
+        if tally["cast"] >= tally["total"]:
+            if tally["passed"]:
+                version_now = int(candidate.state.current_version or 0)
+                for voter in actors:
+                    if candidate.state.votes.get(voter) == "yes":
+                        candidate.state.signatures[voter] = version_now
+                full = tally["yes"] == tally["total"]
+                # 引擎闭集里只有 PARTIAL_AGREEMENT（联盟终局），ending_id 才是
+                # COALITION_AGREEMENT；两者不能混用，否则 engine_record_facts 判无效。
+                engine_terminal = "FULL_AGREEMENT" if full else "PARTIAL_AGREEMENT"
+                candidate.finish(engine_terminal)
+                rec.ending_id = "FULL_AGREEMENT" if full else "COALITION_AGREEMENT"
+                final_auto_status, final_terminal_type, final_auto_error = "done", engine_terminal, None
+            else:
+                if "vote_failed" not in candidate.state.flags:
+                    candidate.state.flags.append("vote_failed")
+                on_fail = (rec.vote_rule or {}).get("on_fail") or "continue"
+                if on_fail == "deadlock":
+                    candidate.finish("DEADLOCK")
+                    rec.ending_id = "DEADLOCK"
+                    final_auto_status, final_terminal_type, final_auto_error = "done", "DEADLOCK", None
+        rec.signatures = dict(candidate.state.signatures)
+        rec.votes = dict(candidate.state.votes)
+        state = project_engine_state(rec, candidate, runtime)
+        new_ledger = copy.deepcopy(ledger)
+        if client_action_id:
+            new_ledger[client_action_id] = copy.deepcopy(state)
+        try:
+            persist_session(
+                rec, candidate, runtime, new_ledger,
+                final_auto_status, final_terminal_type, final_auto_error,
+            )
+        except session_store.SessionStoreCommitUnknown:
+            raise internal_api_error()
+        except Exception:
+            raise internal_api_error()
+        with rec.state_lock:
+            rec.engine = candidate
+            rec.idempotency_ledger = new_ledger
+            rec.auto_status = final_auto_status
+            rec.auto_terminal_type = final_terminal_type
+            rec.auto_last_error = final_auto_error
+        return state
+    finally:
+        rec.mutation_lock.release()
+
+
+def sign_agreement(rec: SessionRecord, party: str, version: int) -> dict:
+    """记录某一方对指定报价版本的签署；不触发终局（终局由投票/轮次决定）。"""
+    if not rec.mutation_lock.acquire(blocking=False):
+        raise ApiError(
+            429, "SESSION_BUSY",
+            "本会话有另一轮正在处理，请稍后重试；本次未签署。",
+            extra={"retry_after": 1},
+        )
+    try:
+        with rec.state_lock:
+            engine = rec.engine
+            runtime = rec.runtime
+            ledger = copy.deepcopy(rec.idempotency_ledger)
+        actors = _actor_list(rec, engine)
+        if party not in actors:
+            raise ApiError(400, "INVALID_PARTY", f"未知参与方 {party!r}，本局参与方为 {actors}。")
+        if engine.state.status != "active" or engine.state.phase == "ended":
+            raise ApiError(
+                409, "ROUND_LOCKED",
+                ENGINE_ERRORS.get("PHASE_CLOSED", "谈判已结束，不能签署。"),
+                extra={"engine_error": "PHASE_CLOSED"},
+            )
+        current = int(engine.state.current_version or 0)
+        if version != current:
+            raise ApiError(
+                409, "VERSION_CONFLICT",
+                "签署版本必须是当前报价版本。",
+                extra={"version": current},
+            )
+        existing = (getattr(engine.state, "signatures", {}) or {}).get(party)
+        if isinstance(existing, int) and existing == version:
+            raise ApiError(409, "ALREADY_SIGNED", f"{party} 已签署当前版本 {version}。", extra={"version": version})
+        candidate = restore_engine(engine)
+        _sync_runtime_truth(candidate, engine)
+        candidate.state.signatures[party] = version
+        rec.signatures = dict(candidate.state.signatures)
+        rec.votes = dict(candidate.state.votes)
+        state = project_engine_state(rec, candidate, runtime)
+        try:
+            persist_session(
+                rec, candidate, runtime, ledger,
+                rec.auto_status, rec.auto_terminal_type, rec.auto_last_error,
+            )
+        except session_store.SessionStoreCommitUnknown:
+            raise internal_api_error()
+        except Exception:
+            raise internal_api_error()
+        with rec.state_lock:
+            rec.engine = candidate
+        return state
+    finally:
+        rec.mutation_lock.release()
 
 
 def lookup_snapshot(rec: SessionRecord, at_version: int, at_action_id: str | None) -> dict | None:
@@ -2208,6 +2565,22 @@ def fork_session(
             auto_last_error=None,
             my_hands_in_round=hands_used,
         )
+        # 12/09：子会话继承父会话的多边视图与运行时态；终局用同一 resolve_ending
+        # 求值（与 /debrief 共用唯一入口，禁止分叉各算一套）。
+        child.case_id = rec.case_id
+        child.actors = copy.deepcopy(list(rec.actors or []))
+        child.viewer = rec.viewer
+        child.seats = copy.deepcopy(list(rec.seats or []))
+        child.vote_rule = copy.deepcopy(dict(rec.vote_rule or {}))
+        child.side_talks = copy.deepcopy(list(rec.side_talks or []))
+        child.ai_mode = rec.ai_mode or rec.mode
+        child.signatures = copy.deepcopy(dict(getattr(engine.state, "signatures", {}) or {}))
+        child.votes = copy.deepcopy(dict(getattr(engine.state, "votes", {}) or {}))
+        if fact_status == "ended":
+            ending = resolve_ending(engine.state, engine.scenario, terminal_type)
+            child.ending_id = ending.get("id") if isinstance(ending, dict) else None
+        engine.state.signatures = dict(child.signatures)
+        engine.state.votes = dict(child.votes)
         try:
             persist_session(
                 child,
@@ -3360,6 +3733,20 @@ class ForkRequest(BaseModel):
     at_action_id: str | None = None
 
 
+class VoteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    party: str
+    vote: Literal["yes", "no", "abstain"]
+    client_action_id: str | None = None
+    base_version: int | None = None
+
+
+class SignRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    party: str
+    version: int
+
+
 app = FastAPI(title="谈判 HTTP API")
 app.add_middleware(
     CORSMiddleware,
@@ -3382,7 +3769,7 @@ async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
         try:
             content["current_state"] = StateProjection.model_validate(
                 content["current_state"]
-            ).model_dump(mode="json")
+            ).model_dump(mode="json", exclude_unset=True)
         except Exception:
             pass
     return JSONResponse(status_code=exc.status_code, content=content)
@@ -3503,6 +3890,7 @@ async def tts_synthesize() -> JSONResponse:
 @app.post(
     "/session",
     response_model=StateProjection,
+    response_model_exclude_unset=True,
     responses={
         400: {"model": ErrorEnvelope, "description": "场景或对手不合法"},
         422: {"model": ErrorEnvelope, "description": "请求体校验失败"},
@@ -3599,6 +3987,7 @@ def compile_scenario_for_topic(topic: str) -> dict:
 @app.post(
     "/session/compile",
     response_model=StateProjection,
+    response_model_exclude_unset=True,
     responses=COMPILE_ERRORS,
 )
 def compile_session_endpoint(req: CompileSessionRequest) -> dict:
@@ -3639,6 +4028,7 @@ _mount_scenario_router()
 @app.get(
     "/session/{session_id}/state",
     response_model=StateProjection,
+    response_model_exclude_unset=True,
     responses={404: {"model": ErrorEnvelope, "description": "会话不存在"}},
 )
 def state_endpoint(session_id: str) -> dict:
@@ -3646,8 +4036,45 @@ def state_endpoint(session_id: str) -> dict:
 
 
 @app.post(
+    "/session/{session_id}/vote",
+    response_model=StateProjection,
+    response_model_exclude_unset=True,
+    responses={
+        400: {"model": ErrorEnvelope, "description": "INVALID_PARTY / INVALID_VOTE"},
+        404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
+        409: {"model": ErrorEnvelope, "description": "VERSION_CONFLICT / PHASE_CLOSED"},
+        429: {"model": ErrorEnvelope, "description": "SESSION_BUSY"},
+    },
+)
+def vote_endpoint(session_id: str, req: VoteRequest) -> dict:
+    return cast_vote(
+        get_session(session_id),
+        req.party,
+        req.vote,
+        req.client_action_id,
+        req.base_version,
+    )
+
+
+@app.post(
+    "/session/{session_id}/sign",
+    response_model=StateProjection,
+    response_model_exclude_unset=True,
+    responses={
+        400: {"model": ErrorEnvelope, "description": "INVALID_PARTY"},
+        404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
+        409: {"model": ErrorEnvelope, "description": "VERSION_CONFLICT / ALREADY_SIGNED / PHASE_CLOSED"},
+        429: {"model": ErrorEnvelope, "description": "SESSION_BUSY"},
+    },
+)
+def sign_endpoint(session_id: str, req: SignRequest) -> dict:
+    return sign_agreement(get_session(session_id), req.party, req.version)
+
+
+@app.post(
     "/session/{session_id}/fork",
     response_model=StateProjection,
+    response_model_exclude_unset=True,
     responses={
         400: {"model": ErrorEnvelope, "description": "at_version / at_action_id 不一致"},
         404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
@@ -3695,6 +4122,7 @@ def auto_status_endpoint(session_id: str) -> AutoStatusResponse:
 @app.post(
     "/session/{session_id}/action",
     response_model=StateProjection,
+    response_model_exclude_unset=True,
     responses={
         400: {"model": ActionErrorResponse, "description": "INVALID_ACTION / INVALID_REQUEST"},
         404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
@@ -3717,6 +4145,7 @@ async def action_endpoint(session_id: str, request: Request) -> dict:
 @app.post(
     "/session/{session_id}/auto_step",
     response_model=StateProjection,
+    response_model_exclude_unset=True,
     responses={
         404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
         409: {"model": ErrorEnvelope, "description": "ROUND_LOCKED / AUTO_STATUS_ERROR / SESSION_BUSY"},
@@ -3757,7 +4186,10 @@ def debrief_endpoint(session_id: str) -> dict:
                 500, "INTERNAL_ERROR", f"复盘生成失败：{type(exc).__name__}。",
                 extra={"fail_reason": "复盘生成失败，请稍后重试"},
             )
-    result = {"debrief": debrief, "evaluation": evaluation}
+    # 12/09：结局求值唯一出口已由 engine.debrief_state 写入 debrief["ending"]，
+    # 这里再提到顶层，前端不必深挖。
+    ending = debrief.get("ending") if isinstance(debrief, dict) else None
+    result = {"debrief": debrief, "evaluation": evaluation, "ending": ending}
     json.dumps(result, ensure_ascii=False)
     return result
 

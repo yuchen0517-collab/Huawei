@@ -66,6 +66,15 @@ class NegotiationState:
     # 前端按 null 渲染，不得据此展示任何数值。
     speaker_score: Optional[dict] = None
     est_confidence: Optional[str] = None
+    # 12/09 多边投票 / 签署 / 运行时 flag。
+    # - signatures: {party_id: version}，signatures[p] == current_version 视为有效签署；
+    # - votes: {party_id: "yes|no|abstain"}，一次投票轮内的各方表态；
+    # - flags: 运行时状态标记（如 redline_breached / redline_soft_touched / vote_failed）。
+    # 三者只参与多边终局求值，不进 to_public_dict/to_archive_dict，避免改动既有
+    # 存档一致性与双边公开视图；持久化由上层会话记录负责并在恢复时回填。
+    signatures: Dict[str, int] = field(default_factory=dict)
+    votes: Dict[str, str] = field(default_factory=dict)
+    flags: List[str] = field(default_factory=list)
 
     def init_indices(self, values: Dict[str, Dict[str, int]]) -> None:
         """仅在构造时写入初始指数；运行期一律走 apply_index_changes。"""
