@@ -124,6 +124,8 @@ class RulesEngine:
                 "actor": actor,
                 "action_type": action_type,
                 "card_id": action["card_id"],
+                # 12/09：公开参数。非报价卡原样保留；报价卡/基础行动为 null。
+                "card_payload": deepcopy(action.get("card_payload")),
                 "offer_patch": deepcopy(patch),
                 "conditions": deepcopy(action["conditions"]),
                 "expected_effect": action["expected_effect"],

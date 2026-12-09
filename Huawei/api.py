@@ -54,6 +54,8 @@ from engine.validator import ERRORS as ENGINE_ERRORS
 from engine.validator import OFFER_ACTIONS
 from engine.validator import effective_plan as engine_effective_plan
 from engine.validator import is_redline_violation, is_soft_redline_violation
+from engine.validator import apply_patch as engine_apply_patch
+from engine.validator import redline_violations, soft_redline_violations
 from engine.validator import validate_action as validate_engine_action
 
 import neg_events
@@ -141,6 +143,8 @@ PUBLIC_STATE_KEYS = (
     # 11/23：突发事件卡。事件本身由 public_events 的 index_change 反推，
     # 这里只投影「已发生的卡 + 各方实际指数变化」，不另存事件表。
     "events",
+    # 12/09：本会话 viewer 自己的指数变化流水（delta 之和 = 当前值 - 初始值）。
+    "index_history",
 )
 # 12/09 多边字段：只在多边会话（len(actors) > 2）里追加到 /state。
 # 双边会话仍只出上面 21 个字段（「双边视角与现在逐字段一致」），
@@ -537,6 +541,8 @@ class StateProjection(BaseModel):
     indices: dict[str, dict[str, int | float]]
     # 已发生的突发事件卡（按轮次）。开局为空数组，不是 null——前端直接遍历。
     events: list[NegotiationEvent] = Field(default_factory=list)
+    # 12/09：viewer 自己的指数变化流水，由 public_events 的 index_change 反推。
+    index_history: list[dict] = Field(default_factory=list)
     # 12/09 多边字段。默认 None / 不赋值：端点用 response_model_exclude_unset=True
     # 序列化，双边会话里这些键「未被 set」→ 不出现在 /state，21 字段契约不变。
     # 多边会话才在 project_engine_state 里显式赋值，此时才随响应下发。
@@ -2098,6 +2104,38 @@ def indices_view(engine: RulesEngine) -> dict[str, dict[str, int | float]]:
     return result
 
 
+def index_history_view(public: dict, viewer: str) -> list[dict]:
+    """viewer 自己的指数变化流水（来自 public_events 的 index_change）。
+
+    只给自己的 party；delta 取事件里的实际变化（已 clamp），
+    因此 sum(delta) == 当前值 - 初始值。
+    """
+    rows: list[dict] = []
+    for event in (public or {}).get("public_events") or []:
+        if not isinstance(event, dict) or event.get("type") != "index_change":
+            continue
+        if event.get("party") != viewer:
+            continue
+        try:
+            delta = int(event.get("delta", 0))
+            total = int(event.get("after", 0))
+            round_no = int(event.get("round", 0))
+        except (TypeError, ValueError):
+            continue
+        rows.append(
+            {
+                "round": round_no,
+                "party": viewer,
+                "index": event.get("index"),
+                "delta": delta,
+                "total": total,
+                "reason": event.get("reason") or "",
+                "event_id": event.get("event_id"),
+            }
+        )
+    return rows
+
+
 def project_engine_state(
     rec: SessionRecord,
     engine: RulesEngine,
@@ -2168,8 +2206,10 @@ def project_engine_state(
         "scenario": scenario_meta,
         "indices": indices_view(engine),
         "events": events,
+        # 12/09：viewer 自己的指数变化流水。
+        "index_history": index_history_view(public, rec.viewer or rec.my_actor),
     }
-    # 多边会话追加 10 个字段（按 viewer 裁剪）；双边保持 21 字段不变。
+    # 多边会话追加 10 个字段（按 viewer 裁剪）；双边保持上面的基础字段集不变。
     if is_multilateral(rec):
         result.update(project_multilateral(rec, engine))
     return result
@@ -4192,6 +4232,197 @@ def debrief_endpoint(session_id: str) -> dict:
     result = {"debrief": debrief, "evaluation": evaluation, "ending": ending}
     json.dumps(result, ensure_ascii=False)
     return result
+
+
+def _check_error(code, message, field: str | None = None, retry_round: int | None = None) -> dict:
+    item = {
+        "code": str(code or "INVALID_ACTION"),
+        "field": field or "",
+        "message": str(message or ""),
+    }
+    if retry_round is not None:
+        item["retry_round"] = int(retry_round)
+    return item
+
+
+def _normalize_check_payload(payload: dict, viewer: str, action_id: str) -> dict:
+    flat = {
+        key: copy.deepcopy(value)
+        for key, value in payload.items()
+        if key not in TRANSPORT_FIELDS and key not in ("actor", "action_id")
+    }
+    flat["action_id"] = action_id
+    flat["actor"] = viewer
+    flat.setdefault("card_id", None)
+    return flat
+
+
+def _check_risk(flat: dict, state, scenario: dict, viewer: str) -> dict:
+    action_type = flat.get("action_type")
+    patch = flat.get("offer_patch") or {}
+    hard: list = []
+    soft: list = []
+    try:
+        if action_type in OFFER_ACTIONS and patch:
+            plan = engine_apply_patch(engine_effective_plan(state, scenario), patch)
+            touched = {name: plan[name] for name in patch if name in plan}
+            hard = redline_violations(touched, scenario, parties=(viewer,))
+            soft = soft_redline_violations(touched, scenario)
+        elif action_type == "accept":
+            plan = engine_effective_plan(state, scenario)
+            hard = redline_violations(plan, scenario, parties=(viewer,))
+            soft = soft_redline_violations(plan, scenario)
+    except Exception:
+        hard, soft = [], []
+    clauses = sorted({name for name, _party in hard} | {name for name, _party in soft})
+    level = "hard" if hard else ("soft" if soft else "none")
+    return {"level": level, "redline": bool(hard), "clauses": clauses}
+
+
+def _check_cost(flat: dict, state, viewer: str) -> dict:
+    card_id = flat.get("card_id")
+    cooldown = 0
+    next_available = int(getattr(state, "round", 1) or 1)
+    uses_left = None
+    if card_id:
+        card = None
+        try:
+            registry = negotiation_rules.load_registry()
+            cards = {
+                card.get("id"): card
+                for card in (registry.get("cards") or [])
+                if isinstance(card, dict)
+            }
+            card = cards.get(card_id)
+        except Exception:
+            card = None
+        if card:
+            cooldown = int(card.get("cooldown") or 0)
+            last = None
+            try:
+                last = negotiation_rules._last_use_round(state, viewer, card_id)
+            except Exception:
+                last = None
+            if cooldown > 0 and last is not None:
+                next_available = int(last) + cooldown + 1
+            limit = card.get("uses_per_game")
+            if limit is not None:
+                try:
+                    used = negotiation_rules._use_count(state, viewer, card_id)
+                except Exception:
+                    used = 0
+                uses_left = int(limit) - int(used)
+    return {
+        "action_points": 1,
+        "cooldown_rounds": cooldown,
+        "next_available_round": next_available,
+        "uses_left": uses_left,
+    }
+
+
+def check_move(rec: SessionRecord, payload: dict) -> dict:
+    """只读校验一次行动，和 /action 用同一套判定（schema + 卡规则 + 引擎条款）。
+
+    不扣行动点、不推进版本、不写账本、不触发对手；错误全量返回不 fail-fast。
+    """
+    if not isinstance(payload, dict):
+        raise ApiError(422, "INVALID_REQUEST", "请求体顶层必须是 JSON 对象。")
+    viewer = rec.my_actor or rec.viewer
+    supplied_actor = payload.get("actor")
+    if isinstance(supplied_actor, str) and supplied_actor and supplied_actor != viewer:
+        return {
+            "ok": False,
+            "errors": [_check_error("INVALID_ACTOR", f"只能校验自己的行动；viewer={viewer!r}。")],
+            "normalized": None,
+            "cost": {"action_points": 0, "cooldown_rounds": 0, "next_available_round": 0, "uses_left": None},
+            "risk": {"level": "none", "redline": False, "clauses": []},
+            "warnings": [],
+        }
+    with rec.state_lock:
+        engine = rec.engine
+        runtime = rec.runtime
+    # 在一次性副本上判定，绝不触碰真实状态。
+    candidate = restore_engine(engine)
+    budget = scenario_budget(candidate.scenario)
+    candidate.state.action_points = 2 * budget
+    action_id = make_action_id(int(getattr(runtime, "action_seq", 0) or 0) + 900000)
+    flat = _normalize_check_payload(payload, viewer, action_id)
+    errors: list = []
+    warnings: list = []
+
+    # 1) 公开行动 schema：全量收集
+    schema_errors = []
+    try:
+        for err in SCHEMA_VALIDATOR.iter_errors(flat):
+            schema_errors.append(
+                _check_error(
+                    "INVALID_ACTION",
+                    schema_detail(err),
+                    field=".".join(str(part) for part in err.absolute_path),
+                )
+            )
+    except Exception:
+        schema_errors.append(_check_error("INVALID_ACTION", "行动对象无法校验。"))
+    errors.extend(schema_errors)
+
+    if not schema_errors:
+        # 2) 模型输出契约（与 /action 的 run_validate_action 同源）
+        try:
+            wrapped = {
+                "action": pick_action_fields(flat),
+                "public_message": flat.get("public_message"),
+            }
+            warns = run_validate_action(wrapped)
+            warnings.extend(list(warns))
+        except ApiError as exc:
+            errors.append(_check_error(exc.error, exc.detail, field="public_message"))
+        # 3) 卡规则：仅当引擎自身也会走卡校验时（v2 / 有 clause_roles）才判定，
+        #    与 /action 完全同源；否则 checker 会比 /action 更严（假阳性）。
+        if (
+            candidate.scenario.get("action_contract_version") == 2
+            or candidate.scenario.get("clause_roles")
+        ):
+            try:
+                ok_card, code, detail = negotiation_rules.check_card_action(
+                    flat, candidate.state, candidate.scenario
+                )
+                if not ok_card:
+                    retry_round = None
+                    if code == "CARD_COOLING":
+                        retry_round = _check_cost(flat, candidate.state, viewer)["next_available_round"]
+                    errors.append(_check_error(code, detail, retry_round=retry_round))
+            except ApiError as exc:
+                errors.append(_check_error(exc.error, exc.detail))
+        # 4) 引擎条款校验（含红线）
+        try:
+            ok_engine, code, detail = validate_engine_action(
+                flat, candidate.state, candidate.scenario
+            )
+            if not ok_engine:
+                message = detail or ENGINE_ERRORS.get(code, "")
+                errors.append(_check_error(code, message))
+        except Exception as exc:
+            errors.append(_check_error("INVALID_ACTION", f"引擎校验异常：{type(exc).__name__}。"))
+
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "normalized": copy.deepcopy(flat),
+        "cost": _check_cost(flat, candidate.state, viewer),
+        "risk": _check_risk(flat, candidate.state, candidate.scenario, viewer),
+        "warnings": warnings,
+    }
+
+
+@app.post(
+    "/session/{session_id}/check_move",
+    responses={
+        400: {"model": ErrorEnvelope, "description": "INVALID_REQUEST"},
+        404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
+    },
+)
+def check_move_endpoint(session_id: str, payload: dict = Body(...)) -> dict:
+    return check_move(get_session(session_id), payload)
 
 
 if __name__ == "__main__":

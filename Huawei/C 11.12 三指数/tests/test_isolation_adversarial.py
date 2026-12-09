@@ -58,6 +58,7 @@ EVENT_FIELDS = {
             "actor",
             "action_type",
             "card_id",
+            "card_payload",
             "offer_patch",
             "conditions",
             "expected_effect",

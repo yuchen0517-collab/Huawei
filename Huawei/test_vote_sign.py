@@ -196,8 +196,8 @@ def test_multilateral_projection_crop():
     api.cast_vote(rec, "P1", "yes")
     api.cast_vote(rec, "P2", "no")
     state = api.project_state(rec)
-    # 多边：21 + 10 = 31 键
-    assert len(state) == 31
+    # 多边：基础字段 + 10 个多边字段
+    assert len(state) == len(api.PUBLIC_STATE_KEYS) + len(api.MULTILATERAL_STATE_KEYS)
     assert set(state) == set(api.PUBLIC_STATE_KEYS) | set(api.MULTILATERAL_STATE_KEYS)
     # 己方给具体版本/表态，别方 signatures 只给布尔
     assert state["signatures"]["P1"] is None  # 尚未终局签署
@@ -214,7 +214,7 @@ def test_bilateral_projection_unchanged_and_vote_threshold_two():
     rec = make_rec(parties=["cn", "us"])
     state = api.project_state(rec)
     assert set(state) == set(api.PUBLIC_STATE_KEYS)
-    assert len(state) == 21
+    assert len(state) == len(api.PUBLIC_STATE_KEYS)
     assert api.vote_threshold(2, {"mode": "two_thirds"}) == 2
     # 双方 yes → 通过；单方 yes 不算
     api.cast_vote(rec, "cn", "yes")

@@ -150,9 +150,11 @@ def test_projection_has_twenty_one_fields_and_no_more():
         "indices",
         # 11/23 突发事件卡：开局为空数组。
         "events",
+        # 12/09 指数变化流水：开局为空数组。
+        "index_history",
     }
     assert expected == set(api.PUBLIC_STATE_KEYS)
-    assert len(expected) == 21
+    assert len(expected) == 22
     assert set(state) == expected
     assert state["version"] == 0
     assert state["speaker_score"] is None
