@@ -541,7 +541,7 @@
   ],
   "facts": [
     {
-      "fact_id": "F01",
+      "fact_id": "FR-01",
       "text": "法国2019年7月24日法律设立3%数字服务税，全球营收7.5亿欧元、法国营收2500万欧元以上适用。",
       "type": "行动",
       "source_id": "S01",
@@ -549,30 +549,33 @@
       "applies_to": [
         "I1",
         "I2"
-      ]
+      ],
+      "usable_by": "fr"
     },
     {
-      "fact_id": "F02",
+      "fact_id": "US-01",
       "text": "美国于2019年7月对法国DST发起301调查，并准备对法国商品加征关税。",
       "type": "行动",
       "source_id": "S03",
       "quote": "Section 301 investigation",
       "applies_to": [
         "I4"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
-      "fact_id": "F03",
+      "fact_id": "US-02",
       "text": "USTR在2021年1月公布301认定与拟议报复清单。",
       "type": "行动",
       "source_id": "S04",
       "quote": "determination and proposed action",
       "applies_to": [
         "I4"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
-      "fact_id": "F04",
+      "fact_id": "ALL-01",
       "text": "OECD2021年10月8日声明提出双支柱方案，包括15%全球最低税与市场国征税权。",
       "type": "立场",
       "source_id": "S07",
@@ -580,10 +583,11 @@
       "applies_to": [
         "I3",
         "I5"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F05",
+      "fact_id": "ALL-02",
       "text": "2021年10月21日，美国与法国等五国就DST过渡安排达成协议。",
       "type": "行动",
       "source_id": "S06",
@@ -591,20 +595,22 @@
       "applies_to": [
         "I1",
         "I5"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F06",
+      "fact_id": "US-03",
       "text": "2021年11月18日，USTR终止对法国DST的301报复行动。",
       "type": "行动",
       "source_id": "S05",
       "quote": "termination of actions",
       "applies_to": [
         "I4"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
-      "fact_id": "F07",
+      "fact_id": "ALL-03",
       "text": "2023年10月11日，OECD支柱一金额A多边公约开放签署。",
       "type": "行动",
       "source_id": "S08",
@@ -612,7 +618,30 @@
       "applies_to": [
         "I3",
         "I5"
-      ]
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "FR-02",
+      "text": "法国财政部说明，DST 自 2019 年 11 月起按预缴方式开征，依据 2018 年营收。",
+      "type": "行动",
+      "source_id": "S02",
+      "quote": "acquitter un acompte en novembre 2019",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "fr"
+    },
+    {
+      "fact_id": "FR-03",
+      "text": "法国财政部列明 DST 覆盖定向广告、平台中介与在线数据销售三类服务。",
+      "type": "立场",
+      "source_id": "S02",
+      "quote": "La taxe est calculée en appliquant un taux de 3 % sur le montant des sommes perçues",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "fr"
     }
   ],
   "timeline": [

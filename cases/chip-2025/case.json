@@ -602,17 +602,8 @@
       "quote": "",
       "applies_to": [
         "I1"
-      ]
-    },
-    {
-      "fact_id": "CN-05",
-      "text": "商务部公告2025第61号：对境外相关稀土物项实施出口管制，用于14nm及以下逻辑芯片的申请逐案审批",
-      "type": "行动",
-      "source_id": "S02",
-      "quote": "",
-      "applies_to": [
-        "I4"
-      ]
+      ],
+      "usable_by": "cn"
     },
     {
       "fact_id": "CN-06",
@@ -622,7 +613,8 @@
       "quote": "",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "cn"
     },
     {
       "fact_id": "CN-11",
@@ -632,17 +624,19 @@
       "quote": "",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "cn"
     },
     {
       "fact_id": "US-01",
       "text": "BIS以保护国家安全为由管制先进计算半导体，聚焦「军事用途」及中国「军民融合」威胁",
       "type": "立场",
       "source_id": "S05",
-      "quote": "",
+      "quote": "the threats to our national security posed by the PRC Government's military-civil fusion strategy",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "US-04",
@@ -652,7 +646,8 @@
       "quote": "",
       "applies_to": [
         "I3"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "US-05",
@@ -662,7 +657,8 @@
       "quote": "",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "US-09",
@@ -672,17 +668,52 @@
       "quote": "",
       "applies_to": [
         "I3"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "CN-61",
       "text": "商务部2025年第61号公告对境外相关稀土物项实施出口管制，14nm及以下逻辑芯片相关申请逐案审批。",
       "type": "行动",
       "source_id": "S61",
-      "quote": "对境外相关稀土物项实施出口管制",
+      "quote": "最终用途为研发、生产14纳米及以下逻辑芯片或者256层及以上存储芯片，以及制造上述制程半导体的生产设备、测试设备和材料，或者研发具有潜在军事用途的人工智能的出口申请，逐案审批。",
       "applies_to": [
         "I4"
-      ]
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "CN-23",
+      "text": "商务部 2023 年第 23 号公告对镓、锗相关物项实施出口管制，2023-08-01 生效。",
+      "type": "行动",
+      "source_id": "S-MOF23",
+      "quote": "对镓、锗相关物项实施出口管制",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "ALL-01",
+      "text": "中美 2025-05-12 联合声明同意暂停 24 个百分点关税 90 天，并建立经贸磋商机制。",
+      "type": "行动",
+      "source_id": "S-GVA25",
+      "quote": "suspending 24 percentage points of that rate for an initial period of 90 days",
+      "applies_to": [
+        "I5"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "ALL-02",
+      "text": "联合声明规定磋商可在中国、美国或经双方同意的第三国轮流举行。",
+      "type": "引用",
+      "source_id": "S-GVA25",
+      "quote": "These discussions may be conducted alternately in China and the United States, or a third country upon agreement of the Parties",
+      "applies_to": [
+        "I5"
+      ],
+      "usable_by": "all"
     }
   ],
   "timeline": [

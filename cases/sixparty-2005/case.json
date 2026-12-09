@@ -131,7 +131,7 @@
     },
     {
       "assumption_id": "A5",
-      "text": "F01–F07 摘自 2005-09-19 共同声明，作为本轮目标文本与既有共识草案援引，不代表 decision_point 前已生效。",
+      "text": "共同声明相关条目（ALL-01–ALL-04 等） 摘自 2005-09-19 共同声明，作为本轮目标文本与既有共识草案援引，不代表 decision_point 前已生效。",
       "reason": "9·19 文本是谈判目标，不是前夜已签署文件；列明用途可避免把结局当成开局事实。",
       "affects": [
         "I1",
@@ -997,17 +997,18 @@
   ],
   "facts": [
     {
-      "fact_id": "F01",
+      "fact_id": "ALL-01",
       "text": "六方一致重申：六方会谈的目标是以和平方式实现可验证的半岛无核化。",
       "type": "立场",
       "source_id": "S01",
       "quote": "verifiable denuclearization of the Korean Peninsula in a peaceful manner",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F02",
+      "fact_id": "KP-01",
       "text": "朝鲜承诺放弃一切核武器与现有核计划，并尽早重返 NPT 与 IAEA 保障监督。",
       "type": "行动",
       "source_id": "S01",
@@ -1015,40 +1016,44 @@
       "applies_to": [
         "I1",
         "I4"
-      ]
+      ],
+      "usable_by": "kp"
     },
     {
-      "fact_id": "F03",
+      "fact_id": "US-01",
       "text": "美国申明在半岛无核武器，且无意以核武器或常规武器攻击、入侵朝鲜。",
       "type": "立场",
       "source_id": "S01",
       "quote": "no intention to attack or invade the DPRK with nuclear or conventional weapons",
       "applies_to": [
         "I2"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
-      "fact_id": "F04",
+      "fact_id": "KP-02",
       "text": "朝鲜声明拥有和平利用核能的权利，其他方表示尊重。",
       "type": "立场",
       "source_id": "S01",
       "quote": "the DPRK stated that it has the right to peaceful uses of nuclear energy",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "kp"
     },
     {
-      "fact_id": "F05",
+      "fact_id": "ALL-02",
       "text": "中、日、韩、俄、美表示愿向朝鲜提供能源援助。",
       "type": "行动",
       "source_id": "S01",
       "quote": "willingness to provide energy assistance to the DPRK",
       "applies_to": [
         "I3"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F06",
+      "fact_id": "ALL-03",
       "text": "六方同意按「承诺对承诺、行动对行动」原则分阶段落实共识。",
       "type": "引用",
       "source_id": "S01",
@@ -1056,20 +1061,22 @@
       "applies_to": [
         "I4",
         "I5"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F07",
+      "fact_id": "ALL-04",
       "text": "六方同意 2005 年 11 月初在北京举行第五轮会谈。",
       "type": "行动",
       "source_id": "S01",
       "quote": "hold the Fifth Round of the Six-Party Talks in Beijing in early November 2005",
       "applies_to": [
         "I5"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F08",
+      "fact_id": "ALL-05",
       "text": "第二轮六方会谈同意成立工作组，为下一轮全体会议做准备。",
       "type": "行动",
       "source_id": "S06",
@@ -1077,10 +1084,11 @@
       "applies_to": [
         "I4",
         "I5"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F09",
+      "fact_id": "ALL-06",
       "text": "第一轮六方会谈六国同意以和平方式与对话解决核问题，并按分阶段、同步并进的方式推进。",
       "type": "立场",
       "source_id": "S05",
@@ -1088,10 +1096,11 @@
       "applies_to": [
         "I1",
         "I4"
-      ]
+      ],
+      "usable_by": "all"
     },
     {
-      "fact_id": "F10",
+      "fact_id": "ALL-07",
       "text": "第三轮会谈授权工作组界定弃核第一步的范围、期限与核查，并据此向第四轮提出建议。",
       "type": "行动",
       "source_id": "S07",
@@ -1099,7 +1108,210 @@
       "applies_to": [
         "I4",
         "I5"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "CN-01",
+      "text": "中方以主席国身份宣布第四轮第一阶段休会，并定于 8 月 29 日当周复会。",
+      "type": "行动",
+      "source_id": "S13",
+      "quote": "The fourth round of the Six-Party Talks will resume in the week starting from August 29, 2005",
+      "applies_to": [
+        "I5"
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "CN-02",
+      "text": "中方强调六方会谈一切议题须协商一致，任何一方都拥有否决权。",
+      "type": "立场",
+      "source_id": "S13",
+      "quote": "all the issues must be agreed by consensus. Any party has the veto power",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "CN-03",
+      "text": "中方认为六方会谈主要议程是半岛无核化，其他问题可通过双边渠道解决。",
+      "type": "立场",
+      "source_id": "S13",
+      "quote": "The major agenda of the six-party talks is to realize the denuclearization of the Korean Peninsula and other issues can be solved through bilateral channels",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "CN-04",
+      "text": "中方 9 月 16 日在团长会上提出共同文件修订稿，要求次日下午前答复。",
+      "type": "行动",
+      "source_id": "S16",
+      "quote": "China put forward a revised draft of a common document at the delegation heads' meeting Friday afternoon, asking for a reply before Saturday afternoon",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "US-02",
+      "text": "美方称将采取与朝方弃核行动相应的措施，并以美朝关系正常化为目标。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "there will be measures corresponding to the actions of the DPRK to dismantle its nuclear program",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "us"
+    },
+    {
+      "fact_id": "US-03",
+      "text": "美方与韩日共同要求朝鲜以全面、可核查、不可逆方式弃核。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "urged the DPRK to eliminate its nuclear program in a complete, verifiable and irreversible manner",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "us"
+    },
+    {
+      "fact_id": "KP-03",
+      "text": "朝方坚持「同步行动」，称不能先拆核设施、不接受「早期核查」。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "cannot take the first step of dismantling its nuclear facility nor accept an 'early inspection'",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "kp"
+    },
+    {
+      "fact_id": "KR-01",
+      "text": "韩方提出三阶段方案：各方表明意愿、朝弃核并获相应措施、全面改善关系。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "the ROK delegation proposed to resolve North Korea's nuclear issue by implementing the following three stages",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "kr"
+    },
+    {
+      "fact_id": "KR-02",
+      "text": "韩方称弃核将为韩国大规模援助、发展朝鲜经济铺路。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "the resolution of the DPRK's nuclear issue would pave the way for the ROK's bold assistance",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "kr"
+    },
+    {
+      "fact_id": "KR-03",
+      "text": "韩方与美日共同要求朝鲜全面、可核查、不可逆弃核。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "urged the DPRK to eliminate its nuclear program in a complete, verifiable and irreversible manner",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "kr"
+    },
+    {
+      "fact_id": "JP-01",
+      "text": "日方在第四轮提出绑架问题，并准备在六方框架内继续寻求解决。",
+      "type": "行动",
+      "source_id": "S13",
+      "quote": "The Japanese delegation raised the hostage-taking issue during this round of talks",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "jp"
+    },
+    {
+      "fact_id": "JP-02",
+      "text": "日本外相称，只有在朝鲜以可核查方式弃核后，才可讨论轻水反应堆。",
+      "type": "立场",
+      "source_id": "S18",
+      "quote": "Only after North Korea implements its commitment to abandon all nuclear weapons and existing nuclear programs in a verifiable manner, may we discuss the issue of a light-water reactor",
+      "applies_to": [
+        "I1",
+        "I3"
+      ],
+      "usable_by": "jp"
+    },
+    {
+      "fact_id": "JP-03",
+      "text": "日本与美韩共同要求朝鲜全面、可核查、不可逆弃核。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "urged the DPRK to eliminate its nuclear program in a complete, verifiable and irreversible manner",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "jp"
+    },
+    {
+      "fact_id": "RU-01",
+      "text": "俄方首席谈判代表称，中方提出的共同文件修订稿「各方均可接受」。",
+      "type": "引用",
+      "source_id": "S16",
+      "quote": "The draft common document presented by China 'is acceptable to all parties'",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "ru"
+    },
+    {
+      "fact_id": "RU-02",
+      "text": "俄方称朝鲜要求和平利用核能的权利，其他方尊重这一权利。",
+      "type": "引用",
+      "source_id": "S16",
+      "quote": "North Korea demands a right to peaceful nuclear power or programs, and other states do respect this right",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "ru"
+    },
+    {
+      "fact_id": "RU-03",
+      "text": "中俄强调无核化与朝鲜安全关切应同时解决。",
+      "type": "立场",
+      "source_id": "S05",
+      "quote": "The Chinese and the Russian delegations stressed the need for a nuclear-free Korean Peninsula",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": [
+        "ru",
+        "cn"
       ]
+    },
+    {
+      "fact_id": "RU-04",
+      "text": "俄方否认曾提出向朝鲜提供轻水反应堆。",
+      "type": "引用",
+      "source_id": "S16",
+      "quote": "When asked if Russia has shown an interest in providing a light-water reactor to North Korea, Alexeyev said 'I never said this.'",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "ru"
     }
   ],
   "timeline": [
