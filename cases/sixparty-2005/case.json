@@ -1884,7 +1884,24 @@
       "common_mistake": "首轮就把 O1 全面弃核写进主席草案，朝鲜直接退场，后面连 O3 都谈不回来。",
       "specific_advice": "第 1 轮 motion 把议程锁成「弃核与安全保证同步」；第 2 轮 phased 把 I1 从 O5 推到 O3、I2 从 O5 推到 O2；第 3 轮 exchange 把 I1 从 O3 换到 O2，对价是 I3 的 30 万吨/年。",
       "if_rejected": "朝鲜拒绝 O2 时，退回 O3 + I2 的 O2 单独成文，把 O2 留到第五轮；不要加援助换 O2。",
-      "red_flag": "朝鲜开始要求「先给轻水反应堆再谈冻结」，且拒绝工作组会期，说明它在拖时间，立即收束本轮文本。"
+      "red_flag": "朝鲜开始要求「先给轻水反应堆再谈冻结」，且拒绝工作组会期，说明它在拖时间，立即收束本轮文本。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "弃核范围与时限",
+        "from": "O5",
+        "to": "O3",
+        "why": "先把弃核写成阶段节点，避免一步到位",
+        "cost": {
+          "ap": 1,
+          "concession": "I2 到 O2"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "弃核范围与时限",
+          "to": "O2"
+        },
+        "expected": "形成分阶段路线图，不自动提交"
+      }
     },
     {
       "issue_id": "I1",
@@ -1892,7 +1909,24 @@
       "common_mistake": "把 O3 说成「临时冻结」，朝鲜担心被无限期锁死，反而不签。",
       "specific_advice": "第 1 轮 fact 引 S01「abandoning all nuclear weapons and existing nuclear programs」，把 O1 定义为最终目标；第 2 轮 concede 用 O3 换朝方接受 I4 的 O2 联合核查。",
       "if_rejected": "美方坚持先写 O1 时间表时，用 conditional：O1 作为「最终目标」写进序言，时间表留空。",
-      "red_flag": "美方逐条引用 CVID 定义、拒绝把「同步」写进文本，说明本轮不准备给对价。"
+      "red_flag": "美方逐条引用 CVID 定义、拒绝把「同步」写进文本，说明本轮不准备给对价。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "弃核范围与时限",
+        "from": "O5",
+        "to": "O3",
+        "why": "以冻结换联合核查",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "弃核范围与时限",
+          "to": "O2"
+        },
+        "expected": "把 O1 留作最终目标"
+      }
     },
     {
       "issue_id": "I1",
@@ -1900,7 +1934,24 @@
       "common_mistake": "先谈 I1 再谈援助，朝方认为先弃核后拿钱，直接拒绝。",
       "specific_advice": "第 2 轮 bundle 把 I1 的 O3、I3 的 40 万吨/年、I4 的 O2 绑成同一段；第 3 轮 package 整体提交，O1 只写目标不写时限。",
       "if_rejected": "打包被拒时拆成两段：先签 I3 + I4，I1 留原则；不要拆掉 I4。",
-      "red_flag": "任何一方要求把 I1 从打包文本中单列，都是准备推翻整包的信号。"
+      "red_flag": "任何一方要求把 I1 从打包文本中单列，都是准备推翻整包的信号。",
+      "apply_hint": {
+        "card_id": "issue_bundle",
+        "clause": "弃核范围与时限",
+        "from": "O5",
+        "to": "O3",
+        "why": "三议题打包提交",
+        "cost": {
+          "ap": 1,
+          "concession": "I3 到 40 万吨/年"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "弃核范围与时限",
+          "to": "O1"
+        },
+        "expected": "一次提交打包文本"
+      }
     },
     {
       "issue_id": "I2",
@@ -1908,7 +1959,24 @@
       "common_mistake": "直接替美朝起草 O3 和平协定，美国认为中国越位，反而退出。",
       "specific_advice": "第 1 轮 probe 问清美方「书面保证」是否包含不使用核武；第 2 轮 mediation 请俄方共同提出 I2 的 O2 多边框架，把 O1 装进 I2 的 O2 第一条。",
       "if_rejected": "美方拒绝 O2 时，退回 O1 + I4 的 O2，把多边框架写成「未来议程」。",
-      "red_flag": "美方说「安全保证不能与弃核挂钩」，等于拒绝同步，别再加码。"
+      "red_flag": "美方说「安全保证不能与弃核挂钩」，等于拒绝同步，别再加码。",
+      "apply_hint": {
+        "card_id": "mediation",
+        "clause": "安全保障形式",
+        "from": "O5",
+        "to": "O2",
+        "why": "借俄方共同提出多边框架",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "public_commitment",
+          "clause": "安全保障形式",
+          "to": "O1"
+        },
+        "expected": "把安全保证写成多边条款"
+      }
     },
     {
       "issue_id": "I2",
@@ -1916,7 +1984,24 @@
       "common_mistake": "只给经济援助、不给安全表述，朝方认为中国在替美国压价。",
       "specific_advice": "第 1 轮 clarify 公开重申中国反对改变朝政权；第 2 轮 conditional 支持 I2 的 O2，条件是美方书面确认不对朝使用武力。",
       "if_rejected": "朝方仍拒 O2 时，改走 O1 + I5 的 O3（有条件重返），先保住会谈。",
-      "red_flag": "朝方把「和平协定」与「弃核」完全脱钩，说明它只要安全、不准备让步。"
+      "red_flag": "朝方把「和平协定」与「弃核」完全脱钩，说明它只要安全、不准备让步。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "安全保障形式",
+        "from": "O5",
+        "to": "O2",
+        "why": "以公开表态换美方书面确认",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "安全保障形式",
+          "to": "O1"
+        },
+        "expected": "先拿到不使用武力的书面确认"
+      }
     },
     {
       "issue_id": "I2",
@@ -1924,7 +2009,24 @@
       "common_mistake": "让美朝先谈成 O3，再通知韩日，韩日会联手反对。",
       "specific_advice": "第 2 轮 joint 拉韩日共同署名 I2 的 O2 框架；第 3 轮 pledge 由六方公开承诺尊重结果。",
       "if_rejected": "韩日拒绝署名时，降为 O1 书面保证 + 六方会议记录。",
-      "red_flag": "日本把绑架问题设为签署前提，说明它准备投否决票。"
+      "red_flag": "日本把绑架问题设为签署前提，说明它准备投否决票。",
+      "apply_hint": {
+        "card_id": "public_commitment",
+        "clause": "安全保障形式",
+        "from": "O5",
+        "to": "O2",
+        "why": "韩日联署降低美方单边成本",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "public_commitment",
+          "clause": "安全保障形式",
+          "to": "O1"
+        },
+        "expected": "形成六方共同承诺"
+      }
     },
     {
       "issue_id": "I3",
@@ -1932,7 +2034,24 @@
       "common_mistake": "首轮就承诺 100 万吨，后面没有加价空间，朝方还会要更多。",
       "specific_advice": "第 1 轮 aid 报 20 万吨/年；第 2 轮 exchange 加到 40 万吨换 I1 的 O3；第 3 轮 bundle 再加到 60 万吨换 O2。",
       "if_rejected": "朝方嫌少时，改分阶段：先 20 万吨 + 50 万吨电力设备，不直接加现金。",
-      "red_flag": "朝方把援助与「弃核第一步」脱钩、要求先付钱，说明它不准备履约。"
+      "red_flag": "朝方把援助与「弃核第一步」脱钩、要求先付钱，说明它不准备履约。",
+      "apply_hint": {
+        "card_id": "anchor_offer",
+        "clause": "能源与经济援助",
+        "from": 0,
+        "to": 20,
+        "why": "先报低锚点，留加价空间",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 O4"
+        },
+        "fallback": {
+          "card_id": "anchor_offer",
+          "clause": "能源与经济援助",
+          "to": 40
+        },
+        "expected": "建立援助基线"
+      }
     },
     {
       "issue_id": "I3",
@@ -1948,7 +2067,24 @@
       "common_mistake": "先给油、后谈核查，钱一到手朝方就翻脸。",
       "specific_advice": "第 2 轮 conditional 把 40 万吨与 I4 的 O2 绑定：每批援助对应一次联合核查；第 3 轮 phased 分三批交付。",
       "if_rejected": "朝方拒绝绑定核查时，降到 20 万吨 + 粮食，不签长期承诺。",
-      "red_flag": "朝方要求「援助不设条件」，这是拿钱不办事的信号。"
+      "red_flag": "朝方要求「援助不设条件」，这是拿钱不办事的信号。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "能源与经济援助",
+        "from": 0,
+        "to": 40,
+        "why": "援助与联合核查绑定",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "anchor_offer",
+          "clause": "能源与经济援助",
+          "to": 20
+        },
+        "expected": "每批援助对应一次核查"
+      }
     },
     {
       "issue_id": "I4",
@@ -1956,7 +2092,24 @@
       "common_mistake": "直接接受 IAEA 主导，朝方认为这是投降条款，退出。",
       "specific_advice": "第 1 轮 probe 问清 IAEA 的授权范围；第 2 轮 mediation 提 I4 的 O2 六方联合核查，中方任协调方；第 3 轮 concede 让到 I4 的 O2 + IAEA 观察员。",
       "if_rejected": "美日坚持 O1 时，用 conditional：O1 只用于「申报核实」，不用于「随时突查」。",
-      "red_flag": "美方要求「随时、随地」核查，等于要朝方交出主权，本轮谈不成。"
+      "red_flag": "美方要求「随时、随地」核查，等于要朝方交出主权，本轮谈不成。",
+      "apply_hint": {
+        "card_id": "mediation",
+        "clause": "核查与履约",
+        "from": "O4",
+        "to": "O2",
+        "why": "中方做协调方换核查主体",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "核查与履约",
+          "to": "O1"
+        },
+        "expected": "把核查写成六方联合"
+      }
     },
     {
       "issue_id": "I4",
@@ -1964,7 +2117,24 @@
       "common_mistake": "要求朝方先申报、再给援助，朝方拒绝「先行动」。",
       "specific_advice": "第 2 轮 fact 引 S01「commitment for commitment, action for action」；第 3 轮 phased 把 I4 的申报、核查、援助排成三轮同步表。",
       "if_rejected": "美方拒绝同步时，改 O3 行动对行动，不写具体时限。",
-      "red_flag": "美方要求「先弃核再谈核查」，说明它只要结果、不给对价。"
+      "red_flag": "美方要求「先弃核再谈核查」，说明它只要结果、不给对价。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "核查与履约",
+        "from": "O4",
+        "to": "O3",
+        "why": "行动对行动，排三轮同步表",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "核查与履约",
+          "to": "O2"
+        },
+        "expected": "把申报核查援助排成同步表"
+      }
     },
     {
       "issue_id": "I4",
@@ -1972,7 +2142,24 @@
       "common_mistake": "写自动恢复制裁，朝方认为这是套在脖子上的绳子。",
       "specific_advice": "第 2 轮 motion 设 I4 的「履约审议会」，违约先磋商 30 天；第 3 轮 joint 由六方共同担保。",
       "if_rejected": "美方坚持自动制裁时，退到「主席国裁定 + 六方复议」。",
-      "red_flag": "任何一方要求把「自动恢复制裁」写成唯一选项，谈判会破裂。"
+      "red_flag": "任何一方要求把「自动恢复制裁」写成唯一选项，谈判会破裂。",
+      "apply_hint": {
+        "card_id": "public_commitment",
+        "clause": "核查与履约",
+        "from": "O4",
+        "to": "O2",
+        "why": "设履约审议会替代自动制裁",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "mediation",
+          "clause": "核查与履约",
+          "to": "O3"
+        },
+        "expected": "违约先磋商 30 天"
+      }
     },
     {
       "issue_id": "I5",
@@ -1980,7 +2167,24 @@
       "common_mistake": "写「退出即制裁」，朝方干脆先退出再谈。",
       "specific_advice": "第 1 轮 motion 把 I5 的 O1 自愿退出改为 O2 暂停；第 2 轮 conditional 暂停期内保留观察员地位。",
       "if_rejected": "朝方坚持 O1 时，写「退出需提前 90 天通知」，不写惩罚。",
-      "red_flag": "朝方提前讨论退出程序，说明它在准备掀桌。"
+      "red_flag": "朝方提前讨论退出程序，说明它在准备掀桌。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "退出与重返",
+        "from": "O5",
+        "to": "O2",
+        "why": "把自愿退出改为暂停",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "performance_node",
+          "clause": "退出与重返",
+          "to": "O3"
+        },
+        "expected": "退出前先走暂停程序"
+      }
     },
     {
       "issue_id": "I5",
@@ -1988,7 +2192,24 @@
       "common_mistake": "要求朝方「申请并获六方同意」，等于让它认错。",
       "specific_advice": "第 2 轮 phased 把 I5 的 O3 有条件重返拆成三步：冻核→核查→自动复会；第 3 轮 pledge 六方承诺不附加新条件。",
       "if_rejected": "朝方不接受自动重返时，改为「主席国邀请 + 六方默许」。",
-      "red_flag": "美方要求重返需「重新审查」，说明它想留一个随时翻脸的借口。"
+      "red_flag": "美方要求重返需「重新审查」，说明它想留一个随时翻脸的借口。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "退出与重返",
+        "from": "O5",
+        "to": "O3",
+        "why": "重返拆成冻核核查复会三步",
+        "cost": {
+          "ap": 1,
+          "concession": "-"
+        },
+        "fallback": {
+          "card_id": "public_commitment",
+          "clause": "退出与重返",
+          "to": "O2"
+        },
+        "expected": "自动复会机制"
+      }
     },
     {
       "issue_id": "I5",
@@ -1996,7 +2217,24 @@
       "common_mistake": "把退出条款写死，朝方不敢签 O2。",
       "specific_advice": "第 3 轮 bundle 把 I5 的 O3 与 I1 的 O2 绑定：朝方履约则重返自动生效，违约则回到 O3。",
       "if_rejected": "朝方仍拒 O2 时，保留 O3 + I5 的 O2 暂停，把 O2 留到下一轮。",
-      "red_flag": "朝方要求「退出后不受任何制裁」，说明它只想要保险、不想要协议。"
+      "red_flag": "朝方要求「退出后不受任何制裁」，说明它只想要保险、不想要协议。",
+      "apply_hint": {
+        "card_id": "issue_bundle",
+        "clause": "退出与重返",
+        "from": "O5",
+        "to": "O3",
+        "why": "重返与弃核绑定",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 O2"
+        },
+        "fallback": {
+          "card_id": "final_offer",
+          "clause": "退出与重返",
+          "to": "O2"
+        },
+        "expected": "履约即重返，违约回 O3"
+      }
     }
   ]
 }

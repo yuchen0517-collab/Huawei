@@ -1012,7 +1012,24 @@
       "common_mistake": "一上来要求法国取消DST，直接触发主权红线。",
       "specific_advice": "先给 I3=O3（按销售额分配），再要求 I1 从 O1 降到 O2；不要先碰 I2。",
       "if_rejected": "改打包 I1+I5，用过渡期换降税。",
-      "red_flag": "法国如果坚持 I1=O1 且不谈 I3，说明它准备硬扛关税。"
+      "red_flag": "法国如果坚持 I1=O1 且不谈 I3，说明它准备硬扛关税。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "DST 税率与门槛",
+        "from": "O1",
+        "to": "O2",
+        "why": "以征税权不动换降税",
+        "cost": {
+          "ap": 1,
+          "concession": "I3 保持 O3"
+        },
+        "fallback": {
+          "card_id": "issue_bundle",
+          "clause": "DST 税率与门槛",
+          "to": "O3"
+        },
+        "expected": "先把税率谈下来"
+      }
     },
     {
       "issue_id": "I2",
@@ -1095,7 +1112,24 @@
       "common_mistake": "把 I3 直接压到 O1，法国不会签。",
       "specific_advice": "先提 O2，附「仅对超大型平台」；给美国一个非歧视的表述。",
       "if_rejected": "退到 O2+O3 混合，按业务线分配。",
-      "red_flag": "美国如果坚持 O1，说明它不打算接受任何市场国征税。"
+      "red_flag": "美国如果坚持 O1，说明它不打算接受任何市场国征税。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "市场国征税权",
+        "from": "O3",
+        "to": "O2",
+        "why": "缩水版征税权换降税",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 O2"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "市场国征税权",
+          "to": "O3"
+        },
+        "expected": "给美国非歧视表述"
+      }
     },
     {
       "issue_id": "I4",

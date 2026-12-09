@@ -87,6 +87,22 @@
         "I3",
         "I4"
       ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "I1 门槛现状值 800 TFLOPS 为教学设定：BIS 2022/2023 规则以「总性能 + 性能密度」双阈值管制，未直接给出单一 TFLOPS 门槛，本局折算为可报价的数值区间。",
+      "reason": "谈判需要一个可加价的连续变量，史料只给参数口径而非单一数字。",
+      "affects": [
+        "I1"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "I2 现状值 90 天为教学设定：BIS 逐案许可不公布统一时限，仅 NAC 通知有 25 天决定程序；本局把「无时限」折算为 90 天的可报价基准。",
+      "reason": "谈判需要一个可压缩的连续变量，史料只有局部时限（25 天）而无整体时限。",
+      "affects": [
+        "I2"
+      ]
     }
   ],
   "parties": [
@@ -106,26 +122,32 @@
           {
             "issue_id": "I1",
             "target": 1500,
-            "weight": 0.4,
+            "weight": 0.36,
             "direction": "higher_better"
           },
           {
             "issue_id": "I3",
             "target": "O2",
-            "weight": 0.15,
+            "weight": 0.14,
             "direction": "ranked"
           },
           {
             "issue_id": "I4",
             "target": "O1",
-            "weight": 0.25,
+            "weight": 0.22,
             "direction": "ranked"
           },
           {
             "issue_id": "I5",
             "target": "O1",
-            "weight": 0.2,
+            "weight": 0.18,
             "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 60,
+            "weight": 0.1,
+            "direction": "lower_better"
           }
         ],
         "redlines": [
@@ -177,6 +199,7 @@
           "I1",
           "I4",
           "I5",
+          "I2",
           "I3"
         ],
         "win_condition": "守住算力门槛不低于 800，用关键矿产换许可空间。"
@@ -198,26 +221,32 @@
           {
             "issue_id": "I1",
             "target": 800,
-            "weight": 0.25,
+            "weight": 0.22,
             "direction": "lower_better"
           },
           {
             "issue_id": "I3",
             "target": "O3",
-            "weight": 0.3,
+            "weight": 0.27,
             "direction": "ranked"
           },
           {
             "issue_id": "I4",
             "target": "O3",
-            "weight": 0.25,
+            "weight": 0.22,
             "direction": "ranked"
           },
           {
             "issue_id": "I5",
             "target": "O4",
-            "weight": 0.2,
+            "weight": 0.19,
             "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 120,
+            "weight": 0.1,
+            "direction": "higher_better"
           }
         ],
         "redlines": [
@@ -272,7 +301,8 @@
           "I3",
           "I4",
           "I1",
-          "I5"
+          "I5",
+          "I2"
         ],
         "win_condition": "维持管制效力，避免形成对等交换先例。"
       }
@@ -292,6 +322,19 @@
       "options": [],
       "description": "低于该门槛的芯片可获出口许可。数值越高，中方能拿到的芯片越强；美方则希望压低以维持管制效力。现状 800。",
       "initial": 800
+    },
+    {
+      "issue_id": "I2",
+      "name": "许可审批时限",
+      "type": "numeric",
+      "unit": "天",
+      "range": {
+        "min": 30,
+        "max": 180,
+        "step": 30
+      },
+      "initial": 90,
+      "description": "现状是逐案许可、没有统一时限，本局按 90 天计。中方要求把审批时限写进协议并设上限，美方希望保留逐案裁量；争议点在于「时限」是硬约束还是目标值，以及超期是否自动视为许可。"
     },
     {
       "issue_id": "I3",
@@ -321,7 +364,7 @@
           "order": 4
         }
       ],
-      "description": "order 按对 P1（中方）的有利程度排序，1 最有利。美方偏好方向相反。",
+      "description": "现状是第三国再出口一律事前许可（O3），美方以「经第三国转口」为主要漏洞；中方主张只对实体清单对象要求许可（O2），并愿意接受清单公示作为交换。争议点在于许可覆盖面与核查成本。",
       "initial": "O3"
     },
     {
@@ -352,7 +395,7 @@
           "order": 4
         }
       ],
-      "description": "order 按对 P1（中方）的有利程度排序，1 最有利。美方偏好方向相反。",
+      "description": "现状是维持现行出口许可制度（O1），中方按矿种逐案审批；美方要求对民用终端设 30 天快速通道（O2），中方则希望以此换芯片门槛上调。争议点在于「快」的边界与终端核查。",
       "initial": "O1"
     },
     {
@@ -383,7 +426,7 @@
           "order": 4
         }
       ],
-      "description": "order 按对 P1（中方）的有利程度排序，1 最有利。美方偏好相反，倾向程序化仲裁与退出权。",
+      "description": "现状是双方协商延长履约期（O2），没有强制救济；美方倾向程序化仲裁（O3），中方要防止退出被滥用。争议点在于谁先触发救济、以及退出后的补偿。",
       "initial": "O2"
     }
   ],
@@ -654,7 +697,7 @@
       "text": "BIS修订对华芯片许可政策，将英伟达H200等从「推定拒绝」改为满足安全条件的逐案审查",
       "type": "行动",
       "source_id": "S07",
-      "quote": "",
+      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips on a case-by-case basis",
       "applies_to": [
         "I1"
       ],
@@ -714,6 +757,28 @@
         "I5"
       ],
       "usable_by": "all"
+    },
+    {
+      "fact_id": "ALL-03",
+      "text": "BIS 对「通知式先进计算」许可例外，须在 25 天内决定可否凭例外出口。",
+      "type": "行动",
+      "source_id": "S05",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all",
+      "quote": "the U.S. government will determine within 25 days whether the transaction may proceed under the license exception or instead require a license"
+    },
+    {
+      "fact_id": "US-10",
+      "text": "BIS 对 H200、MI325X 等改为逐案审查，未设统一审批时限。",
+      "type": "行动",
+      "source_id": "S07",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "us",
+      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips on a case-by-case basis provided certain security requirements are met."
     }
   ],
   "timeline": [
@@ -1130,7 +1195,24 @@
       "common_mistake": "一上来把 I1 报到 1500，暴露上限。",
       "specific_advice": "先用 I4 的 O2 换 I3 的 O2，再把 I1 抬到 1200。",
       "if_rejected": "改打包 I1+I5，用退出条款换门槛。",
-      "red_flag": "对方如果坚持 I3=O3，说明核查授权未到位。"
+      "red_flag": "对方如果坚持 I3=O3，说明核查授权未到位。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "芯片算力门槛",
+        "from": 800,
+        "to": 1200,
+        "why": "先换转口再谈门槛",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "芯片算力门槛",
+          "to": 1000
+        },
+        "expected": "先换 I3 再报门槛"
+      }
     },
     {
       "issue_id": "I1",
@@ -1155,6 +1237,56 @@
           "to": 1000
         },
         "expected": "形成可提交报价，不自动提交"
+      }
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "审批时限是美方唯一能低成本让步的程序性条款，不影响管制范围，只影响企业排期。",
+      "common_mistake": "一上来把 90 天压到 30 天，美方判定为限制其裁量，直接拒绝并回到逐案。",
+      "specific_advice": "用 performance_node 卡把「许可审批时限」从 90 天压到 60 天，节点写「先执行 6 个月再评估」，换 I1 到 1000。",
+      "if_rejected": "退到 120 天，但要求把「超期视为许可」写进附件。",
+      "red_flag": "美方坚持「逐案审查、不设时限」，说明它不打算在程序上让步。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "许可审批时限",
+        "from": 90,
+        "to": 60,
+        "why": "用程序时限换算力空间",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1000"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "许可审批时限",
+          "to": 120
+        },
+        "expected": "把无时限折成可执行的 60 天"
+      }
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "时限拖长本身就是管制工具——企业等不起，订单会自己走掉。",
+      "common_mistake": "只谈天数不谈超期后果，最后谈成一个没有约束力的目标值。",
+      "specific_advice": "用 effective_condition 卡把「许可审批时限」设为 120 天，附「超期默认许可」生效条件，换 I4 到 O2。",
+      "if_rejected": "改用 demand_basis 卡引用 25 天 NAC 决定程序，要求同类程序适用于全部先进计算许可。",
+      "red_flag": "美方要求「时限仅作参考、不产生法律义务」，说明它在保留无限期搁置权。",
+      "apply_hint": {
+        "card_id": "effective_condition",
+        "clause": "许可审批时限",
+        "from": 90,
+        "to": 120,
+        "why": "用可接受天数换超期默认许可",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "demand_basis",
+          "clause": "许可审批时限",
+          "to": 90
+        },
+        "expected": "把时限写成带后果的条款"
       }
     },
     {
@@ -1196,7 +1328,24 @@
       "common_mistake": "一开始就禁运，失去交换空间。",
       "specific_advice": "先给 O2 民用快速通道，换 I1 到 1200；禁运只作为备选。",
       "if_rejected": "退到 O3 年度配额，但要求第三方核查不入门。",
-      "red_flag": "对方如果要求 O4 取消许可，说明它想脱钩。"
+      "red_flag": "对方如果要求 O4 取消许可，说明它想脱钩。",
+      "apply_hint": {
+        "card_id": "anchor_offer",
+        "clause": "关键矿产出口安排",
+        "from": "O1",
+        "to": "O2",
+        "why": "先给民用通道换门槛",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1200"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "关键矿产出口安排",
+          "to": "O1"
+        },
+        "expected": "矿产让步换算力空间"
+      }
     },
     {
       "issue_id": "I4",
