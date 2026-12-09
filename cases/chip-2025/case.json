@@ -439,7 +439,7 @@
       "url": "http://paper.people.com.cn/zgnyb/pc/content/202412/09/content_30046238.html",
       "published_at": "2024-12-03",
       "confidence": "A",
-      "quote": "人民日报（外交部发言人林剑）",
+      "quote": "中方一贯坚决反对美方泛化国家安全概念、滥用出口管制措施，对中国进行恶意封锁和打压。",
       "locator": "",
       "status": "verified"
     },
@@ -463,7 +463,7 @@
       "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/art/2025/art_135b05aa9ee34123a210e392797e1e54.html",
       "published_at": "2025-09-13",
       "confidence": "A",
-      "quote": "商务部",
+      "quote": "商务部决定自2025年9月13日起就美国被调查措施启动反歧视调查。",
       "locator": "",
       "status": "verified"
     },
@@ -475,7 +475,7 @@
       "url": "https://www.gov.cn/lianbo/202607/content_7076114.htm",
       "published_at": "2026-06-30",
       "confidence": "A",
-      "quote": "工信部/国新办",
+      "quote": "截至6月底，智能算力规模达2185EFLOPS（FP16），同比增长177%",
       "locator": "",
       "status": "verified"
     },
@@ -499,7 +499,7 @@
       "url": "https://www.bis.gov/press-release/department-commerce-announces-recission-biden-era-artificial-intelligence-diffusion-rule-strengthens-chip",
       "published_at": "2025-05-13",
       "confidence": "A",
-      "quote": "美国商务部工业和安全局 BIS",
+      "quote": "announced a rescission of the Biden Administration's AI Diffusion Rule",
       "locator": "",
       "status": "verified"
     },
@@ -520,10 +520,10 @@
       "name": "美国商务部 BIS",
       "issuer": "美国商务部 BIS",
       "doc_no": "",
-      "url": "https://www.federalregister.gov/documents/2025/09/02/2025-16735/revocation-of-validated-end-user-authorizations-in-the-peoples-republic-of-china",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2025-09-02/html/2025-16735.htm",
       "published_at": "2025-09-02",
       "confidence": "A",
-      "quote": "美国商务部 BIS",
+      "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd; and SK hynix Semiconductor (China) Ltd",
       "locator": "",
       "status": "verified"
     },
@@ -642,7 +642,7 @@
       "text": "中方坚决反对美方泛化国家安全概念、滥用出口管制，将采取坚决措施维护中国企业正当合法权益",
       "type": "立场",
       "source_id": "S01",
-      "quote": "",
+      "quote": "中方一贯坚决反对美方泛化国家安全概念、滥用出口管制措施，对中国进行恶意封锁和打压。",
       "applies_to": [
         "I1"
       ],
@@ -653,7 +653,7 @@
       "text": "商务部就美国对华集成电路措施发起反歧视立案调查（公告2025年第50号）",
       "type": "行动",
       "source_id": "S03",
-      "quote": "",
+      "quote": "商务部决定自2025年9月13日起就美国被调查措施启动反歧视调查。",
       "applies_to": [
         "I1"
       ],
@@ -664,7 +664,7 @@
       "text": "截至2026年6月底，中国智能算力规模达2185 EFLOPS（FP16），同比增长177%",
       "type": "数字",
       "source_id": "S04",
-      "quote": "",
+      "quote": "截至6月底，智能算力规模达2185EFLOPS（FP16），同比增长177%",
       "applies_to": [
         "I1"
       ],
@@ -683,10 +683,10 @@
     },
     {
       "fact_id": "US-04",
-      "text": "BIS启动撤销拜登《AI扩散规则》，改为逐案许可并加强全球芯片出口管制",
+      "text": "BIS 撤销拜登时期《AI 扩散规则》，同时加强对全球芯片出口的管制。",
       "type": "行动",
       "source_id": "S06",
-      "quote": "",
+      "quote": "announced a rescission of the Biden Administration's AI Diffusion Rule, while rolling out additional steps to strengthen export controls on semiconductors worldwide",
       "applies_to": [
         "I3"
       ],
@@ -708,7 +708,7 @@
       "text": "BIS撤销三星中国、SK海力士中国、英特尔大连的VEU授权，对华出口须逐案许可",
       "type": "行动",
       "source_id": "S08",
-      "quote": "",
+      "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd; and SK hynix Semiconductor (China) Ltd",
       "applies_to": [
         "I3"
       ],
