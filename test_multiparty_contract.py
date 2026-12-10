@@ -1,9 +1,11 @@
 import copy
+import json
 
 import pytest
 from fastapi.testclient import TestClient
 
 import api
+import validate_cases
 from _scenario_fixtures import chip_offer_patch
 
 
@@ -38,7 +40,7 @@ def test_state_has_31_keys_and_case_identity():
     assert len(api.PUBLIC_STATE_KEYS) == 31
     assert set(state) == set(api.PUBLIC_STATE_KEYS)
     assert state["case_id"] == "chip-2025"
-    assert state["actors"] == ["us", "cn"]
+    assert state["actors"] == ["cn", "us"]
     assert state["viewer"] == "us"
     assert {seat["party_id"] for seat in state["seats"]} == {"cn", "us"}
     assert state["signatures"] == {}
@@ -46,6 +48,64 @@ def test_state_has_31_keys_and_case_identity():
     assert state["side_talks"] == []
     assert state["ending_id"] is None
     assert state["ai_mode"] == "offline"
+
+
+def test_case_catalog_labels_sources_and_event_contract():
+    expected = {
+        "sixparty-2005": ("historical", "史料局·多边", ["S01", "S05", "S06", "S07", "S11"]),
+        "chip-2025": ("open", "史料局·推演", ["S61", "S-BIS22", "S-MOF23", "S-MOF24", "S-GVA25"]),
+        "us-france-dst-2021": ("historical", "史料局·双边", ["S01", "S03", "S06", "S09"]),
+    }
+    catalog = {item["case_id"]: item for item in client.get("/cases").json()["cases"]}
+    for case_id, (case_type, label, source_ids) in expected.items():
+        assert catalog[case_id]["type"] == case_type
+        assert catalog[case_id]["case_type_label"] == label
+        data = api.load_case(case_id)
+        assert data["meta"]["type"] == case_type
+        assert data["meta"]["case_type_label"] == label
+        assert data["meta"]["briefing_source_ids"] == source_ids
+        viewer = data["meta"]["seats"][0]["party_id"]
+        briefing = client.get(f"/cases/{case_id}/briefing?viewer={viewer}")
+        assert briefing.status_code == 200
+        assert [source["source_id"] for source in briefing.json()["sources"]] == source_ids
+        gallery = client.get(f"/cases/{case_id}/gallery")
+        assert gallery.status_code == 200
+        assert gallery.json()["meta"]["case_type_label"] == label
+        dates = [event["date"] for event in data["events"]]
+        assert dates == sorted(dates)
+        party_ids = {party["party_id"] for party in data["parties"]}
+        assert all(set(event.get("effects") or {}) <= party_ids for event in data["events"])
+
+
+def test_sixparty_actors_follow_frozen_seat_order_for_every_viewer():
+    state = create_case("kp", "sixparty-2005")
+    assert state["actors"] == ["cn", "us", "kp", "kr", "jp", "ru"]
+    assert [seat["label"] for seat in state["seats"]] == [
+        "中国·主席国", "美国", "朝鲜", "韩国", "日本", "俄罗斯",
+    ]
+
+
+def test_every_briefing_viewer_receives_only_their_own_private_card():
+    for case_id in ("sixparty-2005", "chip-2025", "us-france-dst-2021"):
+        data = api.load_case(case_id)
+        for party in data["parties"]:
+            viewer = party["party_id"]
+            response = client.get(f"/cases/{case_id}/briefing?viewer={viewer}")
+            assert response.status_code == 200
+            payload = response.json()
+            assert "assumptions" not in payload
+            assert [item["party_id"] for item in payload["parties"] if "private" in item] == [viewer]
+
+
+def test_case_validator_rejects_unknown_event_effect_party(tmp_path, monkeypatch):
+    data = copy.deepcopy(api.load_case("sixparty-2005"))
+    data["events"][0]["effects"]["unknown"] = {"trust": 1}
+    case_dir = tmp_path / "sixparty-2005"
+    case_dir.mkdir()
+    (case_dir / "case.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(validate_cases, "BASE", tmp_path)
+    errors = validate_cases.check_case("sixparty-2005", strict=True)
+    assert any("effects 未知 party_id unknown" in error for error in errors)
 
 
 def test_cases_briefing_and_gallery_are_public_projections():
@@ -160,7 +220,7 @@ def test_fork_and_persistence_keep_multiparty_fields():
     assert fork.status_code == 200, fork.text
     child_id = fork.json()["session_id"]
     assert fork.json()["case_id"] == "chip-2025"
-    assert fork.json()["actors"] == ["us", "cn"]
+    assert fork.json()["actors"] == ["cn", "us"]
     assert fork.json()["signatures"] == {"us": 0}
     assert fork.json()["votes"] == {"us": "yes"}
     assert fork.json()["ending_id"] == "E_TEST"

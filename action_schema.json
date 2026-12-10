@@ -70,6 +70,11 @@
           }
         }
       },
+      "target_party_id": {
+        "type": ["string", "null"],
+        "minLength": 1,
+        "description": "定向发言对象：party_id 表示对指定其他方发言；null 或省略表示对全场发言。只改变沟通对象，不改变报价、轮次或结算。"
+      },
       "offer_patch": {
         "type": "object",
         "description": "需要修改的议题条款，键为议题名。",

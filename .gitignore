@@ -18,3 +18,16 @@ _backup_*/
 # 前端依赖与构建产物
 node_modules/
 frontend/dist/
+
+# B/C/D 的独立 worktree（12/10 阶段一）：只作为只读参考投放，
+# 各自有分支和提交历史，禁止用 `git add -A` 把它们并进 A 的提交。
+_incoming/
+
+# 本地预览截图 / 临时校验目录 / 不含源码的设计原型
+# 这些只留在 _backup/A_工作区快照_*.zip 里，不进版本库。
+.preview/
+_tmp_checkcases/
+UI/
+event-scroll-demo/
+flip-card-demo/
+Diplomat-多边谈判/

@@ -1,0 +1,10 @@
+# 12/10 阶段一基线：A 工作区已知失败（原有问题，不算集成回归）
+#
+# 契约：这份清单只记录「阶段一动手之前就存在、且已归口到后续阶段」的失败。
+# 断言口径、现象、根因与归口见《集成基线_1210.md》§4。
+# 用 `python scripts/check_baseline.py` 比对：清单外的任何失败都按回归处理。
+# 每行一个 pytest node id；# 开头与空行会被忽略。
+# 修好一条就从这里删一条（脚本会把「已不再失败的已知项」提示出来）。
+test_multiparty_contract.py::test_case_catalog_labels_sources_and_event_contract
+test_multiparty_contract.py::test_sixparty_actors_follow_frozen_seat_order_for_every_viewer
+test_multiparty_contract.py::test_case_validator_rejects_unknown_event_effect_party

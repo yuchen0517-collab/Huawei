@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0805">
+  <title>Diplomat · 多边谈判桌</title>
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="./multiparty.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="./start.html">← 案例库</a>
+    <div class="brand"><strong>DIPLOMAT 3.1</strong><span>多边谈判桌 · SERVER STATE</span></div>
+    <div class="top-actions"><button id="refreshButton" type="button">刷新状态</button><a id="reviewLink" href="./start.html">回看资料</a></div>
+  </header>
+
+  <main>
+    <div id="tableError" class="table-error" role="alert" hidden></div>
+    <section class="session-strip" aria-label="会话状态">
+      <div><small>案例</small><strong id="caseTitle">正在读取…</strong></div>
+      <div><small>当前回合</small><strong id="roundValue">—</strong></div>
+      <div><small>阶段</small><strong id="phaseValue">—</strong></div>
+      <div><small>AI 模式</small><strong id="aiModeValue">—</strong></div>
+    </section>
+
+    <section class="order-panel" aria-labelledby="order-title">
+      <div class="section-heading"><h2 id="order-title">发言顺序</h2><span>actors · 与案例 seats[] 顺序一致</span></div>
+      <ol id="speakerOrder" class="speaker-order"><li class="empty-row">正在读取固定发言顺序…</li></ol>
+    </section>
+
+    <div class="table-layout">
+      <section class="round-table" aria-labelledby="table-title">
+        <div class="section-heading"><h2 id="table-title">谈判席</h2><span id="viewerValue">seats · viewer=—</span></div>
+        <div id="tableStage" class="table-stage">
+          <div id="seats"></div>
+          <div class="shared-text"><small>SHARED TEXT</small><strong>谈判条款</strong><span id="textVersion">等待服务端状态</span><p id="openIssues">不在前端推算共同文本或协议结论。</p></div>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="module signature-module" aria-labelledby="signature-title">
+          <div class="section-heading"><h2 id="signature-title">签署进度</h2><span id="signatureCount">—</span></div>
+          <div class="progress-track"><span id="signatureProgress" style="width:0"></span></div>
+          <ul id="signatureList" class="compact-list"><li>正在读取…</li></ul>
+          <div id="voteRule" class="vote-rule">表决规则由服务端下发</div>
+        </section>
+        <section class="module" aria-labelledby="event-title">
+          <div class="section-heading"><h2 id="event-title">事件流 / 指数</h2><span>events · 保持服务端数组顺序</span></div>
+          <ol id="eventList" class="event-list"><li class="empty-row">正在读取…</li></ol>
+        </section>
+      </aside>
+    </div>
+
+    <div class="lower-grid">
+      <section class="module quote-module" aria-labelledby="quote-title">
+        <div class="section-heading"><h2 id="quote-title">单文本 / 报价板</h2><span id="quoteVersion">clauses · version —</span></div>
+        <div class="quote-head"><span>条款</span><span>初始值</span><span>我方报价</span><span>最近对手报价</span></div>
+        <div id="quoteRows"><p class="empty-note">正在读取条款…</p></div>
+      </section>
+
+      <section class="module action-module" aria-labelledby="action-title">
+        <div class="section-heading"><h2 id="action-title">玩家行动区</h2><span id="actionStatus">等待状态</span></div>
+        <div class="action-placeholder"><strong>卡牌 + 公开声明 + 报价</strong><p id="actionHint">本页先验证真实会话与六席投影；行动接口在下一步接入。</p><span>不手工修改状态，不由前端结算规则。</span></div>
+      </section>
+
+      <section class="module matrix-module" aria-labelledby="matrix-title">
+        <div class="section-heading"><h2 id="matrix-title">N×N 关系矩阵</h2><span>只读 state · 不在前端推算</span></div>
+        <p id="matrixStatus" class="empty-note">等待服务端关系矩阵字段。</p>
+      </section>
+    </div>
+
+    <footer class="handoff-note"><strong>数据口径：</strong>本页只渲染正式 API 的 StateProjection；事件不按 event_id 重排，私牌不从本地案例文件读取。</footer>
+  </main>
+  <script type="module" src="./multiparty.js"></script>
+</body>
+</html>

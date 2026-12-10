@@ -2799,9 +2799,9 @@ def create_session(req: "CreateSessionRequest") -> dict:
             auto_last_error=None,
             case_id=req.case_id or "",
             actors=list(dict.fromkeys([
+                *(item.get("party_id") for item in seats if item.get("party_id")),
                 my_actor,
                 agent,
-                *(item.get("party_id") for item in seats if item.get("party_id")),
             ])),
             viewer=my_actor,
             seats=seats,
@@ -3930,9 +3930,12 @@ def case_gallery(case_id: str) -> dict:
         for ending in data.get("endings") or []
         if isinstance(ending, dict)
     ]
+    meta = data.get("meta") or {}
+    public_meta_fields = ("case_id", "title", "type", "case_type_label", "timeframe", "decision_point")
     return {
         "case_id": case_id,
-        "decision_nodes": copy.deepcopy((data.get("meta") or {}).get("decision_nodes") or []),
+        "meta": {key: copy.deepcopy(meta[key]) for key in public_meta_fields if key in meta},
+        "decision_nodes": copy.deepcopy(meta.get("decision_nodes") or []),
         "endings": endings,
     }
 

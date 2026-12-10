@@ -8,6 +8,31 @@ const enterButtons = [document.getElementById('enterButton'), document.getElemen
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const list = items => (items || []).map(item => `<li>${escapeHTML(item)}</li>`).join('');
 
+function highlightHTML(text, phrases) {
+  const value = String(text || '');
+  const ranges = [];
+  (phrases || []).forEach(phrase => {
+    if (!phrase) return;
+    let from = 0;
+    for (;;) {
+      const at = value.indexOf(phrase, from);
+      if (at < 0) break;
+      ranges.push([at, at + phrase.length]);
+      from = at + phrase.length;
+    }
+  });
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let cursor = 0;
+  let html = '';
+  ranges.forEach(([start, end]) => {
+    if (start < cursor) return;
+    html += escapeHTML(value.slice(cursor, start));
+    html += `<mark>${escapeHTML(value.slice(start, end))}</mark>`;
+    cursor = end;
+  });
+  return html + escapeHTML(value.slice(cursor));
+}
+
 function sourceHTML(source) {
   const id = escapeHTML(source.source_id || '');
   return `<div class="source"><button class="source-button" type="button" aria-expanded="false">${id} · ${escapeHTML(source.name || '未命名材料')}<br><small>${escapeHTML(source.issuer || '')} · ${escapeHTML(source.published_at || '')} · ${escapeHTML(source.confidence || '')} 级</small></button><div class="source-detail"><p>${escapeHTML(source.quote || '无摘录')}</p><p>${escapeHTML(source.locator || '')}</p><a href="${escapeHTML(source.url || '#')}" target="_blank" rel="noreferrer">查看一手来源 ↗</a></div></div>`;
@@ -21,7 +46,7 @@ function partyHTML(party) {
   const own = party.party_id === viewer;
   const pub = party.public || {};
   const quotes = (pub.key_quotes || []).map(quote => `<p class="quote">“${escapeHTML(quote.text || quote)}”</p>`).join('');
-  return `<article class="card party-card${own ? ' is-viewer' : ''}">${own ? '<span class="party-tag">你的席位</span>' : ''}<h3>${escapeHTML(party.name || party.party_id)}</h3><p>${escapeHTML(pub.institution || '')}</p><p>${escapeHTML(pub.position || '')}</p><p><strong>风格：</strong>${escapeHTML(pub.style || '—')}</p>${pub.public_constraints?.length ? `<ul class="public-constraints">${list(pub.public_constraints)}</ul>` : ''}${quotes}</article>`;
+  return `<article class="card party-card${own ? ' is-viewer' : ''}">${own ? '<span class="party-tag">你的席位</span>' : ''}<h3>${escapeHTML(party.name || party.party_id)}</h3><p>${escapeHTML(pub.institution || '')}</p><p>${highlightHTML(pub.position, pub.position_highlights)}</p><p><strong>风格：</strong>${escapeHTML(pub.style || '—')}</p>${pub.public_constraints?.length ? `<ul class="public-constraints">${list(pub.public_constraints)}</ul>` : ''}${quotes}</article>`;
 }
 
 function privateHTML(party) {
@@ -39,11 +64,17 @@ function enterTable() {
     player: viewer,
     topic: caseId,
     topicTitle: request.topic || '',
-    mode: request.joinMode || params.get('mode') || 'join',
-    ai: request.aiMode || params.get('ai') || 'auto',
-    next: '../Diplomat-单文件版.html'
+    mode: params.get('mode') || request.joinMode || 'join',
+    ai: params.get('ai') || request.aiMode || 'auto'
   });
   if (params.has('api')) query.set('api', apiBase);
+  const sessionId = params.get('session');
+  if (sessionId) {
+    query.set('session', sessionId);
+    location.href = `./multiparty.html?${query}`;
+    return;
+  }
+  query.set('next', '../select/multiparty.html');
   location.href = `../loading%20page/scenario%20loading.html?${query}`;
 }
 
@@ -62,7 +93,8 @@ async function loadBriefing() {
       <section class="background-grid"><article class="card"><h3>01 · 事件</h3><p>${escapeHTML(data.background || '')}</p><div class="timeline">${(data.timeline || []).map(item => `<div class="timeline-row"><time>${escapeHTML(item.date)}</time><span>${escapeHTML(item.event)} · ${escapeHTML(item.source_id || '')}</span></div>`).join('')}</div></article><article class="card"><h3>02 · 棋盘</h3>${issuesHTML(data.issues)}<p>表决规则：${escapeHTML(data.meta?.vote_rule?.mode || '—')} · 阈值 ${escapeHTML(data.meta?.vote_rule?.threshold ?? '—')}</p></article><article class="card"><h3>03 · 材料</h3>${(data.sources || []).map(sourceHTML).join('') || '<p>暂无精选材料。</p>'}</article></section>
       <h2 class="section-title">各方公开档案 <span>${(data.parties || []).length} SEATS</span></h2><section class="party-grid">${(data.parties || []).map(partyHTML).join('')}</section>${privateHTML(ownParty)}`;
     root.querySelectorAll('.source-button').forEach(button => button.addEventListener('click', () => button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'))));
-    enterButtons.forEach(button => { button.disabled = false; button.addEventListener('click', enterTable); });
+    document.getElementById('enterButton').disabled = false;
+    document.getElementById('enterButtonTop').textContent = '进入谈判桌 →';
   } catch (error) {
     root.innerHTML = `<div class="error"><strong>简报不可用</strong><span>${escapeHTML(error.message)}</span><button id="retryBriefing" class="primary-button">重新读取</button></div>`;
     document.getElementById('retryBriefing').addEventListener('click', loadBriefing);
@@ -70,4 +102,5 @@ async function loadBriefing() {
 }
 
 document.getElementById('backButton').addEventListener('click', () => history.back());
+enterButtons.forEach(button => button.addEventListener('click', enterTable));
 loadBriefing();

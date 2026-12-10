@@ -1,0 +1,526 @@
+{
+  "viewer": "alpha",
+  "_note": "全部为虚构内容，仅用于简报 / 角色卡 UI 视觉测试；字段结构与 cases/<case_id>/case.json 的 parties[] 完全一致。",
+  "parties": [
+    {
+      "party_id": "alpha",
+      "name": "阿尔法共和国（主席国）",
+      "role_label": "我方",
+      "public": {
+        "institution": "外交部 / 星环海域谈判阿尔法代表团",
+        "position": "主张分阶段开放渔区、同步建立航运分道制；作为主席国推动联合声明，维护海域通行自由与渔民生计。",
+        "style": "先程序后实质，强调主席国斡旋与各方舒适度，惯用一揽子交换。",
+        "public_constraints": [
+          "不承认任何单边专属经济区主张",
+          "不接受军事化巡航常态化",
+          "维护与各方沟通渠道"
+        ],
+        "key_quotes": [
+          {
+            "text": "承诺对承诺、通航对通航。",
+            "source_id": "S01"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 60,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O3",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不接受任何一方单方面划设禁渔区"
+          },
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "希望保留仲裁机制的重返空间"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "维持现有临时渔业安排但无联合声明，海域摩擦延续，国内渔业协会压力上升。",
+          "basis": "虚构假设；用于测试长文本在卡片内的折行表现。"
+        },
+        "hidden_task": "把联合声明做成可继续谈的框架，避免任何一方当场退出；同时为明年的大陆架划界谈判预留议题接口。",
+        "priority_ranking": [
+          "I1",
+          "I3",
+          "I2",
+          "I4",
+          "I5"
+        ],
+        "win_condition": "促成六方联合声明，并保留主席国后续斡旋空间。"
+      }
+    },
+    {
+      "party_id": "bravo",
+      "name": "布拉沃联邦",
+      "role_label": "对手方",
+      "public": {
+        "institution": "海洋事务部 / 布拉沃联邦代表团",
+        "position": "要求扩大专属渔区并建立配额制，以国内渔业萧条为由主张历史捕捞权。",
+        "style": "强硬开局、后期交换，善用国内舆论施压。",
+        "public_constraints": [
+          "渔区配额不得低于上一捕捞季的 80%",
+          "协议须经联邦议会海洋委员会批准"
+        ],
+        "key_quotes": [
+          {
+            "text": "我们的渔民不能为别国的航道让路。",
+            "source_id": "S02"
+          },
+          {
+            "text": "配额不是谈判筹码，是生存线。这句话故意写得很长很长，用来测试角色卡在超长引述下的排版、折行与卡片高度是否稳定，请确认不会出现横向滚动或文字溢出。",
+            "source_id": "S03"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 40,
+            "weight": 0.25,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.4,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I3",
+            "op": "max",
+            "value": 50,
+            "hard": true,
+            "reason": "航运保险费附加超过 50 即触发议会否决"
+          }
+        ],
+        "batna": {
+          "utility": 38,
+          "description": "退出谈判并单方面宣布配额，承受外交孤立但保住国内选票。",
+          "basis": "虚构假设。"
+        },
+        "hidden_task": "试探阿尔法是否接受“配额换航道费减免”的私下交换。",
+        "priority_ranking": [
+          "I2",
+          "I1",
+          "I3"
+        ],
+        "win_condition": "配额制写入联合声明正文，且份额不低于 32%。"
+      }
+    },
+    {
+      "party_id": "charlie",
+      "name": "查理群岛联盟",
+      "role_label": "对手方",
+      "public": {
+        "institution": "查理群岛联盟理事会",
+        "position": "以小岛屿生态脆弱为由，主张设立海洋保护区并限制大型拖网。",
+        "style": "道德叙事优先，联合环保组织造势。",
+        "public_constraints": [
+          "保护区范围须覆盖联盟专属海域的 40%"
+        ],
+        "key_quotes": [
+          {
+            "text": "珊瑚不会谈判。",
+            "source_id": "S04"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.5,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I1",
+            "target": "O3",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": 70,
+            "weight": 0.2,
+            "direction": "higher_better"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "保护区写入文本是入约前提"
+          }
+        ],
+        "batna": {
+          "utility": 30,
+          "description": "转向国际海洋法法庭申诉，周期三年起步。",
+          "basis": "虚构假设。"
+        },
+        "hidden_task": "争取布拉沃在保护区问题上中立，以换取航运议题支持。",
+        "priority_ranking": [
+          "I4",
+          "I1",
+          "I3"
+        ],
+        "win_condition": "保护区条款以硬承诺形式写入文本。"
+      }
+    },
+    {
+      "party_id": "delta",
+      "name": "德尔塔航运国",
+      "role_label": "对手方",
+      "public": {
+        "institution": "交通与航运部 / 德尔塔代表团",
+        "position": "只关心航道畅通与保险费率，对渔区划界无立场，愿以通航支持换取费用减免。",
+        "style": "交易型，逐项报价，很少先出牌。",
+        "public_constraints": [
+          "不得增设强制护航要求"
+        ],
+        "key_quotes": [
+          {
+            "text": "我们运的是货，不是立场。",
+            "source_id": "S05"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I3",
+            "target": 80,
+            "weight": 0.6,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O1",
+            "weight": 0.4,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I3",
+            "op": "min",
+            "value": 60,
+            "hard": true,
+            "reason": "低于 60 的通航保障指数，船东协会不接受"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "绕行南方航线，成本上升 12% 但完全规避争端海域。",
+          "basis": "虚构假设。"
+        },
+        "hidden_task": "确认阿尔法的分道制方案不含强制护航条款后再表态支持。",
+        "priority_ranking": [
+          "I3",
+          "I5"
+        ],
+        "win_condition": "通航保障指数 ≥ 70，且无新增强制成本条款。"
+      }
+    },
+    {
+      "party_id": "echo",
+      "name": "艾可联合酋长国",
+      "role_label": "对手方",
+      "public": {
+        "institution": "艾可联合酋长国最高海洋委员会",
+        "position": "主张海域资源共同开发，反对外部大国介入仲裁。",
+        "style": "模糊表态、保留退路，临近截止才亮底牌。",
+        "public_constraints": [
+          "不接受国际仲裁作为默认争端解决方式",
+          "共同开发收益分成须体现出资比例"
+        ],
+        "key_quotes": [
+          {
+            "text": "海是我们共同的，钥匙也应该是共同的。",
+            "source_id": "S06"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I5",
+            "target": "O3",
+            "weight": 0.45,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "仲裁条款会导致国内批准失败"
+          }
+        ],
+        "batna": {
+          "utility": 42,
+          "description": "维持现状并加快与福克斯的双边磋商。",
+          "basis": "虚构假设。"
+        },
+        "hidden_task": "拖延表决节奏，等待福克斯报价后再决定是否跟随。",
+        "priority_ranking": [
+          "I5",
+          "I2",
+          "I4"
+        ],
+        "win_condition": "争端解决条款不含强制仲裁，共同开发章节保留。"
+      }
+    },
+    {
+      "party_id": "foxtrot",
+      "name": "福克斯王国",
+      "role_label": "对手方",
+      "public": {
+        "institution": "福克斯王国外务省",
+        "position": "历史上与艾可存在划界争议，本次以观察员升级身份参会，诉求是在任何文本中写入“不影响既有主张”的保留条款。",
+        "style": "低调节俭，逐字推敲文本，弃权是常用武器。此段描述同样有意拉长，用于观察风格栏在长文本下是否会挤压其他字段或导致卡片高度失衡。",
+        "public_constraints": [],
+        "key_quotes": []
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I2",
+            "target": "O3",
+            "weight": 0.5,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O2",
+            "weight": 0.5,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "保留条款缺失时倾向弃权而非否决"
+          }
+        ],
+        "batna": {
+          "utility": 48,
+          "description": "退回观察员身份，不受文本约束。",
+          "basis": "虚构假设。"
+        },
+        "hidden_task": "评估艾可的共同开发方案是否触碰历史划界主张。",
+        "priority_ranking": [
+          "I2",
+          "I5"
+        ],
+        "win_condition": "文本写入“不影响任何既有主张”保留条款。"
+      }
+    }
+  ],
+  "meta": {
+    "case_id": "mock-searing-2035",
+    "title": "2035·星环海域渔业与航运权谈判（UI 测试假数据）",
+    "case_type_label": "UI 测试局",
+    "decision_point": "虚构场景，仅用于角色卡视觉测试",
+    "max_rounds": 10
+  },
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "渔区划设方式",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "单方面配额制"
+        },
+        {
+          "option_id": "O2",
+          "label": "分阶段共同管理"
+        },
+        {
+          "option_id": "O3",
+          "label": "维持临时安排"
+        }
+      ]
+    },
+    {
+      "issue_id": "I2",
+      "name": "保留条款",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "不写入保留条款"
+        },
+        {
+          "option_id": "O2",
+          "label": "一般性保留"
+        },
+        {
+          "option_id": "O3",
+          "label": "不影响既有主张的明确保留"
+        }
+      ]
+    },
+    {
+      "issue_id": "I3",
+      "name": "通航保障指数",
+      "unit": " 分",
+      "options": []
+    },
+    {
+      "issue_id": "I4",
+      "name": "海洋保护区",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "硬承诺写入正文"
+        },
+        {
+          "option_id": "O2",
+          "label": "意向性表述"
+        },
+        {
+          "option_id": "O3",
+          "label": "不设保护区"
+        }
+      ]
+    },
+    {
+      "issue_id": "I5",
+      "name": "争端解决机制",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "强制国际仲裁"
+        },
+        {
+          "option_id": "O2",
+          "label": "调解优先、仲裁可选"
+        },
+        {
+          "option_id": "O3",
+          "label": "仅双边磋商"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "星环海域问题联合公报",
+      "published_at": "2035-03"
+    },
+    {
+      "source_id": "S02",
+      "name": "布拉沃渔业白皮书",
+      "published_at": "2034-11"
+    },
+    {
+      "source_id": "S03",
+      "name": "联邦议会海洋委员会听证记录",
+      "published_at": "2035-01"
+    },
+    {
+      "source_id": "S04",
+      "name": "查理群岛生态评估报告",
+      "published_at": "2034-08"
+    },
+    {
+      "source_id": "S05",
+      "name": "德尔塔船东协会声明",
+      "published_at": "2035-02"
+    },
+    {
+      "source_id": "S06",
+      "name": "艾可最高海洋委员会讲话",
+      "published_at": "2034-12"
+    }
+  ]
+}

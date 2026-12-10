@@ -187,6 +187,11 @@
       "public": {
         "institution": "中华人民共和国外交部·六方会谈中国代表团",
         "position": "主席国与东道主，主张通过对话和平解决半岛核问题，推动各方在相互尊重、平等协商基础上形成共同文件；强调六方会谈以共识决推进，任何一方都有否决权，各方关切都应成为共同关切。中国反对制裁升级与单方面改变现状，也不把签署共同文件本身当作本轮成败的唯一标志，愿在全体会与双边接触之间继续斡旋，把分歧收进可谈条款。",
+        "position_highlights": [
+          "主张通过对话和平解决半岛核问题",
+          "强调六方会谈以共识决推进，任何一方都有否决权",
+          "中国反对制裁升级与单方面改变现状"
+        ],
         "style": "稳健斡旋、兼顾各方、强调程序与文本平衡。",
         "public_constraints": [
           "维持会谈不破裂",
@@ -195,7 +200,7 @@
         ],
         "key_quotes": [
           {
-            "text": "Any party has the veto power",
+            "text": "Any party has the veto power, which has brought some difficulties to the smooth proceeding of the talks.",
             "source_id": "S13"
           },
           {
@@ -273,6 +278,13 @@
       "public": {
         "institution": "美国国务院·六方会谈美国代表团",
         "position": "美国要求朝鲜以全面、可核查、不可逆方式放弃核武器与现有核计划，拒绝承认其拥核地位。美方重申在半岛无核武器，且无意以核武器或常规武器攻击、入侵朝鲜；但明确表示不可能缔结互不侵犯条约，只愿在后续轮次讨论朝方安全关切。美国主张以核查与履约约束朝鲜，保留制裁与金融措施，同时表示愿与其他方一道提供能源援助、推动关系正常化。",
+        "position_highlights": [
+          "全面、可核查、不可逆方式放弃核武器与现有核计划",
+          "拒绝承认其拥核地位",
+          "无意以核武器或常规武器攻击、入侵朝鲜",
+          "不可能缔结互不侵犯条约",
+          "保留制裁与金融措施"
+        ],
         "style": "立场强硬、强调核查与履约、善用压力。",
         "public_constraints": [
           "不得承认朝鲜拥核地位",
@@ -280,7 +292,7 @@
         ],
         "key_quotes": [
           {
-            "text": "no intention to attack or invade the DPRK with nuclear or conventional weapons",
+            "text": "The United States affirmed that it has no nuclear weapons on the Korean Peninsula and has no intention to attack or invade the DPRK with nuclear or conventional weapons.",
             "source_id": "S01"
           },
           {
@@ -366,6 +378,14 @@
       "public": {
         "institution": "朝鲜外务省·六方会谈朝鲜代表团",
         "position": "朝鲜称实现半岛无核化是其总目标，「拥有核武器不是其目标」，前提是美国改变敌视政策。朝方要求美朝缔结互不侵犯条约，不认为多边安全保证足够；反对先拆核设施、不接受早期核查，主张朝美同步行动。朝鲜同时强调和平利用核能的权利，坚持以安全与能源对价换取弃核步骤，反对单方面弃核和先弃核后补偿的安排。",
+        "position_highlights": [
+          "实现半岛无核化是其总目标",
+          "前提是美国改变敌视政策",
+          "要求美朝缔结互不侵犯条约",
+          "反对先拆核设施、不接受早期核查，主张朝美同步行动",
+          "和平利用核能的权利",
+          "以安全与能源对价换取弃核步骤"
+        ],
         "style": "以进为守、善用筹码、强调对等与安全关切。",
         "public_constraints": [
           "不接受单方面弃核",
@@ -373,7 +393,7 @@
         ],
         "key_quotes": [
           {
-            "text": "not its goal to have nuclear weapons",
+            "text": "朝鲜方面表示渴望和平，愿与所有国家建立友谊，无核化是朝鲜总的目标，拥核不是目的。",
             "source_id": "S05"
           },
           {
@@ -458,6 +478,13 @@
       "public": {
         "institution": "韩国外交通商部·六方会谈韩国代表团",
         "position": "韩国坚持半岛无核化，主张南北和解与经济合作并行。首轮提出三阶段方案：各方先表明解决意愿，朝鲜拆核同时其他方采取对应措施，再全面推进关系改善。韩方表示愿在研究后向朝鲜提供能源援助，并于 2005 年 7 月 12 日重申提供 200 万千瓦电力的提案。韩国反对军事手段，担心制裁升级冲击南北关系与地区经济，倾向以能源援助换取弃核进展。",
+        "position_highlights": [
+          "坚持半岛无核化",
+          "南北和解与经济合作并行",
+          "三阶段方案",
+          "200 万千瓦电力",
+          "反对军事手段"
+        ],
         "style": "务实调和、兼顾同胞情谊与安全。",
         "public_constraints": [
           "坚持半岛无核化",
@@ -465,7 +492,7 @@
         ],
         "key_quotes": [
           {
-            "text": "the provision of 2 million kilowatts of electric power to the DPRK",
+            "text": "The ROK reaffirmed its proposal of July 12th 2005 concerning the provision of 2 million kilowatts of electric power to the DPRK.",
             "source_id": "S01"
           },
           {
@@ -543,6 +570,11 @@
       "public": {
         "institution": "日本外务省·六方会谈日本代表团",
         "position": "日本要求朝鲜以全面、可核查、不可逆方式消除核计划，并与美韩共同敦促朝方接受 CVID。日方强调核查必须可验证，反对在核查与绑架问题未解决前提供实质性援助；会谈中提出绑架问题，主张在六方框架内继续寻求解决。日本支持对朝施压，同时表示愿与美方及其他国家协调推进半岛无核化。",
+        "position_highlights": [
+          "全面、可核查、不可逆方式消除核计划",
+          "反对在核查与绑架问题未解决前提供实质性援助",
+          "支持对朝施压"
+        ],
         "style": "谨慎强硬、强调核查、借议题施压。",
         "public_constraints": [
           "坚持全面弃核",
@@ -550,7 +582,7 @@
         ],
         "key_quotes": [
           {
-            "text": "Only after North Korea implements its commitment to abandon all nuclear weapons and existing nuclear programs in a verifiable manner, may we discuss the issue of a light-water reactor",
+            "text": "Only after North Korea implements its commitment to abandon all nuclear weapons and existing nuclear programs in a verifiable manner, may we discuss the issue of a light-water reactor.",
             "source_id": "S18"
           }
         ]
@@ -632,6 +664,11 @@
       "public": {
         "institution": "俄罗斯外交部·六方会谈俄罗斯代表团",
         "position": "俄罗斯支持半岛无核化与多边安全框架，主张通过政治对话解决危机。俄方在首轮强调朝鲜弃核与解决其安全关切应同时推进；第四轮第二阶段，俄方谈判代表称中方修订稿已写入和平利用核能与轻水反应堆，且「各方可接受」，并判断若周六下午仍未通过将宣布休会。俄罗斯希望保留在六方进程中的调解角色，避免被边缘化。",
+        "position_highlights": [
+          "支持半岛无核化与多边安全框架",
+          "朝鲜弃核与解决其安全关切应同时推进",
+          "保留在六方进程中的调解角色，避免被边缘化"
+        ],
         "style": "务实平衡、强调多边、避免边缘化。",
         "public_constraints": [
           "支持无核化",
