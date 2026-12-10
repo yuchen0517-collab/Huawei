@@ -993,6 +993,17 @@
       "confidence": "A",
       "quote": "Banco Delta Asia is a financial institution of primary money laundering concern",
       "locator": "III. Finding；签署日 2005-09-12，生效日 2005-09-20"
+    },
+    {
+      "source_id": "S12",
+      "name": "朝鲜外务省声明：退出六方会谈（KCNA 朝中社）",
+      "issuer": "KCNA / DPRK Foreign Ministry",
+      "doc_no": null,
+      "url": "http://www.kcna.co.jp/item/2009/200904/news14/20090414-23ee.html",
+      "published_at": "2009-04-14",
+      "confidence": "A",
+      "quote": "The DPRK will never participate in such six-party talks nor will it be bound any longer to any agreement of the talks",
+      "locator": "声明第二点；决策点之后事件，仅供简报时间线引用"
     }
   ],
   "facts": [
