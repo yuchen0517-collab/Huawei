@@ -1,0 +1,49 @@
+{
+  "scenario_id": "sixparty-case",
+  "title": "六方案例（多边事件结算占位）",
+  "parties": [
+    {"id": "P1", "name": "P1", "role": "我方"},
+    {"id": "P2", "name": "P2", "role": "对方"},
+    {"id": "P3", "name": "P3", "role": "对方"},
+    {"id": "P4", "name": "P4", "role": "对方"},
+    {"id": "P5", "name": "P5", "role": "对方"},
+    {"id": "P6", "name": "P6", "role": "对方"}
+  ],
+  "clauses": [],
+  "index_rules": {
+    "initial": {
+      "P1": {"interest": 50, "image": 50, "trust": 50},
+      "P2": {"interest": 50, "image": 50, "trust": 50},
+      "P3": {"interest": 50, "image": 50, "trust": 50},
+      "P4": {"interest": 50, "image": 50, "trust": 50},
+      "P5": {"interest": 50, "image": 50, "trust": 50},
+      "P6": {"interest": 50, "image": 50, "trust": 50}
+    },
+    "sensitivity": {
+      "P1": {"image": 1, "trust": 1},
+      "P2": {"image": 1, "trust": 1},
+      "P3": {"image": 1, "trust": 1},
+      "P4": {"image": 1, "trust": 1},
+      "P5": {"image": 1, "trust": 1},
+      "P6": {"image": 1, "trust": 1}
+    }
+  },
+  "action_points_per_round": 4,
+  "max_rounds": 20,
+  "deadlock_rounds": 3,
+  "vote_rule": {"mode": "two_thirds", "threshold": null, "veto": []},
+  "cards": [
+    {
+      "id": "C01",
+      "kind": "conflict",
+      "title": "六方事件卡 C01",
+      "text": "多边事件同时影响 P1 / P3 / P5 三方。",
+      "flavor": "",
+      "effects": {
+        "P1": {"image_delta": -5},
+        "P3": {"trust_delta": 3},
+        "P5": {"image_delta": -2}
+      }
+    }
+  ]
+}

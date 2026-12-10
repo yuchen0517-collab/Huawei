@@ -27,6 +27,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,93 @@ CARDS_FILE = BASE_DIR / "event_cards.json"
 SOURCE_PREFIX = "event:"
 INDEX_KEYS = ("interest", "image", "trust")
 DEFAULT_POOL = "compute-chip"
+
+# 只认三个 delta 键 → 对应 index 名；其它键一律 E_EFFECT_FIELD。
+EFFECT_DELTA_KEYS = {
+    "interest_delta": "interest",
+    "image_delta": "image",
+    "trust_delta": "trust",
+}
+# 入座 party 之外的「party_id」约定形如 P1…P6；匹配但未入座 → 静默跳过。
+PARTY_ID_RE = re.compile(r"^P\d+$")
+# 兼容别名只在双边解析；六方出现即歧义报错。
+PARTY_ALIASES = ("player", "agent")
+
+
+class EffectConfigError(ValueError):
+    """事件 effects 数据非法（加载期 fail fast）。错误带码与定位信息。"""
+
+    def __init__(self, code: str, message: str = "", party: str | None = None, field: str | None = None):
+        self.code = code
+        self.party = party
+        self.field = field
+        context = ""
+        if party:
+            context += f" party={party}"
+        if field:
+            context += f" field={field}"
+        super().__init__(f"{code}:{context} {message}".strip())
+
+
+def _actor_ids(scenario: dict | None, my_actor: str, opponent_actor: str) -> list[str]:
+    """当前会话入座的 party_id 列表（保持场景顺序；缺失时退回两方）。"""
+    ids: list[str] = []
+    for party in (scenario or {}).get("parties") or []:
+        party_id = party.get("id") if isinstance(party, dict) else party
+        if isinstance(party_id, str) and party_id:
+            ids.append(party_id)
+    if not ids:
+        ids = [actor for actor in (my_actor, opponent_actor) if actor]
+    return ids
+
+
+def resolve_effects(
+    card: dict,
+    actors: list[str],
+    my_actor: str,
+    opponent_actor: str,
+) -> list[tuple[str, str, int]]:
+    """把一张卡的 effects 解析成 [(party, index, delta)]。
+
+    - 规范 key 是 party_id（P1…P6）；别名 player→my_actor、agent→opponent_actor
+      只在 len(actors)==2 时生效，六方出现别名报 E_EFFECT_PARTY；
+    - 只认 interest_delta / image_delta / trust_delta，其它键报 E_EFFECT_FIELD；
+    - 未入座 party_id 静默跳过；其余未知 key 报 E_EFFECT_PARTY。
+    """
+    effects = card.get("effects") or {}
+    if not isinstance(effects, dict):
+        raise EffectConfigError("E_EFFECT_PARTY", "effects 必须是对象")
+    seated = [actor for actor in (actors or []) if isinstance(actor, str) and actor]
+    two_party = len(seated) == 2
+    changes: list[tuple[str, str, int]] = []
+    for key, spec in effects.items():
+        if key in PARTY_ALIASES:
+            if not two_party:
+                raise EffectConfigError(
+                    "E_EFFECT_PARTY", f"多边场景不允许 effects 别名 {key}", party=str(key)
+                )
+            party = my_actor if key == "player" else opponent_actor
+            if not party:
+                continue
+        elif key in seated or (isinstance(key, str) and PARTY_ID_RE.match(key)):
+            if key not in seated:
+                # 未入座 party：同一张卡池复用到不同席位数时静默跳过。
+                continue
+            party = key
+        else:
+            raise EffectConfigError("E_EFFECT_PARTY", f"未知 effects key {key!r}", party=str(key))
+        if not isinstance(spec, dict):
+            raise EffectConfigError("E_EFFECT_FIELD", f"{party} 的 effect 必须是对象", party=party)
+        for field, value in spec.items():
+            if field not in EFFECT_DELTA_KEYS:
+                raise EffectConfigError("E_EFFECT_FIELD", f"未知 delta 键 {field!r}", party=party, field=str(field))
+            try:
+                delta = int(value or 0)
+            except (TypeError, ValueError):
+                raise EffectConfigError("E_EFFECT_FIELD", f"{field} 必须是整数", party=party, field=str(field))
+            if delta:
+                changes.append((party, EFFECT_DELTA_KEYS[field], delta))
+    return changes
 
 # 议题 → 池键。compiled 出来的场景没有这些字样，就按默认池走。
 POOL_HINTS = (
@@ -143,16 +231,22 @@ def _card_effects(card: dict, side: str) -> dict[str, int]:
 
 
 def _party_labels(scenario: dict | None, my_actor: str, parties: list[dict] | None) -> dict[str, dict]:
-    """actor → {name, role}；没有场景元数据时退回 actor 本身。"""
+    """actor / party_id → {name, role}；没有场景元数据时退回 id 本身。"""
     labels: dict[str, dict] = {}
     for party in parties or []:
+        party_id = party.get("id")
         actor = party.get("actor")
-        if not isinstance(actor, str) or not actor:
-            continue
-        labels[actor] = {
-            "name": str(party.get("name") or actor),
-            "role": "我方" if actor == my_actor else "对方",
-        }
+        name = str(party.get("name") or party_id or actor or "")
+        if isinstance(actor, str) and actor:
+            labels[actor] = {
+                "name": name or actor,
+                "role": "我方" if actor == my_actor else "对方",
+            }
+        if isinstance(party_id, str) and party_id and party_id not in labels:
+            labels[party_id] = {
+                "name": name or party_id,
+                "role": "我方" if party_id == my_actor else "对方",
+            }
     if my_actor and my_actor not in labels:
         labels[my_actor] = {"name": my_actor, "role": "我方"}
     return labels
@@ -170,10 +264,13 @@ def events_view(
     for event in public_events or []:
         if not isinstance(event, dict) or event.get("type") != "index_change":
             continue
+        reason = event.get("reason")
         source = event.get("source")
-        if not isinstance(source, str) or not source.startswith(SOURCE_PREFIX):
-            continue
-        card_id = source[len(SOURCE_PREFIX):]
+        card_id = None
+        if isinstance(reason, str) and reason.startswith(SOURCE_PREFIX):
+            card_id = reason[len(SOURCE_PREFIX):]
+        elif isinstance(source, str) and source.startswith(SOURCE_PREFIX):
+            card_id = source[len(SOURCE_PREFIX):]
         if not card_id:
             continue
         try:
@@ -277,17 +374,13 @@ def maybe_fire(
         return None
     card = chooser.choice(candidates)
 
-    changes = []
-    for actor, side in ((my_actor, "player"), (opponent_actor, "agent")):
-        if not actor:
-            continue
-        for index, delta in _card_effects(card, side).items():
-            changes.append((actor, index, delta))
+    actors = _actor_ids(getattr(engine, "scenario", None), my_actor, opponent_actor)
+    changes = resolve_effects(card, actors, my_actor, opponent_actor)
     if not changes:
         return None
     state.apply_index_changes(
         changes,
-        reason="突发事件：" + str(card.get("title") or card.get("id")),
-        source=SOURCE_PREFIX + str(card["id"]),
+        reason=SOURCE_PREFIX + str(card["id"]),
+        source="event",
     )
     return card
