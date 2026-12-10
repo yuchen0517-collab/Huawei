@@ -1,0 +1,21 @@
+# 2019·美法数字服务税争端：301 报复与征税权 · 来源清单
+
+> 类型：史料局｜时间：2019-07 至 2021-11｜决策点：2021-10-21 美法 DST 过渡协议前夜
+
+| 编号 | 资料名称 | 时间 | 发布方 | URL | 状态 | 原文摘录 |
+|---|---|---|---|---|---|---|
+| S01 | 法国 2019-759 号法律（数字服务税） | 2019-07-24 | 法国政府/Legifrance | https://www.vie-publique.fr/loi/24181-loi-24-juillet-2019-creation-taxe-sur-les-services-numeriques-taxe-gafa | verified | taxe sur les services numériques |
+| S02 | 法国财政部 DST 说明 | 2019 | DGFiP | https://www.impots.gouv.fr/actualite/presentation-de-la-taxe-sur-les-services-fournis-par-les-grandes-entreprises-du-secteur | verified | 3% 税率与营收门槛 |
+| S03 | Initiation of a Section 301 Investigation of France's Digital Services Tax | 2019-07-10 | USTR/Federal Register | https://www.federalregister.gov/documents/2019/07/16/2019-15081/initiation-of-a-section-301-investigation-of-frances-digital-services-tax | verified | Section 301 investigation |
+| S04 | USTR 修改 301 措施：无限期暂停对法关税 | 2021-01-12 | USTR/Federal Register | https://www.federalregister.gov/documents/full_text/xml/2021/01/12/2021-00425.xml | verified | suspending, until further notice, the additional duties |
+| S05 | USTR 终止对法 DST 报复 | 2021-11-18 | USTR/Federal Register | https://www.federalregister.gov/documents/2021/11/18/2021-25199/termination-of-actions-in-the-section-301-digital-services-tax-investigations-of-austria-france | verified | termination of actions |
+| S06 | USTR 欢迎五国 DST 协议 | 2021-10-21 | USTR | https://ustr.gov/about-us/policy-offices/press-office/press-releases/2021/october/ustr-welcomes-agreement-austria-france-italy-spain-and-united-kingdom-digital-services-taxes | verified | agreement on digital services taxes |
+| S07 | OECD 双支柱声明 | 2021-10-08 | OECD | https://www2.oecd.org/tax/beps/statement-on-a-two-pillar-solution-to-address-the-tax-challenges-arising-from-the-digitalisation-of-the-economy-october-2021.htm | verified | two-pillar solution |
+| S08 | OECD 支柱一金额 A 多边公约 | 2023-10-11 | OECD | https://www2.oecd.org/tax/beps/multilateral-convention-to-implement-amount-a-of-pillar-one.htm | verified | Amount A |
+| S09 | 美英法意西关于支柱一的过渡声明 | 2021-10-21 | UK Government | https://www.gov.uk/government/news/statement-on-transition-to-new-pillar-1-international-tax-rules | verified | transition to new Pillar 1 rules |
+| S10 | 法国参议院 DST 立法档案 | 2019 | Sénat | https://intranet.senat.fr/dossier-legislatif/pjl18-452.html | verified | création d'une taxe sur les services numériques |
+| S11 | USTR 对法国 DST 的 301 认定与拟议行动（84 FR 66956） | 2019-12-06 | USTR/Federal Register | https://www.govinfo.gov/content/pkg/FR-2019-12-06/html/2019-26325.htm | verified | unreasonable or discriminatory |
+
+## 待补清单
+
+- 无

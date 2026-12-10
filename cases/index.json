@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-10",
+  "cases": [
+    {
+      "case_id": "sixparty-2005",
+      "title": "2005·六方会谈第四轮：弃核与安全保障的分阶段交换",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "2003-08-27 至 2005-09-19",
+      "decision_point": "2005-09-19 第四轮共同声明签署前夜",
+      "seats": [
+        {
+          "party_id": "cn",
+          "label": "中国（主席国）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "kp",
+          "label": "朝鲜",
+          "player_selectable": true
+        },
+        {
+          "party_id": "kr",
+          "label": "韩国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "jp",
+          "label": "日本",
+          "player_selectable": true
+        },
+        {
+          "party_id": "ru",
+          "label": "俄罗斯",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "majority",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 12,
+      "ending_count": 7,
+      "event_count": 8,
+      "issue_count": 5,
+      "summary": "2003年，朝鲜核问题在朝美对峙中升级。中国斡旋下，中、美、朝、韩、日、俄在北京启动六方会谈。前三轮围绕「冻结换补偿」与「安全保证」反复，2005年第四轮出现转…",
+      "order": 1
+    },
+    {
+      "case_id": "chip-2025",
+      "title": "2025·稀土出口管制之后：芯片许可与关键矿产的交换",
+      "type": "historical",
+      "case_type_label": "史料局·推演",
+      "timeframe": "2022-10 至 2026-12",
+      "decision_point": "2025-10-09 中国稀土出口管制之后",
+      "seats": [
+        {
+          "party_id": "cn",
+          "label": "中国（商务部/工信部）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "us",
+          "label": "美国（BIS/商务部）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 17,
+      "ending_count": 6,
+      "event_count": 10,
+      "issue_count": 5,
+      "summary": "两国就先进计算芯片的出口许可条件长期僵持。美方以国家安全为由限制高算力芯片对华出口，并对经第三国转口设置审查；中方则以关键矿产（稀土、镓、锗）出口许可作为对等筹…",
+      "order": 2
+    },
+    {
+      "case_id": "us-france-dst-2021",
+      "title": "2019·美法数字服务税争端：301 报复与征税权",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "2019-07 至 2023-10",
+      "decision_point": "2021-10-21 美法 DST 过渡协议前夜",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（USTR/财政部）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "fr",
+          "label": "法国（财政部/数字事务部）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 11,
+      "ending_count": 6,
+      "event_count": 8,
+      "issue_count": 5,
+      "summary": "2019年，法国通过数字服务税（DST），对全球营收超过7.5亿欧元、法国营收超过2500万欧元的数字企业征收3%的税。美国认为该税歧视美国平台企业，依据301…",
+      "order": 3
+    }
+  ]
+}
