@@ -23,37 +23,37 @@
 
 | 项 | 内容 |
 |---|---|
-| 名称 | The Outcome of the Six-Party Talks (Aug.27-29) |
-| 发布方 | Ministry of Foreign Affairs, Republic of Korea |
-| 日期 | 2003-09-23 |
-| URL | https://www.mofa.go.kr/eng/brd/m_5676/view.do?seq=297335 |
-| 原文摘录 | "The six countries agreed to resolve the nuclear issue through peaceful means and dialogue" |
-| 定位 | 第 1 节「Development of the Meeting」⑥ 条清单 |
+| 名称 | 王毅副部长谈第一轮北京六方会谈结果 |
+| 发布方 | 中国外交部 |
+| 日期 | 2003-08-29 |
+| URL | https://www.mfa.gov.cn/web/wjbxw_673019/200308/t20030829_363044.shtml |
+| 原文摘录 | 「各方都主张半岛应无核化，同时也都认识到需要考虑和解决朝鲜在安全等方面提出的关切」 |
+| 定位 | 中外记者招待会，「重要共同点」第 2 条 |
 | 用于 | F09；时间线 2003-08-27 |
 
-> 同一页还有六国立场摘要（朝方称「不拥核不是目标」、美方称不寻求侵略、韩方三阶段方案），可用于角色卡公开档案；引用时逐条摘原句。
+> 同一页还有各方立场摘要（美方称「无意威胁朝鲜，无意入侵和攻击朝鲜，无意更迭朝鲜政权」「逐步走向美朝建交」，朝方称「无核化是朝鲜总的目标，拥核不是目的」「只要美改变对朝的政策……可以放弃核计划」），可用于角色卡公开档案；引用时逐条摘原句。原韩国外交通商部页已打不开，其中韩方三阶段方案、日方早期核查等细节需另行补源。
 
-### S06 · 第二轮主席声明（A，已从 B 升级）
+### S06 · 第二轮六方会谈闭幕（A）
 
 | 项 | 内容 |
 |---|---|
-| 名称 | Chairman's Statement for the Second Round of Six-Party Talks |
-| 发布方 | Ministry of Foreign Affairs, Republic of Korea |
+| 名称 | 第二轮北京六方会谈闭幕 |
+| 发布方 | 中国外交部 |
 | 日期 | 2004-02-28 |
-| URL | https://www.mofa.go.kr/eng/brd/m_5676/view.do?seq=296354 |
-| 原文摘录 | "agreed to set up a working group in preparation for the plenary" |
-| 定位 | 第 6 条 |
+| URL | https://www.mfa.gov.cn/web/zyxw/200402/t20040228_280451.shtml |
+| 原文摘录 | 「会谈取得了一系列有益成果，尤其是就下轮会谈和成立工作组等达成共识，对推进和谈进程具有重要意义」 |
+| 定位 | 李肇星致辞第 2 段 |
 | 用于 | F08；时间线 2004-02-25 / 02-28 |
 
 ### S07 · 第三轮主席声明（A）
 
 | 项 | 内容 |
 |---|---|
-| 名称 | Chairman's Statement of the Third Round of the Six-Party Talks |
-| 发布方 | Ministry of Foreign Affairs, Republic of Korea |
+| 名称 | 第三轮六方会谈主席声明 |
+| 发布方 | 中国外交部 |
 | 日期 | 2004-06-26 |
-| URL | https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298750 |
-| 原文摘录 | "define the scope, duration and verification as well as corresponding measures for first steps for denuclearization" |
+| URL | https://www.mfa.gov.cn/web/zyxw/200406/t20040626_281817.shtml |
+| 原文摘录 | 「各方授权工作组尽早开会，具体确定以无核化为目标的第一阶段措施的范围、期限、核查以及对应措施」 |
 | 定位 | 第 7 条 |
 | 用于 | F10 |
 

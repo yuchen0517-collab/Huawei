@@ -886,35 +886,35 @@
     },
     {
       "source_id": "S05",
-      "name": "The Outcome of the Six-Party Talks (Aug.27-29)",
-      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
+      "name": "王毅副部长谈第一轮北京六方会谈结果",
+      "issuer": "中国外交部",
       "doc_no": null,
-      "url": "https://www.mofa.go.kr/eng/brd/m_5676/view.do?seq=297335",
-      "published_at": "2003-09-23",
+      "url": "https://www.mfa.gov.cn/web/wjbxw_673019/200308/t20030829_363044.shtml",
+      "published_at": "2003-08-29",
       "confidence": "A",
-      "quote": "The six countries agreed to resolve the nuclear issue through peaceful means and dialogue",
-      "locator": "The Outcome of the Six-Party Talks，第 1 节 ⑥ 条前"
+      "quote": "各方都主张半岛应无核化，同时也都认识到需要考虑和解决朝鲜在安全等方面提出的关切",
+      "locator": "中外记者招待会，「重要共同点」第 2 条"
     },
     {
       "source_id": "S06",
-      "name": "Chairman's Statement for the Second Round of Six-Party Talks",
-      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
+      "name": "第二轮北京六方会谈闭幕",
+      "issuer": "中国外交部",
       "doc_no": null,
-      "url": "https://www.mofa.go.kr/eng/brd/m_5676/view.do?seq=296354",
+      "url": "https://www.mfa.gov.cn/web/zyxw/200402/t20040228_280451.shtml",
       "published_at": "2004-02-28",
       "confidence": "A",
-      "quote": "agreed to set up a working group in preparation for the plenary",
-      "locator": "第 6 条"
+      "quote": "会谈取得了一系列有益成果，尤其是就下轮会谈和成立工作组等达成共识，对推进和谈进程具有重要意义",
+      "locator": "李肇星致辞第 2 段"
     },
     {
       "source_id": "S07",
-      "name": "Chairman's Statement of the Third Round of the Six-Party Talks",
-      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
+      "name": "第三轮六方会谈主席声明",
+      "issuer": "中国外交部",
       "doc_no": null,
-      "url": "https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298750",
+      "url": "https://www.mfa.gov.cn/web/zyxw/200406/t20040626_281817.shtml",
       "published_at": "2004-06-26",
       "confidence": "A",
-      "quote": "define the scope, duration and verification as well as corresponding measures for first steps",
+      "quote": "各方授权工作组尽早开会，具体确定以无核化为目标的第一阶段措施的范围、期限、核查以及对应措施",
       "locator": "第 7 条"
     },
     {
