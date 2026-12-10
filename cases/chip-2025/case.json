@@ -6,7 +6,7 @@
     "case_type_label": "史料局·推演",
     "timeframe": "2022-10 至 2026-12",
     "decision_point": "2025-10-09 中国稀土出口管制之后",
-    "max_rounds": 12,
+    "max_rounds": 10,
     "seats": [
       {
         "party_id": "cn",
@@ -52,6 +52,13 @@
           "附件"
         ]
       }
+    ],
+    "briefing_source_ids": [
+      "S-BIS22",
+      "S-MOF23",
+      "S-MOF24",
+      "S61",
+      "S-WP21"
     ]
   },
   "background": "两国就先进计算芯片的出口许可条件长期僵持。美方以国家安全为由限制高算力芯片对华出口，并对经第三国转口设置审查；中方则以关键矿产（稀土、镓、锗）出口许可作为对等筹码。双方均表示愿意谈，但都不接受先单方面让步。本轮为封闭式双边磋商，议题限定在许可门槛、转口限制、关键矿产安排与退出救济四项。 2025年10月，中国进一步收紧稀土相关物项出口管制，双方在日内瓦举行闭门磋商；本局从这一刻开始，谈判过程为推演。",
@@ -80,6 +87,22 @@
         "I3",
         "I4"
       ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "I1 门槛现状值 800 TFLOPS 为教学设定：BIS 2022/2023 规则以「总性能 + 性能密度」双阈值管制，未直接给出单一 TFLOPS 门槛，本局折算为可报价的数值区间。",
+      "reason": "谈判需要一个可加价的连续变量，史料只给参数口径而非单一数字。",
+      "affects": [
+        "I1"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "I2 现状值 90 天为教学设定：BIS 逐案许可不公布统一时限，仅 NAC 通知有 25 天决定程序；本局把「无时限」折算为 90 天的可报价基准。",
+      "reason": "谈判需要一个可压缩的连续变量，史料只有局部时限（25 天）而无整体时限。",
+      "affects": [
+        "I2"
+      ]
     }
   ],
   "parties": [
@@ -99,26 +122,32 @@
           {
             "issue_id": "I1",
             "target": 1500,
-            "weight": 0.4,
+            "weight": 0.36,
             "direction": "higher_better"
           },
           {
             "issue_id": "I3",
             "target": "O2",
-            "weight": 0.15,
+            "weight": 0.14,
             "direction": "ranked"
           },
           {
             "issue_id": "I4",
             "target": "O1",
-            "weight": 0.25,
+            "weight": 0.22,
             "direction": "ranked"
           },
           {
             "issue_id": "I5",
             "target": "O1",
-            "weight": 0.2,
+            "weight": 0.18,
             "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 60,
+            "weight": 0.1,
+            "direction": "lower_better"
           }
         ],
         "redlines": [
@@ -170,6 +199,7 @@
           "I1",
           "I4",
           "I5",
+          "I2",
           "I3"
         ],
         "win_condition": "守住算力门槛不低于 800，用关键矿产换许可空间。"
@@ -191,26 +221,32 @@
           {
             "issue_id": "I1",
             "target": 800,
-            "weight": 0.25,
+            "weight": 0.22,
             "direction": "lower_better"
           },
           {
             "issue_id": "I3",
             "target": "O3",
-            "weight": 0.3,
+            "weight": 0.27,
             "direction": "ranked"
           },
           {
             "issue_id": "I4",
             "target": "O3",
-            "weight": 0.25,
+            "weight": 0.22,
             "direction": "ranked"
           },
           {
             "issue_id": "I5",
             "target": "O4",
-            "weight": 0.2,
+            "weight": 0.19,
             "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 120,
+            "weight": 0.1,
+            "direction": "higher_better"
           }
         ],
         "redlines": [
@@ -265,7 +301,8 @@
           "I3",
           "I4",
           "I1",
-          "I5"
+          "I5",
+          "I2"
         ],
         "win_condition": "维持管制效力，避免形成对等交换先例。"
       }
@@ -285,6 +322,19 @@
       "options": [],
       "description": "低于该门槛的芯片可获出口许可。数值越高，中方能拿到的芯片越强；美方则希望压低以维持管制效力。现状 800。",
       "initial": 800
+    },
+    {
+      "issue_id": "I2",
+      "name": "许可审批时限",
+      "type": "numeric",
+      "unit": "天",
+      "range": {
+        "min": 30,
+        "max": 180,
+        "step": 30
+      },
+      "initial": 90,
+      "description": "现状是逐案许可、没有统一时限，本局按 90 天计。中方要求把审批时限写进协议并设上限，美方希望保留逐案裁量；争议点在于「时限」是硬约束还是目标值，以及超期是否自动视为许可。"
     },
     {
       "issue_id": "I3",
@@ -314,7 +364,7 @@
           "order": 4
         }
       ],
-      "description": "order 按对 P1（中方）的有利程度排序，1 最有利。美方偏好方向相反。",
+      "description": "现状是第三国再出口一律事前许可（O3），美方以「经第三国转口」为主要漏洞；中方主张只对实体清单对象要求许可（O2），并愿意接受清单公示作为交换。争议点在于许可覆盖面与核查成本。",
       "initial": "O3"
     },
     {
@@ -345,7 +395,7 @@
           "order": 4
         }
       ],
-      "description": "order 按对 P1（中方）的有利程度排序，1 最有利。美方偏好方向相反。",
+      "description": "现状是维持现行出口许可制度（O1），中方按矿种逐案审批；美方要求对民用终端设 30 天快速通道（O2），中方则希望以此换芯片门槛上调。争议点在于「快」的边界与终端核查。",
       "initial": "O1"
     },
     {
@@ -376,7 +426,7 @@
           "order": 4
         }
       ],
-      "description": "order 按对 P1（中方）的有利程度排序，1 最有利。美方偏好相反，倾向程序化仲裁与退出权。",
+      "description": "现状是双方协商延长履约期（O2），没有强制救济；美方倾向程序化仲裁（O3），中方要防止退出被滥用。争议点在于谁先触发救济、以及退出后的补偿。",
       "initial": "O2"
     }
   ],
@@ -389,7 +439,7 @@
       "url": "http://paper.people.com.cn/zgnyb/pc/content/202412/09/content_30046238.html",
       "published_at": "2024-12-03",
       "confidence": "A",
-      "quote": "人民日报（外交部发言人林剑）",
+      "quote": "中方一贯坚决反对美方泛化国家安全概念、滥用出口管制措施，对中国进行恶意封锁和打压。",
       "locator": "",
       "status": "verified"
     },
@@ -413,7 +463,7 @@
       "url": "https://www.mofcom.gov.cn/zcfb/blgg/gg/2025/art/2025/art_135b05aa9ee34123a210e392797e1e54.html",
       "published_at": "2025-09-13",
       "confidence": "A",
-      "quote": "商务部",
+      "quote": "商务部决定自2025年9月13日起就美国被调查措施启动反歧视调查。",
       "locator": "",
       "status": "verified"
     },
@@ -425,7 +475,7 @@
       "url": "https://www.gov.cn/lianbo/202607/content_7076114.htm",
       "published_at": "2026-06-30",
       "confidence": "A",
-      "quote": "工信部/国新办",
+      "quote": "截至6月底，智能算力规模达2185EFLOPS（FP16），同比增长177%",
       "locator": "",
       "status": "verified"
     },
@@ -449,7 +499,7 @@
       "url": "https://www.bis.gov/press-release/department-commerce-announces-recission-biden-era-artificial-intelligence-diffusion-rule-strengthens-chip",
       "published_at": "2025-05-13",
       "confidence": "A",
-      "quote": "美国商务部工业和安全局 BIS",
+      "quote": "announced a rescission of the Biden Administration's AI Diffusion Rule",
       "locator": "",
       "status": "verified"
     },
@@ -470,10 +520,10 @@
       "name": "美国商务部 BIS",
       "issuer": "美国商务部 BIS",
       "doc_no": "",
-      "url": "https://www.federalregister.gov/documents/2025/09/02/2025-16735/revocation-of-validated-end-user-authorizations-in-the-peoples-republic-of-china",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2025-09-02/html/2025-16735.htm",
       "published_at": "2025-09-02",
       "confidence": "A",
-      "quote": "美国商务部 BIS",
+      "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd; and SK hynix Semiconductor (China) Ltd",
       "locator": "",
       "status": "verified"
     },
@@ -592,90 +642,143 @@
       "text": "中方坚决反对美方泛化国家安全概念、滥用出口管制，将采取坚决措施维护中国企业正当合法权益",
       "type": "立场",
       "source_id": "S01",
-      "quote": "",
+      "quote": "中方一贯坚决反对美方泛化国家安全概念、滥用出口管制措施，对中国进行恶意封锁和打压。",
       "applies_to": [
         "I1"
-      ]
-    },
-    {
-      "fact_id": "CN-05",
-      "text": "商务部公告2025第61号：对境外相关稀土物项实施出口管制，用于14nm及以下逻辑芯片的申请逐案审批",
-      "type": "行动",
-      "source_id": "S02",
-      "quote": "",
-      "applies_to": [
-        "I4"
-      ]
+      ],
+      "usable_by": "cn"
     },
     {
       "fact_id": "CN-06",
       "text": "商务部就美国对华集成电路措施发起反歧视立案调查（公告2025年第50号）",
       "type": "行动",
       "source_id": "S03",
-      "quote": "",
+      "quote": "商务部决定自2025年9月13日起就美国被调查措施启动反歧视调查。",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "cn"
     },
     {
       "fact_id": "CN-11",
       "text": "截至2026年6月底，中国智能算力规模达2185 EFLOPS（FP16），同比增长177%",
       "type": "数字",
       "source_id": "S04",
-      "quote": "",
+      "quote": "截至6月底，智能算力规模达2185EFLOPS（FP16），同比增长177%",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "cn"
     },
     {
       "fact_id": "US-01",
       "text": "BIS以保护国家安全为由管制先进计算半导体，聚焦「军事用途」及中国「军民融合」威胁",
       "type": "立场",
       "source_id": "S05",
-      "quote": "",
+      "quote": "the threats to our national security posed by the PRC Government's military-civil fusion strategy",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "US-04",
-      "text": "BIS启动撤销拜登《AI扩散规则》，改为逐案许可并加强全球芯片出口管制",
+      "text": "BIS 撤销拜登时期《AI 扩散规则》，同时加强对全球芯片出口的管制。",
       "type": "行动",
       "source_id": "S06",
-      "quote": "",
+      "quote": "announced a rescission of the Biden Administration's AI Diffusion Rule, while rolling out additional steps to strengthen export controls on semiconductors worldwide",
       "applies_to": [
         "I3"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "US-05",
       "text": "BIS修订对华芯片许可政策，将英伟达H200等从「推定拒绝」改为满足安全条件的逐案审查",
       "type": "行动",
       "source_id": "S07",
-      "quote": "",
+      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips on a case-by-case basis",
       "applies_to": [
         "I1"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "US-09",
       "text": "BIS撤销三星中国、SK海力士中国、英特尔大连的VEU授权，对华出口须逐案许可",
       "type": "行动",
       "source_id": "S08",
-      "quote": "",
+      "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd; and SK hynix Semiconductor (China) Ltd",
       "applies_to": [
         "I3"
-      ]
+      ],
+      "usable_by": "us"
     },
     {
       "fact_id": "CN-61",
       "text": "商务部2025年第61号公告对境外相关稀土物项实施出口管制，14nm及以下逻辑芯片相关申请逐案审批。",
       "type": "行动",
       "source_id": "S61",
-      "quote": "对境外相关稀土物项实施出口管制",
+      "quote": "最终用途为研发、生产14纳米及以下逻辑芯片或者256层及以上存储芯片，以及制造上述制程半导体的生产设备、测试设备和材料，或者研发具有潜在军事用途的人工智能的出口申请，逐案审批。",
       "applies_to": [
         "I4"
-      ]
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "CN-23",
+      "text": "商务部 2023 年第 23 号公告对镓、锗相关物项实施出口管制，2023-08-01 生效。",
+      "type": "行动",
+      "source_id": "S-MOF23",
+      "quote": "对镓、锗相关物项实施出口管制",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "cn"
+    },
+    {
+      "fact_id": "ALL-01",
+      "text": "中美 2025-05-12 联合声明同意暂停 24 个百分点关税 90 天，并建立经贸磋商机制。",
+      "type": "行动",
+      "source_id": "S-GVA25",
+      "quote": "suspending 24 percentage points of that rate for an initial period of 90 days",
+      "applies_to": [
+        "I5"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "ALL-02",
+      "text": "联合声明规定磋商可在中国、美国或经双方同意的第三国轮流举行。",
+      "type": "引用",
+      "source_id": "S-GVA25",
+      "quote": "These discussions may be conducted alternately in China and the United States, or a third country upon agreement of the Parties",
+      "applies_to": [
+        "I5"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "ALL-03",
+      "text": "BIS 对「通知式先进计算」许可例外，须在 25 天内决定可否凭例外出口。",
+      "type": "行动",
+      "source_id": "S05",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all",
+      "quote": "the U.S. government will determine within 25 days whether the transaction may proceed under the license exception or instead require a license"
+    },
+    {
+      "fact_id": "US-10",
+      "text": "BIS 对 H200、MI325X 等改为逐案审查，未设统一审批时限。",
+      "type": "行动",
+      "source_id": "S07",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "us",
+      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips on a case-by-case basis provided certain security requirements are met."
     }
   ],
   "timeline": [
@@ -729,7 +832,10 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -746,6 +852,32 @@
       "flavor": "一份管制清单，既可能是安全屏障，也可能是谈判桌上最昂贵的墙。"
     },
     {
+      "event_id": "C03",
+      "title": "荷兰光刻机许可收紧",
+      "date": "2023-06-30",
+      "actors": [
+        "cn",
+        "us"
+      ],
+      "issue_ids": [
+        "I1",
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "cn": {
+          "interest": -4,
+          "trust": -1
+        },
+        "us": {
+          "interest": 1,
+          "image": -1
+        }
+      },
+      "text": "荷兰把部分先进光刻设备纳入出口许可，ASML 对华交付周期拉长，欧洲设备链被卷入管制。",
+      "flavor": "最精密的机器，往往也最容易被政治按住开关。"
+    },
+    {
       "event_id": "C02",
       "title": "镓锗出口反制",
       "date": "2023-07-03",
@@ -753,7 +885,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I4"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -770,53 +904,6 @@
       "flavor": "当材料变成筹码，每一张出口许可证都在重新标价。"
     },
     {
-      "event_id": "C03",
-      "title": "荷兰光刻机许可收紧",
-      "date": "2023-06-30",
-      "actors": [
-        "cn",
-        "us"
-      ],
-      "issue_ids": [],
-      "source_id": "S01",
-      "effects": {
-        "cn": {
-          "interest": -4,
-          "trust": -1
-        },
-        "us": {
-          "interest": 1,
-          "image": -1
-        }
-      },
-      "text": "荷兰把部分先进光刻设备纳入出口许可，ASML 对华交付周期拉长，欧洲设备链被卷入管制。",
-      "flavor": "最精密的机器，往往也最容易被政治按住开关。"
-    },
-    {
-      "event_id": "C04",
-      "title": "H20 许可与 55 亿美元减记",
-      "date": "2025-04-15",
-      "actors": [
-        "cn",
-        "us"
-      ],
-      "issue_ids": [],
-      "source_id": "S01",
-      "effects": {
-        "cn": {
-          "interest": -4,
-          "trust": -1
-        },
-        "us": {
-          "interest": 2,
-          "image": -2,
-          "trust": -2
-        }
-      },
-      "text": "美国要求 H20 对华出口逐案许可，英伟达计提约 55 亿美元减值，AI 芯片交付被迫中止。",
-      "flavor": "账面上的减记，是会议室里最直白的一张战损表。"
-    },
-    {
       "event_id": "C05",
       "title": "DeepSeek R1 冲击",
       "date": "2025-01-20",
@@ -824,7 +911,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -842,6 +931,84 @@
       "flavor": "如果算法能省下算力，那堵墙的价格就要重算。"
     },
     {
+      "event_id": "C10",
+      "title": "Stargate 5000 亿美元算力计划",
+      "date": "2025-01-21",
+      "actors": [
+        "cn",
+        "us"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "cn": {
+          "interest": -2,
+          "trust": -1
+        },
+        "us": {
+          "interest": 4,
+          "image": 2,
+          "trust": 1
+        }
+      },
+      "text": "美国宣布 Stargate 计划，拟投入 5000 亿美元建设 AI 数据中心，全球算力军备竞赛升温。",
+      "flavor": "当算力被写成国家计划，谈判桌上的每一度电都开始有立场。"
+    },
+    {
+      "event_id": "C07",
+      "title": "新加坡芯片转运案",
+      "date": "2025-03-15",
+      "actors": [
+        "cn",
+        "us"
+      ],
+      "issue_ids": [
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "cn": {
+          "interest": -2,
+          "trust": -1
+        },
+        "us": {
+          "image": 2,
+          "trust": 1
+        }
+      },
+      "text": "新加坡检方加控涉嫌经第三地转运英伟达芯片的嫌疑人，转口贸易与最终用户审查成为焦点。",
+      "flavor": "芯片绕了一圈，最后绕回的是执法清单。"
+    },
+    {
+      "event_id": "C04",
+      "title": "H20 许可与 55 亿美元减记",
+      "date": "2025-04-15",
+      "actors": [
+        "cn",
+        "us"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "cn": {
+          "interest": -4,
+          "trust": -1
+        },
+        "us": {
+          "interest": 2,
+          "image": -2,
+          "trust": -2
+        }
+      },
+      "text": "美国要求 H20 对华出口逐案许可，英伟达计提约 55 亿美元减值，AI 芯片交付被迫中止。",
+      "flavor": "账面上的减记，是会议室里最直白的一张战损表。"
+    },
+    {
       "event_id": "C06",
       "title": "AI 扩散规则撤销",
       "date": "2025-05-13",
@@ -849,7 +1016,10 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -866,53 +1036,6 @@
       "flavor": "规则撤得太快，盟友不知道该跟谁对齐。"
     },
     {
-      "event_id": "C07",
-      "title": "新加坡芯片转运案",
-      "date": "2025-03-15",
-      "actors": [
-        "cn",
-        "us"
-      ],
-      "issue_ids": [],
-      "source_id": "S01",
-      "effects": {
-        "cn": {
-          "interest": -2,
-          "trust": -1
-        },
-        "us": {
-          "image": 2,
-          "trust": 1
-        }
-      },
-      "text": "新加坡检方加控涉嫌经第三地转运英伟达芯片的嫌疑人，转口贸易与最终用户审查成为焦点。",
-      "flavor": "芯片绕了一圈，最后绕回的是执法清单。"
-    },
-    {
-      "event_id": "C08",
-      "title": "昇腾 910C 量产",
-      "date": "2026-01-15",
-      "actors": [
-        "cn",
-        "us"
-      ],
-      "issue_ids": [],
-      "source_id": "S01",
-      "effects": {
-        "cn": {
-          "interest": 3,
-          "image": 2,
-          "trust": 1
-        },
-        "us": {
-          "interest": -2,
-          "image": -1
-        }
-      },
-      "text": "华为昇腾 910C 良率与产能爬坡，国产算力替代提速，海外供应链重新评估中国市场。",
-      "flavor": "被卡住的那一环，正在变成新的谈判筹码。"
-    },
-    {
       "event_id": "C09",
       "title": "联合国 AI 科学小组",
       "date": "2025-09-25",
@@ -920,7 +1043,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -938,28 +1063,30 @@
       "flavor": "技术治理的桌子，终于要给更多人加椅子。"
     },
     {
-      "event_id": "C10",
-      "title": "Stargate 5000 亿美元算力计划",
-      "date": "2025-01-21",
+      "event_id": "C08",
+      "title": "昇腾 910C 量产",
+      "date": "2026-01-15",
       "actors": [
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
-          "interest": -2,
-          "trust": -1
-        },
-        "us": {
-          "interest": 4,
+          "interest": 3,
           "image": 2,
           "trust": 1
+        },
+        "us": {
+          "interest": -2,
+          "image": -1
         }
       },
-      "text": "美国宣布 Stargate 计划，拟投入 5000 亿美元建设 AI 数据中心，全球算力军备竞赛升温。",
-      "flavor": "当算力被写成国家计划，谈判桌上的每一度电都开始有立场。"
+      "text": "华为昇腾 910C 良率与产能爬坡，国产算力替代提速，海外供应链重新评估中国市场。",
+      "flavor": "被卡住的那一环，正在变成新的谈判筹码。"
     }
   ],
   "endings": [
@@ -998,7 +1125,7 @@
         "signatories_min": 2
       },
       "summary": "芯片许可与关键矿产一揽子交换。",
-      "epilogue": "双方在门槛、转口、矿产与退出上各让一步，形成一份可执行的交换协议。",
+      "epilogue": "复盘：门槛抬到 1200 TFLOPS，第三国转口退回实体清单许可，民用矿产走 30 天快速通道，退出争议按协商延期处理——四条同时落笔，协议才有执行力。现实中 2022-10-07 的 BIS 规则与 2023 年起的镓锗、稀土许可构成这场交换的全部分量；本局是推演，不宣称曾签署这样一份文本。",
       "unlock_hint": "在四条议题上同时找到交换点。",
       "rarity": "common"
     },
@@ -1012,7 +1139,7 @@
         ]
       },
       "summary": "只谈成芯片许可，矿产搁置。",
-      "epilogue": "双方先把芯片许可写进协议，关键矿产留待下一轮。",
+      "epilogue": "只把芯片许可写进文本、矿产留到下一轮，是最省政治成本的走法：双方都能向国内交代「先解决最急的」。代价是矿产这张牌继续悬在桌上，下一轮的门槛只会更高。2025 年日内瓦磋商与 10 月稀土新规说明，分拆谈判在现实里确实反复出现。",
       "unlock_hint": "只关闭部分议题。",
       "rarity": "common"
     },
@@ -1032,7 +1159,7 @@
         }
       },
       "summary": "美方不让，门槛停在 800。",
-      "epilogue": "谈判没有破裂，但管制维持原状，双方各自宣称立场未变。",
+      "epilogue": "门槛停在 800，等于承认本轮不谈。美方保住了「不放松」的姿态，中方保住了「不先让」的姿态，成本转给两国企业：许可逐案审批、交付周期拉长。历史上 BIS 的门槛是按性能密度逐年加码的，「维持」从来不是静止，而是下一次加码前的间歇。",
       "unlock_hint": "让 I1 停在 800 以下并耗尽回合。",
       "rarity": "common"
     },
@@ -1049,7 +1176,7 @@
         ]
       },
       "summary": "中方收紧矿产，谈判破裂。",
-      "epilogue": "矿产反制升级，双方回到对抗轨道。",
+      "epilogue": "矿产反制升级、谈判破裂，双方回到对抗轨道：一方扩大实体清单，一方收紧许可甚至禁运。2023 年 8 月镓锗许可、2024 年 12 月对美禁运都是这条路走出来的结果——短期疼的是对方，长期疼的是自己的产业链。",
       "unlock_hint": "在矿产议题上走向禁运并退出。",
       "rarity": "rare"
     },
@@ -1063,7 +1190,7 @@
         ]
       },
       "summary": "无协议，双方维持现状。",
-      "epilogue": "会谈在技术层面停摆，双方都还没有准备好付出政治成本。",
+      "epilogue": "技术层面停摆，双方都没有付出政治成本的准备。谈判桌空着，但许可审批没停：企业成了事实上的谈判方，用申请材料替两国政府试探底线。这种「冷僵局」能拖很久，直到某一方的产业界先喊疼，或者国内政治周期逼出一轮新接触。",
       "unlock_hint": "让谈判无新报价。",
       "rarity": "common"
     },
@@ -1080,7 +1207,7 @@
         ]
       },
       "summary": "欧盟/新加坡提出核查方案。",
-      "epilogue": "第三方把核查做成可接受的技术安排，双方各退一步。",
+      "epilogue": "第三方把核查做成可接受的技术安排：终端用户声明、第三方审计、异常流向通报——不碰主权表述，只解决「东西去哪了」。双方各退一步签字，把最难的算力门槛留给下一轮。现实中的半导体许可争议，也常以这类技术性核查作为台阶。",
       "unlock_hint": "引入第三方调解并达成部分协议。",
       "rarity": "rare"
     }
@@ -1092,7 +1219,99 @@
       "common_mistake": "一上来把 I1 报到 1500，暴露上限。",
       "specific_advice": "先用 I4 的 O2 换 I3 的 O2，再把 I1 抬到 1200。",
       "if_rejected": "改打包 I1+I5，用退出条款换门槛。",
-      "red_flag": "对方如果坚持 I3=O3，说明核查授权未到位。"
+      "red_flag": "对方如果坚持 I3=O3，说明核查授权未到位。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "芯片算力门槛",
+        "from": 800,
+        "to": 1200,
+        "why": "先换转口再谈门槛",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "芯片算力门槛",
+          "to": 1000
+        },
+        "expected": "先换 I3 再报门槛"
+      }
+    },
+    {
+      "issue_id": "I1",
+      "leverage": "门槛数字是给国内产业看的，真正可交易的是许可审批时限与第三国转口；I1 只是用来换 I3/I4 的筹码。",
+      "common_mistake": "第一轮把 800 喊成红线再抬价，美方会把 I1 与 I4 解耦，矿产杠杆当场作废。",
+      "specific_advice": "用 conditional_concession 卡把「芯片算力门槛」从 800 抬到 1200，条件写死 I4 到 O2；一次只动一档，留 1600 给第二轮。",
+      "if_rejected": "退到 1000，并把 I5 从 O2 改到 O1（违约整改+补偿），给对方一个可向国内交代的安全阀。",
+      "red_flag": "美方要求「门槛提高但转口一律事前许可」（I1 升 + I3 到 O3/O4），说明它要的是覆盖面，不是算力。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "芯片算力门槛",
+        "from": 800,
+        "to": 1200,
+        "why": "用矿产快速通道换许可空间",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "芯片算力门槛",
+          "to": 1000
+        },
+        "expected": "形成可提交报价，不自动提交"
+      }
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "审批时限是美方唯一能低成本让步的程序性条款，不影响管制范围，只影响企业排期。",
+      "common_mistake": "一上来把 90 天压到 30 天，美方判定为限制其裁量，直接拒绝并回到逐案。",
+      "specific_advice": "用 performance_node 卡把「许可审批时限」从 90 天压到 60 天，节点写「先执行 6 个月再评估」，换 I1 到 1000。",
+      "if_rejected": "退到 120 天，但要求把「超期视为许可」写进附件。",
+      "red_flag": "美方坚持「逐案审查、不设时限」，说明它不打算在程序上让步。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "许可审批时限",
+        "from": 90,
+        "to": 60,
+        "why": "用程序时限换算力空间",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1000"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "许可审批时限",
+          "to": 120
+        },
+        "expected": "把无时限折成可执行的 60 天"
+      }
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "时限拖长本身就是管制工具——企业等不起，订单会自己走掉。",
+      "common_mistake": "只谈天数不谈超期后果，最后谈成一个没有约束力的目标值。",
+      "specific_advice": "用 effective_condition 卡把「许可审批时限」设为 120 天，附「超期默认许可」生效条件，换 I4 到 O2。",
+      "if_rejected": "改用 demand_basis 卡引用 25 天 NAC 决定程序，要求同类程序适用于全部先进计算许可。",
+      "red_flag": "美方要求「时限仅作参考、不产生法律义务」，说明它在保留无限期搁置权。",
+      "apply_hint": {
+        "card_id": "effective_condition",
+        "clause": "许可审批时限",
+        "from": 90,
+        "to": 120,
+        "why": "用可接受天数换超期默认许可",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O2"
+        },
+        "fallback": {
+          "card_id": "demand_basis",
+          "clause": "许可审批时限",
+          "to": 90
+        },
+        "expected": "把时限写成带后果的条款"
+      }
     },
     {
       "issue_id": "I3",
@@ -1103,12 +1322,79 @@
       "red_flag": "对方如果要求 O3 一律事前许可，说明它不打算成交。"
     },
     {
+      "issue_id": "I3",
+      "leverage": "美方最在意「经第三国转口」，I3 是它唯一愿意为矿产让步的议题；O3 现状是它的默认立场。",
+      "common_mistake": "把 O3（一律事前许可）当既得利益不动，美方会在 I4 上一分不让，谈判只剩宣读立场。",
+      "specific_advice": "用 effective_condition 卡把「第三国再出口限制」从 O3 改到 O2，附加「实体清单 30 天公示」作为生效条件，换 I1 再加 200。",
+      "if_rejected": "改用 verify_capacity 卡：保持 O3，但加「联合终端核查」，把许可变成可核查的流程而不是封锁。",
+      "red_flag": "美方要求 O4（禁止转口）且拒绝讨论实体清单范围，说明它要的是全面封锁，交换已无空间。",
+      "apply_hint": {
+        "card_id": "effective_condition",
+        "clause": "第三国再出口限制",
+        "from": "O3",
+        "to": "O2",
+        "why": "用可核查的清单许可换门槛上调",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1000"
+        },
+        "fallback": {
+          "card_id": "verify_capacity",
+          "clause": "第三国再出口限制",
+          "to": "O3"
+        },
+        "expected": "把转口争议转成流程问题，不自动提交"
+      }
+    },
+    {
       "issue_id": "I4",
       "leverage": "中方矿产杠杆最大；但用一次少一次。",
       "common_mistake": "一开始就禁运，失去交换空间。",
       "specific_advice": "先给 O2 民用快速通道，换 I1 到 1200；禁运只作为备选。",
       "if_rejected": "退到 O3 年度配额，但要求第三方核查不入门。",
-      "red_flag": "对方如果要求 O4 取消许可，说明它想脱钩。"
+      "red_flag": "对方如果要求 O4 取消许可，说明它想脱钩。",
+      "apply_hint": {
+        "card_id": "anchor_offer",
+        "clause": "关键矿产出口安排",
+        "from": "O1",
+        "to": "O2",
+        "why": "先给民用通道换门槛",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1200"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "关键矿产出口安排",
+          "to": "O1"
+        },
+        "expected": "矿产让步换算力空间"
+      }
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "稀土、镓锗的许可节奏是中方唯一能即时加码的杠杆，但每用一次，对方的替代投资就多一分。",
+      "common_mistake": "第一轮就把 O2 民用快速通道全给，后面再想要 I1 就没有筹码了。",
+      "specific_advice": "用 performance_node 卡把「关键矿产出口安排」从 O1 到 O2，节点写成「美方先放 I1 到 1000 后 30 天生效」，分步兑现。",
+      "if_rejected": "保持 O1，改用 issue_split：只对成熟制程民用终端开 30 天通道，先进制程不在此列。",
+      "red_flag": "美方把 I4 与 I3 的 O3 捆绑，且拒绝给任何审批时限承诺，说明它想把矿产锁在现状。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "关键矿产出口安排",
+        "from": "O1",
+        "to": "O2",
+        "why": "分节点给快速通道，先要许可落地",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 分期兑现"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "关键矿产出口安排",
+          "to": "O1"
+        },
+        "expected": "把矿产让步拆成可验证的节点"
+      }
     },
     {
       "issue_id": "I5",
@@ -1117,6 +1403,31 @@
       "specific_advice": "用 O2 协商延期，配 O3 第三方仲裁作为备选。",
       "if_rejected": "把退出条款放附件，不写进主文本。",
       "red_flag": "对方如果坚持 O4，说明它准备随时掀桌。"
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "退出条款是双方的保险绳：写太硬没人签，写太软等于没约束；它是最后一块可以低成本交换的条款。",
+      "common_mistake": "接受 O4（单方暂停并退出），等于给对方随时翻脸的权利，签了也白签。",
+      "specific_advice": "用 exit_clause 卡把「协议退出与救济安排」从 O2 改到 O3（第三方仲裁），换取 I1 门槛「不再回撤」的书面承诺。",
+      "if_rejected": "保留 O2，但加附件「90 天冷却期 + 公开说明义务」，把退出成本显性化。",
+      "red_flag": "美方只接受 O4 且拒绝约定仲裁地，说明它预留了单方退出通道。",
+      "apply_hint": {
+        "card_id": "exit_clause",
+        "clause": "协议退出与救济安排",
+        "from": "O2",
+        "to": "O3",
+        "why": "用仲裁换门槛不回撤的承诺",
+        "cost": {
+          "ap": 1,
+          "concession": "I5 到 O3"
+        },
+        "fallback": {
+          "card_id": "performance_node",
+          "clause": "协议退出与救济安排",
+          "to": "O2"
+        },
+        "expected": "把退出成本写成可执行条款"
+      }
     }
   ]
 }
