@@ -50,21 +50,12 @@ export function DialogueMessages({ speeches, readingIndex = -1 }) {
 }
 
 /** 语音控制区：自动播报、音量、语速、音色下拉、字号三档。 */
-export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', supported = true, voices = [], voiceInfo = {}, voicePack = false }) {
+export function SpeechControls({ prefs = {}, mode = 'system', size = 'normal', supported = true, voices = [], voiceInfo = {} }) {
   const enabled = prefs.enabled !== false;
-  // 语音包在线时标签必须写实：很多浏览器禁用了 speechSynthesis，
-  // 「系统音色」这四个字会让人误以为还在用浏览器。
-  const modeLabel = voicePack ? '本地语音包' : (mode === 'ai' ? 'AI 音色' : '浏览器 TTS');
-  const modeHint = voicePack
-    ? '本机 8770 语音服务在线：预录包 + 本地 SAPI 合成，不依赖浏览器'
-    : supported
-      ? '本机语音服务（8770）未启动，当前用浏览器 TTS 兜底'
-      : '本机语音服务未启动，且当前浏览器不支持 TTS';
-  const voiceNoteText = voicePack
-    ? ''
-    : supported
-      ? '语音服务未启动 · 回退浏览器 TTS'
-      : '语音服务未启动 · 浏览器也不支持 TTS，播报将静音';
+  // 语音统一走浏览器 Web Speech API；「浏览器 TTS」写实，避免让人以为还有本地服务。
+  const modeLabel = mode === 'ai' ? 'AI 音色' : '浏览器 TTS';
+  const modeHint = '当前使用浏览器语音合成（Web Speech API），不需要本机语音服务';
+  const voiceNoteText = supported ? '' : '当前浏览器不支持语音合成，播报将静音';
   const sizeButton = (value, text) => `<button type="button" data-action="set-speech-size" data-size="${value}" aria-pressed="${size === value}" aria-label="发言字号：${text}">${text}</button>`;
   const voiceOptions = party => {
     const current = (voiceInfo[party] && voiceInfo[party].name) || '';
@@ -114,10 +105,10 @@ export function Composer() {
   </div>`;
 }
 
-export function DialogueStage({ speeches, readingIndex = -1, ttsPrefs = {}, ttsMode = 'system', speechSize = 'normal', ttsSupported = true, ttsVoices = [], ttsVoiceInfo = {}, ttsVoicePack = false }) {
+export function DialogueStage({ speeches, readingIndex = -1, ttsPrefs = {}, ttsMode = 'system', speechSize = 'normal', ttsSupported = true, ttsVoices = [], ttsVoiceInfo = {} }) {
   return `<section class="main-stage" aria-label="谈判会场" tabindex="-1">
     <div class="error-slot" id="errorSlot"></div>
-    <div class="tts-controls" id="ttsControls" aria-label="语音播报控制">${SpeechControls({ prefs: ttsPrefs, mode: ttsMode, size: speechSize, supported: ttsSupported, voices: ttsVoices, voiceInfo: ttsVoiceInfo, voicePack: ttsVoicePack })}</div>
+    <div class="tts-controls" id="ttsControls" aria-label="语音播报控制">${SpeechControls({ prefs: ttsPrefs, mode: ttsMode, size: speechSize, supported: ttsSupported, voices: ttsVoices, voiceInfo: ttsVoiceInfo })}</div>
     ${PlayGuide()}
     <div class="dialogue-scroll speech-size-${escapeHTML(speechSize)}" id="dialogueScroll" aria-live="polite"><div class="status-strip-slot" id="statusStrip"></div>${DialogueMessages({ speeches, readingIndex })}</div>
     ${Composer()}

@@ -14,13 +14,8 @@
 
 const PREFS_KEY = 'diplomat-tts-prefs';
 
-// 独立语音包（voice/server.py，默认 127.0.0.1:8770）。在线时优先走它的
-// /health + /tts + 预录包；不可用时静默回退浏览器原生 speechSynthesis。
-import { createVoicePlayer } from '../../../../voice/player.js';
-
-const VOICE_BASE = 'http://127.0.0.1:8770';
-let voicePlayer = null;
-let voiceOnline = false;
+// 语音播报统一走浏览器原生 Web Speech API（speechSynthesis）：
+// 不依赖本机 8770 语音服务，也不依赖任何外部语音包；浏览器没有可用音色时静默。
 const DEFAULT_PREFS = { enabled: true, rate: 1.0, volume: 0.9, voiceMap: { cn: '', us: '' } };
 
 const state = {
@@ -182,8 +177,6 @@ export function init({ probeUrl } = {}) {
   // Chrome 首次 getVoices() 可能返回空数组，音色是异步加载的。
   setTimeout(enumerateVoices, 300);
   if (probeUrl) probe(probeUrl);
-  // 独立语音包探测（8770），与后端 AI 模式探测（8765）互不影响。
-  probeVoice();
   return state.mode;
 }
 
@@ -209,37 +202,9 @@ export async function probe(url) {
   return state.mode;
 }
 
-/** 探测独立语音包 http://127.0.0.1:8770/health；ok=true 才启用本地播放/预录。 */
-async function probeVoice() {
-  try {
-    const res = await fetch(`${VOICE_BASE}/health`, { method: 'GET', headers: { Accept: 'application/json' } });
-    if (!res.ok) {
-      voiceOnline = false;
-    } else {
-      const data = await res.json();
-      voiceOnline = Boolean(data && data.ok);
-    }
-  } catch (_) {
-    voiceOnline = false;
-  }
-  if (voiceOnline && !voicePlayer) {
-    try {
-      // fallbackToBrowser:false —— 服务在但单条合成失败时，交给本文件的原生 TTS 兜底，
-      // 避免 player 与本模块各用一套浏览器 TTS 造成重复朗读。
-      voicePlayer = createVoicePlayer({ base: VOICE_BASE, fallbackToBrowser: false });
-    } catch (_) {
-      voicePlayer = null;
-      voiceOnline = false;
-    }
-  }
-  // 探测是异步的：首屏渲染时还不知道服务在不在，这里通知 UI 重画语音状态标签。
-  if (voicesHandler) voicesHandler();
-  return voiceOnline;
-}
-
-/** 供 UI/测试查询：当前是否连上独立语音包。 */
+/** 兼容保留：语音已统一走浏览器 TTS，不存在「连上独立语音包」这回事。 */
 export function isVoiceServerOnline() {
-  return Boolean(voiceOnline && voicePlayer);
+  return false;
 }
 
 export function getMode() {
@@ -373,22 +338,8 @@ function speakChunkNative(text, info) {
   });
 }
 
-/**
- * 朗读单段（语音包优先）。在线时交给独立语音包 player（预录包 / /tts），
- * 失败或离线则静默回退浏览器原生 TTS（speakChunkNative）。
- */
+/** 朗读单段：统一走浏览器原生 TTS（speakChunkNative）。 */
 async function speakChunk(text, info, ctx = {}) {
-  const { party = 'us', id = null, priority = false } = ctx;
-  if (voiceOnline && voicePlayer) {
-    try {
-      const opts = { party: party === 'system' ? 'cn' : party, priority };
-      if (id && typeof id === 'string') opts.id = id;
-      const ok = await voicePlayer.speak(text, opts);
-      if (ok) return { ended: true };
-    } catch (_) {
-      /* 服务合成失败 → 静默回退原生 */
-    }
-  }
   return speakChunkNative(text, info);
 }
 
@@ -430,7 +381,7 @@ async function runQueue(token, chunks, { party, system, onstart, onend, id = nul
  * 返回是否真的开始朗读。
  */
 export function speak(text, { id = null, party = 'us', system = false, force = false, priority = false, onstart, onend } = {}) {
-  if (!state.supported && !(voiceOnline && voicePlayer)) return false;
+  if (!state.supported) return false;
   if (!force && (!state.prefs.enabled || state.demoMode)) return false;
   const chunks = splitText(text);
   if (!chunks.length) return false;
@@ -453,9 +404,6 @@ export function speak(text, { id = null, party = 'us', system = false, force = f
 
 export function stop() {
   state.seq += 1;
-  if (voicePlayer) {
-    try { voicePlayer.stop(); } catch (_) {}
-  }
   if (state.supported) {
     try {
       window.speechSynthesis.cancel();
