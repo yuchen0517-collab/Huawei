@@ -23,6 +23,10 @@ frontend/dist/
 # 各自有分支和提交历史，禁止用 `git add -A` 把它们并进 A 的提交。
 _incoming/
 
+# 本地 API Key 兜底文件（api.py / run_online.bat 会读；禁止入库）
+key.txt
+*.key
+
 # 本地预览截图 / 临时校验目录 / 不含源码的设计原型
 # 这些只留在 _backup/A_工作区快照_*.zip 里，不进版本库。
 .preview/

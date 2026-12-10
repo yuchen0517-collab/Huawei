@@ -179,10 +179,72 @@
   background: var(--purple-bg);
 }
 
+.coach-kind.next-move {
+  color: var(--gold-bright, var(--gold));
+  border-color: rgba(216,170,98,.6);
+  background: var(--gold-soft);
+}
+
+.coach-kind.risk {
+  color: var(--amber);
+  border-color: rgba(214,143,74,.55);
+  background: rgba(214,143,74,.12);
+}
+
+.coach-kind.opportunity {
+  color: var(--green, #9dba8a);
+  border-color: rgba(140,191,107,.55);
+  background: rgba(140,191,107,.12);
+}
+
 .coach-item>p {
   font-size: 11.5px;
   line-height: 1.6;
   color: var(--text-soft);
+}
+
+/* 小报价单（next_move.apply_hint）：卡 / 条款 / 从→到 / 代价 / 备选 / 预期。
+   只读展示，不做「一键应用」——定位报价板由玩家自己动手。 */
+.coach-hint-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(0,0,0,.16);
+}
+
+.coach-hint-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--text-soft);
+  min-width: 0;
+}
+
+.coach-hint-row b {
+  font-weight: 500;
+  font-size: 9px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  flex: none;
+}
+
+.coach-hint-cost {
+  font-size: 10px;
+  color: var(--amber);
+}
+
+.coach-hint-fallback {
+  font-size: 10px;
+  color: var(--gold-bright, var(--gold));
+}
+
+.coach-hint-expected {
+  font-size: 9.5px;
+  color: var(--muted);
+  width: 100%;
 }
 
 .coach-evidence {

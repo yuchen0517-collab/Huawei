@@ -13,11 +13,13 @@ cases/<case_id>/
 
 | case_id | 标题 | 类型 | 席位 | 议题 | 结局 | 来源 |
 |---|---|---|---|---|---|---|
-| sixparty-2005 | 2005·六方会谈第四轮：弃核与安全保障的分阶段交换 | 史料局 | 6 | 5 | 7 | 12 |
+| sixparty-2005 | 2005·六方会谈第四轮：弃核与安全保障的分阶段交换 | 史料局·多边 | 6 | 5 | 7 | 13 |
 | chip-2025 | 2025·稀土出口管制之后：芯片许可与关键矿产的交换 | 史料局·推演 | 2 | 5 | 6 | 17 |
-| us-france-dst-2021 | 2019·美法数字服务税争端：301 报复与征税权 | 史料局 | 2 | 5 | 6 | 11 |
+| us-france-dst-2021 | 2019·美法数字服务税争端：301 报复与征税权 | 史料局·双边 | 2 | 5 | 6 | 11 |
 
-索引：index.json（案例库 UI / /cases 读它）。
+索引：index.json（案例库 UI / `/cases` 读它）。**index.json 的头信息、席位、`vote_rule` 与各类数量必须与 `case.json` 一致，`validate_cases.py` 会交叉校验。**
+
+六方案例的表决口径：`vote_rule.mode = two_thirds`（2/3，六方 = 4/6 通过），不用 `majority + 0.6667`——浮点上取整会把 4 算成 5。
 
 ## 校验
 
@@ -31,13 +33,16 @@ cd project/Huawei
 
 校验内容：
 
-- meta/seats/vote_rule 完整；party 与 seat 一致。
+- meta/seats/vote_rule 完整；party 与 seat 一致；seats.label 非空且唯一。
+- vote_rule.mode 只允许 two_thirds / 2/3 / unanimity / consensus_minus_one / majority；threshold 在 0..1；veto 是本局席位。
 - goals.weight 之和 = 1.0；红线引用合法 issue。
-- issues 3–5；enum ≥3 选项；numeric 的 initial 在 range 内。
+- issues 3–5；条款名唯一；enum ≥3 选项；numeric 的 initial 在 range 内。
 - sources 唯一；verified 必须有 URL + quote；facts/timeline/events 引用合法 source。
-- events 的 actors/issue_ids 合法。
-- endings ≥6；condition 只允许 terminal/clauses/signatories_min/indices/flags。
+- meta.briefing_source_ids：3–5 条、必须存在、必须带 URL 与原文摘录。
+- events 的 actors/issue_ids 合法；effects 的键必须是本局 party_id（拒绝 player/agent），值只允许 interest/image/trust 的数值。
+- endings ≥6；condition 只允许 terminal/clauses/signatories_min/indices/flags，且 clauses 的 issue、indices 的 party、terminal 的终局都必须可判定。
 - coach_notes 引用合法 issue。
+- index.json 的标题/类型/席位/vote_rule/source_count/ending_count/event_count/issue_count 必须与 case.json 一致。
 
 ## 编辑约定
 

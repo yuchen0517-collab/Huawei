@@ -507,6 +507,188 @@
         }
       }
     },
+    "/session/{session_id}/vote": {
+      "post": {
+        "summary": "Vote Endpoint",
+        "operationId": "vote_endpoint_session__session_id__vote_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位投票；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位投票；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY / INVALID_VOTE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/sign": {
+      "post": {
+        "summary": "Sign Endpoint",
+        "operationId": "sign_endpoint_session__session_id__sign_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位签署；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位签署；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/session/{session_id}/fork": {
       "post": {
         "summary": "Fork Endpoint",
@@ -895,6 +1077,79 @@
         }
       }
     },
+    "/session/{session_id}/check_move": {
+      "post": {
+        "summary": "Check Move Endpoint",
+        "operationId": "check_move_endpoint_session__session_id__check_move_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Check Move Endpoint Session  Session Id  Check Move Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/session/{session_id}/auto_step": {
       "post": {
         "summary": "Auto Step Endpoint",
@@ -1137,6 +1392,17 @@
             },
             "type": "array",
             "title": "Warnings"
+          },
+          "target_party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Party Id"
           }
         },
         "additionalProperties": true,
@@ -1283,6 +1549,23 @@
               }
             ],
             "title": "Target Clause"
+          },
+          "action_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Action Types"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardPayloadSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1296,6 +1579,46 @@
           "reason"
         ],
         "title": "AvailableCard"
+      },
+      "CardPayloadSpec": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required"
+          },
+          "optional": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Optional"
+          },
+          "clause_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "CardPayloadSpec",
+        "description": "卡牌载荷规格（取自 card_registry.json）。\n\n12/10 阶段四：行动区要按卡牌真实规则组装 /action，不能在前端另抄一份卡池，\n所以把「这张卡能出什么 action_type、载荷要填哪些字段」一并投影出去。"
       },
       "ClauseDef": {
         "properties": {
@@ -2114,6 +2437,42 @@
             "type": "boolean",
             "title": "Player Selectable",
             "default": true
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current",
+            "default": false
+          },
+          "has_acted": {
+            "type": "boolean",
+            "title": "Has Acted",
+            "default": false
+          },
+          "offer_version": {
+            "type": "integer",
+            "title": "Offer Version",
+            "default": 0
+          },
+          "signed": {
+            "type": "boolean",
+            "title": "Signed",
+            "default": false
+          },
+          "vote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote"
+          },
+          "ai_status": {
+            "type": "string",
+            "title": "Ai Status",
+            "default": "ai"
           }
         },
         "additionalProperties": false,
@@ -2140,6 +2499,68 @@
           "participants"
         ],
         "title": "SideTalkProjection"
+      },
+      "SignRequest": {
+        "properties": {
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "client_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SignRequest"
       },
       "SpeakerScore": {
         "properties": {
@@ -2391,6 +2812,57 @@
               "auto"
             ],
             "title": "Ai Mode"
+          },
+          "offers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/OfferView"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offers"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurnProjection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "index_history": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index History"
+          },
+          "vote_tally": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Tally"
           }
         },
         "additionalProperties": false,
@@ -2424,6 +2896,74 @@
           "ai_mode"
         ],
         "title": "StateProjection"
+      },
+      "TurnProjection": {
+        "properties": {
+          "order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Order"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index",
+            "default": 0
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round",
+            "default": 1
+          },
+          "acted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acted"
+          },
+          "is_my_turn": {
+            "type": "boolean",
+            "title": "Is My Turn",
+            "default": false
+          },
+          "can_act": {
+            "type": "boolean",
+            "title": "Can Act",
+            "default": false
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting For"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order",
+          "acted"
+        ],
+        "title": "TurnProjection",
+        "description": "多边逐席调度投影：固定顺序、当前席位、本人是否该出手。"
       },
       "ValidationError": {
         "properties": {
@@ -2464,6 +3004,69 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VoteRequest": {
+        "properties": {
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          },
+          "vote": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "abstain"
+            ],
+            "title": "Vote"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "client_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vote"
+        ],
+        "title": "VoteRequest"
       }
     }
   }

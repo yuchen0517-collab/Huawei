@@ -138,11 +138,25 @@ def scenario_prompt_vars(scenario: dict, side: str) -> dict[str, str]:
     opponent = others[0] if others else {}
     private = me.get("private") or {}
     scenario_type = scenario.get("scenario_type")
+    multiparty = len(scenario.get("parties") or []) > 2
     venue = (
-        "假设情境（教学模拟）的闭门双边磋商"
+        "假设情境（教学模拟）的多边闭门磋商"
+        if multiparty and scenario_type == "hypothesis"
+        else "资料驱动的多边闭门磋商"
+        if multiparty
+        else "假设情境（教学模拟）的闭门双边磋商"
         if scenario_type == "hypothesis"
         else "资料驱动的闭门双边磋商"
     )
+    if multiparty:
+        player_entity = "其他 %d 方（%s）" % (
+            len(others),
+            "、".join(str(party.get("name") or party.get("id")) for party in others),
+        )
+        player_position = "其他各方代表团"
+    else:
+        player_entity = opponent.get("name") or "对方代表团"
+        player_position = "谈判代表"
     batna_value = me.get("batna")
     batna_note = private.get("batna_note") or ""
     batna = (
@@ -164,8 +178,8 @@ def scenario_prompt_vars(scenario: dict, side: str) -> dict[str, str]:
         "red_lines": _redline_lines(scenario, side),
         "batna": batna,
         "hidden_task_card": private.get("bottom_line") or "（本场景未给该方设置隐藏任务）",
-        "player_entity": opponent.get("name") or "对方代表团",
-        "player_position": "谈判代表",
+        "player_entity": player_entity,
+        "player_position": player_position,
     }
 
 
@@ -200,6 +214,32 @@ def facts_section(scenario: dict) -> str:
     return "\n".join(lines)
 
 
+def multiparty_section(scenario: dict, side: str) -> str:
+    """多边会场的固定秩序说明；双边场景返回空串，不改变旧 Prompt。"""
+    parties = [party for party in scenario.get("parties") or [] if isinstance(party, dict)]
+    if len(parties) <= 2:
+        return ""
+    order = [str(party.get("id")) for party in parties if party.get("id")]
+    names = {
+        str(party.get("id")): str(party.get("name") or party.get("id"))
+        for party in parties
+        if party.get("id")
+    }
+    others = [name for pid, name in names.items() if pid != side]
+    lines = [
+        "## 多边会场与发言秩序",
+        f"- 本局为 {len(parties)} 方多边磋商，固定发言顺序："
+        + " → ".join(names.get(pid, pid) for pid in order)
+        + "。",
+        f"- 你的席位：{names.get(side, side)}（{side}）。其他各方：{'、'.join(others)}。",
+        "- 每方每轮最多一手；轮到你时再发言，不插队、不跳过其他方、不额外触发回应。",
+        "- 定向发言（target_party_id）只改变本条发言的称呼对象，仍是公开行动；"
+        "被点名方轮到自己时再回应，其他方也按固定顺序行动。",
+        "- 私密交换、密约与隐藏日志只能走 side_talk，不得在公开发言里冒充私聊。",
+    ]
+    return "\n".join(lines)
+
+
 def build_scenario_prompt(md: str, scenario: dict, side: str) -> str:
     """用场景变量填充 System Prompt 模板，并附上本场景的事实与假设。"""
     import neg_cli as neg  # 延迟导入，避免与 api.py 的导入顺序耦合
@@ -211,7 +251,11 @@ def build_scenario_prompt(md: str, scenario: dict, side: str) -> str:
             text = text.replace(token, str(value))
 
     rules = clause_rules_section(scenario)
-    block = "\n\n".join(part for part in (rules, facts_section(scenario)) if part)
+    block = "\n\n".join(
+        part
+        for part in (multiparty_section(scenario, side), rules, facts_section(scenario))
+        if part
+    )
     if block:
         marker = "## 输出格式"
         if marker in text:

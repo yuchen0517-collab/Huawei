@@ -471,7 +471,9 @@ function renderCoach() {
     coach: store.state.coach,
     status: store.state.coachStatus,
     collapsed: store.state.coachCollapsed,
-    version: store.state.version
+    version: store.state.version,
+    // 小报价单里的 card_id 要显示成卡名：卡池以服务端 /state.available_cards 为准。
+    cards: (store.state.server && store.state.server.available_cards) || store.state.cards || []
   });
   if (hadFocus) slot.querySelector('.coach-head')?.focus({ preventScroll: true });
 }
@@ -1613,5 +1615,7 @@ window.__diplomat = {
   coachRequests: () => coachRequestCount(),
   renderError,
   renderEndgame,
+  requestCoach,
+  fetchCoach: state => fetchCoach(state),
   judge: () => store.judge
 };

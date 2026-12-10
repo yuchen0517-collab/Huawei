@@ -1,0 +1,475 @@
+"""阶段二回归：六方逐席调度、多边投影、存档/fork、投票签署、定向发言。
+
+覆盖《多边引擎与定向发言改造_1210.md》阶段二的验收口径：
+- 六方每个固定席位都实际进入行动账本；
+- 每方每轮最多一手，非本人回合不可提交；
+- 六方存档/恢复/fork 不丢席位；
+- /vote /sign /check_move /index_history /target_party_id 可用；
+- 多边事件 effects 按 party_id 只影响目标方；
+- 双边仍保持 31 键投影。
+"""
+
+import copy
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+
+import api
+import neg_events
+
+SIX = ["cn", "us", "kp", "kr", "jp", "ru"]
+BRIDGE_PATCH = {
+    "弃核范围与时限": {"option": "O1", "note": "共同目标"},
+    "安全保障形式": {"option": "O1", "note": "书面保证"},
+    "能源与经济援助": {"option": 50, "note": "分阶段"},
+    "核查与履约": {"option": "O1", "note": "IAEA"},
+    "退出与重返": {"option": "O2", "note": "暂停"},
+}
+
+client = TestClient(api.app, raise_server_exceptions=False)
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("NEG_OFFLINE", "1")
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setenv("NEG_SESSION_STORE_DIR", str(tmp_path))
+    api.SESSIONS.clear()
+    api.FORK_LEDGER.clear()
+    yield
+    api.SESSIONS.clear()
+    api.FORK_LEDGER.clear()
+
+
+def create(player="kp", ai_mode="offline"):
+    response = client.post("/session", json={
+        "case_id": "sixparty-2005",
+        "player_seat": player,
+        "mode": "join",
+        "ai_mode": ai_mode,
+    })
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def state_of(sid, viewer="kp"):
+    response = client.get(f"/session/{sid}/state?viewer={viewer}")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def auto_step(sid):
+    response = client.post(f"/session/{sid}/auto_step")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def player_action(sid, payload):
+    return client.post(f"/session/{sid}/action", json=payload)
+
+
+def offer_payload(version, client_id="p-1", target="us"):
+    return {
+        "client_action_id": client_id,
+        "base_version": version,
+        "action_type": "offer",
+        "target_party_id": target,
+        "offer_patch": copy.deepcopy(BRIDGE_PATCH),
+        "conditions": [],
+        "expected_effect": "推进共同文本",
+        "public_message": "我方提出分阶段交换方案，请各方对表。",
+        "card_id": None,
+    }
+
+
+def test_sixparty_projection_has_multiparty_fields_and_fixed_order():
+    state = create()
+    assert set(state) == set(api.PUBLIC_STATE_KEYS) | set(api.MULTIPARTY_STATE_KEYS)
+    assert state["actors"] == SIX
+    assert state["turn"]["order"] == SIX
+    assert state["turn"]["current"] == "cn"
+    assert state["turn"]["acted"] == []
+    assert state["turn"]["is_my_turn"] is False
+    assert set(state["offers"]) == set(SIX)
+    assert all(item["version"] == 0 for item in state["offers"].values())
+    assert state["vote_tally"]["total"] == 6
+    assert state["index_history"] == []
+    assert [seat["party_id"] for seat in state["seats"]] == SIX
+    assert state["seats"][0]["is_current"] is True
+    assert state["seats"][2]["ai_status"] == "human"
+    assert state["action_points"] == 1
+    assert state["action_points_left"] == 1
+
+
+def test_viewer_switch_crops_redlines_and_turn_state():
+    state = create(player="kp")
+    sid = state["session_id"]
+    us_view = state_of(sid, viewer="us")
+    assert us_view["viewer"] == "us"
+    assert us_view["turn"]["is_my_turn"] is False
+    assert us_view["turn"]["waiting_for"] == "cn"
+    roles = {party["actor"]: party["role"] for party in us_view["scenario"]["parties"]}
+    assert roles["us"] == "我方"
+    assert roles["kp"] == "对方"
+    assert us_view["scenario"]["redlines"] != state["scenario"]["redlines"]
+    invalid = client.get(f"/session/{sid}/state?viewer=fr")
+    assert invalid.status_code == 400
+    assert invalid.json()["error"] == "INVALID_VIEWER"
+
+
+def test_bilateral_projection_stays_at_31_keys():
+    response = client.post("/session", json={
+        "case_id": "chip-2025", "player_seat": "cn",
+        "mode": "join", "ai_mode": "offline",
+    })
+    assert response.status_code == 200, response.text
+    state = response.json()
+    assert set(state) == set(api.PUBLIC_STATE_KEYS)
+    assert not (set(api.MULTIPARTY_STATE_KEYS) & set(state))
+    assert state["seats"][0].keys() == {"party_id", "label", "player_selectable"}
+
+
+def test_player_cannot_submit_out_of_turn():
+    state = create()
+    sid = state["session_id"]
+    bad = offer_payload(state["version"])
+    response = player_action(sid, bad)
+    assert response.status_code == 409
+    body = response.json()
+    assert body["error"] == "ROUND_LOCKED"
+    assert body["current_state"]["turn"]["current"] == "cn"
+    # cn / us 两个 AI 席位依次行动后，才轮到 kp。
+    auto_step(sid)
+    auto_step(sid)
+    assert state_of(sid)["turn"]["current"] == "kp"
+
+
+def test_sixparty_offline_full_game_reaches_terminal_and_ledger_has_all_seats():
+    state = create()
+    sid = state["session_id"]
+    actions = 0
+    while actions < 80:
+        current = state_of(sid)["turn"]["current"]
+        if current is None:
+            break
+        if current == "kp":
+            current_state = state_of(sid)
+            if not any(h["actor"] == "kp" for h in current_state["action_history"]):
+                response = player_action(sid, offer_payload(current_state["version"]))
+            else:
+                response = player_action(sid, {
+                    "client_action_id": f"p-{actions}",
+                    "base_version": current_state["version"],
+                    "action_type": "statement",
+                    "target_party_id": "us",
+                    "offer_patch": {},
+                    "conditions": [],
+                    "expected_effect": "继续磋商",
+                    "public_message": "我方注意到美方的表态，愿继续对表。",
+                    "card_id": "public_commitment",
+                    "card_payload": {"text": "愿继续对表。"},
+                })
+        else:
+            response = client.post(f"/session/{sid}/auto_step")
+        assert response.status_code == 200, response.text
+        actions += 1
+        final = response.json()
+        if final["status"] == "ended":
+            break
+    final = state_of(sid)
+    assert final["status"] == "ended", final
+    # 案例结局表映射：六方全签 + 覆盖全部条款 → E03 完整共同声明。
+    assert final["ending_id"] == "E03", final["ending_id"]
+    assert {item["actor"] for item in final["action_history"]} == set(SIX)
+    # 每方每轮最多一手
+    per_round: dict[tuple[int, str], int] = {}
+    for item in final["action_history"]:
+        key = (item["round"], item["actor"])
+        per_round[key] = per_round.get(key, 0) + 1
+    assert all(count == 1 for count in per_round.values()), per_round
+    debrief = client.post(f"/session/{sid}/debrief")
+    assert debrief.status_code == 200, debrief.text
+    assert debrief.json()["debrief"]["status"] == "ended"
+
+
+def test_multiparty_persist_and_fork_keep_all_seats():
+    state = create()
+    sid = state["session_id"]
+    auto_step(sid)
+    auto_step(sid)
+    current = state_of(sid)
+    rec = api.SESSIONS[sid]
+    api.persist_session(
+        rec, rec.engine, rec.runtime, rec.idempotency_ledger, "paused", None, None
+    )
+    version = current["version"]
+    fork = client.post(f"/session/{sid}/fork", json={"at_version": version})
+    assert fork.status_code == 200, fork.text
+    child = fork.json()
+    assert child["actors"] == SIX
+    assert set(child["offers"]) == set(SIX)
+    assert child["turn"]["order"] == SIX
+    assert set(child) == set(api.PUBLIC_STATE_KEYS) | set(api.MULTIPARTY_STATE_KEYS)
+
+    api.SESSIONS.clear()
+    restored = client.get(f"/session/{child['session_id']}/state?viewer=kp")
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["actors"] == SIX
+    assert restored.json()["turn"]["order"] == SIX
+
+
+def cast_vote(sid, party, vote, client_id=None):
+    return client.post(
+        f"/session/{sid}/vote?viewer={party}",
+        json={"party_id": party, "vote": vote, "client_action_id": client_id},
+    )
+
+
+def test_vote_threshold_helper_matches_documented_caliber():
+    assert api.vote_threshold(6, {"mode": "two_thirds"}) == 4
+    assert api.vote_threshold(6, {"mode": "2/3"}) == 4
+    assert api.vote_threshold(2, {"mode": "two_thirds"}) == 2
+    assert api.vote_threshold(3, {"mode": "two_thirds"}) == 2
+    assert api.vote_threshold(6, {"mode": "unanimity"}) == 6
+    assert api.vote_threshold(6, {"mode": "consensus_minus_one"}) == 5
+    assert api.vote_threshold(6, {"mode": "majority", "threshold": 0.5}) == 3
+    # 六方案例必须走整数判定：majority + 0.6667 的浮点上取整会把 4 算成 5。
+    assert api.vote_threshold(6, {"mode": "two_thirds", "threshold": 0.6667}) == 4
+
+
+def test_case_vote_rule_is_two_thirds_and_four_of_six_passes():
+    state = create()
+    sid = state["session_id"]
+    assert state["vote_rule"] == {"mode": "two_thirds", "threshold": 0.6667, "veto": []}
+    assert state["vote_tally"]["threshold"] == 4
+
+    last = None
+    for party in SIX[:4]:
+        last = cast_vote(sid, party, "yes", f"v4-{party}")
+    for party in SIX[4:]:
+        last = cast_vote(sid, party, "no", f"v4-{party}")
+    assert last.status_code == 200, last.text
+    body = last.json()
+    assert body["status"] == "ended"
+    assert body["ending_id"] == "COALITION_AGREEMENT"
+    assert body["vote_tally"]["yes"] == 4
+    assert body["vote_tally"]["threshold"] == 4
+    assert sum(1 for version in body["signatures"].values() if version == 0) == 4
+
+    response = client.post(f"/session/{sid}/vote?viewer=fr", json={"party_id": "fr", "vote": "yes"})
+    assert response.status_code == 400
+    assert response.json()["error"] == "INVALID_PARTY"
+
+
+def test_vote_six_of_six_ends_full_agreement():
+    state = create()
+    sid = state["session_id"]
+    last = None
+    for party in SIX:
+        last = cast_vote(sid, party, "yes", f"full-{party}")
+    assert last.status_code == 200, last.text
+    body = last.json()
+    assert body["status"] == "ended"
+    assert body["vote_tally"]["yes"] == 6
+    assert body["ending_id"] == "FULL_AGREEMENT"
+    assert api.SESSIONS[sid].engine.state.terminal["type"] == "FULL_AGREEMENT"
+    assert set(body["signatures"]) == set(SIX)
+
+
+def test_vote_below_threshold_returns_to_negotiation():
+    state = create()
+    sid = state["session_id"]
+    last = None
+    for index, party in enumerate(SIX):
+        last = cast_vote(sid, party, "yes" if index < 3 else "no")
+    assert last.status_code == 200, last.text
+    body = last.json()
+    assert body["status"] == "active"
+    assert body["vote_tally"]["passed"] is False
+    assert body["vote_tally"]["threshold"] == 4
+    assert "vote_failed" in api.SESSIONS[sid].flags
+
+
+def test_vote_unanimity_rule_requires_all_yes():
+    state = create()
+    sid = state["session_id"]
+    api.SESSIONS[sid].vote_rule = {"mode": "unanimity", "threshold": 1.0, "veto": []}
+    last = None
+    for index, party in enumerate(SIX):
+        last = cast_vote(sid, party, "yes" if index < 5 else "no")
+    assert last.status_code == 200, last.text
+    body = last.json()
+    assert body["status"] == "active"
+    assert body["vote_tally"]["threshold"] == 6
+    assert body["vote_tally"]["passed"] is False
+    assert "vote_failed" in api.SESSIONS[sid].flags
+
+
+def test_sign_is_idempotent_and_version_checked():
+    state = create()
+    sid = state["session_id"]
+    first = client.post(f"/session/{sid}/sign", json={"party_id": "kp", "version": 0})
+    assert first.status_code == 200, first.text
+    assert first.json()["signatures"]["kp"] == 0
+    again = client.post(f"/session/{sid}/sign", json={"party_id": "kp", "version": 0})
+    assert again.status_code == 200, again.text
+    assert again.json()["signatures"]["kp"] == 0
+    conflict = client.post(f"/session/{sid}/sign", json={"party_id": "kp", "version": 99})
+    assert conflict.status_code == 409
+    assert conflict.json()["error"] == "VERSION_CONFLICT"
+
+
+def test_target_party_id_round_trip_and_validation():
+    def base_payload(target="us"):
+        return {
+            "client_action_id": "t-1",
+            "base_version": 0,
+            "action_type": "statement",
+            "target_party_id": target,
+            "offer_patch": {},
+            "conditions": [],
+            "expected_effect": "定向回应",
+            "public_message": "美方若明确核查期限，我方愿讨论分阶段安排。",
+            "card_id": "public_commitment",
+            "card_payload": {"text": "愿讨论分阶段安排。"},
+        }
+
+    invalid_state = create(player="cn")
+    response = player_action(invalid_state["session_id"], base_payload("fr"))
+    assert response.status_code == 400
+    assert response.json()["error"] == "INVALID_ACTION"
+
+    self_state = create(player="cn")
+    response = player_action(self_state["session_id"], base_payload("cn"))
+    assert response.status_code == 400
+    assert response.json()["error"] == "INVALID_ACTION"
+
+    # 阶段六：不存在席位（zz）也必须拒绝（其他案例的 fr 见上），不能静默改全场。
+    missing_state = create(player="cn")
+    response = player_action(missing_state["session_id"], base_payload("zz"))
+    assert response.status_code == 400
+    assert response.json()["error"] == "INVALID_ACTION"
+
+    targeted_state = create(player="cn")
+    response = player_action(targeted_state["session_id"], base_payload("us"))
+    assert response.status_code == 200, response.text
+    history = response.json()["action_history"]
+    assert history[-1]["target_party_id"] == "us"
+
+    all_state = create(player="cn")
+    payload = base_payload()
+    payload.pop("target_party_id")
+    response = player_action(all_state["session_id"], payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["action_history"][-1]["target_party_id"] is None
+
+    # 旧历史不被后续行动改写。
+    sid = targeted_state["session_id"]
+    auto_step(sid)  # us 的回合
+    later = state_of(sid)["action_history"]
+    assert later[0]["target_party_id"] == "us"
+
+
+def test_auto_mode_can_run_all_six_seats_to_terminal():
+    response = client.post("/session", json={
+        "case_id": "sixparty-2005",
+        "player_seat": "cn",
+        "mode": "auto",
+        "ai_mode": "offline",
+    })
+    assert response.status_code == 200, response.text
+    sid = response.json()["session_id"]
+    assert api.SESSIONS[sid].play_mode == "auto"
+    for _ in range(80):
+        step = client.post(f"/session/{sid}/auto_step")
+        assert step.status_code == 200, step.text
+        if step.json()["status"] == "ended":
+            break
+    final = state_of(sid, viewer="cn")
+    assert final["status"] == "ended"
+    assert {item["actor"] for item in final["action_history"]} == set(SIX)
+
+
+def test_index_history_is_viewer_only_and_sums_to_current():
+    state = create()
+    sid = state["session_id"]
+    rec = api.SESSIONS[sid]
+    before = state_of(sid)["indices"]["kp"]["trust"]
+    rec.engine.state.apply_index_changes(
+        [("kp", "trust", 2), ("cn", "trust", 1)], reason="测试事件", source="test"
+    )
+    body = state_of(sid)
+    rows = body["index_history"]
+    assert rows and all(row["party"] == "kp" for row in rows)
+    assert sum(row["delta"] for row in rows if row["index"] == "trust") == 2
+    assert body["indices"]["kp"]["trust"] == before + 2
+
+
+def test_check_move_rejects_invalid_target_and_accepts_valid():
+    state = create(player="cn")
+    sid = state["session_id"]
+    payload = {
+        "base_version": state["version"],
+        "action_type": "statement",
+        "target_party_id": "fr",
+        "offer_patch": {},
+        "conditions": [],
+        "expected_effect": "校验",
+        "public_message": "这是一条用于校验的公开声明。",
+        "card_id": "public_commitment",
+        "card_payload": {"text": "用于校验。"},
+    }
+    invalid = client.post(f"/session/{sid}/check_move", json=payload)
+    assert invalid.status_code == 200
+    assert invalid.json()["ok"] is False
+    payload["target_party_id"] = "cn"
+    self_target = client.post(f"/session/{sid}/check_move", json=payload)
+    assert self_target.json()["ok"] is False
+    payload["target_party_id"] = "us"
+    valid = client.post(f"/session/{sid}/check_move", json=payload)
+    assert valid.status_code == 200
+    assert valid.json()["ok"] is True
+
+
+def test_multiparty_event_effects_only_hit_listed_parties():
+    card = {
+        "effects": {
+            "cn": {"interest_delta": -5, "trust_delta": -2},
+            "kp": {"image_delta": 3},
+        }
+    }
+    changes = neg_events.resolve_effects(card, SIX, "cn", "us")
+    assert {party for party, _index, _delta in changes} == {"cn", "kp"}
+    with pytest.raises(neg_events.EffectConfigError):
+        neg_events.resolve_effects(
+            {"effects": {"player": {"interest_delta": 1}}}, SIX, "cn", "us"
+        )
+
+
+def test_online_failure_degrades_only_the_failing_seat(monkeypatch):
+    state = create(player="kp", ai_mode="online")
+    sid = state["session_id"]
+    rec = api.SESSIONS[sid]
+    assert rec.mode == "online"
+
+    def boom(*args, **kwargs):
+        raise api.ModelUnavailable()
+
+    monkeypatch.setattr(api, "_submit_ai_online", boom)
+    response = client.post(f"/session/{sid}/auto_step")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert rec.degraded_actors == ["cn"]
+    seats = {seat["party_id"]: seat for seat in body["seats"]}
+    assert seats["cn"]["ai_status"] == "offline"
+    assert seats["us"]["ai_status"] == "online"
+    assert body["turn"]["current"] == "us"
+    assert body["action_history"][-1]["actor"] == "cn"
+
+    api.SESSIONS.clear()
+    restored = state_of(sid, viewer="kp")
+    restored_seats = {seat["party_id"]: seat for seat in restored["seats"]}
+    assert restored_seats["cn"]["ai_status"] == "offline"
+    assert api.SESSIONS[sid].degraded_actors == ["cn"]
+    assert api.SESSIONS[sid].play_mode == "join"

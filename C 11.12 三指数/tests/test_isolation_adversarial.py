@@ -63,6 +63,9 @@ EVENT_FIELDS = {
             "expected_effect",
             "public_message",
             "version",
+            # 12/10 阶段二（冻结单 §4）：公开定向发言对象。只指定称呼对象，
+            # 不参与条款、红线、投票或终止判定；None = 对全场。
+            "target_party_id",
         }
     ),
     "index_change": frozenset(

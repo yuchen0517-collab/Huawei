@@ -8,7 +8,7 @@
       "type": "historical",
       "case_type_label": "史料局·多边",
       "timeframe": "2003-08-27 至 2005-09-19",
-      "decision_point": "2005-09-19 第四轮共同声明签署前夜",
+      "decision_point": "2005-09-19 共同声明签署前夜",
       "seats": [
         {
           "party_id": "cn",
@@ -42,11 +42,11 @@
         }
       ],
       "vote_rule": {
-        "mode": "majority",
+        "mode": "two_thirds",
         "threshold": 0.6667,
         "veto": []
       },
-      "source_count": 12,
+      "source_count": 13,
       "ending_count": 7,
       "event_count": 8,
       "issue_count": 5,

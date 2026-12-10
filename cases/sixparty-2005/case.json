@@ -39,8 +39,8 @@
       }
     ],
     "vote_rule": {
-      "mode": "unanimity",
-      "threshold": 1.0,
+      "mode": "two_thirds",
+      "threshold": 0.6667,
       "veto": []
     },
     "decision_nodes": [
@@ -162,7 +162,7 @@
     },
     {
       "assumption_id": "A8",
-      "text": "部分结局的 signatories_min 只表示签署方数量；在 unanimity 表决下如何生成五方文本，由 C 的终局求值器裁定。",
+      "text": "部分结局的 signatories_min 只表示签署方数量；六方按 2/3（4/6）表决，五方联合声明需 5 票赞成并共同签署该版本，如何生成五方文本由 C 的终局求值器裁定。",
       "reason": "案例数据只写数量，不写表决程序；五方签署与六方共识决的关系属规则侧口径。",
       "affects": [
         "I5"
@@ -2213,7 +2213,7 @@
       "issue_id": "I5",
       "leverage": "朝方 2003 年曾退出 NPT；给它一个「暂停而非退出」的台阶，比惩罚条款更能留住它。",
       "common_mistake": "写「退出即制裁」，朝方干脆先退出再谈。",
-      "specific_advice": "第 1 轮 motion 把 I5 的 O1 自愿退出改为 O2 暂停；第 2 轮 conditional 暂停期内保留观察员地位。",
+      "specific_advice": "第 1 轮 motion 从 O5 无退出机制起步，先把「自愿退出（O1）」挡在文本外，落到 O2 暂停；第 2 轮 conditional 暂停期内保留观察员地位。",
       "if_rejected": "朝方坚持 O1 时，写「退出需提前 90 天通知」，不写惩罚。",
       "red_flag": "朝方提前讨论退出程序，说明它在准备掀桌。",
       "apply_hint": {

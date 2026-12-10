@@ -7,25 +7,53 @@
   <title>Diplomat · 多边谈判桌</title>
   <link rel="stylesheet" href="../assets/fonts.css">
   <link rel="stylesheet" href="./multiparty.css">
+  <link rel="stylesheet" href="./multiparty-phase4.css">
+  <link rel="stylesheet" href="./multiparty-phase5.css">
 </head>
 <body>
   <header class="topbar">
     <a href="./start.html">← 案例库</a>
     <div class="brand"><strong>DIPLOMAT 3.1</strong><span>多边谈判桌 · SERVER STATE</span></div>
-    <div class="top-actions"><button id="refreshButton" type="button">刷新状态</button><a id="reviewLink" href="./start.html">回看资料</a></div>
+    <div class="top-actions">
+      <div class="voice-controls" id="voiceControls" aria-label="语音播报">
+        <button id="voiceToggle" type="button" class="voice-toggle" data-action="toggle-voice" aria-pressed="false" title="语音总开关">
+          <span class="voice-dot" aria-hidden="true"></span>
+          <span id="voiceToggleText">语音关闭</span>
+        </button>
+        <button id="voiceStop" type="button" class="voice-stop" data-action="stop-voice" title="停止朗读">停止</button>
+        <span class="voice-mode" id="voiceMode">—</span>
+      </div>
+      <button id="refreshButton" type="button">刷新状态</button>
+      <button id="galleryButton" type="button" data-action="open-gallery">结局图鉴</button>
+      <a id="reviewLink" href="./start.html">回看资料</a>
+    </div>
   </header>
+
+  <div class="voice-subtitle" id="voiceSubtitle" role="status" aria-live="polite" hidden>
+    <span class="voice-subtitle-tag">字幕</span>
+    <p id="voiceSubtitleText"></p>
+  </div>
 
   <main>
     <div id="tableError" class="table-error" role="alert" hidden></div>
+
     <section class="session-strip" aria-label="会话状态">
       <div><small>案例</small><strong id="caseTitle">正在读取…</strong></div>
       <div><small>当前回合</small><strong id="roundValue">—</strong></div>
       <div><small>阶段</small><strong id="phaseValue">—</strong></div>
       <div><small>AI 模式</small><strong id="aiModeValue">—</strong></div>
+      <div><small>发言状态</small><strong id="turnValue">—</strong></div>
     </section>
 
+    <div class="turn-banner" id="turnBanner" role="status" aria-live="polite">
+      <span class="turn-dot" aria-hidden="true"></span>
+      <strong id="turnBannerTitle">正在读取发言顺序…</strong>
+      <span id="turnBannerNote"></span>
+      <button type="button" class="ghost-button turn-banner-action" id="turnBannerAction" data-action="toggle-auto" hidden></button>
+    </div>
+
     <section class="order-panel" aria-labelledby="order-title">
-      <div class="section-heading"><h2 id="order-title">发言顺序</h2><span>actors · 与案例 seats[] 顺序一致</span></div>
+      <div class="section-heading"><h2 id="order-title">发言顺序</h2><span>actors · 与案例 seats[] 顺序一致 · 串行写状态</span></div>
       <ol id="speakerOrder" class="speaker-order"><li class="empty-row">正在读取固定发言顺序…</li></ol>
     </section>
 
@@ -34,19 +62,46 @@
         <div class="section-heading"><h2 id="table-title">谈判席</h2><span id="viewerValue">seats · viewer=—</span></div>
         <div id="tableStage" class="table-stage">
           <div id="seats"></div>
-          <div class="shared-text"><small>SHARED TEXT</small><strong>谈判条款</strong><span id="textVersion">等待服务端状态</span><p id="openIssues">不在前端推算共同文本或协议结论。</p></div>
+          <div class="shared-text">
+            <small>SHARED TEXT</small>
+            <strong>共同文本</strong>
+            <span id="textVersion">等待服务端状态</span>
+            <p id="openIssues">不在前端推算共同文本或协议结论。</p>
+          </div>
         </div>
       </section>
 
       <aside class="side-column">
+        <section class="module coach-module" id="coachModule" aria-labelledby="coach-title">
+          <div class="section-heading"><h2 id="coach-title">教练建议</h2><span id="coachMeta">/state.coach_advice · —</span></div>
+          <div class="coach-toolbar">
+            <button type="button" class="ghost-button coach-toggle" id="coachToggle" data-action="toggle-coach" aria-expanded="true">收起</button>
+            <button type="button" class="ghost-button" id="coachRefresh" data-action="retry-coach">刷新建议</button>
+          </div>
+          <div class="coach-body" id="coachBody">
+            <p class="coach-empty">正在读取服务端教练建议…<span>本页不生成建议、不改写谈判事实</span></p>
+          </div>
+        </section>
+
         <section class="module signature-module" aria-labelledby="signature-title">
           <div class="section-heading"><h2 id="signature-title">签署进度</h2><span id="signatureCount">—</span></div>
           <div class="progress-track"><span id="signatureProgress" style="width:0"></span></div>
           <ul id="signatureList" class="compact-list"><li>正在读取…</li></ul>
           <div id="voteRule" class="vote-rule">表决规则由服务端下发</div>
+          <div class="vote-entry">
+            <button type="button" class="primary-button" id="voteEntry" data-action="open-vote">发起表决 / 查看表决</button>
+          </div>
+          <p id="voteStatus" class="vote-status" role="status"></p>
         </section>
+
+        <section class="module history-module" aria-labelledby="history-title">
+          <div class="section-heading"><h2 id="history-title">行动历史</h2><span>公开账本 · 定向可见</span></div>
+          <ol id="actionHistory" class="history-list"><li class="empty-row">正在读取行动账本…</li></ol>
+        </section>
+
         <section class="module" aria-labelledby="event-title">
-          <div class="section-heading"><h2 id="event-title">事件流 / 指数</h2><span>events · 保持服务端数组顺序</span></div>
+          <div class="section-heading"><h2 id="event-title">事件流 / 指数</h2><span>events · indices</span></div>
+          <div id="indexSummary" class="index-summary"></div>
           <ol id="eventList" class="event-list"><li class="empty-row">正在读取…</li></ol>
         </section>
       </aside>
@@ -55,23 +110,79 @@
     <div class="lower-grid">
       <section class="module quote-module" aria-labelledby="quote-title">
         <div class="section-heading"><h2 id="quote-title">单文本 / 报价板</h2><span id="quoteVersion">clauses · version —</span></div>
-        <div class="quote-head"><span>条款</span><span>初始值</span><span>我方报价</span><span>最近对手报价</span></div>
+        <p class="quote-note" id="quoteCommon">共同文本：等待服务端状态</p>
+        <div class="quote-head"><span>条款</span><span>共同文本</span><span>我方下一报价</span></div>
         <div id="quoteRows"><p class="empty-note">正在读取条款…</p></div>
+        <p class="quote-foot" id="quoteFoot">只提交你改动过的条款；未改动的条款不会写进报价。</p>
       </section>
 
-      <section class="module action-module" aria-labelledby="action-title">
+      <section class="module action-module" id="actionModule" aria-labelledby="action-title">
         <div class="section-heading"><h2 id="action-title">玩家行动区</h2><span id="actionStatus">等待状态</span></div>
-        <div class="action-placeholder"><strong>卡牌 + 公开声明 + 报价</strong><p id="actionHint">本页先验证真实会话与六席投影；行动接口在下一步接入。</p><span>不手工修改状态，不由前端结算规则。</span></div>
+        <div class="action-body">
+          <div class="action-row">
+            <span class="action-label">策略卡</span>
+            <div class="action-cards" id="actionCards" role="group" aria-label="可选策略卡"><p class="empty-note">正在读取可用卡牌…</p></div>
+          </div>
+          <p class="action-hint" id="actionHint">只在本方回合开放；提交后锁定，AI 按固定顺序依次回应。</p>
+
+          <label class="composer-label" for="speechInput">
+            <span>公开声明</span>
+            <span class="target-hint" id="targetHint">对全场发言</span>
+            <small>公开 · 各方可见，不是私聊</small>
+          </label>
+          <textarea id="speechInput" class="composer-input" rows="3" maxlength="600" placeholder="例：美方若明确核查期限，我方愿讨论分阶段安排。"></textarea>
+          <div class="composer-foot"><span>Ctrl + Enter 提交本轮 · 留空按所选卡与报价自动起草</span><span id="composerCount">0 / 600</span></div>
+
+          <div class="action-buttons">
+            <button type="button" class="primary-button" id="submitAction" data-action="submit-action">提交本轮</button>
+            <button type="button" class="ghost-button" id="forceSubmit" data-action="submit-force" hidden>仍然提交</button>
+            <button type="button" class="ghost-button" data-action="base-accept">接受当前文本</button>
+            <button type="button" class="ghost-button" data-action="base-reject">拒绝</button>
+            <button type="button" class="ghost-button" data-action="base-exit">退出谈判</button>
+          </div>
+          <p class="action-message" id="actionMessage" role="status"></p>
+          <p class="check-note" id="checkNote" hidden></p>
+
+          <div class="auto-controls" id="autoControls" hidden>
+            <span id="autoStatus"></span>
+            <button type="button" class="ghost-button" id="autoToggle" data-action="toggle-auto">暂停 AI 推进</button>
+            <button type="button" class="ghost-button" id="takeoverButton" data-action="toggle-takeover" hidden>接管本席</button>
+          </div>
+        </div>
       </section>
 
       <section class="module matrix-module" aria-labelledby="matrix-title">
-        <div class="section-heading"><h2 id="matrix-title">N×N 关系矩阵</h2><span>只读 state · 不在前端推算</span></div>
-        <p id="matrixStatus" class="empty-note">等待服务端关系矩阵字段。</p>
+        <div class="section-heading"><h2 id="matrix-title">关系矩阵</h2><span id="matrixStatus">只读 state · 不在前端推算</span></div>
+        <div class="matrix-scroll" id="matrixBody"><p class="empty-note">等待服务端指数…</p></div>
       </section>
     </div>
 
-    <footer class="handoff-note"><strong>数据口径：</strong>本页只渲染正式 API 的 StateProjection；事件不按 event_id 重排，私牌不从本地案例文件读取。</footer>
+    <footer class="handoff-note">
+      <strong>数据口径：</strong>本页只渲染正式 API 的 StateProjection；行动提交 /action、投票 /vote、签署 /sign、复盘 /debrief、图鉴 /cases/{id}/gallery。
+      定向发言只改变称呼对象，不插队、不跳过、不额外触发回应；私密交换仍走独立 side_talk 暗线。
+      教练建议只来自 /state.coach_advice，只可定位报价板，不自动填草稿、不自动提交；提交前先走 /check_move 只读校验。
+    </footer>
+
+    <div class="target-bar" id="targetBar" aria-label="发言对象">
+      <span class="target-bar-label">发言对象</span>
+      <div class="target-tabs" id="targetTabs" role="group" aria-label="选择本次发言对象"></div>
+    </div>
   </main>
+
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+      <header class="modal-header">
+        <div><span class="modal-kicker" id="modalKicker"></span><h2 id="modalTitle">表决</h2></div>
+        <button type="button" class="icon-button" data-action="close-modal" aria-label="关闭弹窗">×</button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer class="modal-foot" id="modalFoot"></footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="liveStatus" class="sr-only" role="status" aria-live="polite"></div>
+
   <script type="module" src="./multiparty.js"></script>
 </body>
 </html>

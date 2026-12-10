@@ -2,10 +2,12 @@
 
 > 案例时间范围：**2003-08-27 至 2005-09-19**（决策点 2005-09-19，只允许此前的事件进卡）
 > 规则：能打开 + 能摘到原句 + 发布方对得上，三条缺一就降级或写「待补」。
+> 简报精选（`meta.briefing_source_ids`）：**S01 / S02 / S13 / S17 / S19**，材料卡只出这 5 条，顺序与 `case.json` 一致。
+> 全量：**13 条（A×8 / B×5）**，与 `case.json` 的 `sources[]` 一一对应。
 
 ---
 
-## 一、已验证（5 条：A×4，B×1）
+## 一、核心来源
 
 ### S01 · 第四轮共同声明（A）
 
@@ -18,6 +20,21 @@
 | 原文摘录 | "The DPRK committed to abandoning all nuclear weapons and existing nuclear programs" |
 | 定位 | 第 1 条，朝鲜承诺段 |
 | 用于 | F01–F07；时间线 2005-07-26 / 08-07 / 09-13 / 09-19 |
+
+### S02 · 第四轮共同声明（美国国务院版，A｜交叉核对）
+
+| 项 | 内容 |
+|---|---|
+| 名称 | Joint Statement of the Fourth Round of the Six-Party Talks Beijing, September 19, 2005 |
+| 发布方 | U.S. Department of State, Bureau of Public Affairs |
+| 文号 | 2005/T13-28 |
+| 日期 | 2005-09-19 |
+| URL | https://2001-2009.state.gov/r/pa/prs/ps/2005/53490.htm |
+| 原文摘录 | "The DPRK committed to abandoning all nuclear weapons and existing nuclear programs" |
+| 定位 | 第 1 条，朝鲜承诺段 |
+| 用于 | 简报材料卡（与 S01 交叉核对英文措辞）；事实仍以 S01 为主源 |
+
+> 脚本直连该页返回 403（站点 WAF 拦机器人），人工核对与 S01 为同日同文；按 A 级保留在精选材料卡做交叉核对版，不单独支撑事实条目。
 
 ### S05 · 第一轮六方会谈结果（A）
 
@@ -69,7 +86,22 @@
 | 定位 | 第 3 段，引美国财政部副部长 Levey |
 | 用于 | 时间线 2005-09-15 |
 
-> 美国财政部/FinCEN 原页本轮没抓到（Federal Register 跳转到 unblock 页，treasury.gov 旧稿 404）。按你的规则，先用权威媒体转载标 B；找到原页可升级 A 并替换 URL。
+> 美国财政部/FinCEN 原页脚本抓不到（Federal Register 会跳转 unblock 反爬页），媒体转载标 B；原始公告见下面的 S19。按你的规则，媒体只做 B，不升级。
+
+### S19 · FinCEN 对澳门汇业银行的认定（A）
+
+| 项 | 内容 |
+|---|---|
+| 名称 | Finding That Banco Delta Asia SARL Is a Financial Institution of Primary Money Laundering Concern |
+| 发布方 | U.S. Department of the Treasury, Financial Crimes Enforcement Network |
+| 文号 | 70 FR 55214 / 05-18660 |
+| 日期 | 2005-09-20（签署日 2005-09-12，生效日 2005-09-20） |
+| URL | https://www.federalregister.gov/documents/2005/09/20/05-18660/finding-that-banco-delta-asia-sarl-is-a-financial-institution-of-primary-money-laundering-concern |
+| 原文摘录 | "Banco Delta Asia is a financial institution of primary money laundering concern" |
+| 定位 | III. Finding |
+| 用于 | EV-07、简报材料卡；事件卡日期用 09-15 的媒体稿（S11），因为认定签署在决策点之前、生效在之后 |
+
+> 官方永久链接会跳到 `unblock.federalregister.gov`（反爬拦截），保留原链接，人工核对正文后再引用；引用摘录只取标题句。
 
 ### S12 · 朝鲜外务省声明：退出六方会谈（A）
 
@@ -89,9 +121,7 @@
 
 ## 二、待核
 
-| ID | 资料 | 日期 | 发布方 | 状态 | 要摘什么 |
-|---|---|---|---|---|---|
-| S02 | 共同声明（美国国务院版） | 2005-09-19 | U.S. State Department | 待核（脚本 403） | 与 S01 交叉核对英文措辞 |
+无。S02（共同声明美国国务院版）已按 A 级补录，见 §一；脚本 403 的说明保留在该条下。
 
 ---
 
@@ -101,16 +131,18 @@ S03（2007 起步行动）、S04（2007 二阶段）、S08（2005-11 第五轮�
 
 ---
 
-## 四、缺口
+## 四、当前数量（与 `case.json` 同步）
 
 | 项 | 现状 | 目标 | 还差 |
 |---|---|---|---|
-| sources | 11（A6 / B5） | ≥10、A≥3 | 0（已达标） |
-| facts | 10 | 8–10 | 0（已满） |
+| sources | 13（A8 / B5） | ≥10、A≥3 | 0（已达标） |
+| facts | 27 | 8–10（上限已放宽） | 0 |
 | timeline | 8 | 5–8 | 0（已满） |
-| events | 9 | 8–10 | 0（已达标） |
-| endings | 8 | 6–8 | 0（已达标） |
+| events | 8 | 8–10 | 0（已达标） |
+| endings | 7 | 6–8 | 0（已达标） |
 | coach_notes | 15 | 10–15 | 0（已达标） |
+
+> facts 27 条是 12/10 同步后的事实底稿，`validate_cases.py` 只校验引用与来源，不卡上限。
 
 ---
 
@@ -182,17 +214,8 @@ S03（2007 起步行动）、S04（2007 二阶段）、S08（2005-11 第五轮�
 
 ---
 
-## 六、下一步
+## 六、12/10 同步后的状态
 
-全部内容项都已达标：
-
-| 项 | 数量 |
-|---|---|
-| sources | 11（A6/B5） |
-| facts | 10 |
-| timeline | 8 |
-| events | 9 |
-| endings | 8 |
-| coach_notes | 15 |
-
-只剩合并：把 `case.draft.json` 放进 `project/cases/sixparty-2005/case.json`，补 `meta` 外的目录文件，跑 `--strict`。
+`case.json` 已就位，`meta.briefing_source_ids = ["S01","S02","S13","S17","S19"]`；
+`validate_cases.py --strict` 通过（cases=3 / errors=0）。本文件与 `case.json` 的
+`sources[]` 一一对应；改来源时先改 `case.json`，再同步这里。

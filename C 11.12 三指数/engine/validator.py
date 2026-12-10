@@ -54,7 +54,13 @@ REQUIRED_FIELDS = (
     "expected_effect",
     "public_message",
 )
-ALLOWED_FIELDS = frozenset(REQUIRED_FIELDS) | {"effect_labels", "card_payload"}
+ALLOWED_FIELDS = frozenset(REQUIRED_FIELDS) | {
+    "effect_labels",
+    "card_payload",
+    # 12/10 冻结单 §3：定向发言对象（party_id 或 null=全场）。规则层只做
+    # 类型 / 参与方 / 非本人校验，不参与条款、红线或结算。
+    "target_party_id",
+}
 PATCH_ENTRY_FIELDS = frozenset({"option", "note"})
 EFFECT_FIELDS = frozenset({"label", "magnitude", "clause", "reason"})
 
@@ -136,6 +142,13 @@ def validate_schema(action) -> Tuple[bool, str, str]:
         return fail("SCHEMA_VIOLATION", "action_id 不能为空。")
     if not action["actor"]:
         return fail("SCHEMA_VIOLATION", "actor 不能为空。")
+
+    if "target_party_id" in action:
+        target = action["target_party_id"]
+        if target is not None and (not isinstance(target, str) or not target):
+            return fail(
+                "SCHEMA_VIOLATION", "target_party_id 必须是 party_id 或 null。"
+            )
 
     action_type = action["action_type"]
     if not isinstance(action_type, str) or action_type not in ACTION_TYPES:
@@ -371,6 +384,16 @@ def validate_action(action, state, scenario: dict) -> Tuple[bool, str, str]:
     parties = party_ids(scenario)
     if actor not in parties:
         return fail("SCHEMA_VIOLATION", f"actor={actor!r} 不是场景参与方。")
+
+    # 冻结单 §3：非空目标必须是本局参与方且不是行动方本人；不静默降级为全场。
+    target = action.get("target_party_id")
+    if target is not None:
+        if target not in parties:
+            return fail(
+                "SCHEMA_VIOLATION", f"target_party_id={target!r} 不是本局参与方。"
+            )
+        if target == actor:
+            return fail("SCHEMA_VIOLATION", "不能指定对自己定向发言。")
 
     if state.status != "active" or state.phase == "ended":
         return fail("PHASE_CLOSED", "")

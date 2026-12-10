@@ -52,22 +52,52 @@ def test_state_has_31_keys_and_case_identity():
 
 def test_case_catalog_labels_sources_and_event_contract():
     expected = {
-        "sixparty-2005": ("historical", "史料局·多边", ["S01", "S05", "S06", "S07", "S11"]),
-        "chip-2025": ("open", "史料局·推演", ["S61", "S-BIS22", "S-MOF23", "S-MOF24", "S-GVA25"]),
-        "us-france-dst-2021": ("historical", "史料局·双边", ["S01", "S03", "S06", "S09"]),
+        "sixparty-2005": (
+            "historical",
+            "史料局·多边",
+            ["S01", "S02", "S13", "S17", "S19"],
+            ["弃核范围与时限", "安全保障形式", "能源与经济援助", "核查与履约", "退出与重返"],
+        ),
+        "chip-2025": (
+            "historical",
+            "史料局·推演",
+            ["S-BIS22", "S-MOF23", "S-MOF24", "S61", "S-WP21"],
+            ["芯片算力门槛", "许可审批时限", "第三国再出口限制", "关键矿产出口安排", "协议退出与救济安排"],
+        ),
+        "us-france-dst-2021": (
+            "historical",
+            "史料局·双边",
+            ["S01", "S04", "S06", "S07"],
+            ["DST 税率与门槛", "追溯期", "市场国征税权", "301 报复关税", "过渡期与多边衔接"],
+        ),
     }
     catalog = {item["case_id"]: item for item in client.get("/cases").json()["cases"]}
-    for case_id, (case_type, label, source_ids) in expected.items():
-        assert catalog[case_id]["type"] == case_type
-        assert catalog[case_id]["case_type_label"] == label
+    assert set(catalog) == set(expected)
+    for case_id, (case_type, label, source_ids, issue_names) in expected.items():
+        entry = catalog[case_id]
+        assert entry["type"] == case_type
+        assert entry["case_type_label"] == label
         data = api.load_case(case_id)
-        assert data["meta"]["type"] == case_type
-        assert data["meta"]["case_type_label"] == label
-        assert data["meta"]["briefing_source_ids"] == source_ids
-        viewer = data["meta"]["seats"][0]["party_id"]
+        meta = data["meta"]
+        assert meta["type"] == case_type
+        assert meta["case_type_label"] == label
+        assert meta["briefing_source_ids"] == source_ids
+        assert [issue["name"] for issue in data["issues"]] == issue_names
+        # /cases 案例卡与 case.json 同一口径：席位命名、议题命名与数量都不许漂移。
+        assert entry["title"] == meta["title"]
+        assert entry["timeframe"] == meta["timeframe"]
+        assert entry["decision_point"] == meta["decision_point"]
+        assert entry["seats"] == meta["seats"]
+        assert entry["vote_rule"] == meta["vote_rule"]
+        assert entry["source_count"] == len(data["sources"])
+        assert entry["ending_count"] == len(data["endings"])
+        assert entry["event_count"] == len(data["events"])
+        assert entry["issue_count"] == len(data["issues"])
+        viewer = meta["seats"][0]["party_id"]
         briefing = client.get(f"/cases/{case_id}/briefing?viewer={viewer}")
         assert briefing.status_code == 200
         assert [source["source_id"] for source in briefing.json()["sources"]] == source_ids
+        assert [issue["name"] for issue in briefing.json()["issues"]] == issue_names
         gallery = client.get(f"/cases/{case_id}/gallery")
         assert gallery.status_code == 200
         assert gallery.json()["meta"]["case_type_label"] == label
@@ -81,7 +111,7 @@ def test_sixparty_actors_follow_frozen_seat_order_for_every_viewer():
     state = create_case("kp", "sixparty-2005")
     assert state["actors"] == ["cn", "us", "kp", "kr", "jp", "ru"]
     assert [seat["label"] for seat in state["seats"]] == [
-        "中国·主席国", "美国", "朝鲜", "韩国", "日本", "俄罗斯",
+        "中国（主席国）", "美国", "朝鲜", "韩国", "日本", "俄罗斯",
     ]
 
 
@@ -97,15 +127,64 @@ def test_every_briefing_viewer_receives_only_their_own_private_card():
             assert [item["party_id"] for item in payload["parties"] if "private" in item] == [viewer]
 
 
-def test_case_validator_rejects_unknown_event_effect_party(tmp_path, monkeypatch):
-    data = copy.deepcopy(api.load_case("sixparty-2005"))
-    data["events"][0]["effects"]["unknown"] = {"trust": 1}
-    case_dir = tmp_path / "sixparty-2005"
+def _write_case_copy(tmp_path, monkeypatch, case_id, mutate):
+    """把案例复制到临时目录并改一处，用真实 check_case 跑校验。"""
+    data = copy.deepcopy(api.load_case(case_id))
+    mutate(data)
+    case_dir = tmp_path / case_id
     case_dir.mkdir()
     (case_dir / "case.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr(validate_cases, "BASE", tmp_path)
-    errors = validate_cases.check_case("sixparty-2005", strict=True)
+    return validate_cases.check_case(case_id, strict=True)
+
+
+def test_case_validator_rejects_unknown_event_effect_party(tmp_path, monkeypatch):
+    errors = _write_case_copy(
+        tmp_path,
+        monkeypatch,
+        "sixparty-2005",
+        lambda data: data["events"][0]["effects"].update({"unknown": {"trust": 1}}),
+    )
     assert any("effects 未知 party_id unknown" in error for error in errors)
+
+
+def test_case_validator_rejects_alias_effect_party_in_multiparty(tmp_path, monkeypatch):
+    errors = _write_case_copy(
+        tmp_path,
+        monkeypatch,
+        "sixparty-2005",
+        lambda data: data["events"][0]["effects"].update({"player": {"trust": 1}}),
+    )
+    assert any("effects 未知 party_id player" in error for error in errors)
+
+
+def test_case_validator_rejects_briefing_source_outside_case(tmp_path, monkeypatch):
+    def mutate(data):
+        data["meta"]["briefing_source_ids"] = data["meta"]["briefing_source_ids"] + ["S99"]
+
+    errors = _write_case_copy(tmp_path, monkeypatch, "sixparty-2005", mutate)
+    assert any("meta.briefing_source_ids 引用未知来源 S99" in error for error in errors)
+
+
+def test_case_validator_rejects_unknown_ending_clause(tmp_path, monkeypatch):
+    def mutate(data):
+        data["endings"][0]["condition"]["clauses"]["I9"] = {"op": "in", "value": ["O1"]}
+
+    errors = _write_case_copy(tmp_path, monkeypatch, "sixparty-2005", mutate)
+    assert any("condition.clauses 引用未知 issue I9" in error for error in errors)
+
+
+def test_case_index_and_case_packs_share_one_caliber():
+    index = json.loads((api.CASES_DIR / "index.json").read_text(encoding="utf-8-sig"))
+    assert validate_cases.check_index(index) == []
+
+    drifted = copy.deepcopy(index)
+    entry = next(item for item in drifted["cases"] if item["case_id"] == "sixparty-2005")
+    entry["vote_rule"]["mode"] = "unanimity"
+    entry["source_count"] -= 1
+    errors = validate_cases.check_index(drifted)
+    assert any("vote_rule" in error and "sixparty-2005" in error for error in errors)
+    assert any("source_count" in error for error in errors)
 
 
 def test_cases_briefing_and_gallery_are_public_projections():

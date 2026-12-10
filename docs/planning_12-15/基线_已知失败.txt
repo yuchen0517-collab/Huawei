@@ -5,6 +5,9 @@
 # 用 `python scripts/check_baseline.py` 比对：清单外的任何失败都按回归处理。
 # 每行一个 pytest node id；# 开头与空行会被忽略。
 # 修好一条就从这里删一条（脚本会把「已不再失败的已知项」提示出来）。
-test_multiparty_contract.py::test_case_catalog_labels_sources_and_event_contract
-test_multiparty_contract.py::test_sixparty_actors_follow_frozen_seat_order_for_every_viewer
-test_multiparty_contract.py::test_case_validator_rejects_unknown_event_effect_party
+#
+# 12/10 阶段三：阶段一归口的 3 条已全部修好并从清单删除——
+#   1) 简报精选来源清单与案例卡口径统一（六方 S01/S02/S13/S17/S19 等）；
+#   2) 六方席位名统一为「中国（主席国）」；
+#   3) validate_cases 补齐 events.effects 非法 party_id 校验。
+# 当前基线：272 passed / 0 failed（阶段三新增 7 条回归）。

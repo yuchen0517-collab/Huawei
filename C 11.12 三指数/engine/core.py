@@ -128,6 +128,9 @@ class RulesEngine:
                 "expected_effect": action["expected_effect"],
                 "public_message": action["public_message"],
                 "version": version,
+                # 12/10 阶段二（冻结单 §4）：公开定向发言对象；None = 对全场。
+                # 只进公开行动账本，不参与条款、红线、投票或终止判定。
+                "target_party_id": action.get("target_party_id"),
             }
         )
         events.append(self.state.public_events[-1])
