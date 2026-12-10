@@ -88,7 +88,8 @@ $('#app').innerHTML = NegotiationApp({
   speechSize,
   ttsSupported: tts.isSupported(),
   ttsVoices: tts.getVoiceOptions(),
-  ttsVoiceInfo: { cn: tts.getVoiceInfo('cn'), us: tts.getVoiceInfo('us') }
+  ttsVoiceInfo: { cn: tts.getVoiceInfo('cn'), us: tts.getVoiceInfo('us') },
+  ttsVoicePack: tts.isVoiceServerOnline()
 });
 
 // 教练栏挂着右栏手风琴的第一格：模板里只留空槽，首屏由这里填内容
@@ -580,7 +581,8 @@ function renderTtsControls() {
     size: speechSize,
     supported: tts.isSupported(),
     voices: tts.getVoiceOptions(),
-    voiceInfo: { cn: tts.getVoiceInfo('cn'), us: tts.getVoiceInfo('us') }
+    voiceInfo: { cn: tts.getVoiceInfo('cn'), us: tts.getVoiceInfo('us') },
+    voicePack: tts.isVoiceServerOnline()
   });
 }
 

@@ -215,10 +215,10 @@ async function probeVoice() {
     const res = await fetch(`${VOICE_BASE}/health`, { method: 'GET', headers: { Accept: 'application/json' } });
     if (!res.ok) {
       voiceOnline = false;
-      return false;
+    } else {
+      const data = await res.json();
+      voiceOnline = Boolean(data && data.ok);
     }
-    const data = await res.json();
-    voiceOnline = Boolean(data && data.ok);
   } catch (_) {
     voiceOnline = false;
   }
@@ -232,6 +232,8 @@ async function probeVoice() {
       voiceOnline = false;
     }
   }
+  // 探测是异步的：首屏渲染时还不知道服务在不在，这里通知 UI 重画语音状态标签。
+  if (voicesHandler) voicesHandler();
   return voiceOnline;
 }
 

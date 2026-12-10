@@ -23,6 +23,7 @@ if exist "key.txt" echo [模式] 完整版 online  - 对手由真模型生成
 if not exist "key.txt" echo [模式] 完整版 offline - 对手由离线规则生成
 echo [1/2] 启动后端 http://127.0.0.1:8765 ...
 start "Diplomat API 8765" cmd /k "%~dp0Huawei\run_online.bat"
+start "Diplomat Voice 8770" cmd /k "%~dp0voice\start.bat"
 echo [2/2] 等待服务就绪 ...
 timeout /t 7 >nul
 goto OPEN_PAGE
