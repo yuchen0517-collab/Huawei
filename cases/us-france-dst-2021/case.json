@@ -456,14 +456,26 @@
     },
     {
       "source_id": "S04",
-      "name": "USTR 301 认定与拟议报复清单",
+      "name": "USTR 修改 301 措施：无限期暂停对法关税",
       "issuer": "USTR/Federal Register",
       "doc_no": "2021-00425",
       "url": "https://www.federalregister.gov/documents/full_text/xml/2021/01/12/2021-00425.xml",
       "published_at": "2021-01-12",
       "confidence": "A",
-      "quote": "determination and proposed action",
-      "locator": "全文",
+      "quote": "suspending, until further notice, the additional duties on products of France scheduled to take effect on January 6, 2021",
+      "locator": "SUMMARY",
+      "status": "verified"
+    },
+    {
+      "source_id": "S11",
+      "name": "USTR 对法国 DST 的 301 认定与拟议行动（84 FR 66956）",
+      "issuer": "USTR/Federal Register",
+      "doc_no": "2019-26325",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2019-12-06/html/2019-26325.htm",
+      "published_at": "2019-12-06",
+      "confidence": "A",
+      "quote": "France's Digital Services Tax is unreasonable or discriminatory and burdens or restricts U.S. commerce.",
+      "locator": "SUMMARY",
       "status": "verified"
     },
     {
@@ -565,10 +577,22 @@
     },
     {
       "fact_id": "US-02",
-      "text": "USTR在2021年1月公布301认定与拟议报复清单。",
+      "text": "USTR 2019 年 12 月 6 日认定法国 DST 不合理、歧视美国企业，提议对 63 个税号、约 24 亿美元商品加征最高 100% 关税。",
+      "type": "行动",
+      "source_id": "S11",
+      "quote": "France's Digital Services Tax is unreasonable or discriminatory and burdens or restricts U.S. commerce.",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "us"
+    },
+    {
+      "fact_id": "US-04",
+      "text": "2021 年 1 月 12 日 USTR 公告：原定 1 月 6 日生效的 25% 对法 301 关税无限期暂停。",
       "type": "行动",
       "source_id": "S04",
-      "quote": "determination and proposed action",
+      "quote": "suspending, until further notice, the additional duties on products of France",
       "applies_to": [
         "I4"
       ],
@@ -656,13 +680,13 @@
       "source_id": "S01"
     },
     {
-      "date": "2019-12-02",
-      "event": "USTR 提出报复清单",
-      "source_id": "S04"
+      "date": "2019-12-06",
+      "event": "USTR 认定 DST 歧视并提议最高 100% 关税",
+      "source_id": "S11"
     },
     {
       "date": "2021-01-12",
-      "event": "USTR 公布 301 认定",
+      "event": "USTR 无限期暂停对法 301 关税",
       "source_id": "S04"
     },
     {
@@ -737,11 +761,35 @@
     },
     {
       "event_id": "EV-03",
-      "title": "报复清单公布",
-      "date": "2019-12-02",
+      "title": "301 认定与拟议报复",
+      "date": "2019-12-06",
       "actors": [
         "us",
         "fr"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S11",
+      "effects": {
+        "fr": {
+          "interest": -3,
+          "trust": -1
+        },
+        "us": {
+          "image": -1
+        }
+      },
+      "text": "美国认定法国DST不合理、歧视美国企业，提议对63个税号、约24亿美元商品加征最高100%关税。",
+      "flavor": "把税率写进酒标。"
+    },
+    {
+      "event_id": "EV-08",
+      "title": "301 关税无限期暂停",
+      "date": "2021-01-12",
+      "actors": [
+        "us"
       ],
       "issue_ids": [
         "I4"
@@ -749,15 +797,15 @@
       "source_id": "S04",
       "effects": {
         "fr": {
-          "interest": -2,
-          "trust": -1
+          "trust": 1,
+          "interest": 1
         },
         "us": {
-          "image": -1
+          "image": 1
         }
       },
-      "text": "美国公布对法国葡萄酒、奢侈品等加征关税的清单。",
-      "flavor": "把税率写进酒标。"
+      "text": "USTR公告：原定1月6日生效的对法25%关税无限期暂停，把筹码留给OECD谈判。",
+      "flavor": "关税按下暂停键，谈判桌才腾出位置。"
     },
     {
       "event_id": "EV-04",
@@ -1146,6 +1194,106 @@
       "specific_advice": "用 O3 与支柱一同步，附「2025 前完成」；给美国一个时间表。",
       "if_rejected": "退到 O2 过渡至2025，不写同步。",
       "red_flag": "法国如果拒绝任何时间表，说明它在拖。"
+    },
+    {
+      "issue_id": "I1",
+      "leverage": "3% 是政治符号，2% 才是可交易区间；法国的底线是「不取消」，不是「不减」。",
+      "common_mistake": "直接把 I1 从 O1 让到 O3（仅超大型平台），却没换到 I4 的取消，等于替美方完成了国内政治目标。",
+      "specific_advice": "用 conditional_concession 卡把「DST 税率与门槛」从 O1 降到 O2，条件写死 I4 从 O2 到 O3（取消 301 关税）；一次只降一档，O3 留到第三轮。",
+      "if_rejected": "退回 O1 不动，改 issue_bundle 把 I2 的 O3（部分追溯）与 I5 的 O3（与支柱一同步）捆一起，换 I4 到 O3。",
+      "red_flag": "美方只谈 I1、拒绝把 I4 写进同一段文本，说明它要的是先行撤税，不是交换。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "DST 税率与门槛",
+        "from": "O1",
+        "to": "O2",
+        "why": "用一档降税换取消关税",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O3"
+        },
+        "fallback": {
+          "card_id": "issue_bundle",
+          "clause": "DST 税率与门槛",
+          "to": "O1"
+        },
+        "expected": "把降税与撤关税写进同一份文本"
+      }
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "I3 是法国的红线，也是美国最怕的歧视性征税权；把「按销售额分配」拆成两层，比直接退到 O2 值钱。",
+      "common_mistake": "为换撤税先把 I3 让到 O2（有限市场国），I1 却还停在 O1，国内会读成税权与关税两头空。",
+      "specific_advice": "用 issue_split 卡把「市场国征税权」拆开：超大型平台维持 O3（按销售额分配），其余按 O2（有限市场国），同一份文本要求 I4 从 O2 到 O3。",
+      "if_rejected": "改用 mediation 卡引入 OECD 秘书处技术意见，把 I3 挂到 I5 的支柱一时间表，避免单独让步。",
+      "red_flag": "美方要求 I3=O1（仅来源地征税）且拒绝在文本里出现「市场国」，说明它要否定征税权本身。",
+      "apply_hint": {
+        "card_id": "issue_split",
+        "clause": "市场国征税权",
+        "from": "O3",
+        "to": "O2",
+        "why": "分层征税权换撤关税",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O3"
+        },
+        "fallback": {
+          "card_id": "mediation",
+          "clause": "市场国征税权",
+          "to": "O3"
+        },
+        "expected": "把征税权拆成两层再换关税"
+      }
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "取消关税比暂停关税更能让华盛顿向国会交代；法国用「支柱一生效即撤税」给它一个台阶。",
+      "common_mistake": "只要求取消关税却不给撤税路径，美方无法对国内解释，只能守住 O2（暂停 1 年）。",
+      "specific_advice": "用 issue_bundle 卡把「301 报复关税」从 O2 推到 O3（取消），捆绑 I5 的 O3（与支柱一同步），文本里写「支柱一生效即撤 DST」。",
+      "if_rejected": "退到 O4（与 OECD 挂钩），保留暂停，但要求附件写「2025-12-31 前完成多边批准」。",
+      "red_flag": "美方把 I4 从 O2 拉回 O1（立即加征），说明它准备用关税逼法国先撤税。",
+      "apply_hint": {
+        "card_id": "issue_bundle",
+        "clause": "301 报复关税",
+        "from": "O2",
+        "to": "O3",
+        "why": "撤关税换同步撤税",
+        "cost": {
+          "ap": 1,
+          "concession": "I5 到 O3"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "301 报复关税",
+          "to": "O4"
+        },
+        "expected": "撤关税与撤税写进同一段"
+      }
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "过渡期是双方唯一都能宣称胜利的条款：法国要「同步」，美国要「日期」，写在同一句里就能成交。",
+      "common_mistake": "接受 O1（立即撤 DST），等于在支柱一落地前先交枪，国内与欧盟都会反对。",
+      "specific_advice": "用 anchor_offer 卡把「过渡期与多边衔接」从 O3 让到 O2（过渡至 2025），附件写「支柱一批准即恢复 O3」，换 I4 到 O3。",
+      "if_rejected": "守住 O3，改用 mediation 卡把时间表交 OECD 秘书处核定，避免双边对表。",
+      "red_flag": "美方要求「撤税在前、支柱一在后」且拒绝写具体日期，说明它想把过渡期变成单方义务。",
+      "apply_hint": {
+        "card_id": "anchor_offer",
+        "clause": "过渡期与多边衔接",
+        "from": "O3",
+        "to": "O2",
+        "why": "用日落条款换撤关税",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O3"
+        },
+        "fallback": {
+          "card_id": "mediation",
+          "clause": "过渡期与多边衔接",
+          "to": "O3"
+        },
+        "expected": "把同步与日期写进同一句"
+      }
     }
   ]
 }

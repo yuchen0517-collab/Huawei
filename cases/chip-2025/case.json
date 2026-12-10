@@ -832,7 +832,10 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -856,7 +859,10 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1",
+        "I3"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -879,7 +885,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I4"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -903,7 +911,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -928,7 +938,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -952,7 +964,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I3"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -975,7 +989,10 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -999,7 +1016,10 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -1023,7 +1043,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
@@ -1048,7 +1070,9 @@
         "cn",
         "us"
       ],
-      "issue_ids": [],
+      "issue_ids": [
+        "I1"
+      ],
       "source_id": "S01",
       "effects": {
         "cn": {
