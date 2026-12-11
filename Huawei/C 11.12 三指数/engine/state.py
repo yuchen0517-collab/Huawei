@@ -178,5 +178,11 @@ class NegotiationState:
         data = self.to_public_dict("")
         data["private_state_by_party"] = deepcopy(self.private_state_by_party)
         data["seen_action_ids"] = deepcopy(self.seen_action_ids)
+        # 12/11：多边运行时态随存档落盘（只增字段）。/fork 由快照重建引擎时，
+        # signatures / votes / flags 必须一并带回，否则终局复算会丢签署与投票，
+        # 得到与父会话不同的 ending_id。三者只进 god_view 存档，不进 public 视图。
+        data["signatures"] = deepcopy(self.signatures)
+        data["votes"] = deepcopy(self.votes)
+        data["flags"] = deepcopy(self.flags)
         data["_visibility"] = "god_view"
         return data

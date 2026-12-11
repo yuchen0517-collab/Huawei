@@ -247,7 +247,10 @@ def test_terminal_debrief_learning_performance_and_round_lock(monkeypatch):
     debrief = client.post(f"/session/{sid}/debrief")
     assert debrief.status_code == 200, debrief.text
     body = debrief.json()
-    assert set(body) == {"debrief", "evaluation"}
+    # 12/11：/debrief 顶层自 12/09 起返回 {debrief, evaluation, ending}（任务 B 契约）。
+    # 旧断言只认两项，属遗留；此处同步契约并补一条 ending 内容断言。
+    assert set(body) == {"debrief", "evaluation", "ending"}
+    assert body["ending"]["id"] == "FULL_AGREEMENT"
     evaluation = body["evaluation"]
     assert evaluation["terminal_type"] == "FULL_AGREEMENT"
     assert evaluation["agreement_quality"]["coverage"] == 1.0

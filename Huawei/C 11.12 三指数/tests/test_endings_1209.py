@@ -9,14 +9,18 @@
   以及 ending_id 重复、无 fallback；条件缺失允许装载且求值跳过记 warning。
 """
 
+import copy
 import unittest
 from types import SimpleNamespace
 
+from engine.core import RulesEngine
 from engine.endings import (
     EndingsConfigError,
     resolve_ending,
     validate_endings,
 )
+from engine.state import Offer
+from engine.validator import is_redline_violation
 
 ALL = ["P%d" % index for index in range(1, 7)]
 
@@ -221,6 +225,91 @@ class ValidateEndingsTest(unittest.TestCase):
             )
         )
         self.assertTrue(any(w["code"] == "ENDING_CONDITION_MISSING" for w in warnings))
+
+
+def redline_scenario(soft=False):
+    positions = {
+        party: {
+            "ideal": 900,
+            "redline": 800,
+            "redline_direction": "below_is_violation",
+            "soft": soft,
+        }
+        for party in ALL
+    }
+    return {
+        "scenario_id": "case-redline",
+        "case_id": "case-redline",
+        "parties": [{"id": party} for party in ALL],
+        "clauses": [
+            {
+                "name": "I1",
+                "type": "numeric",
+                "initial": 900,
+                "range": [0, 1000],
+                "positions": positions,
+            }
+        ],
+        "endings": base_endings(),
+        "vote_rule": {"mode": "two_thirds", "threshold": None, "veto": []},
+    }
+
+
+def engine_with_agreement(soft=False, option=799):
+    scenario = redline_scenario(soft)
+    engine = RulesEngine(scenario, "redline-scan")
+    engine.state.agreement = Offer(
+        action_id="x",
+        actor="P1",
+        version=0,
+        clauses={"I1": {"option": option, "note": ""}},
+        created_round=1,
+        kind="agreement",
+        conditions=[],
+    )
+    engine.finish("FULL_AGREEMENT")
+    return engine, scenario
+
+
+class RedlineTerminalScanTest(unittest.TestCase):
+    def test_hard_redline_strict_breach_marks_flags_and_withdraws(self):
+        engine, scenario = engine_with_agreement(option=799)
+        self.assertEqual(engine.state.terminal["type"], "WITHDRAWAL")
+        self.assertIn("redline_breached", engine.state.flags)
+        self.assertIn("redline_breached__P3", engine.state.flags)
+        self.assertEqual(
+            resolve_ending(engine.state, scenario, "WITHDRAWAL")["id"], "WALK_AWAY"
+        )
+
+    def test_boundary_value_is_not_breach(self):
+        engine, _scenario = engine_with_agreement(option=800)
+        self.assertEqual(engine.state.terminal["type"], "FULL_AGREEMENT")
+        self.assertNotIn("redline_breached", engine.state.flags)
+        self.assertFalse(
+            any(flag.startswith("redline_breached__") for flag in engine.state.flags)
+        )
+
+    def test_soft_redline_only_touches_flag(self):
+        engine, _scenario = engine_with_agreement(soft=True, option=799)
+        self.assertEqual(engine.state.terminal["type"], "FULL_AGREEMENT")
+        self.assertIn("redline_soft_touched", engine.state.flags)
+        self.assertNotIn("redline_breached", engine.state.flags)
+
+    def test_fork_deepcopy_recomputes_same_ending(self):
+        engine, scenario = engine_with_agreement(option=799)
+        forked = copy.deepcopy(engine.state)
+        original = resolve_ending(engine.state, scenario, "WITHDRAWAL")
+        copied = resolve_ending(forked, scenario, "WITHDRAWAL")
+        self.assertEqual(original, copied)
+        self.assertEqual(copied["id"], "WALK_AWAY")
+
+
+class StrictRedlineBoundaryTest(unittest.TestCase):
+    def test_is_redline_violation_boundary_is_strict(self):
+        clause = redline_scenario(False)["clauses"][0]
+        self.assertFalse(is_redline_violation(clause, 800, "P1"))
+        self.assertTrue(is_redline_violation(clause, 799, "P1"))
+        self.assertFalse(is_redline_violation(clause, 801, "P1"))
 
 
 if __name__ == "__main__":

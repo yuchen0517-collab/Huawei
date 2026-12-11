@@ -195,13 +195,23 @@ def tally_vote(votes: dict, actors: list, vote_rule: dict | None) -> dict:
             counts[value] += 1
     cast = counts["yes"] + counts["no"] + counts["abstain"]
     threshold = vote_threshold(n, vote_rule)
+    # 12/11：veto 席投 no 时即使 yes 达阈值也否决本议案（任务 A veto 用例）。
+    veto_parties = [
+        party
+        for party in ((vote_rule or {}).get("veto") or [])
+        if (votes or {}).get(party) == "no"
+    ]
+    vetoed = bool(veto_parties)
     return {
         **counts,
         "cast": cast,
         "total": n,
         "threshold": threshold,
-        "passed": n > 0 and counts["yes"] >= threshold,
+        "passed": n > 0 and counts["yes"] >= threshold and not vetoed,
         "remaining": n - cast,
+        # 只增字段：vetoed / veto 供前端与审计读取，旧调用方忽略即可。
+        "vetoed": vetoed,
+        "veto": veto_parties,
     }
 # 11/16 及以前的投影只有 9 个字段。旧幂等账本里的缓存投影无法按新契约回放，
 # 加载时会被丢弃；旧意图号是前端已废弃的 `act-` 前缀，不会被再次提交。
@@ -2343,12 +2353,15 @@ def cast_vote(
                 ENGINE_ERRORS.get("PHASE_CLOSED", "谈判已结束，不能再投票。"),
                 extra={"engine_error": "PHASE_CLOSED"},
             )
-        current_version = project_engine_state(rec, engine, runtime)["version"]
+        current_state = project_engine_state(rec, engine, runtime)
+        current_version = current_state["version"]
         if base_version is not None and base_version != current_version:
+            # 12/11：VERSION_CONFLICT 与 /action 同口径带 current_state，
+            # 前端可直接换基线，避免只看到裸 version 再发一次 GET /state。
             raise ApiError(
                 409, "VERSION_CONFLICT",
                 "客户端基线版本与服务端不一致，请按 current_state 刷新后重试。",
-                extra={"version": current_version},
+                extra={"version": current_version, "current_state": current_state},
             )
         if client_action_id:
             cached = ledger.get(client_action_id)
@@ -2772,12 +2785,23 @@ def create_session(req: "CreateSessionRequest") -> dict:
     if agent != "us" or agent not in AGENTS or not isinstance(AGENTS.get(agent), dict):
         raise ApiError(400, "INVALID_AGENT", f"临时场景仅支持对手国家代码 'us'，收到 {agent!r}。")
     cfg = AGENTS[agent]
+    # 12/11：多边场景（parties > 2）直接建六方桌；双边路径保持原样，一字不改。
+    # 六方没有 us 席时，以 parties[0] 作为 viewer（我方），seat 全部按场景 parties 生成。
+    parties = [
+        str(party.get("id"))
+        for party in (scenario.get("parties") or [])
+        if isinstance(party, dict) and party.get("id")
+    ]
+    multi = len(parties) > 2
+    my_actor = parties[0] if multi else MY_ACTOR
+    opponent_actor = parties[1] if multi and len(parties) > 1 else agent
     # prompt 与初始指数一律从场景派生：默认场景与自定义场景走同一条路径，
     # 不再有「默认场景用手写文案」的特例（BACKLOG #3 的收尾）。
-    indexes = initial_indices(scenario).get(agent) or {
+    index_actor = my_actor if multi else agent
+    indexes = initial_indices(scenario).get(index_actor) or {
         k: int(cfg.get(f"initial_{k}", 50)) for k in neg.INDEX_KEYS
     }
-    prompt = build_scenario_prompt(PROMPT_MD, scenario, agent)
+    prompt = build_scenario_prompt(PROMPT_MD, scenario, index_actor)
     with SESSIONS_LOCK:
         session_id = str(uuid.uuid4())
         while session_id in SESSIONS:
@@ -2795,8 +2819,8 @@ def create_session(req: "CreateSessionRequest") -> dict:
         rec = SessionRecord(
             session_id=session_id,
             scenario_id=scenario_id,
-            my_actor=MY_ACTOR,
-            opponent_actor=agent,
+            my_actor=my_actor,
+            opponent_actor=opponent_actor,
             mode=detect_mode(),
             system_prompt=prompt,
             initial_indexes=indexes,
@@ -2811,9 +2835,24 @@ def create_session(req: "CreateSessionRequest") -> dict:
         )
         # 12/08 增量：新会话的只读视图字段；不参与 /state 投影。
         rec.case_id = scenario_id
-        rec.actors = [MY_ACTOR, agent]
-        rec.viewer = MY_ACTOR
         rec.ai_mode = rec.mode
+        if multi:
+            # 六方桌：actors / seats / vote_rule 全部按场景 parties 生成。
+            rec.actors = list(parties)
+            rec.viewer = my_actor
+            rec.seats = [
+                {
+                    "party": party.get("id"),
+                    "name": party.get("name") or party.get("id"),
+                    "role": party.get("role") or "",
+                }
+                for party in (scenario.get("parties") or [])
+                if isinstance(party, dict) and party.get("id")
+            ]
+            rec.vote_rule = copy.deepcopy(scenario.get("vote_rule") or rec.vote_rule)
+        else:
+            rec.actors = [MY_ACTOR, agent]
+            rec.viewer = MY_ACTOR
         initial_state = project_engine_state(rec, engine, runtime)
         json.dumps(initial_state, ensure_ascii=False)
         try:

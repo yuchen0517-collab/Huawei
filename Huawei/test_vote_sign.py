@@ -223,3 +223,91 @@ def test_bilateral_projection_unchanged_and_vote_threshold_two():
     # 双边投影仍是 21 字段（无多边 ending_id），终局结局记在 SessionRecord。
     assert "ending_id" not in last
     assert rec.ending_id == "FULL_AGREEMENT"
+
+# ---- 12/11 任务 A 补齐：veto / 409 带 state / 两签未达阈值 / fork / P3 裁剪 ----
+def test_veto_seat_no_blocks_even_when_threshold_met():
+    """veto 席投 no 时，5/6 yes 已过 4 票阈值也必须否决（on_fail=continue 保持 active）。"""
+    rule = {"mode": "two_thirds", "threshold": None, "veto": ["P6"], "on_fail": "continue"}
+    rec = make_rec(vote_rule=rule)
+    state = _cast_all(rec, SIX[:5])  # P1-P5 yes，P6 no 且为 veto 席
+    tally = api.tally_vote(rec.engine.state.votes, SIX, rule)
+    assert tally["yes"] == 5 and tally["threshold"] == 4
+    assert tally["vetoed"] is True and tally["passed"] is False
+    assert state["status"] == "active"
+    assert "vote_failed" in rec.engine.state.flags
+
+
+def test_veto_seat_no_with_deadlock_rule_ends():
+    rule = {"mode": "two_thirds", "threshold": None, "veto": ["P6"], "on_fail": "deadlock"}
+    rec = make_rec(vote_rule=rule)
+    state = _cast_all(rec, SIX[:5])
+    assert state["status"] == "ended"
+    assert state["ending_id"] == "DEADLOCK"
+
+
+def test_version_conflict_carries_current_state():
+    rec = make_rec()
+    try:
+        api.cast_vote(rec, "P1", "yes", base_version=99)
+    except api.ApiError as exc:
+        assert exc.status_code == 409 and exc.error == "VERSION_CONFLICT"
+        current_state = exc.extra.get("current_state")
+        assert isinstance(current_state, dict)
+        assert current_state["version"] == exc.extra["version"]
+        # 多边投影字段随错误体返回，前端可直接换基线。
+        assert "votes" in current_state and "signatures" in current_state
+    else:
+        raise AssertionError("VERSION_CONFLICT 未触发")
+
+
+def test_two_signatures_below_threshold_no_full_agreement():
+    """两方签 + 3/6 未达阈值：签署不触发终局，复算也不得判 FULL。"""
+    rec = make_rec()
+    api.sign_agreement(rec, "P1", 0)
+    api.sign_agreement(rec, "P2", 0)
+    for party in SIX[2:5]:
+        api.cast_vote(rec, party, "yes")  # 3/6，未满员不结算
+    assert rec.engine.state.status == "active"
+    assert rec.ending_id is None
+    ending = api.resolve_ending(rec.engine.state, rec.engine.scenario, "PARTIAL_AGREEMENT")
+    assert ending["id"] != "FULL_AGREEMENT"
+
+
+def test_idempotent_vote_replay_ledger_single_entry():
+    rec = make_rec()
+    first = api.cast_vote(rec, "P1", "yes", client_action_id="c-ledger")
+    second = api.cast_vote(rec, "P1", "yes", client_action_id="c-ledger")
+    assert first == second
+    assert len(rec.idempotency_ledger) == 1
+    assert rec.engine.state.votes == {"P1": "yes"}
+
+
+def test_fork_recomputes_same_ending_id():
+    rec = make_rec()
+    _cast_all(rec, SIX[:5])  # 5/6 → COALITION_AGREEMENT
+    parent_ending = rec.ending_id
+    assert parent_ending == "COALITION_AGREEMENT"
+    child = api.fork_session(rec, at_version=0)
+    assert child["session_id"] != rec.session_id
+    assert child["ending_id"] == parent_ending
+
+
+def test_p3_viewer_projection_crop():
+    rec = make_rec()
+    rec.viewer = "P3"
+    api.cast_vote(rec, "P1", "yes")
+    api.cast_vote(rec, "P2", "no")
+    api.cast_vote(rec, "P3", "abstain")
+    api.sign_agreement(rec, "P1", 0)
+    api.sign_agreement(rec, "P3", 0)
+    state = api.project_state(rec)
+    # 己方 P3 给具体版本；别方 signatures 只给布尔
+    assert state["signatures"]["P3"] == 0
+    assert state["signatures"]["P1"] is True
+    assert state["signatures"]["P2"] is False
+    assert state["signatures"]["P4"] is False
+    # 别方 votes 只进计数，不给具体表态
+    assert state["votes"]["P3"] == "abstain"
+    assert "P1" not in state["votes"] and "P2" not in state["votes"]
+    assert state["votes"]["counts"] == {"yes": 1, "no": 1, "abstain": 1}
+    assert state["viewer"] == "P3"

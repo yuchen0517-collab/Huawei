@@ -11,7 +11,7 @@ from .indices import (
     initial_indices,
     replay_indices,
 )
-from .endings import resolve_ending
+from .endings import HARD_REDLINE_PREFIX, resolve_ending
 from .state import NegotiationState, Offer
 from .terminal import (
     TERMINAL_LABELS,
@@ -24,9 +24,13 @@ from .terminal import (
 from .validator import (
     OFFER_ACTIONS,
     apply_patch,
+    clause_map,
     clause_names,
     effective_plan,
+    is_redline_violation,
+    is_soft_redline_violation,
     latest_offer,
+    option_value,
     party_ids,
     redline_violations,
     validate_action,
@@ -501,7 +505,51 @@ class RulesEngine:
             name for name in clause_names(self.scenario) if name not in clauses
         ]
 
+    def _scan_redlines(self) -> bool:
+        """多边终局时扫描协议条款是否触碰任一方红线，并写运行时 flag。
+
+        任务 A 冻结口径：
+        - 硬红线**严格越界**（``<`` / ``>``，边界值 ``==`` 不算越界）→ 置
+          ``redline_breached`` 与 ``redline_breached__<party>``，终局改判 WITHDRAWAL；
+        - 软红线只置 ``redline_soft_touched``，不改终局、不改 ending_id；
+        - 仅多边（>2 方）启用，双边旧链一字不动，避免改变既有终局语义。
+
+        返回是否命中硬红线。
+        """
+        parties = party_ids(self.scenario)
+        if len(parties) <= 2:
+            return False
+        agreement = self.state.agreement
+        clauses = getattr(agreement, "clauses", None) if agreement is not None else None
+        if not isinstance(clauses, dict) or not clauses:
+            return False
+        scenario_clauses = clause_map(self.scenario)
+        flags = self.state.flags
+        hard = False
+        soft = False
+        for name, entry in clauses.items():
+            clause = scenario_clauses.get(name)
+            if clause is None:
+                continue
+            option = option_value(entry)
+            for party in parties:
+                if is_redline_violation(clause, option, party):
+                    hard = True
+                    flag = f"{HARD_REDLINE_PREFIX}{party}"
+                    if flag not in flags:
+                        flags.append(flag)
+                elif is_soft_redline_violation(clause, option, party):
+                    soft = True
+        if hard and "redline_breached" not in flags:
+            flags.append("redline_breached")
+        if soft and "redline_soft_touched" not in flags:
+            flags.append("redline_soft_touched")
+        return hard
+
     def _record_terminal(self, terminal_type: str) -> Optional[dict]:
+        # 硬红线优先于协议结论：无论投票/接受算出什么终局，一律改判退出。
+        if self._scan_redlines():
+            terminal_type = "WITHDRAWAL"
         self.state.status = "ended"
         self.state.phase = "ended"
         terminal = build_terminal(self.state, self.scenario, terminal_type)
