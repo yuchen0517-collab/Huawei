@@ -633,14 +633,14 @@
     },
     {
       "source_id": "S-CSIA22",
-      "name": "中国半导体行业协会：反对美出口管制新规",
-      "issuer": "CSIA",
+      "name": "中国半导体行业协会声明（JSSIA 官网转载，来源标注 CSIA）",
+      "issuer": "中国半导体行业协会 / 江苏省半导体行业协会转载",
       "doc_no": "",
-      "url": "https://www.sohu.com/a/592390129_260616",
-      "published_at": "2022-10",
+      "url": "http://www.jssia.cn/Html/Detail/22/10/14/2851628410.html",
+      "published_at": "2022-10-14",
       "confidence": "B",
-      "quote": "在声明中，中国半导体行业协会指出，10月7日，美国工业和安全局发布新闻，表示这两项出口管制规定更新是延续了其一贯的目标和努力，阐述了有必要限制中国购买和制造高端芯片的能力。",
-      "locator": "正文第二段",
+      "quote": "中国半导体行业协会（CSIA）反对美国商务部用如此武断的方式为国际贸易带来干扰。我们非常担心美方将国家安全用于歧视性贸易政策",
+      "locator": "声明第二段；CSIA 官网同文 web.csia.net.cn/newsinfo/4464385.html",
       "status": "verified"
     }
   ],

@@ -21,4 +21,4 @@
 | S-WP21 | 中国的出口管制（白皮书英文版） | 2021-12-29 | 国务院新闻办 | https://english.www.gov.cn/archive/whitepaper/202112/29/content_WS61cc01b8c6d09c94e48a2df0.html | verified | It means safeguarding and shaping national security to build an export control system… |
 | S-GVA25 | 中美日内瓦经贸会谈联合声明（新华网） | 2025-05-12 | USTR/商务部 | https://english.news.cn/20250512/3bfe051fddb1495abced83014ba39298/c.html | verified | suspending 24 percentage points of that rate for an initial period of 90 days |
 | S-SIA22 | SIA Statement on New Export Controls | 2022-10 | Semiconductor Industry Association | https://www.semiconductors.org/sia-statement-on-new-export-controls/ | verified | The Semiconductor Industry Association (SIA) today released the following statement in response to the new export controls |
-| S-CSIA22 | 中国半导体行业协会：反对美出口管制新规 | 2022-10 | CSIA | https://www.sohu.com/a/592390129_260616 | verified | 在声明中，中国半导体行业协会指出，10月7日，美国工业和安全局发布新闻… |
+| S-CSIA22 | 中国半导体行业协会声明（JSSIA 官网转载，来源标注 CSIA） | 2022-10-14 | 中国半导体行业协会 / 江苏省半导体行业协会 | http://www.jssia.cn/Html/Detail/22/10/14/2851628410.html | verified | 中国半导体行业协会（CSIA）反对美国商务部用如此武断的方式为国际贸易带来干扰。 |
