@@ -30,6 +30,21 @@ TERMINAL_LABELS = {
 }
 
 
+def max_rounds_for(scenario: dict) -> int:
+    """整局谈判轮次上限。
+
+    逐条款主流程没有「全局轮次用尽」的业务含义（逐条款 PRD §9.2）：每条款固定
+    5 轮，正常主路径是走完 Σ 条款轮次再进入最终确认，旧的全局上限会把第 9 轮
+    直接判成 ``ROUNDS_EXHAUSTED``。API 层在建局时写入 ``clause_rounds_total``
+    （条款数 × 5），这里据此放宽到「总轮次 + 1」——多出来的那一格留给最后一条
+    结算后的推进；未写该键的旧场景（含 C 自己的用例）行为一字不变。
+    """
+    total = scenario.get("clause_rounds_total")
+    if isinstance(total, int) and not isinstance(total, bool) and total > 0:
+        return total + 1
+    return int(scenario.get("max_rounds", 12))
+
+
 def coverage(agreement_clauses: Dict[str, dict], scenario: dict) -> tuple[list, list]:
     names = clause_names(scenario)
     covered = [name for name in names if name in agreement_clauses]
@@ -177,7 +192,7 @@ def determine_terminal_type(state, scenario: dict) -> Optional[str]:
     if int(state.rounds_without_offer) >= deadlock_rounds:
         return "DEADLOCK"
 
-    max_rounds = int(scenario.get("max_rounds", 12))
+    max_rounds = max_rounds_for(scenario)
     if int(state.round) > max_rounds:
         return "ROUNDS_EXHAUSTED"
 
