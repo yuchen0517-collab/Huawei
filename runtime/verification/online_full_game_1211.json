@@ -1,0 +1,416 @@
+{
+  "result": "PASS",
+  "base_url": "http://127.0.0.1:8766",
+  "session_id": "469f6ffc-2d00-4c46-b7b3-00e7b2a07d39",
+  "case_id": "sixparty-2005",
+  "mode": "auto",
+  "ai_mode": "online",
+  "status": "ended",
+  "ending_id": "E07",
+  "rounds": 9,
+  "actions": 48,
+  "actors": [
+    "cn",
+    "us",
+    "kp",
+    "kr",
+    "jp",
+    "ru"
+  ],
+  "online_actors": [
+    "jp",
+    "kp",
+    "kr",
+    "ru",
+    "us"
+  ],
+  "degraded_actors": [],
+  "elapsed_seconds": 269.02,
+  "failures": [],
+  "steps": [
+    {
+      "step": 1,
+      "round": 1,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 4.05
+    },
+    {
+      "step": 2,
+      "round": 1,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.32
+    },
+    {
+      "step": 3,
+      "round": 1,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.28
+    },
+    {
+      "step": 4,
+      "round": 1,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.61
+    },
+    {
+      "step": 5,
+      "round": 1,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.0
+    },
+    {
+      "step": 6,
+      "round": 1,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.33
+    },
+    {
+      "step": 7,
+      "round": 2,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 3.21
+    },
+    {
+      "step": 8,
+      "round": 2,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.99
+    },
+    {
+      "step": 9,
+      "round": 2,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.15
+    },
+    {
+      "step": 10,
+      "round": 2,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.42
+    },
+    {
+      "step": 11,
+      "round": 2,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.97
+    },
+    {
+      "step": 12,
+      "round": 2,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.83
+    },
+    {
+      "step": 13,
+      "round": 3,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 4.2
+    },
+    {
+      "step": 14,
+      "round": 3,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.18
+    },
+    {
+      "step": 15,
+      "round": 3,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 7.58
+    },
+    {
+      "step": 16,
+      "round": 3,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.04
+    },
+    {
+      "step": 17,
+      "round": 3,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.31
+    },
+    {
+      "step": 18,
+      "round": 3,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.09
+    },
+    {
+      "step": 19,
+      "round": 4,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 3.79
+    },
+    {
+      "step": 20,
+      "round": 4,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.17
+    },
+    {
+      "step": 21,
+      "round": 4,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.07
+    },
+    {
+      "step": 22,
+      "round": 4,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.33
+    },
+    {
+      "step": 23,
+      "round": 4,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.73
+    },
+    {
+      "step": 24,
+      "round": 4,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.77
+    },
+    {
+      "step": 25,
+      "round": 5,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 4.43
+    },
+    {
+      "step": 26,
+      "round": 5,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.6
+    },
+    {
+      "step": 27,
+      "round": 5,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.91
+    },
+    {
+      "step": 28,
+      "round": 5,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.01
+    },
+    {
+      "step": 29,
+      "round": 5,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.6
+    },
+    {
+      "step": 30,
+      "round": 5,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.32
+    },
+    {
+      "step": 31,
+      "round": 6,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 3.6
+    },
+    {
+      "step": 32,
+      "round": 6,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.19
+    },
+    {
+      "step": 33,
+      "round": 6,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.53
+    },
+    {
+      "step": 34,
+      "round": 6,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.09
+    },
+    {
+      "step": 35,
+      "round": 6,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.77
+    },
+    {
+      "step": 36,
+      "round": 6,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.34
+    },
+    {
+      "step": 37,
+      "round": 7,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 4.05
+    },
+    {
+      "step": 38,
+      "round": 7,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.33
+    },
+    {
+      "step": 39,
+      "round": 7,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.01
+    },
+    {
+      "step": 40,
+      "round": 7,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.98
+    },
+    {
+      "step": 41,
+      "round": 7,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.26
+    },
+    {
+      "step": 42,
+      "round": 7,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 6.36
+    },
+    {
+      "step": 43,
+      "round": 8,
+      "actor": "cn",
+      "ai_status": "human",
+      "ending_id": null,
+      "seconds": 4.95
+    },
+    {
+      "step": 44,
+      "round": 8,
+      "actor": "us",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 4.8
+    },
+    {
+      "step": 45,
+      "round": 8,
+      "actor": "kp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.46
+    },
+    {
+      "step": 46,
+      "round": 8,
+      "actor": "kr",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.62
+    },
+    {
+      "step": 47,
+      "round": 8,
+      "actor": "jp",
+      "ai_status": "online",
+      "ending_id": null,
+      "seconds": 5.78
+    },
+    {
+      "step": 48,
+      "round": 8,
+      "actor": "ru",
+      "ai_status": "online",
+      "ending_id": "E07",
+      "seconds": 5.5
+    }
+  ]
+}

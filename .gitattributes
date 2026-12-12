@@ -1,0 +1,10 @@
+# .bat 是 GBK(cp936) + CRLF 写的，禁止 Git 做任何换行/编码转换，
+# 否则 Windows 的 cmd 解析会出乱码（'txt' 不是内部或外部命令 之类）。
+*.bat -text
+
+# 图片与大文件不做 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.woff2 binary
+*.mp4 binary
