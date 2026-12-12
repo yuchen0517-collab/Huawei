@@ -13,7 +13,7 @@
 | S07 | OECD 双支柱声明 | 2021-10-08 | OECD | https://www2.oecd.org/tax/beps/statement-on-a-two-pillar-solution-to-address-the-tax-challenges-arising-from-the-digitalisation-of-the-economy-october-2021.htm | verified | two-pillar solution |
 | S08 | OECD 支柱一金额 A 多边公约 | 2023-10-11 | OECD | https://www2.oecd.org/tax/beps/multilateral-convention-to-implement-amount-a-of-pillar-one.htm | verified | Amount A |
 | S09 | 美英法意西关于支柱一的过渡声明 | 2021-10-21 | UK Government | https://www.gov.uk/government/news/statement-on-transition-to-new-pillar-1-international-tax-rules | verified | transition to new Pillar 1 rules |
-| S10 | 法国参议院 DST 立法档案 | 2019 | Sénat | https://intranet.senat.fr/dossier-legislatif/pjl18-452.html | verified | création d'une taxe sur les services numériques |
+| S10 | 法国参议院 DST 立法档案 | 2019 | Sénat | https://www.senat.fr/dossier-legislatif/pjl18-452.html | verified | Création d'une taxe sur les services numériques |
 | S11 | USTR 对法国 DST 的 301 认定与拟议行动（84 FR 66956） | 2019-12-06 | USTR/Federal Register | https://www.govinfo.gov/content/pkg/FR-2019-12-06/html/2019-26325.htm | verified | unreasonable or discriminatory |
 
 ## 待补清单
