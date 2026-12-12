@@ -453,14 +453,14 @@
     },
     {
       "source_id": "S02",
-      "name": "商务部",
+      "name": "商务部公告2025第61号（对境外相关稀土物项实施出口管制）",
       "issuer": "商务部",
-      "doc_no": "",
+      "doc_no": "商务部公告2025年第61号",
       "url": "https://www.mofcom.gov.cn/zfxxgk/gkml/art/2025/art_439da9350b8d439cba2b9f0ed57a1de6.html",
       "published_at": "2025-10-09",
       "confidence": "A",
-      "quote": "商务部",
-      "locator": "",
+      "quote": "四、最终用途为研发、生产14纳米及以下逻辑芯片或者256层及以上存储芯片，以及制造上述制程半导体的生产设备、测试设备和材料，或者研发具有潜在军事用途的人工智能的出口申请，逐案审批。",
+      "locator": "第四条",
       "status": "verified"
     },
     {
@@ -549,14 +549,14 @@
     },
     {
       "source_id": "S-BIS22",
-      "name": "BIS 先进计算与半导体制造出口管制新闻稿",
-      "issuer": "BIS",
-      "doc_no": "",
-      "url": "https://www.bis.doc.gov/index.php/documents/about-bis/newsroom/press-releases/3158-2022-10-07-bis-press-release-advanced-computing-and-semiconductor-manufacturing-controls-final/file",
-      "published_at": "2022-10-07",
+      "name": "BIS 先进计算与半导体制造出口管制规则（87 FR 62186）",
+      "issuer": "BIS / Federal Register",
+      "doc_no": "2022-21658",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2022-10-13/html/2022-21658.htm",
+      "published_at": "2022-10-13",
       "confidence": "A",
-      "quote": "advanced computing and semiconductor manufacturing items",
-      "locator": "全文",
+      "quote": "In this rule, the Bureau of Industry and Security (BIS) is amending the Export Administration Regulations (EAR) to implement necessary controls on advanced computing integrated circuits (ICs), computer commodities that contain such ICs, and certain semiconductor manufacturing items.",
+      "locator": "SUMMARY",
       "status": "verified"
     },
     {
@@ -564,23 +564,23 @@
       "name": "商务部/海关总署2023年第23号公告（镓、锗）",
       "issuer": "商务部",
       "doc_no": "公告2023年第23号",
-      "url": "https://exportcontrol.mofcom.gov.cn/article/zcfg/gnzcfg/zcfggzqd/202307/847.html",
+      "url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2023/art_ee1756db75754420b820d34d4fd3d2d3.html",
       "published_at": "2023-07-03",
       "confidence": "A",
-      "quote": "对镓、锗相关物项实施出口管制",
-      "locator": "全文",
+      "quote": "根据《中华人民共和国出口管制法》《中华人民共和国对外贸易法》《中华人民共和国海关法》有关规定，为维护国家安全和利益，经国务院批准，决定对镓、锗相关物项实施出口管制。",
+      "locator": "公告正文首段",
       "status": "verified"
     },
     {
       "source_id": "S-BIS24",
-      "name": "BIS 2024 半导体管制更新说明",
-      "issuer": "BIS",
-      "doc_no": "",
-      "url": "https://www.bis.gov/media/documents/updates-semiconductor-controls.pdf",
+      "name": "BIS 2024 半导体管制修订（89 FR 96790）",
+      "issuer": "BIS / Federal Register",
+      "doc_no": "2024-28270",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2024-12-05/html/2024-28270.htm",
       "published_at": "2024-12-02",
-      "confidence": "B",
-      "quote": "semiconductor export controls",
-      "locator": "待补",
+      "confidence": "A",
+      "quote": "In this interim final rule (IFR), the Bureau of Industry and Security (BIS) makes changes to the Export Administration Regulations (EAR) controls for certain advanced computing items, supercomputers, and semiconductor manufacturing equipment",
+      "locator": "SUMMARY",
       "status": "verified"
     },
     {
@@ -588,11 +588,11 @@
       "name": "商务部2024年第46号公告（对美两用物项）",
       "issuer": "商务部",
       "doc_no": "公告2024年第46号",
-      "url": "https://exportcontrol.mofcom.gov.cn/article/zcfg/gnzcfg/zcfggzqd/202412/1072.html",
+      "url": "http://www.mofcom.gov.cn/zcfb/blgg/gg/2024/art/2024/art_1f22e2926a1d49b88d6b329549afcbdc.html",
       "published_at": "2024-12-03",
       "confidence": "A",
-      "quote": "禁止对美出口镓、锗、锑",
-      "locator": "全文",
+      "quote": "二、原则上不予许可镓、锗、锑、超硬材料相关两用物项对美国出口；对石墨两用物项对美国出口，实施更严格的最终用户和最终用途审查。",
+      "locator": "第二条",
       "status": "verified"
     },
     {
@@ -603,8 +603,8 @@
       "url": "https://english.www.gov.cn/archive/whitepaper/202112/29/content_WS61cc01b8c6d09c94e48a2df0.html",
       "published_at": "2021-12-29",
       "confidence": "A",
-      "quote": "中国的出口管制制度",
-      "locator": "待补",
+      "quote": "It means safeguarding and shaping national security to build an export control system that is commensurate with its international standing and aligned with its national security and interests.",
+      "locator": "Preamble/II. China's Basic Position on Export Controls",
       "status": "verified"
     },
     {
@@ -627,8 +627,8 @@
       "url": "https://www.semiconductors.org/sia-statement-on-new-export-controls/",
       "published_at": "2022-10",
       "confidence": "B",
-      "quote": "产业影响",
-      "locator": "待补",
+      "quote": "The Semiconductor Industry Association (SIA) today released the following statement in response to the new export controls",
+      "locator": "声明首段",
       "status": "verified"
     },
     {
@@ -639,8 +639,8 @@
       "url": "https://www.sohu.com/a/592390129_260616",
       "published_at": "2022-10",
       "confidence": "B",
-      "quote": "中方产业立场",
-      "locator": "待补",
+      "quote": "在声明中，中国半导体行业协会指出，10月7日，美国工业和安全局发布新闻，表示这两项出口管制规定更新是延续了其一贯的目标和努力，阐述了有必要限制中国购买和制造高端芯片的能力。",
+      "locator": "正文第二段",
       "status": "verified"
     }
   ],
@@ -738,7 +738,7 @@
       "text": "商务部 2023 年第 23 号公告对镓、锗相关物项实施出口管制，2023-08-01 生效。",
       "type": "行动",
       "source_id": "S-MOF23",
-      "quote": "对镓、锗相关物项实施出口管制",
+      "quote": "经国务院批准，决定对镓、锗相关物项实施出口管制",
       "applies_to": [
         "I4"
       ],

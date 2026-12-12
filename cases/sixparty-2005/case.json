@@ -865,17 +865,6 @@
     {
       "source_id": "S01",
       "name": "Joint Statement of the Fourth Round of the Six-Party Talks",
-      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
-      "doc_no": null,
-      "url": "https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298752",
-      "published_at": "2005-09-19",
-      "confidence": "A",
-      "quote": "The DPRK committed to abandoning all nuclear weapons and existing nuclear programs",
-      "locator": "第 1 条，朝鲜承诺段"
-    },
-    {
-      "source_id": "S02",
-      "name": "Joint Statement of the Fourth Round of the Six-Party Talks Beijing, September 19, 2005",
       "issuer": "U.S. Department of State, Bureau of Public Affairs",
       "doc_no": "2005/T13-28",
       "url": "https://2001-2009.state.gov/r/pa/prs/ps/2005/53490.htm",
@@ -883,6 +872,17 @@
       "confidence": "A",
       "quote": "The DPRK committed to abandoning all nuclear weapons and existing nuclear programs",
       "locator": "第 1 条，朝鲜承诺段"
+    },
+    {
+      "source_id": "S02",
+      "name": "第四轮六方会谈共同声明（中文版，中国驻朝鲜大使馆）",
+      "issuer": "中华人民共和国驻朝鲜民主主义人民共和国大使馆",
+      "doc_no": "",
+      "url": "https://kp.china-embassy.gov.cn/zt/cxbdhwt/cxbdhwtzl/200701/t20070108_1345212.htm",
+      "published_at": "2005-09-19",
+      "confidence": "A",
+      "quote": "朝方承诺，放弃一切核武器及现有核计划，早日重返《不扩散核武器条约》，并回到国际原子能机构保障监督。",
+      "locator": "第一段，朝方承诺句"
     },
     {
       "source_id": "S05",

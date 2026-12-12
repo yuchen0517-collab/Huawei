@@ -420,14 +420,14 @@
   "sources": [
     {
       "source_id": "S01",
-      "name": "法国 2019-759 号法律（数字服务税）",
-      "issuer": "法国政府/Legifrance",
-      "doc_no": "LOI n° 2019-759",
-      "url": "https://www.vie-publique.fr/loi/24181-loi-24-juillet-2019-creation-taxe-sur-les-services-numeriques-taxe-gafa",
+      "name": "法国 DST 法条（参议院通过文本，Art. 299）",
+      "issuer": "Sénat",
+      "doc_no": "LOI n° 2019-759（参议院文本 tas18-101）",
+      "url": "https://www.senat.fr/leg/tas18-101.html",
       "published_at": "2019-07-24",
       "confidence": "A",
-      "quote": "taxe sur les services numériques",
-      "locator": "全文",
+      "quote": "Il est institué, pour les années 2019 à 2021, une taxe due à raison des sommes encaissées par les entreprises du secteur numérique définies au III",
+      "locator": "Article 1er，Art. 299 I",
       "status": "verified"
     },
     {
@@ -519,7 +519,7 @@
       "name": "OECD 支柱一金额 A 多边公约",
       "issuer": "OECD",
       "doc_no": "",
-      "url": "https://www2.oecd.org/tax/beps/multilateral-convention-to-implement-amount-a-of-pillar-one.htm",
+      "url": "https://www.oecd.org/content/dam/oecd/en/topics/policy-issues/cross-border-and-international-tax/multilateral-convention-to-implement-amount-a-of-pillar-one.pdf",
       "published_at": "2023-10-11",
       "confidence": "A",
       "quote": "Amount A",
@@ -534,8 +534,8 @@
       "url": "https://www.gov.uk/government/news/statement-on-transition-to-new-pillar-1-international-tax-rules",
       "published_at": "2021-10-21",
       "confidence": "A",
-      "quote": "transition to new Pillar 1 rules",
-      "locator": "全文",
+      "quote": "the United Kingdom, Austria, France, Italy, Spain and the United States have today announced the terms of an agreement on the transition from existing Digital Services Taxes to the new multilateral solution",
+      "locator": "正文第 3 段",
       "status": "verified"
     },
     {
@@ -557,7 +557,7 @@
       "text": "法国2019年7月24日法律设立3%数字服务税，全球营收7.5亿欧元、法国营收2500万欧元以上适用。",
       "type": "行动",
       "source_id": "S01",
-      "quote": "3% 税率与营收门槛",
+      "quote": "Le montant de la taxe est calculé en appliquant à l’assiette définie au I du présent article un taux de 3 %.",
       "applies_to": [
         "I1",
         "I2"
