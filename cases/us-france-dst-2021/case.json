@@ -504,14 +504,14 @@
     },
     {
       "source_id": "S07",
-      "name": "OECD 双支柱声明",
-      "issuer": "OECD",
+      "name": "G20/OECD 包容性框架就“双支柱”方案达成共识（国家税务总局转载）",
+      "issuer": "国家税务总局（转载 G20/OECD 声明）",
       "doc_no": "",
-      "url": "https://www2.oecd.org/tax/beps/statement-on-a-two-pillar-solution-to-address-the-tax-challenges-arising-from-the-digitalisation-of-the-economy-october-2021.htm",
-      "published_at": "2021-10-08",
+      "url": "https://www.chinatax.gov.cn/chinatax/n810219/n810724/c5169582/content.html",
+      "published_at": "2021-10-09",
       "confidence": "A",
-      "quote": "two-pillar solution",
-      "locator": "全文",
+      "quote": "136个辖区就国际税收制度重大改革达成共识",
+      "locator": "正文第 1 段",
       "status": "verified"
     },
     {
@@ -522,8 +522,8 @@
       "url": "https://www.oecd.org/content/dam/oecd/en/topics/policy-issues/cross-border-and-international-tax/multilateral-convention-to-implement-amount-a-of-pillar-one.pdf",
       "published_at": "2023-10-11",
       "confidence": "A",
-      "quote": "Amount A",
-      "locator": "全文",
+      "quote": "THE MULTILATERAL CONVENTION TO IMPLEMENT AMOUNT A OF PILLAR ONE",
+      "locator": "封面标题（第 1 页；PDF 共 212 页）",
       "status": "verified"
     },
     {
@@ -603,7 +603,7 @@
       "text": "OECD2021年10月8日声明提出双支柱方案，包括15%全球最低税与市场国征税权。",
       "type": "立场",
       "source_id": "S07",
-      "quote": "two-pillar solution",
+      "quote": "支柱二全球最低税税率为15%",
       "applies_to": [
         "I3",
         "I5"

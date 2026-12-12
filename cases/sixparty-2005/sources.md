@@ -5,7 +5,7 @@
 
 ---
 
-## 一、已验证（5 条：A×4，B×1）
+## 一、核心来源（6 条：A×5，B×1）
 
 ### S01 · 第四轮共同声明（A）
 
@@ -87,11 +87,11 @@
 
 ---
 
-## 二、待核
+## 二、原待核项（已核）
 
-| ID | 资料 | 日期 | 发布方 | 状态 | 要摘什么 |
+| ID | 资料 | 日期 | 发布方 | 状态 | 原文与定位 |
 |---|---|---|---|---|---|
-| S02 | 共同声明（美国国务院版） | 2005-09-19 | U.S. State Department | 待核（脚本 403） | 与 S01 交叉核对英文措辞 |
+| S02 | 共同声明（美国国务院版） | 2005-09-19 | U.S. State Department | **已验证 A**（2026-12-12） | https://2001-2009.state.gov/r/pa/prs/ps/2005/53490.htm ；文号 2005/T13-28；"The DPRK committed to abandoning all nuclear weapons and existing nuclear programs"（第 1 条） |
 
 ---
 
@@ -116,11 +116,11 @@ S03、S04、S08、S09、S10 在决策点之后，不进 facts/timeline/events；
 
 | 项 | 现状 | 目标 | 还差 |
 |---|---|---|---|
-| sources | 11（A6 / B5） | ≥10、A≥3 | 0（已达标） |
-| facts | 10 | 8–10 | 0（已满） |
+| sources | **17（A12 / B5）** | ≥10、A≥3 | 0（已达标；其中 S03/S04/S09/S12/S22 为简报用超范围来源） |
+| facts | 27 | 8–10 | 0（超额） |
 | timeline | 8 | 5–8 | 0（已满） |
-| events | 9 | 8–10 | 0（已达标） |
-| endings | 8 | 6–8 | 0（已达标） |
+| events | 8 | 8–10 | 0（已达标） |
+| endings | 7 | 6–8 | 0（已达标） |
 | coach_notes | 15 | 10–15 | 0（已达标） |
 
 ---
@@ -195,15 +195,15 @@ S03、S04、S08、S09、S10 在决策点之后，不进 facts/timeline/events；
 
 ## 六、下一步
 
-全部内容项都已达标：
+全部内容项都已达标（数量以 `case.json` 为准，`--strict` 已通过）：
 
 | 项 | 数量 |
 |---|---|
-| sources | 11（A6/B5） |
-| facts | 10 |
+| sources | 17（A12/B5） |
+| facts | 27 |
 | timeline | 8 |
-| events | 9 |
-| endings | 8 |
+| events | 8 |
+| endings | 7 |
 | coach_notes | 15 |
 
-只剩合并：把 `case.draft.json` 放进 `project/cases/sixparty-2005/case.json`，补 `meta` 外的目录文件，跑 `--strict`。
+已完成合并：`case.json` 与 `sources.md` 同目录，跑 `Huawei/validate_cases.py --strict` 为 `OK`。
