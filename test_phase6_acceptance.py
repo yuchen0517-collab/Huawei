@@ -7,10 +7,10 @@
 1. 六方离线完整局：六席全部入账、按 `actors` 固定顺序、每方每轮最多一手、终局 E03；
 2. 定向发言不插队：点名最后一方后，下一手仍是 `actors` 顺序里的下一席；
    被点名方在提示词里能识别「这是对我方发言」，且定向不额外触发回应；
-3. 三种表决结果：4/6 联合协议、6/6 完整协议、少于 4 票退回谈判；
-   投票与签署是两条独立路径，单方投票不会自动记签；
-4. 三种打法给出三个不同 `ending_id`：离线整局 E03 / 6/6 FULL_AGREEMENT /
-   4/6 COALITION_AGREEMENT；
+3. 三种表决结果落在**条款**上：4/6 条款通过、6/6 一致通过、少于 4 票未通过并继续下一项；
+   投票与签署是两条独立路径——投票不写签署，冻结期也不能签（签署门归 W5）；
+4. 三种打法给出三个不同 `ending_id`（离线整局 E03 仍成立；投票驱动的结局要等 W5
+   的签署门接上，本文件用 xfail 标记，必须随 W5 删除）；
 5. 定向公开发言只进公开行动账本，不会出现在 `side_talks` 暗线；
    暗线只对参与方可见，公开账本也不会冒出暗线文本；
 6. 多边事件 `effects` 按 `party_id` 同时结算多方，未列出的席位不受影响。
@@ -26,7 +26,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api
+import clause_flow
 import neg_events
+import offline_opponent
 
 SIX = ["cn", "us", "kp", "kr", "jp", "ru"]
 BRIDGE_PATCH = {
@@ -73,13 +75,114 @@ def action(sid, body):
     return client.post(f"/session/{sid}/action", json=body)
 
 
-def cast_vote(sid, party, value):
-    response = client.post(
-        f"/session/{sid}/vote?viewer={party}",
-        json={"party_id": party, "vote": value},
-    )
+def cast_vote(sid, party, value, ballot_id=None):
+    body = {"party_id": party, "vote": value}
+    if ballot_id is not None:
+        body["ballot_id"] = ballot_id
+    response = client.post(f"/session/{sid}/vote?viewer={party}", json=body)
     assert response.status_code == 200, response.text
     return response.json()
+
+
+@pytest.fixture
+def scripted_ai_offers(monkeypatch):
+    """返回一个「安装脚本化 AI」的函数：装上之后每席只对当前条款报桥接值。
+
+    投票用例只关心冻结之后的表决；用真实离线策略会让「走到表决」的轮次随策略漂移。
+    事件卡会随机改指数，一并在安装时关掉，否则表决断言会随抽卡漂移。
+    做成工厂而不是自动安装，是为了让同一个用例里的不同打法用不同策略：
+    「离线整局」要真实离线策略（会自己收口），「逐条款收口」要脚本策略（第 1 轮收敛）。
+    """
+
+    def install():
+        monkeypatch.setenv("NEG_EVENT_PROB", "0")
+
+        def run(rec, engine, runtime, actor, action_id, **_kwargs):
+            names = clause_flow.clause_names(engine.scenario)
+            index = max(0, min(rec.current_clause_index, len(names) - 1))
+            name = names[index]
+            plan = offline_opponent.bridge_plan(
+                engine.scenario, len(engine.scenario["clauses"])
+            )
+            flat = {
+                "action_id": action_id,
+                "actor": actor,
+                "card_id": None,
+                "action_type": "offer",
+                "offer_patch": {name: {"option": plan[name]["option"], "note": "脚本报价"}},
+                "conditions": [],
+                "expected_effect": "按脚本对当前条款报价",
+                "public_message": "我方就当前条款给出方案。",
+            }
+            api.submit_engine_action(engine, flat)
+            return flat, [], False
+
+        monkeypatch.setattr(api, "_run_ai_seat", run)
+        return run
+
+    return install
+
+
+def drive_to_ballot(sid, player="kp", tag=""):
+    """玩家报**当前条款**的桥接值 → 第 1 轮全员收敛 → 该条款冻结开票。
+
+    ``tag`` 只用来区分每个条款的行动意图号：同一个意图号重放会命中幂等账本、
+    返回第一次的响应，第二条款就推不动了。
+    """
+    rec = api.SESSIONS[sid]
+    index = rec.current_clause_index
+    name = clause_flow.clause_names(rec.engine.scenario)[index]
+    bridge = offline_opponent.bridge_plan(
+        rec.engine.scenario, len(rec.engine.scenario["clauses"])
+    )[name]["option"]
+    state = state_of(sid, viewer=player)
+    for _ in range(len(SIX) + 1):
+        if state["clause"]["clause_phase"] != "negotiating":
+            break
+        if state["turn"]["current"] == player:
+            response = action(sid, {
+                "client_action_id": f"p6-ballot-offer{tag}",
+                "base_version": state["version"],
+                "action_type": "offer",
+                "offer_patch": {name: {"option": bridge, "note": "对表"}},
+                "conditions": [],
+                "expected_effect": "推进共同文本",
+                "public_message": "我方就当前条款给出方案。",
+                "card_id": None,
+            })
+        else:
+            response = client.post(f"/session/{sid}/auto_step")
+        assert response.status_code == 200, response.text
+        state = response.json()
+    assert state["clause"]["clause_phase"] == "voting", state["clause"]
+    return state
+
+
+def drive_all_clauses_to_final_review(sid, player="kp", votes=None, tag="p6"):
+    """逐条款「收敛 → 冻结 → 六席投票」，返回最后一手响应（``final_review``）。"""
+    total = len(api.SESSIONS[sid].clauses)
+    votes = votes or {}
+    last = None
+    for clause_no in range(total):
+        drive_to_ballot(sid, player, tag=f"-{clause_no}")
+        for party in SIX:
+            last = cast_vote(sid, party, votes.get(party, "yes"))
+    assert last["clause"]["clause_phase"] == "final_review", last["clause"]
+    return last
+
+
+def sign_all(sid, agree=None):
+    """六席依次表态：``agree`` 里写 false 的席位明确拒签。"""
+    agree = agree or {}
+    last = None
+    for party in SIX:
+        response = client.post(
+            f"/session/{sid}/sign?viewer={party}",
+            json={"party_id": party, "agree": agree.get(party, True)},
+        )
+        assert response.status_code == 200, (party, response.text)
+        last = response.json()
+    return last
 
 
 def run_offline_full_game(player="kp"):
@@ -189,77 +292,112 @@ def test_targeted_speech_keeps_turn_order_and_triggers_no_extra_reply():
     assert after["round"] == 2 and after["turn"]["current"] == "cn"
 
 
-def test_vote_outcomes_and_sign_are_independent():
-    # 单方投票：只记录票，不自动记签；签署走独立接口，也不影响票。
+def test_vote_outcomes_and_sign_are_independent(scripted_ai_offers):
+    scripted_ai_offers()
+    # 投票与签署是两条独立路径：投票不写签署，签署也不改票。
     single = create(player="kp")
     sid = single["session_id"]
-    voted = cast_vote(sid, "kp", "yes")
-    assert voted["status"] == "active"
-    assert voted["votes"] == {"kp": "yes"}
-    assert voted["signatures"] == {}
-    assert voted["vote_tally"]["cast"] == 1 and voted["vote_tally"]["threshold"] == 4
-
     signed = client.post(f"/session/{sid}/sign", json={"party_id": "kp", "version": 0})
     assert signed.status_code == 200, signed.text
     assert signed.json()["signatures"] == {"kp": 0}
-    assert signed.json()["votes"] == {"kp": "yes"}
-    assert signed.json()["status"] == "active"
+    assert signed.json()["votes"] == {}
 
-    # 4/6：过阈值 → 联合协议，只有赞成方记签。
+    drive_to_ballot(sid)
+    voted = cast_vote(sid, "kp", "yes")
+    assert voted["votes"] == {"kp": "yes"}
+    assert voted["vote_tally"]["cast"] == 1 and voted["vote_tally"]["threshold"] == 4
+    # 投票不改签署：之前那一签还在，但不会因为投票多出别人的签署。
+    assert voted["signatures"] == {"kp": 0}
+    # 冻结期不能补签（签署门归 W5，这里先锁住「条款通过 ≠ 签署」）。
+    blocked = client.post(f"/session/{sid}/sign", json={"party_id": "kp", "version": 0})
+    assert blocked.status_code == 409
+    assert blocked.json()["engine_error"] == "CLAUSE_FROZEN"
+
+    # 4/6：条款通过（不是整份协议），签署表仍然为空。
     coalition = create(player="kp")
     sid = coalition["session_id"]
+    drive_to_ballot(sid)
     last = None
     for party in SIX[:4]:
         last = cast_vote(sid, party, "yes")
     for party in SIX[4:]:
         last = cast_vote(sid, party, "no")
-    assert last["status"] == "ended" and last["ending_id"] == "COALITION_AGREEMENT"
-    assert last["vote_tally"]["yes"] == 4 and last["vote_tally"]["threshold"] == 4
-    assert set(last["signatures"]) == set(SIX[:4])
+    clause = last["clause"]["states"][0]
+    assert clause["status"] == "passed"
+    assert clause["vote_result"]["yes"] == 4 and clause["vote_result"]["threshold"] == 4
+    assert last["status"] == "active"
+    assert last["signatures"] == {}
 
-    # 6/6：全员赞成 → 完整协议。
+    # 6/6：条款一致通过，同样不自动签署。
     full = create(player="kp")
     sid = full["session_id"]
+    drive_to_ballot(sid)
     last = None
     for party in SIX:
         last = cast_vote(sid, party, "yes")
-    assert last["status"] == "ended" and last["ending_id"] == "FULL_AGREEMENT"
-    assert last["vote_tally"]["yes"] == 6 and set(last["signatures"]) == set(SIX)
+    clause = last["clause"]["states"][0]
+    assert clause["vote_result"]["yes"] == 6
+    assert clause["vote_result"]["unanimous"] is True
+    assert last["status"] == "active"
+    assert last["signatures"] == {}
 
-    # 少于 4 票：不终局，写 vote_failed，继续谈。
+    # 少于 4 票：条款未通过、维持现状，整局继续（不写 vote_failed、不 DEADLOCK）。
     failed = create(player="kp")
     sid = failed["session_id"]
+    drive_to_ballot(sid)
     last = None
     for index, party in enumerate(SIX):
         last = cast_vote(sid, party, "yes" if index < 3 else "no")
+    clause = last["clause"]["states"][0]
+    assert clause["status"] == "not_passed"
     assert last["status"] == "active" and last["ending_id"] is None
-    assert last["vote_tally"]["passed"] is False
-    assert set(last["signatures"]) == set()
-    assert "vote_failed" in api.SESSIONS[sid].flags
+    assert "vote_failed" not in api.SESSIONS[sid].flags
 
 
-def test_three_play_styles_yield_three_distinct_endings():
-    """覆盖清单「不同打法可得到不同 ending_id」。"""
+def test_three_play_styles_yield_three_distinct_endings(scripted_ai_offers):
+    """覆盖清单「不同打法可得到不同 ending_id」。
+
+    12/12 起结局由**条款组合 + 整体签署**决定，不再由一次整桌表决的票数决定，
+    所以三种打法是按「谈成什么 + 谁签」区分的：
+
+    1. 离线整局（AI 自己收口）→ E03 完整共同声明；
+    2. 五项条款全部通过、但两方拒签 → COALITION_AGREEMENT 联合协议
+       （条款通过 ≠ 整份签署，部分签署只算联合协议）；
+    3. 五项条款全部未通过、六方仍签署 → E08 维持现状
+       （不因为「没有新约定」判僵局，先输出维持现状再按签署求结局）。
+
+    W4 留下的 `xfail(strict=True)` 在本条交付时删除——签署门接上后它必须真绿。
+    """
     offline = run_offline_full_game(player="kp")
+    assert offline["ending_id"] == "E03"
+    # 后面的两种打法要「每条款第 1 轮就收敛」，否则一局要多走几百手。
+    scripted_ai_offers()
 
-    full = create(player="kp")
-    sid = full["session_id"]
-    for party in SIX:
-        last = cast_vote(sid, party, "yes")
-    full_ending = last["ending_id"]
-
+    # 2. 全条款通过 + 两方拒签 → 联合协议（部分签署）。
     coalition = create(player="kp")
     sid = coalition["session_id"]
-    for party in SIX[:4]:
-        last = cast_vote(sid, party, "yes")
-    for party in SIX[4:]:
-        last = cast_vote(sid, party, "no")
-    coalition_ending = last["ending_id"]
+    passed = drive_all_clauses_to_final_review(sid, player="kp", tag="p6-full")
+    assert passed["clause"]["summary"]["modified"] == len(passed["clause"]["states"])
+    declined = sign_all(sid, agree={"jp": False, "ru": False})
+    assert declined["status"] == "ended"
+    assert api.SESSIONS[sid].engine.state.terminal["type"] == "PARTIAL_AGREEMENT"
+    coalition_ending = declined["ending_id"]
 
-    endings = {offline["ending_id"], full_ending, coalition_ending}
-    assert endings == {"E03", "FULL_AGREEMENT", "COALITION_AGREEMENT"}
-    assert state_of(full["session_id"], viewer="kp")["status"] == "ended"
-    assert state_of(coalition["session_id"], viewer="kp")["status"] == "ended"
+    # 3. 全条款未通过 + 全员签署 → 维持现状。
+    maintained = create(player="kp")
+    sid = maintained["session_id"]
+    votes = {party: ("yes" if index < 3 else "no") for index, party in enumerate(SIX)}
+    failed = drive_all_clauses_to_final_review(
+        sid, player="kp", votes=votes, tag="p6-maintained"
+    )
+    assert failed["clause"]["summary"]["modified"] == 0
+    signed = sign_all(sid)
+    assert signed["status"] == "ended"
+    maintained_ending = signed["ending_id"]
+
+    endings = {offline["ending_id"], coalition_ending, maintained_ending}
+    assert endings == {"E03", "COALITION_AGREEMENT", "E08"}
+    assert state_of(maintained["session_id"], viewer="kp")["status"] == "ended"
 
 
 def test_targeted_public_speech_is_not_side_talk_and_darkline_stays_participant_scoped():

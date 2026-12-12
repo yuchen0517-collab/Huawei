@@ -244,6 +244,24 @@ def check_case(case_id: str, strict: bool) -> list[str]:
     if len(set(seat_labels)) != len(seat_labels):
         errors.append(f"{case_id}: seats.label 有重复")
     _check_vote_rule(case_id, meta.get("vote_rule") or {}, seat_ids, errors)
+    relationships_initial = meta.get("relationships_initial")
+    if relationships_initial is not None:
+        if not isinstance(relationships_initial, dict):
+            errors.append(f"{case_id}: meta.relationships_initial 必须是对象")
+        else:
+            for observer, row in relationships_initial.items():
+                if observer not in seat_ids:
+                    errors.append(f"{case_id}: relationships_initial 未知看方 {observer}")
+                    continue
+                if not isinstance(row, dict):
+                    errors.append(f"{case_id}: relationships_initial.{observer} 必须是对象")
+                    continue
+                for target, value in row.items():
+                    if target not in seat_ids or target == observer:
+                        errors.append(f"{case_id}: relationships_initial.{observer} 未知/自身被看方 {target}")
+                    elif (isinstance(value, bool) or not isinstance(value, int)
+                          or not 0 <= value <= 100):
+                        errors.append(f"{case_id}: relationships_initial.{observer}.{target} 必须是 0–100 的整数")
 
     parties = data.get("parties") or []
     if len(parties) != len(seats):

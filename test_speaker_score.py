@@ -81,6 +81,9 @@ def clean_env(monkeypatch, tmp_path):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     monkeypatch.setenv("NEG_SESSION_STORE_DIR", str(tmp_path))
     monkeypatch.setattr(api, "SPEAKER_SCORE_MODE", "rule")
+    # 本文件验收发言评分与终局锁；12/12 的条款结束规则由 test_clause_mode 覆盖，
+    # 这里关掉它，避免自动局在评分用例里提前停在条款表决门口。
+    monkeypatch.setattr(api, "clause_close_decision", lambda *args, **kwargs: None)
     api.SESSIONS.clear()
     yield
     api.SESSIONS.clear()

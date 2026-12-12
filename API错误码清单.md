@@ -40,6 +40,17 @@
 | `MODEL_UNAVAILABLE` | 503 | 模型 5xx / 无 Key / 连续失败 / 输出不合规（不是引擎码） |
 | `TIMEOUT` | 504 | 模型连接或读超时；`engine_error: "MODEL_TIMEOUT"`，文案「对手模型响应超时，本次未提交，可原样重试。」 |
 
+> 12/11 阶段七（W3）新增一个**非引擎**的 `engine_error`：`CLAUSE_FROZEN`
+> （HTTP 409、对外码仍是 `ROUND_LOCKED`）。当前条款冻结后到表决结算前，
+> `/action`、`/auto_step`、`/check_move` 都返回它；旧的整体 `/vote` 与 `/sign`
+> 也同样被拒（防止绕过条款表决直接给全场记签终局）。它不扩六码，也不来自
+> `engine/validator.py`。
+>
+> 12/12 起另有三个同属 `ROUND_LOCKED`（409）的条款流程 `engine_error`：
+> `MOTION_PENDING`（本轮已有一条结束动议，`/clause/motion` 重复提交）、
+> `CLAUSE_FROZEN`（冻结期提动议）、以及 `/clause/motion` 的常规参数错误
+> （`INVALID_PARTY` / `PHASE_CLOSED`）。动议接口是 `POST /session/{id}/clause/motion`。
+
 ## 3. 六码之外保持原名的 API 码
 
 | 错误码 | HTTP | 说明 |
@@ -53,6 +64,12 @@
 | `NOT_FOUND` / `METHOD_NOT_ALLOWED` / `HTTP_ERROR` | 404 / 405 / 其他 | 路由层。 |
 | `INTERNAL_ERROR` | 500 | 未捕获异常 / 持久化失败。 |
 | `AUTO_STATUS_ERROR` | 409 | 自动推演状态机不可安全恢复（`/auto_step` 专有）。 |
+| `TTS_NOT_CONFIGURED` | 503 | `/tts` 合成请求未配置火山语音凭证；前端静默改用浏览器系统音色。 |
+| `TTS_NOT_IMPLEMENTED` | 501 | `/tts` 合成骨架已就位、鉴权与音色映射待接入；前端同样静默降级。 |
+
+> `/tts` 是「预录包 → /tts 合成 → 浏览器 speechSynthesis」三级回落的中间通道，
+> 失败**不影响**任何谈判接口。`GET /tts` 只做能力探针（始终 200，返回
+> `{mode, available, provider, reason}`），不产生错误码。
 
 ## 4. 错误响应形状
 
@@ -77,6 +94,9 @@
 
 // DEBRIEF_NOT_AVAILABLE（409）
 {"error": "DEBRIEF_NOT_AVAILABLE", "detail": "复盘态仅在终局后开放：当前 status='active'……", "fail_reason": "谈判尚未结束，复盘暂不可用"}
+
+// TTS_NOT_CONFIGURED（503，/tts 专有；GET /tts 探针始终 200）
+{"error": "TTS_NOT_CONFIGURED", "mode": "system", "detail": "未配置火山语音凭证，自动降级到系统音色。"}
 ```
 
 统一结构为 `{error, detail}`，按需附加 `engine_error` / `retry_after` / `version` / `current_state` / `fail_reason`。

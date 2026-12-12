@@ -35,9 +35,9 @@ def create_case(player="cn", case_id="chip-2025"):
     return response.json()
 
 
-def test_state_has_31_keys_and_case_identity():
+def test_state_has_39_keys_and_case_identity():
     state = create_case("us")
-    assert len(api.PUBLIC_STATE_KEYS) == 31
+    assert len(api.PUBLIC_STATE_KEYS) == 39
     assert set(state) == set(api.PUBLIC_STATE_KEYS)
     assert state["case_id"] == "chip-2025"
     assert state["actors"] == ["cn", "us"]
@@ -215,7 +215,8 @@ def test_cases_briefing_and_gallery_are_public_projections():
 
     gallery = client.get("/cases/chip-2025/gallery")
     assert gallery.status_code == 200
-    assert len(gallery.json()["endings"]) == 6
+    # 12/12（W5）起每案多两条：E07 维持现状 / E08 部分条款通过（PRD §13.3.7）。
+    assert len(gallery.json()["endings"]) == 8
     assert all("condition" not in ending for ending in gallery.json()["endings"])
 
 
@@ -290,10 +291,13 @@ def test_fork_and_persistence_keep_multiparty_fields():
     sid = state["session_id"]
     rec = api.SESSIONS[sid]
     rec.signatures = {"us": 0}
+    # 12/12（W4）：顶层 votes 不再是「整桌票」的存储，而是当前条款表决的投影
+    # （见 test_clause_mode.py 的 W4 段）。这里只留记录层字段，投影必须是空票。
     rec.votes = {"us": "yes"}
     rec.ending_id = "E_TEST"
     rec.side_talks = [{"id": "st-1", "participants": ["us", "cn"], "text": "密谈"}]
     api.persist_session(rec, rec.engine, rec.runtime, rec.idempotency_ledger, "paused", None, None)
+    assert client.get(f"/session/{sid}/state?viewer=us").json()["votes"] == {}
 
     fork = client.post(f"/session/{sid}/fork", json={"at_version": 0})
     assert fork.status_code == 200, fork.text
@@ -301,7 +305,9 @@ def test_fork_and_persistence_keep_multiparty_fields():
     assert fork.json()["case_id"] == "chip-2025"
     assert fork.json()["actors"] == ["cn", "us"]
     assert fork.json()["signatures"] == {"us": 0}
-    assert fork.json()["votes"] == {"us": "yes"}
+    # 子会话回溯到 version 0（未冻结、更没有表决），所以一定没有票。
+    assert fork.json()["votes"] == {}
+    assert fork.json()["clause"]["states"][0]["votes"] == {}
     assert fork.json()["ending_id"] == "E_TEST"
 
     api.SESSIONS.clear()

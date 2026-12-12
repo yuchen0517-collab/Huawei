@@ -31,6 +31,7 @@ from __future__ import annotations
 from typing import Any, Iterable, Mapping
 
 __all__ = [
+    "bridge_option",
     "bridge_plan",
     "build_offline_turn",
     "transition_action",
@@ -217,6 +218,25 @@ def _describe(scenario: Mapping[str, Any], names: Iterable[str], patch: Mapping[
         else:
             pieces.append(f"「{name}」采用「{_option_label(clause, option)}」")
     return "；".join(pieces)
+
+
+def bridge_option(clause: Mapping[str, Any], parties: Iterable[str] = ()) -> Any | None:
+    """该条款对给定各方的「桥接取值」：枚举取双方总分最高且不触各自红线，数值取
+    各方红线内的区间中点（按 step 对齐）。
+
+    与 :func:`bridge_plan` 共用同一份推导（``_value_for``）。W16 的 AI 主动发起
+    只是把这套取值搬进交易单，**不另造一套「AI 觉得好的值」**——否则同一局里
+    AI 的公开报价与它场下承诺的条款会出现两个真值，复盘时对不上。
+
+    ``parties`` 为空（或场景里根本没有这条条款）时返回 ``None``：没有「对谁而言」
+    就没有桥接值，编一个出来只会让 AI 承诺一个谁也不满意的选项。
+    """
+    if not isinstance(clause, Mapping):
+        return None
+    names = [str(party) for party in parties or () if party]
+    if not names:
+        return None
+    return _value_for(clause, names)
 
 
 def bridge_plan(scenario: Mapping[str, Any], cursor: int = 0) -> dict[str, dict]:

@@ -46,6 +46,17 @@ def clean_env(monkeypatch, tmp_path):
     api.SESSIONS.clear()
 
 
+@pytest.fixture(autouse=True)
+def legacy_round_mechanics(monkeypatch):
+    """本文件验收自动推演的状态机 / 持久化 / 终局类型，不验收条款结束规则。
+
+    12/12 起条款可在收敛时提前冻结，整桌「谈到全票同意」的旧路径已经不是
+    主流程；条款结束规则由 test_clause_mode 覆盖，这里关掉它，避免旧用例
+    在第 1~2 轮就停在表决门口。整局条款流程由 W4 / W5 的用例接管。
+    """
+    monkeypatch.setattr(api, "clause_close_decision", lambda *args, **kwargs: None)
+
+
 def new_real_session():
     resp = client.post(
         "/session",

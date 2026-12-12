@@ -343,8 +343,10 @@ def test_auto_step_talk_track_follows_round():
     assert checked >= 2
 
 
-def test_offline_cursor_isolation():
+def test_offline_cursor_isolation(monkeypatch):
     """两个会话的离线游标互不影响，且各自按游标推进方案。"""
+    # 本用例验收游标隔离，不验收条款结束规则（12/12 起收敛会提前冻结条款）。
+    monkeypatch.setattr(api, "clause_close_decision", lambda *args, **kwargs: None)
     s1, s2 = new_session(), new_session()
     r1 = client.post(f"/session/{s1}/auto_step").json()
     r2 = client.post(f"/session/{s2}/auto_step").json()

@@ -130,9 +130,11 @@ def coach_pieces(sid: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 任务 1：31 键投影（旧 21 键语义不动，12/08 追加多边会话 10 键）
+# 任务 1：39 键投影（旧 21 键语义不动，12/08 追加多边会话 10 键，
+# 12/11 双边补成对信任 4 键，12/11 阶段七补逐条款双时间轴 3 键，
+# 12/12 阶段十补暗线场下关系图 1 键）
 # ---------------------------------------------------------------------------
-def test_projection_has_thirty_one_fields_and_no_more():
+def test_projection_has_thirty_nine_fields_and_no_more():
     sid = new_session()
     state = get_state(sid)
     expected = {
@@ -149,9 +151,15 @@ def test_projection_has_thirty_one_fields_and_no_more():
         # 12/08 多边会话新增 10 键。
         "case_id", "actors", "viewer", "seats", "signatures", "votes",
         "vote_rule", "ending_id", "side_talks", "ai_mode",
+        # 12/11 成对信任（双边/多边都下发）。
+        "relationships", "relationships_incoming", "relationship_levels", "relationship_deltas",
+        # 12/11 阶段七（W2）逐条款双时间轴。
+        "global_round", "clause_round", "clause",
+        # 12/12 阶段十（W12）暗线场下关系图（所有 viewer 相同，只有 a/b/state）。
+        "side_talk_links",
     }
     assert expected == set(api.PUBLIC_STATE_KEYS)
-    assert len(expected) == 31
+    assert len(expected) == 39
     assert set(state) == expected
     assert state["version"] == 0
     assert state["speaker_score"] is None

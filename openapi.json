@@ -510,6 +510,7 @@
     "/session/{session_id}/vote": {
       "post": {
         "summary": "Vote Endpoint",
+        "description": "条款表决投票（12/12 起 W4）：只投当前冻结条款的唯一表决。\n\n请求体可带 ``ballot_id`` 把票钉在某一版文本上；不带就投当前开着的那一张。\n一席一票、投完不可改；全员投完后服务端自动结算并推进，**不写签署**。\n谈判中的表态走 ``/action``——没有冻结文本时这里一律 409 ``CLAUSE_NOT_VOTING``。",
         "operationId": "vote_endpoint_session__session_id__vote_post",
         "parameters": [
           {
@@ -598,9 +599,104 @@
         }
       }
     },
+    "/session/{session_id}/clause/motion": {
+      "post": {
+        "summary": "Clause Motion Endpoint",
+        "description": "提前结束当前条款谈判的动议（12/12 起条款不再固定 5 轮）。\n\n动议在**本轮末**结算：支持 = 发起人 + 最新正式报价已等于桌面文本的席位，\n达到 2/3 才冻结开票；未达到就作废，下一轮可再提。UI 入口归 W6，\nAI 主动提动议归 W12。",
+        "operationId": "clause_motion_endpoint_session__session_id__clause_motion_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位提动议；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位提动议；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClauseMotionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Clause Motion Endpoint Session  Session Id  Clause Motion Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CLAUSE_FROZEN / MOTION_PENDING / ROUND_LOCKED / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/session/{session_id}/sign": {
       "post": {
         "summary": "Sign Endpoint",
+        "description": "签署最终协议 / 签署当前文本（12/12 W5）。\n\n谈判期：记录「本人签了当前报价版本」，不触发终局（旧行为）。\n最终确认 / 签署期：进入签署门——``agree=true`` 签约，``agree=false`` 拒签；\n全部席位表态后本局自动按「条款组合 + 签署」求结局。",
         "operationId": "sign_endpoint_session__session_id__sign_post",
         "parameters": [
           {
@@ -682,6 +778,98 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/side_talk": {
+      "post": {
+        "summary": "Side Talk Endpoint",
+        "description": "暗线交易单（阶段八 W7 / W8 / W9）：发起 / 还价 / 接受 / 拒绝。\n\n一张单只有双方能看见、只有轮到的那个席位能答；接受之后不能再改口，\n拒绝与谈崩也不能复活。W8 起发起还要过四条额度（每人每全局轮 1 次、同一对席位\n1 条未完成谈判、同一对同一目标条款 1 条未结交易、每局共 24 条，统一报\n``SIDE_TALK_LIMIT`` + ``limit``），并校验目标条款尚未冻结 / 表决（发起与接受\n各一次，``SLIP_TARGET_CLOSED``）。W9 的收尾（``expired`` / ``rejected(timeout)``）\n不在这条路径上写：它们由 ``/action``、``/vote``、``/sign`` 里的事件扫描落账，\n所以这里永远读不到一张「刚被超时」的单再改第二次。",
+        "operationId": "side_talk_endpoint_session__session_id__side_talk_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位发起 / 回应；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位发起 / 回应；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideTalkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY / INVALID_TERMS / SIDE_TALK_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND / SLIP_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SLIP_NOT_YOUR_TURN / SLIP_HANDS_EXCEEDED / SLIP_CLOSED / SIDE_TALK_LIMIT（带 limit）/ SLIP_TARGET_CLOSED / ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
                 }
               }
             }
@@ -1299,6 +1487,42 @@
           }
         }
       }
+    },
+    "/tts": {
+      "get": {
+        "summary": "Tts Status",
+        "description": "AI 语音合成状态探针。",
+        "operationId": "tts_status_tts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Tts Status Tts Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Tts Synthesize",
+        "description": "AI 语音合成代理（骨架）。\n\nendpoint、鉴权方式、音色 ID 与音频编码以火山引擎官方文档为准；当前只保证\n「未配置时明确降级」，前端收到非 2xx 会静默改用系统音色。",
+        "operationId": "tts_synthesize_tts_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1703,6 +1927,135 @@
         ],
         "title": "ClauseDef"
       },
+      "ClauseFlowProjection": {
+        "properties": {
+          "negotiation_mode": {
+            "type": "string",
+            "const": "clause_by_clause",
+            "title": "Negotiation Mode"
+          },
+          "current_clause_index": {
+            "type": "integer",
+            "title": "Current Clause Index"
+          },
+          "clause_phase": {
+            "type": "string",
+            "enum": [
+              "negotiating",
+              "voting",
+              "final_review",
+              "signing",
+              "terminal"
+            ],
+            "title": "Clause Phase"
+          },
+          "max_rounds_per_clause": {
+            "type": "integer",
+            "title": "Max Rounds Per Clause"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseStateProjection"
+            },
+            "type": "array",
+            "title": "States"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ClauseProtocolSummaryProjection"
+          },
+          "signing": {
+            "$ref": "#/components/schemas/ClauseSigningProjection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "negotiation_mode",
+          "current_clause_index",
+          "clause_phase",
+          "max_rounds_per_clause",
+          "total",
+          "states",
+          "summary",
+          "signing"
+        ],
+        "title": "ClauseFlowProjection",
+        "description": "条款流程分组：当前谈第几条、第几轮、每条的状态。\n\n``clause_phase`` 刻意独立于顶层 ``phase``（引擎旧双边语义），见\n《暗线_阶段划分_1211.md》§3.1 的「不把 clause_by_clause 塞进 state.phase」。\n12/12 起 ``max_rounds_per_clause`` 是**上限**：条款可在收敛 / 2/3 动议时\n提前进入表决，到第 5 轮末强制进表决。\n\n12/12（W5）追加两项收口信息：``summary``（修改 / 维持 / 未采用三计数）\n与 ``signing``（签署门逐席状态）。两者对六席完全一致，都是公开信息。"
+      },
+      "ClauseMotionRequest": {
+        "properties": {
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClauseMotionRequest",
+        "description": "结束当前条款谈判的动议（12/12 起：条款不再固定 5 轮）。"
+      },
+      "ClauseProtocolSummaryProjection": {
+        "properties": {
+          "modified": {
+            "type": "integer",
+            "title": "Modified"
+          },
+          "maintained": {
+            "type": "integer",
+            "title": "Maintained"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "settled": {
+            "type": "integer",
+            "title": "Settled"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modified",
+          "maintained",
+          "rejected",
+          "total",
+          "settled",
+          "complete"
+        ],
+        "title": "ClauseProtocolSummaryProjection",
+        "description": "最终协议三计数（PRD §9.1「修改 X 项 / 维持现状 Y 项 / 未采用 Z 项」）。\n\n只统计已锁定条款；``complete`` 表示全部条款都已结算，这份总结才算定稿。"
+      },
       "ClauseRange": {
         "properties": {
           "min": {
@@ -1747,6 +2100,198 @@
           "step"
         ],
         "title": "ClauseRange"
+      },
+      "ClauseSigningProjection": {
+        "properties": {
+          "signed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signed"
+          },
+          "declined": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Declined"
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signed",
+          "declined",
+          "pending",
+          "complete",
+          "ready"
+        ],
+        "title": "ClauseSigningProjection",
+        "description": "签署门逐席状态（W5）：谁签了、谁拒签、还等谁。\n\n``ready`` 表示条款已全部锁定（可以开始签）；``complete`` 表示全员已表态\n——同一份口径驱动「全签 → 完整协议 / 部分签 → 部分协议」的结局求值。"
+      },
+      "ClauseStateProjection": {
+        "properties": {
+          "clause_id": {
+            "type": "string",
+            "title": "Clause Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "has_baseline": {
+            "type": "boolean",
+            "title": "Has Baseline"
+          },
+          "baseline_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Value"
+          },
+          "draft_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Value"
+          },
+          "proposal_version": {
+            "type": "integer",
+            "title": "Proposal Version"
+          },
+          "ballot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ballot Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "negotiating",
+              "voting",
+              "passed",
+              "not_passed"
+            ],
+            "title": "Status"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "votes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Votes"
+          },
+          "vote_result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Result"
+          },
+          "final_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Value"
+          },
+          "history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clause_id",
+          "index",
+          "has_baseline",
+          "proposal_version",
+          "status",
+          "locked",
+          "votes"
+        ],
+        "title": "ClauseStateProjection",
+        "description": "一条条款的流程状态（12/11 阶段七 W2 起随 ``/state`` 下发）。\n\n字段形状与 W1 契约 ``darkline_contract.empty_clause_state`` 一一对应，\n额外带 ``name``：前端用它把状态与 ``clauses`` defs 对上，不必依赖数组下标。"
       },
       "CoachAdvice": {
         "properties": {
@@ -2099,6 +2644,17 @@
               }
             ],
             "title": "Fail Reason"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
           }
         },
         "additionalProperties": false,
@@ -2150,6 +2706,55 @@
         ],
         "title": "EventImpact",
         "description": "一张事件卡对某一组代表团的实际指数影响（取自引擎的 index_change）。"
+      },
+      "EventSource": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": ""
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer",
+            "default": ""
+          },
+          "published_at": {
+            "type": "string",
+            "title": "Published At",
+            "default": ""
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "default": ""
+          },
+          "locator": {
+            "type": "string",
+            "title": "Locator",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id"
+        ],
+        "title": "EventSource"
       },
       "ForkRequest": {
         "properties": {
@@ -2231,6 +2836,37 @@
             "type": "boolean",
             "title": "No Effect",
             "default": false
+          },
+          "pool": {
+            "type": "string",
+            "enum": [
+              "common",
+              "case",
+              "legacy"
+            ],
+            "title": "Pool",
+            "default": "legacy"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2243,7 +2879,7 @@
           "round"
         ],
         "title": "NegotiationEvent",
-        "description": "已发生的一张突发事件卡。\n\n字段与前端 `EventCardView` 的入参一一对应；服务端保持 snake_case，\n由 `serverMap` 翻成界面模型。"
+        "description": "已发生的一张突发事件卡及其公开来源。"
       },
       "OfferView": {
         "properties": {
@@ -2483,6 +3119,77 @@
         ],
         "title": "SeatProjection"
       },
+      "SideTalkLinkProjection": {
+        "properties": {
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "negotiating",
+              "closed"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "state"
+        ],
+        "title": "SideTalkLinkProjection",
+        "description": "场下关系图上的一条线（12/12 阶段十 W12）：只有「哪一对、什么状态」。\n\n**不含任何交易内容**——没有 ``id`` / ``terms`` / ``clause`` / ``option`` /\n``reject_reason`` / 义务结果，连交易单 id 都不给。六席拿到的数组完全相同\n（PRD §9.1「可见：所有席位」），第三方因此无法从图上归因违约；内容只在\n参与者自己的 ``side_talks`` 里。\n\n``state`` 两档：``negotiating``（该对还有开着谈判的单）/ ``closed``（该对本轮\n的单都已结束，常亮到本轮结束）。只含当前 ``global_round``。"
+      },
+      "SideTalkObligation": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vote",
+              "propose",
+              "inaction"
+            ],
+            "title": "Kind"
+          },
+          "clause": {
+            "type": "string",
+            "title": "Clause"
+          },
+          "option": {
+            "type": "string",
+            "title": "Option"
+          },
+          "stance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "clause",
+          "option"
+        ],
+        "title": "SideTalkObligation",
+        "description": "交易单的一侧义务（PRD §3.2 的三类币种）。\n\n形状与 ``darkline_contract.validate_terms`` 一一对应：票类多一个 ``stance``，\n且只允许 ``yes``——「只承诺行动、不保证结果」钉在类型层，前端不必自己猜。"
+      },
       "SideTalkProjection": {
         "properties": {
           "participants": {
@@ -2491,6 +3198,206 @@
             },
             "type": "array",
             "title": "Participants"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "global_round_created": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Round Created"
+          },
+          "clause_created": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Created"
+          },
+          "proposer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposer"
+          },
+          "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counterparty"
+          },
+          "initiated_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "player",
+                  "ai"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initiated By"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SideTalkTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "pending",
+                  "countered",
+                  "accepted",
+                  "partially_settled",
+                  "settled",
+                  "rejected",
+                  "expired"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "obligation_results": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "honored",
+                    "broken",
+                    "released"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligation Results"
+          },
+          "hands": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hands"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "proposer",
+                  "counterparty"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "settlements": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlements"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
           }
         },
         "additionalProperties": true,
@@ -2498,7 +3405,116 @@
         "required": [
           "participants"
         ],
-        "title": "SideTalkProjection"
+        "title": "SideTalkProjection",
+        "description": "一张交易单（暗线 PRD §7.1）：只投影给参与双方，正文永不进公开通道。\n\n12/12（W7）起 ``side_talks`` 不再是「一段自由文本」，而是有状态机的结构化\n交易单；字段形状直接取 W1 契约 ``darkline_contract.SLIP_KEYS``，这里只额外\n派生 ``participants``（参与者视图裁剪用，存储层不重复保存）。\n\n``extra=\"allow\"`` 保留两处需要：① 旧存档里的自由文本暗线记录（只有\n``participants`` + ``text``）恢复后仍要能投影，否则读旧局直接 500；\n② W10 / W11 的结算会往 ``settlements`` 里逐条追加流水，字段还会长。"
+      },
+      "SideTalkRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "propose",
+              "counter",
+              "accept",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "slip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slip Id"
+          },
+          "terms": {
+            "title": "Terms"
+          },
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "client_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "SideTalkRequest",
+        "description": "暗线交易单的一个动作（阶段八 W7，PRD §8 的请求体）。\n\n``terms`` 刻意不收窄成模型：契约层要把「一段自由文本承诺」明确判为不可判定\n（``darkline_contract.validate_terms`` 有专门文案），pydantic 先挡掉只会剩下\n一句「字段不合法」。``party_id`` / ``party`` 是可选的兼容字段——PRD 的请求体\n不带席位，席位由建局玩家或 ``viewer`` 查询参数决定。"
+      },
+      "SideTalkTerms": {
+        "properties": {
+          "proposer_owes": {
+            "$ref": "#/components/schemas/SideTalkObligation"
+          },
+          "counterparty_owes": {
+            "$ref": "#/components/schemas/SideTalkObligation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposer_owes",
+          "counterparty_owes"
+        ],
+        "title": "SideTalkTerms",
+        "description": "一张交易单的双向义务：我方欠什么、对方欠什么。"
       },
       "SignRequest": {
         "properties": {
@@ -2556,6 +3572,11 @@
               }
             ],
             "title": "Client Action Id"
+          },
+          "agree": {
+            "type": "boolean",
+            "title": "Agree",
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -2804,6 +3825,14 @@
             "type": "array",
             "title": "Side Talks"
           },
+          "side_talk_links": {
+            "items": {
+              "$ref": "#/components/schemas/SideTalkLinkProjection"
+            },
+            "type": "array",
+            "title": "Side Talk Links",
+            "description": "场下关系图：当前全局轮里哪些席位对在接触（不含任何交易内容）"
+          },
           "ai_mode": {
             "type": "string",
             "enum": [
@@ -2863,6 +3892,102 @@
               }
             ],
             "title": "Vote Tally"
+          },
+          "relationships": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationships"
+          },
+          "relationships_incoming": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationships Incoming"
+          },
+          "relationship_levels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "cold",
+                          "neutral",
+                          "warm"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationship Levels"
+          },
+          "relationship_deltas": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationship Deltas"
+          },
+          "global_round": {
+            "type": "integer",
+            "title": "Global Round",
+            "description": "整局轮次，切换条款不清零",
+            "default": 1
+          },
+          "clause_round": {
+            "type": "integer",
+            "title": "Clause Round",
+            "description": "当前条款内第几轮（上限 5 轮，可提前结束）",
+            "default": 1
+          },
+          "clause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClauseFlowProjection"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3037,6 +4162,17 @@
               "abstain"
             ],
             "title": "Vote"
+          },
+          "ballot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ballot Id"
           },
           "base_version": {
             "anyOf": [

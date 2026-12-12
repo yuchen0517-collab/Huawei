@@ -78,6 +78,17 @@ def clean_env(monkeypatch, tmp_path):
     api.SESSIONS.clear()
 
 
+@pytest.fixture(autouse=True)
+def legacy_round_mechanics(monkeypatch):
+    """本文件只验收「手数 / 回合」机制，不验收条款结束规则。
+
+    12/12 起条款可在收敛 / 2-3 动议 / 第 5 轮上限时提前冻结；那会把「第 5 手
+    换回合」替换成「第 5 手进表决」。条款结束规则由 test_clause_mode 覆盖，
+    这里关掉它，保持本文件的验收对象单一。
+    """
+    monkeypatch.setattr(api, "clause_close_decision", lambda *args, **kwargs: None)
+
+
 def new_ai_session() -> str:
     resp = client.post(
         "/session", json={**legacy_body(), "scenario_id": AI_SCENARIO_ID}

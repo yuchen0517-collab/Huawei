@@ -226,6 +226,75 @@ def test_api_responses_use_public_projection_without_private_markers(monkeypatch
     print("PASS: API 创建、查询、行动响应均经 public_state 投影且不序列化私有底牌")
 
 
+# ---------------------------------------------------------------------------
+# 12/12 阶段十（W12）：暗线哨兵 —— 交易内容只在参与者视图里
+# ---------------------------------------------------------------------------
+SIX_PARTY = ["cn", "us", "kp", "kr", "jp", "ru"]
+DARKLINE_SENTINEL = "DARKLINE_PRIVATE_SLIP_SENTINEL"
+
+
+def test_darkline_slip_stays_out_of_other_seats_state_and_prompts():
+    """交易正文不进非参与者 ``/state``、不进非参与者 prompt、不进公开账本。
+
+    与上面「私有底牌」同一套断言方式：先确认哨兵确实进了参与者视图（否则下面的
+    「看不见」只是因为它压根没被投影），再逐个席位断言看不见。唯一公开的是
+    ``side_talk_links``——图上只有「谁和谁在接触」，没有内容，六席完全相同。
+    """
+    client = TestClient(api.app, raise_server_exceptions=False)
+    created = client.post("/session", json={
+        "case_id": "sixparty-2005",
+        "player_seat": "cn",
+        "mode": "join",
+        "ai_mode": "offline",
+    })
+    assert created.status_code == 200, created.text
+    session_id = created.json()["session_id"]
+    response = client.post(f"/session/{session_id}/side_talk", json={
+        "action": "propose",
+        "target": "kp",
+        "terms": {
+            "proposer_owes": {
+                "kind": "vote", "clause": "I1", "option": "O2", "stance": "yes",
+            },
+            "counterparty_owes": {"kind": "propose", "clause": "I3", "option": "40"},
+        },
+    })
+    assert response.status_code == 200, response.text
+    rec = api.SESSIONS[session_id]
+    rec.side_talks[0]["history"][0]["note"] = DARKLINE_SENTINEL
+    slip_id = rec.side_talks[0]["id"]
+
+    # 参与者视图里确实有这条内容：哨兵与单号都在。
+    participant_view = json.dumps(
+        client.get(f"/session/{session_id}/state?viewer=cn").json(), ensure_ascii=False
+    )
+    assert DARKLINE_SENTINEL in participant_view
+    assert slip_id in participant_view
+
+    expected_links = [{"a": "cn", "b": "kp", "state": "negotiating"}]
+    for viewer in ("us", "kr", "jp", "ru"):
+        payload = client.get(f"/session/{session_id}/state?viewer={viewer}").json()
+        assert payload["side_talks"] == [], viewer
+        # 公开的只有「谁和谁」：六席完全相同，且同样不含内容。
+        assert payload["side_talk_links"] == expected_links, viewer
+        _assert_without(
+            payload, [DARKLINE_SENTINEL, slip_id], f"/state?viewer={viewer}"
+        )
+
+    for actor in ("us", "kr", "jp", "ru"):
+        _assert_messages_without(
+            api._ai_messages_for(rec, rec.engine, actor),
+            [DARKLINE_SENTINEL, slip_id],
+            f"席位 {actor} 的 prompt",
+        )
+
+    # 公开行动账本零痕迹：交易单不是行动，也不进 public_events。
+    public = json.dumps(rec.engine.state.public_events, ensure_ascii=False)
+    assert DARKLINE_SENTINEL not in public
+    assert slip_id not in public
+    print("PASS: 暗线交易内容不进非参与者 /state 与 prompt，图上只有谁和谁")
+
+
 def test_memory_stores_full_action_and_keeps_truncation_windows():
     agent = CountryAgent("us", "美国")
     for round_no in range(1, 14):

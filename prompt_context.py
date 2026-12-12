@@ -235,9 +235,69 @@ def multiparty_section(scenario: dict, side: str) -> str:
         "- 每方每轮最多一手；轮到你时再发言，不插队、不跳过其他方、不额外触发回应。",
         "- 定向发言（target_party_id）只改变本条发言的称呼对象，仍是公开行动；"
         "被点名方轮到自己时再回应，其他方也按固定顺序行动。",
-        "- 私密交换、密约与隐藏日志只能走 side_talk，不得在公开发言里冒充私聊。",
+        # 12/12 阶段十二（W16）：暗线不再是「一段自由文本」，而是三类可判定行动的
+        # 交易单。措辞必须跟着换：旧文案「私密交换只能走 side_talk」会让模型以为
+        # 可以口头约定任何事（保证条款通过、承诺指数、交换情报），而那些恰好是
+        # 契约层会拒掉、判定层永远判不出来的一类承诺。
+        "- 场下接触只能通过交易单（side_talk）发生：只能承诺「投票 / 提案 / 不作为」"
+        "三类行动，不得承诺条款结果、指数变化、情报或公开表态；交易内容只有参与"
+        "双方可见，不得在公开发言里提及谁和谁在场下谈了什么。",
+        "- 已接受的交易单是硬约束：轮到你提案或投票时，必须履行「你的未结承诺」，"
+        "不得无意违约；违约只影响对方对你的信任，不会公开广播。",
     ]
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# 12/12 阶段十二（W16）：本方未结的场下承诺
+# ---------------------------------------------------------------------------
+#: 三类币种的中文说法（与 PRD §3.2 同名，不另起一套词）。
+OBLIGATION_KIND_LABELS = {"vote": "投票", "propose": "提案", "inaction": "不作为"}
+#: 判定时点的一句话说明：让在线模型知道「什么时候必须做到」，不需要它读事件。
+OBLIGATION_DUE_LABELS = {
+    "vote": "该条款表决时投赞成",
+    "propose": "在该条款冻结之前正式提交",
+    "inaction": "在该条款冻结之前都不要正式提交",
+}
+
+
+def obligations_section(obligations: list[dict] | None) -> str:
+    """「你的未结承诺」：本方已接受、尚未结算的暗线义务摘要（在线 prompt 用）。
+
+    只写四样东西：和谁的单、欠哪一类行动、哪条条款的哪个取值、什么时候必须做到。
+    **不写**对方的私牌（底线 / 权重 / BATNA / 隐藏任务）、不写信任分、不写对方欠了
+    什么以外的任何推断——模型只需要知道自己必须做什么，知道得越多越容易在公开发言
+    里把场下内容说漏（PRD §6 可见性矩阵）。
+
+    空表返回空串：没有承诺时 prompt 一个字都不加，旧行为不变。
+    """
+    rows = [row for row in obligations or [] if isinstance(row, dict)]
+    if not rows:
+        return ""
+    lines = ["## 你的未结场下承诺（必须在条款流程里履行）"]
+    for row in rows:
+        kind = row.get("kind")
+        label = OBLIGATION_KIND_LABELS.get(kind, str(kind or "行动"))
+        clause = row.get("clause_name") or row.get("clause") or "未命名条款"
+        clause_id = row.get("clause")
+        due = OBLIGATION_DUE_LABELS.get(kind)
+        option = row.get("option")
+        # 票类只承诺「投赞成」，不承诺条款通过；提案 / 不作为承诺的是「提交 / 不提交」。
+        action = (
+            f"对「{clause}」（{clause_id}）的取值 {option} 投赞成"
+            if kind == "vote"
+            else f"正式提交「{clause}」（{clause_id}）= {option}"
+            if kind == "propose"
+            else f"不要正式提交「{clause}」（{clause_id}）= {option}"
+        )
+        tail = f"；{due}" if due else ""
+        lines.append(f"- 与 {row.get('other')} 的协议：{action}{tail}。")
+    lines.append(
+        "履行口径：只有「正式报价里的条款取值」算提交，公开表态与草稿都不算；"
+        "条款冻结后不再接受新的提交，做不到即记违约。不要为了躲开承诺而提前退出谈判。"
+    )
+    return "\n".join(lines)
+
 
 
 def build_scenario_prompt(md: str, scenario: dict, side: str) -> str:

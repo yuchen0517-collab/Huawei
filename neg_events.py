@@ -1,8 +1,8 @@
 """突发事件（事件卡）· 选题 / 结算 / 投影。
 
-数据源：`event_cards.json` 里按议题分池的事件卡，默认用 `compute-chip`
-（C01–C10，算力与芯片出口管制），与当前演示场景同题；起手式若选了别的议题，
-按场景标题/编号回落到 `dst`（数字服务税）、`unclos`（海洋法）两个池。
+数据源：正式案例局合并 `cases/events_common.json` 通用池与案例包 `events[]`
+案例池；旧场景继续使用 `event_cards.json` 的议题池。案例事件按 party_id 结算，
+通用会场事件允许无指数变化，但同样留下可回放的公开事件记录。
 
 结算复用引擎的唯一写入口 `state.apply_index_changes`，并把事件 id 写在
 `source` 上（`event:C01`）。这样做的三个好处：
@@ -33,6 +33,7 @@ from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
 CARDS_FILE = BASE_DIR / "event_cards.json"
+COMMON_CARDS_FILE = BASE_DIR / "cases" / "events_common.json"
 
 # 事件在 public_events 里的来源前缀：source = "event:<卡 id>"
 SOURCE_PREFIX = "event:"
@@ -133,7 +134,7 @@ POOL_HINTS = (
     ("compute-chip", ("chip", "芯片", "算力", "半导体")),
 )
 
-_cache: dict[str, Any] = {"mtime": None, "pools": {}}
+_cache: dict[str, Any] = {"mtime": None, "pools": {}, "common_mtime": None, "common": []}
 
 
 def _read_pools() -> dict[str, list[dict]]:
@@ -157,6 +158,44 @@ def _read_pools() -> dict[str, list[dict]]:
     return _cache["pools"]
 
 
+def _common_event_cards() -> list[dict]:
+    """读取通用会场池；空 effects 表示只推进剧情，不改变任何指数。"""
+    try:
+        mtime = COMMON_CARDS_FILE.stat().st_mtime
+    except OSError:
+        return []
+    if _cache["common_mtime"] != mtime:
+        try:
+            raw = json.loads(COMMON_CARDS_FILE.read_text(encoding="utf-8-sig"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            return []
+        cards = []
+        for entry in raw if isinstance(raw, list) else []:
+            if not isinstance(entry, dict):
+                continue
+            event_id = entry.get("event_id") or entry.get("id")
+            title = entry.get("title")
+            if not isinstance(event_id, str) or not event_id or not isinstance(title, str) or not title:
+                continue
+            cards.append({
+                "id": event_id,
+                "kind": str(entry.get("kind") or "interlude"),
+                "scope": "common",
+                "title": title,
+                "text": str(entry.get("text") or ""),
+                "flavor": str(entry.get("flavor") or ""),
+                "date": entry.get("date"),
+                "actors": list(entry.get("actors") or []),
+                "issue_ids": list(entry.get("issue_ids") or []),
+                "source_id": entry.get("source_id"),
+                "effects": {},
+                "no_effect": True,
+            })
+        _cache["common_mtime"] = mtime
+        _cache["common"] = cards
+    return _cache["common"]
+
+
 def pool_key(scenario: dict | None = None) -> str:
     """按场景挑事件池；没匹配上就用 compute-chip。"""
     override = os.environ.get("NEG_EVENT_POOL", "").strip()
@@ -174,11 +213,11 @@ def pool_key(scenario: dict | None = None) -> str:
 
 
 def _case_event_cards(scenario: dict | None) -> list[dict]:
-    """把案例包 `events[]` 转成事件卡形状（多边局专用）。
+    """把正式案例包 `events[]` 转成事件卡形状。
 
     案例事件用 `{party_id: {interest: -5, trust: -2}}` 表达影响面，事件卡
     结算层统一读 `*_delta`；这里只翻译键名和 id，不改任何数值。没有
-    `case_events` 的场景返回空表，继续走 event_cards.json。
+    `case_events` 的旧场景返回空表，继续走 event_cards.json。
     """
     scenario = scenario if isinstance(scenario, dict) else {}
     raw = scenario.get("case_events")
@@ -212,6 +251,7 @@ def _case_event_cards(scenario: dict | None) -> list[dict]:
             {
                 "id": event_id,
                 "kind": str(entry.get("kind") or "case"),
+                "scope": "case",
                 "title": title,
                 "text": str(entry.get("text") or ""),
                 "flavor": str(entry.get("flavor") or ""),
@@ -226,14 +266,10 @@ def _case_event_cards(scenario: dict | None) -> list[dict]:
 
 
 def load_pool(scenario: dict | None = None) -> list[dict]:
-    """取当前场景对应的事件卡（只保留 id / 标题都合法的条目）。
-
-    多边案例局优先使用案例包自带的事件（effects 按 party_id 结算）；
-    没有案例事件时才回落到 event_cards.json。
-    """
+    """取当前场景的事件卡；正式案例局合并通用池与案例池。"""
     case_cards = _case_event_cards(scenario)
     if case_cards:
-        return case_cards
+        return _common_event_cards() + case_cards
     pools = _read_pools()
     key = pool_key(scenario)
     cards = pools.get(key) or pools.get(DEFAULT_POOL) or []
@@ -311,6 +347,13 @@ def _party_labels(scenario: dict | None, my_actor: str, parties: list[dict] | No
     return labels
 
 
+def copy_public_source(source: dict | None) -> dict | None:
+    if not isinstance(source, dict):
+        return None
+    allowed = ("source_id", "name", "issuer", "published_at", "confidence", "url", "quote", "locator")
+    return {key: source[key] for key in allowed if key in source}
+
+
 def events_view(
     public_events: list[dict] | None,
     scenario: dict | None = None,
@@ -355,6 +398,7 @@ def events_view(
         row[index] = row.get(index, 0) + delta
 
     pool = {card["id"]: card for card in load_pool(scenario)}
+    public_sources = (scenario or {}).get("case_sources") or {}
     labels = _party_labels(scenario, my_actor, parties)
     cards: list[dict] = []
     for key in order:
@@ -375,16 +419,20 @@ def events_view(
                     "deltas": clean,
                 }
             )
+        source_id = spec.get("source_id")
         cards.append(
             {
                 "id": card_id,
                 "kind": str(spec.get("kind") or "conflict"),
+                "pool": str(spec.get("scope") or "legacy"),
                 "title": str(spec.get("title") or f"突发事件 {card_id}"),
                 "text": str(spec.get("text") or ""),
                 "flavor": str(spec.get("flavor") or ""),
                 "round": round_no,
                 "impacts": impacts,
                 "no_effect": bool(spec.get("no_effect")) or not impacts,
+                "source_id": source_id,
+                "source": copy_public_source(public_sources.get(source_id)),
             }
         )
     return cards
@@ -441,6 +489,14 @@ def maybe_fire(
         print(f"[warn] 事件卡 {card.get('id')} effects 非法，已跳过：{exc}")
         return None
     if not changes:
+        if card.get("scope") == "common":
+            marker_party = my_actor if my_actor in actors else actors[0]
+            state.apply_index_changes(
+                [(marker_party, "interest", 0)],
+                reason=SOURCE_PREFIX + str(card["id"]),
+                source="event",
+            )
+            return card
         return None
     state.apply_index_changes(
         changes,
