@@ -273,7 +273,7 @@
       "public": {
         "institution": "美国国务院·六方会谈美国代表团",
         "position": "美国要求朝鲜以全面、可核查、不可逆方式放弃核武器与现有核计划，拒绝承认其拥核地位。美方重申在半岛无核武器，且无意以核武器或常规武器攻击、入侵朝鲜；但明确表示不可能缔结互不侵犯条约，只愿在后续轮次讨论朝方安全关切。美国主张以核查与履约约束朝鲜，保留制裁与金融措施，同时表示愿与其他方一道提供能源援助、推动关系正常化。",
-        "style": "立场强硬、强调核查与履约、善用压力。",
+        "style": "立场强硬，强调核查与履约，善用制裁与关税压力。",
         "public_constraints": [
           "不得承认朝鲜拥核地位",
           "须保留可核查要求"
@@ -458,7 +458,7 @@
       "public": {
         "institution": "韩国外交通商部·六方会谈韩国代表团",
         "position": "韩国坚持半岛无核化，主张南北和解与经济合作并行。首轮提出三阶段方案：各方先表明解决意愿，朝鲜拆核同时其他方采取对应措施，再全面推进关系改善。韩方表示愿在研究后向朝鲜提供能源援助，并于 2005 年 7 月 12 日重申提供 200 万千瓦电力的提案。韩国反对军事手段，担心制裁升级冲击南北关系与地区经济，倾向以能源援助换取弃核进展。",
-        "style": "务实调和、兼顾同胞情谊与安全。",
+        "style": "务实调和，兼顾同胞情谊与同盟安全，愿用能源换对话。",
         "public_constraints": [
           "坚持半岛无核化",
           "避免南北关系倒退"
@@ -543,7 +543,7 @@
       "public": {
         "institution": "日本外务省·六方会谈日本代表团",
         "position": "日本要求朝鲜以全面、可核查、不可逆方式消除核计划，并与美韩共同敦促朝方接受 CVID。日方强调核查必须可验证，反对在核查与绑架问题未解决前提供实质性援助；会谈中提出绑架问题，主张在六方框架内继续寻求解决。日本支持对朝施压，同时表示愿与美方及其他国家协调推进半岛无核化。",
-        "style": "谨慎强硬、强调核查、借议题施压。",
+        "style": "谨慎强硬，强调核查与绑架问题，借多边场合施压。",
         "public_constraints": [
           "坚持全面弃核",
           "要求可核查"
@@ -632,7 +632,7 @@
       "public": {
         "institution": "俄罗斯外交部·六方会谈俄罗斯代表团",
         "position": "俄罗斯支持半岛无核化与多边安全框架，主张通过政治对话解决危机。俄方在首轮强调朝鲜弃核与解决其安全关切应同时推进；第四轮第二阶段，俄方谈判代表称中方修订稿已写入和平利用核能与轻水反应堆，且「各方可接受」，并判断若周六下午仍未通过将宣布休会。俄罗斯希望保留在六方进程中的调解角色，避免被边缘化。",
-        "style": "务实平衡、强调多边、避免边缘化。",
+        "style": "务实平衡，强调多边机制，避免在进程中被边缘化。",
         "public_constraints": [
           "支持无核化",
           "保持多边参与"
@@ -745,7 +745,7 @@
         }
       ],
       "initial": "O5",
-      "description": "确定弃核覆盖范围与推进节奏。现状是核计划仍在运行，O1–O4 均为方案选项；这是文本核心争议。"
+      "description": "确定弃核覆盖范围与推进节奏。现状是核计划仍在运行（O5），从全面弃核到保留和平利用四种方案都在桌上；争议在于先弃核还是先冻结、时限是否写死，以及和平利用核能算不算例外。"
     },
     {
       "issue_id": "I2",
@@ -780,7 +780,7 @@
         }
       ],
       "initial": "O5",
-      "description": "确定向朝鲜提供安全保障的方式与载体。2005 年 9 月尚无任何正式安全安排，O1–O4 都是待谈方案。"
+      "description": "确定向朝鲜提供安全保障的方式与载体。2005 年 9 月尚无任何正式安全安排（O5），书面保证、多边框架、和平协定、关系正常化四种方案并存；争议在双边还是多边、有无法律约束力。"
     },
     {
       "issue_id": "I3",
@@ -793,7 +793,7 @@
         "step": 10
       },
       "initial": 0,
-      "description": "确定对朝能源与经济援助的年度规模。现状为 0；重油援助是朝方最直接的对价诉求。"
+      "description": "确定对朝能源与经济援助的年度规模（0–100 万吨重油）。现状为 0，重油是朝方最直接的对价；争议在于先给油还是先冻核、援助是否逐批绑定核查，以及韩日美如何分担出资。"
     },
     {
       "issue_id": "I4",
@@ -823,7 +823,7 @@
         }
       ],
       "initial": "O4",
-      "description": "确定核查主体与履约验证机制。现状是没有核查安排，O1–O3 为方案选项。"
+      "description": "确定核查主体与履约验证机制。现状是没有核查安排（O4），IAEA 核查、六方联合核查、行动对行动三种方案并存；争议在核查授权范围、申报清单深度，以及「先冻后查」的顺序。"
     },
     {
       "issue_id": "I5",
@@ -858,7 +858,7 @@
         }
       ],
       "initial": "O5",
-      "description": "确定退出与重返机制及违约后的处理方式。现状是没有机制，O1–O4 为方案选项。"
+      "description": "确定退出与重返机制及违约后的处理方式。现状是没有机制（O5），自愿退出、暂停、有条件重返、制裁恢复四种方案并存；争议在谁先触发救济、退出后是否补偿，以及重返门槛。"
     }
   ],
   "sources": [
@@ -1002,7 +1002,7 @@
       "url": "http://www.kcna.co.jp/item/2009/200904/news14/20090414-23ee.html",
       "published_at": "2009-04-14",
       "confidence": "A",
-      "quote": "The DPRK will never participate in such six-party talks nor will it be bound any longer to any agreement of the talks",
+      "quote": "The DPRK will never participate in such six-party talks",
       "locator": "声明第二点；决策点之后事件，仅供简报时间线引用"
     },
     {
@@ -1013,7 +1013,7 @@
       "url": "https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298755",
       "published_at": "2007-02-13",
       "confidence": "A",
-      "quote": "The DPRK will shut down and seal for the purpose of eventual abandonment the Yongbyon nuclear facility, including the reprocessing facility and invite back IAEA personnel",
+      "quote": "shut down and seal for the purpose of eventual abandonment the Yongbyon nuclear facility",
       "locator": "II. 第 1 项；决策点之后，仅供简报时间线引用"
     },
     {
@@ -1024,7 +1024,7 @@
       "url": "https://2001-2009.state.gov/r/pa/prs/ps/2007/oct/93217.htm",
       "published_at": "2007-10-03",
       "confidence": "A",
-      "quote": "The DPRK agreed to disable all existing nuclear facilities subject to abandonment under the September 2005 Joint Statement and the February 13 agreement.",
+      "quote": "The DPRK agreed to disable all existing nuclear facilities",
       "locator": "I. 第 1 项；决策点之后，仅供简报时间线引用"
     },
     {
@@ -1046,7 +1046,7 @@
       "url": "http://kcna.co.jp/item/2006/200610/news10/10.htm",
       "published_at": "2006-10-09",
       "confidence": "A",
-      "quote": "The field of scientific research in the DPRK successfully conducted an underground nuclear test under secure conditions on October 9, Juche 95 (2006)",
+      "quote": "successfully conducted an underground nuclear test under secure conditions on October 9",
       "locator": "报道第 1 段；决策点之后，仅供简报时间线引用"
     }
   ],

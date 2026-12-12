@@ -92,7 +92,7 @@
       "public": {
         "institution": "美国贸易代表办公室/财政部",
         "position": "反对单边数字服务税，认定其歧视美国平台企业；以301关税为杠杆，要求法国先承诺撤税或仅覆盖超大型平台，再谈暂停或取消关税；主张把征税权问题交回OECD支柱一，不接受按销售额分配成为先例，同时要面对国会两党的强硬压力，撤税与撤关税的顺序是它的核心条件。",
-        "style": "先设标准，再谈细节；以关税换撤税。",
+        "style": "先设标准再谈细节，以关税为杠杆换法国撤税。",
         "public_constraints": [
           "国会两党对DST强硬",
           "保护平台企业",
@@ -299,7 +299,7 @@
         }
       ],
       "initial": "O1",
-      "description": "法国2019年法律设3%税率与营收门槛；美国要求取消或大幅缩小适用范围。"
+      "description": "法国 2019 年法律设 3% 税率与营收门槛（全球 7.5 亿欧元、法国 2500 万欧元），美国要求取消或大幅缩小适用范围；争议在于税率降档与「仅对超大型平台」的界定。"
     },
     {
       "issue_id": "I2",
@@ -324,7 +324,7 @@
         }
       ],
       "initial": "O1",
-      "description": "法国DST自2019年追溯征收；美国企业要求不追溯。"
+      "description": "法国 DST 自 2019 年追溯征收，美国企业要求不追溯；争议在于追溯的法律依据、已缴税款是否退还、企业能否申请退税、追溯期能否按年度拆分，以及欧盟内部如何协调。"
     },
     {
       "issue_id": "I3",
@@ -354,7 +354,7 @@
         }
       ],
       "initial": "O3",
-      "description": "OECD支柱一的核心：把部分征税权分配给市场国；美国担心歧视美国企业。"
+      "description": "OECD 支柱一的核心：把部分征税权分配给市场国；美国担心歧视美国企业。争议在于按销售额分配还是按剩余利润分配、是否写入非歧视条款，以及金额 A 的门槛怎么定。"
     },
     {
       "issue_id": "I4",
@@ -384,7 +384,7 @@
         }
       ],
       "initial": "O2",
-      "description": "USTR已准备对法国商品加征关税；法国要求取消。"
+      "description": "USTR 已准备对法国商品加征关税（葡萄酒、奢侈品等），法国要求取消；争议在于先撤税还是先撤关税、报复清单能否收窄、清单如何分档，以及关税与 OECD 进度如何挂钩。"
     },
     {
       "issue_id": "I5",
@@ -414,7 +414,7 @@
         }
       ],
       "initial": "O3",
-      "description": "双方如何从单边DST过渡到OECD支柱一；法国要同步，美国要明确撤税时间表。"
+      "description": "双方如何从单边 DST 过渡到 OECD 支柱一：法国要「与支柱一同步」，美国要明确的撤税时间表；争议在于过渡期长度、到期未落地时的回退安排，以及谁先动第一步。"
     }
   ],
   "sources": [
@@ -426,7 +426,7 @@
       "url": "https://www.senat.fr/leg/tas18-101.html",
       "published_at": "2019-07-24",
       "confidence": "A",
-      "quote": "Il est institué, pour les années 2019 à 2021, une taxe due à raison des sommes encaissées par les entreprises du secteur numérique définies au III",
+      "quote": "Il est institué, pour les années 2019 à 2021, une taxe due à raison des sommes encaissées",
       "locator": "Article 1er，Art. 299 I",
       "status": "verified"
     },
@@ -462,7 +462,7 @@
       "url": "https://www.federalregister.gov/documents/full_text/xml/2021/01/12/2021-00425.xml",
       "published_at": "2021-01-12",
       "confidence": "A",
-      "quote": "suspending, until further notice, the additional duties on products of France scheduled to take effect on January 6, 2021",
+      "quote": "suspending, until further notice, the additional duties on products of France",
       "locator": "SUMMARY",
       "status": "verified"
     },
@@ -474,7 +474,7 @@
       "url": "https://www.govinfo.gov/content/pkg/FR-2019-12-06/html/2019-26325.htm",
       "published_at": "2019-12-06",
       "confidence": "A",
-      "quote": "France's Digital Services Tax is unreasonable or discriminatory and burdens or restricts U.S. commerce.",
+      "quote": "France's Digital Services Tax is unreasonable or discriminatory",
       "locator": "SUMMARY",
       "status": "verified"
     },
@@ -486,7 +486,7 @@
       "url": "https://www.federalregister.gov/documents/2021/11/18/2021-25199/termination-of-actions-in-the-section-301-digital-services-tax-investigations-of-austria-france",
       "published_at": "2021-11-18",
       "confidence": "A",
-      "quote": "In coordination with Treasury, USTR will monitor implementation of the removal of these countries' DSTs as provided for under Pillar 1 and the transitional approach as provided in the joint statement.",
+      "quote": "USTR will monitor implementation of the removal of these countries' DSTs",
       "locator": "全文",
       "status": "verified"
     },
@@ -498,7 +498,7 @@
       "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2021/october/ustr-welcomes-agreement-austria-france-italy-spain-and-united-kingdom-digital-services-taxes",
       "published_at": "2021-10-21",
       "confidence": "A",
-      "quote": "In return, the United States will terminate the currently-suspended additional duties on goods of Austria, France, Italy, Spain, and the United Kingdom that had been adopted in the DST Section 301 investigations.",
+      "quote": "terminate the currently-suspended additional duties on goods of Austria, France",
       "locator": "全文",
       "status": "verified"
     },
@@ -534,7 +534,7 @@
       "url": "https://www.gov.uk/government/news/statement-on-transition-to-new-pillar-1-international-tax-rules",
       "published_at": "2021-10-21",
       "confidence": "A",
-      "quote": "the United Kingdom, Austria, France, Italy, Spain and the United States have today announced the terms of an agreement on the transition from existing Digital Services Taxes to the new multilateral solution",
+      "quote": "Austria, France, Italy, Spain and the United States have today announced the terms of an agreement",
       "locator": "正文第 3 段",
       "status": "verified"
     },
@@ -577,7 +577,7 @@
     },
     {
       "fact_id": "US-02",
-      "text": "USTR 2019 年 12 月 6 日认定法国 DST 不合理、歧视美国企业，提议对 63 个税号、约 24 亿美元商品加征最高 100% 关税。",
+      "text": "USTR 2019 年 12 月认定法国 DST 歧视，提议对 63 个税号加征最高 100% 关税。",
       "type": "行动",
       "source_id": "S11",
       "quote": "France's Digital Services Tax is unreasonable or discriminatory and burdens or restricts U.S. commerce.",

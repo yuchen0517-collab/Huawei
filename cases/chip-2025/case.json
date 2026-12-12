@@ -113,7 +113,7 @@
       "public": {
         "institution": "中方（商务部·工信部）",
         "position": "反对泛化国家安全概念与滥用出口管制，认为单边限制只会加速国产替代；主张把可获许可的算力门槛从 800 提高到 1200 以上，把逐案审批改为有上限的时限条款、超期视为许可；关键矿产维持现行许可制度，不接受第三方核查，但可对民用终端开 30 天快速通道。",
-        "style": "以原则定框，用程序换空间",
+        "style": "以原则定框，用程序换空间，先立规则再谈具体数字",
         "public_constraints": [
           "产业侧不接受门槛低于 800 TFLOPS",
           "不接受第三方核查进入矿产许可",
@@ -216,7 +216,7 @@
       "public": {
         "institution": "美方（商务部 BIS）",
         "position": "以国家安全为由管制先进计算半导体，防止先进算力经第三国转口规避管制；要求中方在关键矿产上接受第三方核查与终端用途承诺，才考虑上调算力门槛；不接受把审批时限写成自动许可，认为许可裁量必须保留，并要求盟友协同跟进，许可节奏与盟友的执法行动挂钩。",
-        "style": "先设标准，再谈细节",
+        "style": "先设标准再谈细节，用许可节奏与盟友协同施压",
         "public_constraints": [
           "国会两党要求保留对华芯片管制",
           "不接受自动许可条款",
@@ -328,7 +328,7 @@
         "step": 100
       },
       "options": [],
-      "description": "低于该门槛的芯片可获出口许可。数值越高，中方能拿到的芯片越强；美方则希望压低以维持管制效力。现状 800。",
+      "description": "低于该门槛的芯片可获出口许可。数值越高，中方能拿到的芯片越强；美方希望压低以维持管制效力。现状 800 TFLOPS，区间 100–5000、步长 100，是可逐档加价的连续变量。",
       "initial": 800
     },
     {
@@ -434,7 +434,7 @@
           "order": 4
         }
       ],
-      "description": "现状是双方协商延长履约期（O2），没有强制救济；美方倾向程序化仲裁（O3），中方要防止退出被滥用。争议点在于谁先触发救济、以及退出后的补偿。",
+      "description": "现状是双方协商延长履约期（O2），没有强制救济。美方倾向程序化仲裁（O3），中方要防止退出被滥用；争议在于谁先触发救济、退出后的补偿怎么算，以及仲裁地与裁决是否公开。",
       "initial": "O2"
     }
   ],
@@ -495,7 +495,7 @@
       "url": "https://www.bis.gov/press-release/commerce-strengthens-restrictions-advanced-computing-semiconductors-semiconductor-manufacturing-equipment",
       "published_at": "2023-10-17",
       "confidence": "A",
-      "quote": "the U.S. government will determine within 25 days whether the transaction may proceed under the license exception or instead require a license",
+      "quote": "the U.S. government will determine within 25 days whether the transaction may proceed",
       "locator": "",
       "status": "verified"
     },
@@ -519,7 +519,7 @@
       "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china",
       "published_at": "2026-01-15",
       "confidence": "A",
-      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips on a case-by-case basis",
+      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X",
       "locator": "",
       "status": "verified"
     },
@@ -531,7 +531,7 @@
       "url": "https://www.govinfo.gov/content/pkg/FR-2025-09-02/html/2025-16735.htm",
       "published_at": "2025-09-02",
       "confidence": "A",
-      "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd; and SK hynix Semiconductor (China) Ltd",
+      "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd",
       "locator": "",
       "status": "verified"
     },
@@ -555,7 +555,7 @@
       "url": "https://www.govinfo.gov/content/pkg/FR-2022-10-13/html/2022-21658.htm",
       "published_at": "2022-10-13",
       "confidence": "A",
-      "quote": "In this rule, the Bureau of Industry and Security (BIS) is amending the Export Administration Regulations (EAR) to implement necessary controls on advanced computing integrated circuits (ICs), computer commodities that contain such ICs, and certain semiconductor manufacturing items.",
+      "quote": "implement necessary controls on advanced computing integrated circuits (ICs)",
       "locator": "SUMMARY",
       "status": "verified"
     },
@@ -579,7 +579,7 @@
       "url": "https://www.govinfo.gov/content/pkg/FR-2024-12-05/html/2024-28270.htm",
       "published_at": "2024-12-02",
       "confidence": "A",
-      "quote": "In this interim final rule (IFR), the Bureau of Industry and Security (BIS) makes changes to the Export Administration Regulations (EAR) controls for certain advanced computing items, supercomputers, and semiconductor manufacturing equipment",
+      "quote": "changes to the Export Administration Regulations (EAR) controls for certain advanced computing items",
       "locator": "SUMMARY",
       "status": "verified"
     },
@@ -603,7 +603,7 @@
       "url": "https://english.www.gov.cn/archive/whitepaper/202112/29/content_WS61cc01b8c6d09c94e48a2df0.html",
       "published_at": "2021-12-29",
       "confidence": "A",
-      "quote": "It means safeguarding and shaping national security to build an export control system that is commensurate with its international standing and aligned with its national security and interests.",
+      "quote": "build an export control system that is commensurate with its international standing",
       "locator": "Preamble/II. China's Basic Position on Export Controls",
       "status": "verified"
     },
@@ -627,7 +627,7 @@
       "url": "https://www.semiconductors.org/sia-statement-on-new-export-controls/",
       "published_at": "2022-10",
       "confidence": "B",
-      "quote": "The Semiconductor Industry Association (SIA) today released the following statement in response to the new export controls",
+      "quote": "The Semiconductor Industry Association (SIA) today released the following statement",
       "locator": "声明首段",
       "status": "verified"
     },
