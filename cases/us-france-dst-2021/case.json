@@ -1328,6 +1328,106 @@
         },
         "expected": "把同步与日期写进同一句"
       }
+    },
+    {
+      "issue_id": "I1",
+      "leverage": "税率每年可重估，法国可以接受 2% 但只给两年，把问题推到下一次立法。",
+      "common_mistake": "接受永久降至 2%，等于拿税率换一个口头承诺，国内无法交代。",
+      "specific_advice": "用 performance_node 卡把「DST 税率与门槛」从 O1 降到 O2，节点写「2023 年重估，支柱一未生效则恢复 3%」，换 I4 到 O3。",
+      "if_rejected": "维持 O1，改 issue_bundle 把 I2 的部分追溯与 I5 的同步绑一起。",
+      "red_flag": "美方要求「永久 2% 或取消」，说明它不接受日落条款。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "DST 税率与门槛",
+        "from": "O1",
+        "to": "O2",
+        "why": "用日落条款换撤关税",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O3"
+        },
+        "fallback": {
+          "card_id": "issue_bundle",
+          "clause": "DST 税率与门槛",
+          "to": "O1"
+        },
+        "expected": "把降税写成有期限的"
+      }
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "市场国征税权的落点是金额 A 的门槛（全球营收 200 亿欧元、利润率 10%）；法国可以用「支持门槛下调」换美国接受 O3。",
+      "common_mistake": "只争「按销售额分配」四个字、不谈门槛，美方无法评估影响，直接拒绝。",
+      "specific_advice": "用 conditional_concession 卡把「市场国征税权」守在 O3，条件是美方接受金额 A 门槛降到 100 亿欧元，并配 I2 到 O3。",
+      "if_rejected": "退到 O2，但要求把「按销售额分配」保留在欧盟层面。",
+      "red_flag": "美方只谈 O1 且拒绝讨论金额 A 门槛，说明它要否定征税权本身。",
+      "apply_hint": {
+        "card_id": "conditional_concession",
+        "clause": "市场国征税权",
+        "from": "O1",
+        "to": "O3",
+        "why": "用门槛下调换征税权",
+        "cost": {
+          "ap": 1,
+          "concession": "I2 到 O3"
+        },
+        "fallback": {
+          "card_id": "issue_bundle",
+          "clause": "市场国征税权",
+          "to": "O2"
+        },
+        "expected": "把征税权与门槛绑一起"
+      }
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "301 清单里有奶酪、葡萄酒、手袋，正好是法国农业与奢侈品选区；「清单收窄」比「全面取消」更容易成交。",
+      "common_mistake": "一上来要求全部取消，美方无法向国会解释，只能维持 O2。",
+      "specific_advice": "用 issue_split 卡把「301 报复关税」拆成清单与税率：税率维持 O2（暂停 1 年），清单从 63 个税号缩到 20 个，换 I1 维持 O1。",
+      "if_rejected": "退到 O4（与 OECD 挂钩），但要求写「2025 年前完成」。",
+      "red_flag": "美方坚持 O1（立即加征）且拒绝缩清单，说明它要用关税逼法国先撤税。",
+      "apply_hint": {
+        "card_id": "issue_split",
+        "clause": "301 报复关税",
+        "from": "O1",
+        "to": "O2",
+        "why": "用清单收窄换税率不动",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 停在 O1"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "301 报复关税",
+          "to": "O4"
+        },
+        "expected": "把清单与税率分开谈"
+      }
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "过渡期长度可以换「审查机制」：接受 2025 年截止，但要求每年 OECD 审查一次，把撤税变成有条件的。",
+      "common_mistake": "接受「固定日期、无审查」，到期就只能撤税，没有回退抓手。",
+      "specific_advice": "用 performance_node 卡把「过渡期与多边衔接」从 O3 改为 O2（过渡至 2025），节点写「每年 6 月 OECD 审查一次」，换 I4 到 O3。",
+      "if_rejected": "守住 O3，改 mediation 由 OECD 秘书处核定时间表。",
+      "red_flag": "美方要求「固定日期、无审查」，说明它想把撤税变成硬义务。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "过渡期与多边衔接",
+        "from": "O3",
+        "to": "O2",
+        "why": "用年度审查换过渡期",
+        "cost": {
+          "ap": 1,
+          "concession": "I4 到 O3"
+        },
+        "fallback": {
+          "card_id": "mediation",
+          "clause": "过渡期与多边衔接",
+          "to": "O3"
+        },
+        "expected": "把审查写进时间表"
+      }
     }
   ]
 }

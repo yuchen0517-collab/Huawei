@@ -1470,6 +1470,131 @@
         },
         "expected": "把退出成本写成可执行条款"
       }
+    },
+    {
+      "issue_id": "I1",
+      "leverage": "美方软红线在 1500 TFLOPS，超过就触发反制；1200–1400 才是可成交带。",
+      "common_mistake": "把 1600 当首报锚点却不准备回撤方案，美方直接引用 1500 上限拒绝，整轮变成宣读立场。",
+      "specific_advice": "用 anchor_offer 卡把「芯片算力门槛」先锚 1600，第二轮退到 1200，同时把 I2 从 90 天压到 60 天作为对价。",
+      "if_rejected": "退到 1000，改 issue_split：训练级留在 1000、消费级抬到 1600，分档报。",
+      "red_flag": "美方引用 1500 上限并拒绝讨论分档，说明它准备把 I1 锁死在 800。",
+      "apply_hint": {
+        "card_id": "anchor_offer",
+        "clause": "芯片算力门槛",
+        "from": 800,
+        "to": 1600,
+        "why": "高锚留回撤空间",
+        "cost": {
+          "ap": 1,
+          "concession": "I2 到 60"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "芯片算力门槛",
+          "to": 1200
+        },
+        "expected": "把锚点与回撤写在同一轮"
+      }
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "25 天 NAC 决定程序是公开规则，可以当成「最短时限」的锚，而不是从 90 天硬砍。",
+      "common_mistake": "只谈总时限、不谈分段，美方一句「逐案裁量」挡回，AP 白花。",
+      "specific_advice": "用 issue_split 卡把「许可审批时限」拆成 NAC 25 天 + 部际审查 65 天，合计 90 天不变，但把 25 天写死。",
+      "if_rejected": "退到 120 天，改 conditional_concession：每超 30 天自动延期一次并公开说明。",
+      "red_flag": "美方拒绝把 25 天 NAC 程序写进文本，说明它要保留无限期搁置权。",
+      "apply_hint": {
+        "card_id": "issue_split",
+        "clause": "许可审批时限",
+        "from": 120,
+        "to": 90,
+        "why": "用分段把 25 天写死",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 停在 1000"
+        },
+        "fallback": {
+          "card_id": "conditional_concession",
+          "clause": "许可审批时限",
+          "to": 120
+        },
+        "expected": "总时限不变但分段可核"
+      }
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "转口的关键不是许可，是谁来查；把核查交给第三方（新加坡/欧盟），比在 O2 与 O3 之间反复更省成本。",
+      "common_mistake": "在 O3 与 O2 之间来回报价，忽略「核查主体」才是美方真正的顾虑。",
+      "specific_advice": "若美方把 I3 推到 O4，用 mediation 卡拉回 O3，并附第三方核查，换 I1 抬到 1200。",
+      "if_rejected": "退到 O2，但要求最终用户声明电子化并 30 天公示。",
+      "red_flag": "美方要求 O4 且拒绝任何第三方核查，说明它要的是全面封锁。",
+      "apply_hint": {
+        "card_id": "mediation",
+        "clause": "第三国再出口限制",
+        "from": "O4",
+        "to": "O3",
+        "why": "用第三方核查换不封锁",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1200"
+        },
+        "fallback": {
+          "card_id": "issue_bundle",
+          "clause": "第三国再出口限制",
+          "to": "O2"
+        },
+        "expected": "把转口争议转成核查安排"
+      }
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "美方企业怕的不是配额，是不知道要等多久；「审查时长」比「配额」更值钱。",
+      "common_mistake": "只谈配额与矿种、不谈出证时间，美方拿不到能向企业交代的东西，不会为它加价。",
+      "specific_advice": "用 performance_node 卡把「关键矿产出口安排」从 O1 改到 O2，节点写「30 天内出结果，超期视为同意」，换 I1 抬到 1400。",
+      "if_rejected": "退到 O3（年度配额 + 第三方核查），但要求配额按季度释放。",
+      "red_flag": "美方只谈「取消许可」（O4）不谈时限，说明它要的是脱钩而不是稳定供应。",
+      "apply_hint": {
+        "card_id": "performance_node",
+        "clause": "关键矿产出口安排",
+        "from": "O1",
+        "to": "O2",
+        "why": "用出证时限换门槛",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 到 1400"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "关键矿产出口安排",
+          "to": "O3"
+        },
+        "expected": "把「快」写成可执行天数"
+      }
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "退出条款的价值在「谁先动」：把触发条件写成客观指标，比写成「一方认定」更容易签。",
+      "common_mistake": "接受「一方认定即可退出」，等于给对方随时掀桌的权利，签了也白签。",
+      "specific_advice": "用 effective_condition 卡把触发写成两个客观指标：I1 回撤超过 200，或 I2 停发超过 60 天，自动进入 O3 仲裁。",
+      "if_rejected": "保留 O2，但加「90 天冷却期 + 公开说明」附件，把退出成本显性化。",
+      "red_flag": "美方要求把触发条件写成「一方认定」，说明它想保留单方退出权。",
+      "apply_hint": {
+        "card_id": "effective_condition",
+        "clause": "协议退出与救济安排",
+        "from": "O2",
+        "to": "O3",
+        "why": "用客观指标触发仲裁",
+        "cost": {
+          "ap": 1,
+          "concession": "I1 不回撤"
+        },
+        "fallback": {
+          "card_id": "issue_split",
+          "clause": "协议退出与救济安排",
+          "to": "O2"
+        },
+        "expected": "把触发条件写成数字"
+      }
     }
   ]
 }
