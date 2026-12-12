@@ -1004,6 +1004,50 @@
       "confidence": "A",
       "quote": "The DPRK will never participate in such six-party talks nor will it be bound any longer to any agreement of the talks",
       "locator": "声明第二点；决策点之后事件，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S03",
+      "name": "Initial Actions for the Implementation of the Joint Statement",
+      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
+      "doc_no": null,
+      "url": "https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298755",
+      "published_at": "2007-02-13",
+      "confidence": "A",
+      "quote": "The DPRK will shut down and seal for the purpose of eventual abandonment the Yongbyon nuclear facility, including the reprocessing facility and invite back IAEA personnel",
+      "locator": "II. 第 1 项；决策点之后，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S04",
+      "name": "Second-Phase Actions for the Implementation of the September 2005 Joint Statement",
+      "issuer": "U.S. Department of State (text by Chinese MFA)",
+      "doc_no": null,
+      "url": "https://2001-2009.state.gov/r/pa/prs/ps/2007/oct/93217.htm",
+      "published_at": "2007-10-03",
+      "confidence": "A",
+      "quote": "The DPRK agreed to disable all existing nuclear facilities subject to abandonment under the September 2005 Joint Statement and the February 13 agreement.",
+      "locator": "I. 第 1 项；决策点之后，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S09",
+      "name": "Security Council Resolution 1718 (2006)",
+      "issuer": "United Nations Security Council",
+      "doc_no": "S/RES/1718 (2006)",
+      "url": "https://documents.un.org/doc/undoc/gen/n06/572/07/pdf/n0657207.pdf",
+      "published_at": "2006-10-14",
+      "confidence": "A",
+      "quote": "Adopted by the Security Council at its 5551st meeting, on 14 October 2006",
+      "locator": "决议首部；决策点之后，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S22",
+      "name": "DPRK Successfully Conducts Underground Nuclear Test (KCNA)",
+      "issuer": "Korean Central News Agency",
+      "doc_no": null,
+      "url": "http://kcna.co.jp/item/2006/200610/news10/10.htm",
+      "published_at": "2006-10-09",
+      "confidence": "A",
+      "quote": "The field of scientific research in the DPRK successfully conducted an underground nuclear test under secure conditions on October 9, Juche 95 (2006)",
+      "locator": "报道第 1 段；决策点之后，仅供简报时间线引用"
     }
   ],
   "facts": [

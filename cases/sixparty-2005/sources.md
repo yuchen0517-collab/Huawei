@@ -95,9 +95,20 @@
 
 ---
 
-## 三、超出本局范围、本轮不用
+## 三、其他年份来源（超出本局，只登记不入局）
 
-S03（2007 起步行动）、S04（2007 二阶段）、S08（2005-11 第五轮）、S09（2006 安理会 1718）、S10（2009 安理会 1874）——全部在决策点之后。S12（2009 朝鲜退出）已补源（KCNA 原文），见上。
+S03、S04、S08、S09、S10 在决策点之后，不进 facts/timeline/events；S12 见上（已有原文）。为便于简报引用，均补直达 URL 与原句（2026-12-12 实测 200／命中）：
+
+| ID | 文档 | 日期 | 直达 URL | 原句 |
+|---|---|---|---|---|
+| S03 | 起步行动共同文件 | 2007-02-13 | https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298755 | "The DPRK will shut down and seal for the purpose of eventual abandonment the Yongbyon nuclear facility, including the reprocessing facility and invite back IAEA personnel" |
+| S04 | 第二阶段行动 | 2007-10-03 | https://2001-2009.state.gov/r/pa/prs/ps/2007/oct/93217.htm | "The DPRK agreed to disable all existing nuclear facilities subject to abandonment under the September 2005 Joint Statement and the February 13 agreement." |
+| S08 | 第五轮第一阶段主席声明 | 2005-11-11 | https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298753 | "The First Session of the Fifth Round of the Six-Party Talks was held in Beijing from November 9th to 11th, 2005." |
+| S09 | 安理会第 1718 号决议 | 2006-10-14 | https://documents.un.org/doc/undoc/gen/n06/572/07/pdf/n0657207.pdf | "Adopted by the Security Council at its 5551st meeting, on 14 October 2006" |
+| S10 | 安理会第 1874 号决议 | 2009-06-12 | https://documents.un.org/doc/undoc/gen/n09/368/49/pdf/n0936849.pdf | "Adopted by the Security Council at its 6141st meeting, on 12 June 2009" |
+| **S22** | 朝鲜宣布地下核试验（KCNA） | 2006-10-09 | http://kcna.co.jp/item/2006/200610/news10/10.htm | "The field of scientific research in the DPRK successfully conducted an underground nuclear test under secure conditions on October 9, Juche 95 (2006)" |
+
+> **S22 为本次新补**：`briefing.md` 原把 2006-10-09 核试挂在 S09，但 S09 是 10-14 才通过的 1718 号决议，日期与主体都不对；核试改用 S22（KCNA 当日稿），S09 只承担决议本身。
 
 ---
 
