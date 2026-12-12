@@ -27,6 +27,8 @@ curl -s http://127.0.0.1:8765/
 
 `NEG_OFFLINE=1` 必须加在**启动服务的那条命令**上；不加且没有 Key 时，`api.detect_mode()` 也会自动降级为离线。可选 `NEG_SESSION_STORE_DIR=<目录>` 把会话落盘改到临时目录，避免污染 `runtime/sessions/`。
 
+暗线的「AI 主动发起 / 自动应答」默认开，可用 `NEG_AI_SIDE_TALK=0` 关掉（W16）：关掉后 AI 不会自己递交易单、也不会替场下的单表态，账本里只剩玩家自己发起的那几张——复现旧截图或跑旧 e2e 时用它，确定性口径与 `NEG_EVENT_PROB=0` 相同。
+
 ## 3. 在线模式与 Key 的位置
 
 代码只读环境变量 `DEEPSEEK_API_KEY`，**不会自动读取 `key.txt`**。`key.txt` 在仓库的上一级目录（本机为 `D:\RainbowKATE\大学研究生时\华为杯\key.txt`），需要手工导出：

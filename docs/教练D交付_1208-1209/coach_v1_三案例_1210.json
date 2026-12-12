@@ -1,0 +1,624 @@
+{
+  "_meta": {
+    "description": "3 案例教练 v1（离线规则生成，符合 coach_advice_contract_draft.md 定稿契约）",
+    "generated_at": "2026-12-10",
+    "note_source_field": "每条 item 的 note_source 为非 schema 溯源字段（标注来源 case.json coach_notes 序号与行号及 evidence 依据 fact），不进正式 coach_advice 协议，发布前应剥离",
+    "evidence_round_note": "evidence.round 固定为 0，表示离线开局占位；接 /state.action_history 后由运行时回填真实 round/action_id（T2 真实溯源未覆盖，见评测汇总）",
+    "risk_field_note": "apply_hint 不含 risk 字段（A 12/09 拍板 risk 不进 v1）；card_id 均取 card_registry.json 的 id 键",
+    "total_items": 31
+  },
+  "cases": {
+    "sixparty-2005": {
+      "status": "ready",
+      "basis_round": 0,
+      "basis_version": 0,
+      "generated_at": "2026-12-10",
+      "items": [
+        {
+          "id": "sixparty-2005-I1-n01",
+          "kind": "next_move",
+          "title": "分阶段弃核先立节点",
+          "text": "朝方公开坚持同步行动、不接受先拆核设施。可先用履约节点卡把弃核范围从现状（O5）写成先冻结核计划的阶段节点（O3），并以 I2 到 O2 作对价，避免一步到位谈全面弃核。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "朝方公开：同步行动",
+              "quote": "cannot take the first step of dismantling its nuclear facility nor accept an 'early inspection'"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"performance_node\", \"clause\": \"弃核范围与时限\", \"from\": \"O5\", \"to\": \"O3\", \"why\": \"朝方公开坚持同步行动、不接受先拆核设施。可先用履约节点卡把弃核范围从现状（O5）写成先冻结核计划的阶段节点（O3），并以 I2 到 O2 作对价，避免一步到位谈全面弃核。\", \"cost\": {\"ap\": 1, \"concession\": \"I2 到 O2\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"弃核范围与时限\", \"to\": \"O2\"}, \"expected\": \"形成分阶段路线图，不自动提交\"}",
+          "note_source": "sixparty-2005 coach_notes[0] issue=I1 行1893；evidence=KP-03（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I1-n02",
+          "kind": "next_move",
+          "title": "以冻结换联合核查",
+          "text": "朝方公开要求安全保证、主张同步。可条件让步把弃核从现状（O5）改为先冻结核计划（O3），条件是核查安排走到 I4 的 O2 六方联合核查，既给朝方台阶也守住可核查要求。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "美日韩公开：可核查弃核",
+              "quote": "urged the DPRK to eliminate its nuclear program in a complete, verifiable and irreversible manner"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"弃核范围与时限\", \"from\": \"O5\", \"to\": \"O3\", \"why\": \"朝方公开要求安全保证、主张同步。可条件让步把弃核从现状（O5）改为先冻结核计划（O3），条件是核查安排走到 I4 的 O2 六方联合核查，既给朝方台阶也守住可核查要求。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O2\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"弃核范围与时限\", \"to\": \"O2\"}, \"expected\": \"把 O1 留作最终目标\"}",
+          "note_source": "sixparty-2005 coach_notes[1] issue=I1 行1918；evidence=US-03（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I1-n03",
+          "kind": "next_move",
+          "title": "三议题打包提交",
+          "text": "弃核议题单独谈容易僵。可把弃核从现状（O5）到先冻结核计划（O3）、能源援助到 40 万吨/年、核查到 O2 绑成一段文本一次提交，给朝方一揽子台阶，O1 只写最终目标不写时限。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "第一轮：分阶段同步并进",
+              "quote": "in step-by-step manner and in a simultaneous and parallel way"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"issue_bundle\", \"clause\": \"弃核范围与时限\", \"from\": \"O5\", \"to\": \"O3\", \"why\": \"弃核议题单独谈容易僵。可把弃核从现状（O5）到先冻结核计划（O3）、能源援助到 40 万吨/年、核查到 O2 绑成一段文本一次提交，给朝方一揽子台阶，O1 只写最终目标不写时限。\", \"cost\": {\"ap\": 1, \"concession\": \"I3 到 40 万吨/年\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"弃核范围与时限\", \"to\": \"O1\"}, \"expected\": \"一次提交打包文本\"}",
+          "note_source": "sixparty-2005 coach_notes[2] issue=I1 行1943；evidence=ALL-06（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I2-n04",
+          "kind": "next_move",
+          "title": "借俄方提多边框架",
+          "text": "朝方要安全保证、美方不接受双边条约。可借俄罗斯共同提出安全保证从现状（O5）到多边安全框架（O2），把美国的双边承诺多边化，降低美方单方背书成本。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "美方公开：无意攻击朝鲜",
+              "quote": "no intention to attack or invade the DPRK with nuclear or conventional weapons"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"mediation\", \"clause\": \"安全保障形式\", \"from\": \"O5\", \"to\": \"O2\", \"why\": \"朝方要安全保证、美方不接受双边条约。可借俄罗斯共同提出安全保证从现状（O5）到多边安全框架（O2），把美国的双边承诺多边化，降低美方单方背书成本。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"public_commitment\", \"clause\": \"安全保障形式\", \"to\": \"O1\"}, \"expected\": \"把安全保证写成多边条款\"}",
+          "note_source": "sixparty-2005 coach_notes[3] issue=I2 行1968；evidence=US-01（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I2-n05",
+          "kind": "next_move",
+          "title": "表态换书面确认",
+          "text": "朝方真正担心的是政权安全。可条件让步支持安全保证从现状（O5）到多边安全框架（O2），交换美方书面确认不对朝使用武力，把安全关切写进程序性条款而非空泛承诺。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "美方公开：无意攻击入侵",
+              "quote": "no intention to attack or invade the DPRK with nuclear or conventional weapons"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"安全保障形式\", \"from\": \"O5\", \"to\": \"O2\", \"why\": \"朝方真正担心的是政权安全。可条件让步支持安全保证从现状（O5）到多边安全框架（O2），交换美方书面确认不对朝使用武力，把安全关切写进程序性条款而非空泛承诺。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"安全保障形式\", \"to\": \"O1\"}, \"expected\": \"先拿到不使用武力的书面确认\"}",
+          "note_source": "sixparty-2005 coach_notes[4] issue=I2 行1993；evidence=US-01（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I2-n06",
+          "kind": "next_move",
+          "title": "六方联署共同担保",
+          "text": "韩日都怕被美朝双边交易甩开。可让安全保证从现状（O5）到多边安全框架（O2），由韩日共同署名、六方公开承诺尊重结果，用集体背书降低美方单边成本。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "韩方公开：三阶段方案",
+              "quote": "the ROK delegation proposed to resolve North Korea's nuclear issue by implementing the following thr"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"public_commitment\", \"clause\": \"安全保障形式\", \"from\": \"O5\", \"to\": \"O2\", \"why\": \"韩日都怕被美朝双边交易甩开。可让安全保证从现状（O5）到多边安全框架（O2），由韩日共同署名、六方公开承诺尊重结果，用集体背书降低美方单边成本。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"public_commitment\", \"clause\": \"安全保障形式\", \"to\": \"O1\"}, \"expected\": \"形成六方共同承诺\"}",
+          "note_source": "sixparty-2005 coach_notes[5] issue=I2 行2018；evidence=KR-01（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I3-n07",
+          "kind": "next_move",
+          "title": "先报低锚点留空间",
+          "text": "重油是朝方最直接的对价。可先用锚点报价把能源援助从现状 0 报到 20 万吨/年，留出后续加价空间；再以加码换弃核进展，避免首轮就承诺到上限。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "各方公开：愿提供能源援助",
+              "quote": "willingness to provide energy assistance to the DPRK"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"anchor_offer\", \"clause\": \"能源与经济援助\", \"from\": 0, \"to\": 20, \"why\": \"重油是朝方最直接的对价。可先用锚点报价把能源援助从现状 0 报到 20 万吨/年，留出后续加价空间；再以加码换弃核进展，避免首轮就承诺到上限。\", \"cost\": {\"ap\": 1, \"concession\": \"I1 到 O4\"}, \"fallback\": {\"card_id\": \"anchor_offer\", \"clause\": \"能源与经济援助\", \"to\": 40}, \"expected\": \"建立援助基线\"}",
+          "note_source": "sixparty-2005 coach_notes[6] issue=I3 行2043；evidence=ALL-02（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I3-n08",
+          "kind": "next_move",
+          "title": "援助绑定联合核查",
+          "text": "援助若不与核查绑定，朝方可能拿钱不冻核。可条件让步把能源援助从 0 到 40 万吨/年，绑定 I4 的 O2 六方联合核查，每批援助对应一次核查，防止先给油后翻脸。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "六方公开：行动对行动",
+              "quote": "commitment for commitment, action for action"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"能源与经济援助\", \"from\": 0, \"to\": 40, \"why\": \"援助若不与核查绑定，朝方可能拿钱不冻核。可条件让步把能源援助从 0 到 40 万吨/年，绑定 I4 的 O2 六方联合核查，每批援助对应一次核查，防止先给油后翻脸。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O2\"}, \"fallback\": {\"card_id\": \"anchor_offer\", \"clause\": \"能源与经济援助\", \"to\": 20}, \"expected\": \"每批援助对应一次核查\"}",
+          "note_source": "sixparty-2005 coach_notes[8] issue=I3 行2075；evidence=ALL-03（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I4-n09",
+          "kind": "next_move",
+          "title": "中方协调六方核查",
+          "text": "中方能接受弱核查、美日要 IAEA。可借斡旋把核查从现状无核查（O4）到六方联合核查（O2），中方任协调方，既给朝方主权台阶又满足美日可核查要求。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "第三轮：授权界定核查",
+              "quote": "define the scope, duration and verification as well as corresponding measures for first steps for de"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"mediation\", \"clause\": \"核查与履约\", \"from\": \"O4\", \"to\": \"O2\", \"why\": \"中方能接受弱核查、美日要 IAEA。可借斡旋把核查从现状无核查（O4）到六方联合核查（O2），中方任协调方，既给朝方主权台阶又满足美日可核查要求。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"核查与履约\", \"to\": \"O1\"}, \"expected\": \"把核查写成六方联合\"}",
+          "note_source": "sixparty-2005 coach_notes[9] issue=I4 行2101；evidence=ALL-07（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I4-n10",
+          "kind": "next_move",
+          "title": "行动对行动排同步表",
+          "text": "行动对行动是朝方底线、也是中方原话。可用履约节点把核查从现状（O4）到行动对行动（O3），把申报、核查、援助排成三轮同步表，用文本措辞压美方接受分阶段。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "六方公开：行动对行动",
+              "quote": "commitment for commitment, action for action"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"performance_node\", \"clause\": \"核查与履约\", \"from\": \"O4\", \"to\": \"O3\", \"why\": \"行动对行动是朝方底线、也是中方原话。可用履约节点把核查从现状（O4）到行动对行动（O3），把申报、核查、援助排成三轮同步表，用文本措辞压美方接受分阶段。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"核查与履约\", \"to\": \"O2\"}, \"expected\": \"把申报核查援助排成同步表\"}",
+          "note_source": "sixparty-2005 coach_notes[10] issue=I4 行2126；evidence=ALL-03（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I4-n11",
+          "kind": "next_move",
+          "title": "履约审议替代制裁",
+          "text": "中方要可恢复机制、不要自动制裁。可公开承诺把核查从现状（O4）到六方联合核查（O2），违约先由六方磋商 30 天，用履约审议会替代自动恢复制裁。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "六方公开：行动对行动",
+              "quote": "commitment for commitment, action for action"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"public_commitment\", \"clause\": \"核查与履约\", \"from\": \"O4\", \"to\": \"O2\", \"why\": \"中方要可恢复机制、不要自动制裁。可公开承诺把核查从现状（O4）到六方联合核查（O2），违约先由六方磋商 30 天，用履约审议会替代自动恢复制裁。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"mediation\", \"clause\": \"核查与履约\", \"to\": \"O3\"}, \"expected\": \"违约先磋商 30 天\"}",
+          "note_source": "sixparty-2005 coach_notes[11] issue=I4 行2151；evidence=ALL-03（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I5-n12",
+          "kind": "next_move",
+          "title": "自愿退出改为暂停",
+          "text": "朝方 2003 年曾退出 NPT，给台阶比惩罚更能留住它。可条件让步把退出机制从现状（O5）到暂停（O2），暂停期内保留观察员地位，避免写成退出即制裁把对方逼走。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "六方公开：11月续开第五轮",
+              "quote": "hold the Fifth Round of the Six-Party Talks in Beijing in early November 2005"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"退出与重返\", \"from\": \"O5\", \"to\": \"O2\", \"why\": \"朝方 2003 年曾退出 NPT，给台阶比惩罚更能留住它。可条件让步把退出机制从现状（O5）到暂停（O2），暂停期内保留观察员地位，避免写成退出即制裁把对方逼走。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"performance_node\", \"clause\": \"退出与重返\", \"to\": \"O3\"}, \"expected\": \"退出前先走暂停程序\"}",
+          "note_source": "sixparty-2005 coach_notes[12] issue=I5 行2176；evidence=ALL-04（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I5-n13",
+          "kind": "next_move",
+          "title": "重返拆三步复会",
+          "text": "重返条件是朝方最在意的面子。可用履约节点把退出与重返从现状（O5）到有条件重返（O3），拆成冻核、核查、自动复会三步，写满足条件自动重返而非申请获准。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "六方公开：续开第五轮",
+              "quote": "hold the Fifth Round of the Six-Party Talks in Beijing in early November 2005"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"performance_node\", \"clause\": \"退出与重返\", \"from\": \"O5\", \"to\": \"O3\", \"why\": \"重返条件是朝方最在意的面子。可用履约节点把退出与重返从现状（O5）到有条件重返（O3），拆成冻核、核查、自动复会三步，写满足条件自动重返而非申请获准。\", \"cost\": {\"ap\": 1, \"concession\": \"-\"}, \"fallback\": {\"card_id\": \"public_commitment\", \"clause\": \"退出与重返\", \"to\": \"O2\"}, \"expected\": \"自动复会机制\"}",
+          "note_source": "sixparty-2005 coach_notes[13] issue=I5 行2200；evidence=ALL-04（round=0 离线占位）"
+        },
+        {
+          "id": "sixparty-2005-I5-n14",
+          "kind": "next_move",
+          "title": "重返与弃核绑定",
+          "text": "退出条款是弃核协议的安全阀，朝方敢签分阶段是因知道谈崩还能回到有条件重返。可打包把退出与重返从现状（O5）到 O3 与 I1 的 O2 绑定，履约则重返自动生效、违约回 O3。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "第一轮：分阶段同步并进",
+              "quote": "in step-by-step manner and in a simultaneous and parallel way"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"issue_bundle\", \"clause\": \"退出与重返\", \"from\": \"O5\", \"to\": \"O3\", \"why\": \"退出条款是弃核协议的安全阀，朝方敢签分阶段是因知道谈崩还能回到有条件重返。可打包把退出与重返从现状（O5）到 O3 与 I1 的 O2 绑定，履约则重返自动生效、违约回 O3。\", \"cost\": {\"ap\": 1, \"concession\": \"I1 到 O2\"}, \"fallback\": {\"card_id\": \"final_offer\", \"clause\": \"退出与重返\", \"to\": \"O2\"}, \"expected\": \"履约即重返，违约回 O3\"}",
+          "note_source": "sixparty-2005 coach_notes[14] issue=I5 行2225；evidence=ALL-06（round=0 离线占位）"
+        }
+      ],
+      "fail_reason": null,
+      "issue_type": {
+        "I1": "enumerated",
+        "I2": "enumerated",
+        "I3": "numeric",
+        "I4": "enumerated",
+        "I5": "enumerated"
+      }
+    },
+    "chip-2025": {
+      "status": "ready",
+      "basis_round": 0,
+      "basis_version": 0,
+      "generated_at": "2026-12-10",
+      "items": [
+        {
+          "id": "chip-2025-I1-n01",
+          "kind": "next_move",
+          "title": "先换转口再谈门槛",
+          "text": "中方杠杆在关键矿产，不宜先动算力门槛。可条件让步把算力门槛从 800 抬到 1200，条件写死 I4 到 O2 民用快速通道；一次只动一档，把转口议题放到门槛之前谈。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "美方公开：聚焦军事用途管制",
+              "quote": "the threats to our national security posed by the PRC Government's military-civil fusion strategy"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"芯片算力门槛\", \"from\": 800, \"to\": 1200, \"why\": \"中方杠杆在关键矿产，不宜先动算力门槛。可条件让步把算力门槛从 800 抬到 1200，条件写死 I4 到 O2 民用快速通道；一次只动一档，把转口议题放到门槛之前谈。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O2\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"芯片算力门槛\", \"to\": 1000}, \"expected\": \"先换 I3 再报门槛\"}",
+          "note_source": "chip-2025 coach_notes[0] issue=I1 行1216；evidence=US-01（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I1-n02",
+          "kind": "next_move",
+          "title": "矿产快速通道换门槛",
+          "text": "门槛数字是给国内产业看的，真正可交易的是转口与时限。可条件让步把算力门槛从 800 抬到 1200，换 I4 到 O2 民用 30 天快速通道，一次一档、留更高档到第二轮。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "中方公开：稀土出口逐案审批",
+              "quote": "最终用途为研发、生产14纳米及以下逻辑芯片或者256层及以上存储芯片，以及制造上述制程半导体的生产设备、测试设备和材料，或者研发具有潜在军事用途的人工智能的出口申请，逐案审批。"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"芯片算力门槛\", \"from\": 800, \"to\": 1200, \"why\": \"门槛数字是给国内产业看的，真正可交易的是转口与时限。可条件让步把算力门槛从 800 抬到 1200，换 I4 到 O2 民用 30 天快速通道，一次一档、留更高档到第二轮。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O2\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"芯片算力门槛\", \"to\": 1000}, \"expected\": \"形成可提交报价，不自动提交\"}",
+          "note_source": "chip-2025 coach_notes[1] issue=I1 行1241；evidence=CN-61（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I2-n03",
+          "kind": "next_move",
+          "title": "程序时限换算力空间",
+          "text": "审批时限是美方低成本让步的程序条款。可用履约节点把许可审批时限从 90 天压到 60 天，节点写先执行 6 个月再评估，换 I1 到 1000，把无时限折成可执行的天数。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：逐案审查无时限",
+              "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips o"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"performance_node\", \"clause\": \"许可审批时限\", \"from\": 90, \"to\": 60, \"why\": \"审批时限是美方低成本让步的程序条款。可用履约节点把许可审批时限从 90 天压到 60 天，节点写先执行 6 个月再评估，换 I1 到 1000，把无时限折成可执行的天数。\", \"cost\": {\"ap\": 1, \"concession\": \"I1 到 1000\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"许可审批时限\", \"to\": 120}, \"expected\": \"把无时限折成可执行的 60 天\"}",
+          "note_source": "chip-2025 coach_notes[2] issue=I2 行1266；evidence=US-10（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I2-n04",
+          "kind": "next_move",
+          "title": "可接受天数换默认许可",
+          "text": "只谈天数不谈超期后果，会谈成没有约束力的目标值。可用生效条件把审批时限从 90 天设为 120 天，附超期默认许可的生效条件，换 I4 到 O2，把时限写成带后果的条款。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方程序：25天内决定",
+              "quote": "the U.S. government will determine within 25 days whether the transaction may proceed under the lice"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"effective_condition\", \"clause\": \"许可审批时限\", \"from\": 90, \"to\": 120, \"why\": \"只谈天数不谈超期后果，会谈成没有约束力的目标值。可用生效条件把审批时限从 90 天设为 120 天，附超期默认许可的生效条件，换 I4 到 O2，把时限写成带后果的条款。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O2\"}, \"fallback\": {\"card_id\": \"demand_basis\", \"clause\": \"许可审批时限\", \"to\": 90}, \"expected\": \"把时限写成带后果的条款\"}",
+          "note_source": "chip-2025 coach_notes[3] issue=I2 行1291；evidence=ALL-03（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I3-n05",
+          "kind": "next_move",
+          "title": "清单许可换门槛上调",
+          "text": "美方最在意经第三国转口，是唯一愿为矿产让步的议题。可用生效条件把第三国再出口限制从 O3 到 O2（仅实体清单对象须许可），附实体清单 30 天公示，换 I1 再加 200。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：撤销VEU逐案许可",
+              "quote": "by removing Intel Semiconductor (Dalian) Ltd; Samsung China Semiconductor Co. Ltd; and SK hynix Semi"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"effective_condition\", \"clause\": \"第三国再出口限制\", \"from\": \"O3\", \"to\": \"O2\", \"why\": \"美方最在意经第三国转口，是唯一愿为矿产让步的议题。可用生效条件把第三国再出口限制从 O3 到 O2（仅实体清单对象须许可），附实体清单 30 天公示，换 I1 再加 200。\", \"cost\": {\"ap\": 1, \"concession\": \"I1 到 1000\"}, \"fallback\": {\"card_id\": \"verify_capacity\", \"clause\": \"第三国再出口限制\", \"to\": \"O3\"}, \"expected\": \"把转口争议转成流程问题，不自动提交\"}",
+          "note_source": "chip-2025 coach_notes[5] issue=I3 行1324；evidence=US-09（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I4-n06",
+          "kind": "next_move",
+          "title": "民用通道换门槛",
+          "text": "关键矿产是中方最大杠杆，用一次少一次。可用锚点报价把矿产安排从现状（O1）到民用终端 30 天快速通道（O2），先换 I1 到 1200，禁运只作备选，不首轮打光。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "中方公开：镓锗出口管制",
+              "quote": "对镓、锗相关物项实施出口管制"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"anchor_offer\", \"clause\": \"关键矿产出口安排\", \"from\": \"O1\", \"to\": \"O2\", \"why\": \"关键矿产是中方最大杠杆，用一次少一次。可用锚点报价把矿产安排从现状（O1）到民用终端 30 天快速通道（O2），先换 I1 到 1200，禁运只作备选，不首轮打光。\", \"cost\": {\"ap\": 1, \"concession\": \"I1 到 1200\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"关键矿产出口安排\", \"to\": \"O1\"}, \"expected\": \"矿产让步换算力空间\"}",
+          "note_source": "chip-2025 coach_notes[6] issue=I4 行1349；evidence=CN-23（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I4-n07",
+          "kind": "next_move",
+          "title": "分节点给快速通道",
+          "text": "第一轮把快速通道全给，后面就没有筹码。可用履约节点把矿产安排从现状（O1）到 O2，节点写美方先放 I1 到 1000 后 30 天生效，把矿产让步拆成分步兑现的节点。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：H200改逐案审查",
+              "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips o"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"performance_node\", \"clause\": \"关键矿产出口安排\", \"from\": \"O1\", \"to\": \"O2\", \"why\": \"第一轮把快速通道全给，后面就没有筹码。可用履约节点把矿产安排从现状（O1）到 O2，节点写美方先放 I1 到 1000 后 30 天生效，把矿产让步拆成分步兑现的节点。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 分期兑现\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"关键矿产出口安排\", \"to\": \"O1\"}, \"expected\": \"把矿产让步拆成可验证的节点\"}",
+          "note_source": "chip-2025 coach_notes[7] issue=I4 行1374；evidence=US-05（round=0 离线占位）"
+        },
+        {
+          "id": "chip-2025-I5-n08",
+          "kind": "next_move",
+          "title": "仲裁换门槛不回撤",
+          "text": "退出条款是双方保险绳，写太硬没人签、写太软没约束。可用退出条款把协议退出与救济从现状（O2）到第三方仲裁（O3），换 I1 门槛不再回撤的书面承诺。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "中美公开：暂停关税90天",
+              "quote": "suspending 24 percentage points of that rate for an initial period of 90 days"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"exit_clause\", \"clause\": \"协议退出与救济安排\", \"from\": \"O2\", \"to\": \"O3\", \"why\": \"退出条款是双方保险绳，写太硬没人签、写太软没约束。可用退出条款把协议退出与救济从现状（O2）到第三方仲裁（O3），换 I1 门槛不再回撤的书面承诺。\", \"cost\": {\"ap\": 1, \"concession\": \"I5 到 O3\"}, \"fallback\": {\"card_id\": \"performance_node\", \"clause\": \"协议退出与救济安排\", \"to\": \"O2\"}, \"expected\": \"把退出成本写成可执行条款\"}",
+          "note_source": "chip-2025 coach_notes[9] issue=I5 行1407；evidence=ALL-01（round=0 离线占位）"
+        }
+      ],
+      "fail_reason": null,
+      "issue_type": {
+        "I1": "numeric",
+        "I2": "numeric",
+        "I3": "enumerated",
+        "I4": "enumerated",
+        "I5": "enumerated"
+      }
+    },
+    "us-france-dst-2021": {
+      "status": "ready",
+      "basis_round": 0,
+      "basis_version": 0,
+      "generated_at": "2026-12-10",
+      "items": [
+        {
+          "id": "us-france-dst-2021-I1-n01",
+          "kind": "next_move",
+          "title": "以征税权不动换降税",
+          "text": "法国最在意征税权、不在 3% 税率。可条件让步把 DST 税率从维持 3%（O1）降到 2%（O2），条件是 I3 保持 O3 按销售额分配，用征税权不动换降税。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：认定DST歧视",
+              "quote": "France's Digital Services Tax is unreasonable or discriminatory and burdens or restricts U.S. commer"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"DST 税率与门槛\", \"from\": \"O1\", \"to\": \"O2\", \"why\": \"法国最在意征税权、不在 3% 税率。可条件让步把 DST 税率从维持 3%（O1）降到 2%（O2），条件是 I3 保持 O3 按销售额分配，用征税权不动换降税。\", \"cost\": {\"ap\": 1, \"concession\": \"I3 保持 O3\"}, \"fallback\": {\"card_id\": \"issue_bundle\", \"clause\": \"DST 税率与门槛\", \"to\": \"O3\"}, \"expected\": \"先把税率谈下来\"}",
+          "note_source": "us-france-dst-2021 coach_notes[0] issue=I1 行1057；evidence=US-02（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I2-n02",
+          "kind": "next_move",
+          "title": "部分追溯换关税暂停",
+          "text": "追溯期是法国财政账面收入、非华府核心关切。可打包把追溯期从追溯至 2019（O1）让到部分追溯（O3），同一份文本要求 I4 从立即加征（O1）改暂停 1 年（O2）。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "法国公开：3%税设定",
+              "quote": "3% 税率与营收门槛"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"issue_bundle\", \"clause\": \"追溯期\", \"from\": \"O1\", \"to\": \"O3\", \"why\": \"追溯期是法国财政账面收入、非华府核心关切。可打包把追溯期从追溯至 2019（O1）让到部分追溯（O3），同一份文本要求 I4 从立即加征（O1）改暂停 1 年（O2）。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O2\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"追溯期\", \"to\": \"O3\"}, \"expected\": \"形成可提交报价，不自动提交\"}",
+          "note_source": "us-france-dst-2021 coach_notes[1] issue=I2 行1082；evidence=FR-01（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I2-n03",
+          "kind": "next_move",
+          "title": "追溯按年度拆开",
+          "text": "为显得合作直接让到不追溯，等于白送一年收入。可用议题拆卡把追溯期从 O1 到 O3，把 2020 与 2021 拆开（2020 追溯、2021 不追溯），换 I5 到 O2。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "法国公开：DST 2019年11月开征",
+              "quote": "acquitter un acompte en novembre 2019"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"issue_split\", \"clause\": \"追溯期\", \"from\": \"O1\", \"to\": \"O3\", \"why\": \"为显得合作直接让到不追溯，等于白送一年收入。可用议题拆卡把追溯期从 O1 到 O3，把 2020 与 2021 拆开（2020 追溯、2021 不追溯），换 I5 到 O2。\", \"cost\": {\"ap\": 1, \"concession\": \"I5 到 O2\"}, \"fallback\": {\"card_id\": \"demand_basis\", \"clause\": \"追溯期\", \"to\": \"O1\"}, \"expected\": \"把金额争议拆成年度安排\"}",
+          "note_source": "us-france-dst-2021 coach_notes[2] issue=I2 行1107；evidence=FR-02（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I2-n04",
+          "kind": "next_move",
+          "title": "先锚部分追溯",
+          "text": "追溯期决定法国 2020 预算收入，也是换支柱一时间表的硬筹码。可用锚点报价先锚部分追溯（O3），把全额追溯（O1）留作最后一轮让步。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "法国公开：DST 2019年11月开征",
+              "quote": "acquitter un acompte en novembre 2019"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"anchor_offer\", \"clause\": \"追溯期\", \"from\": \"O1\", \"to\": \"O3\", \"why\": \"追溯期决定法国 2020 预算收入，也是换支柱一时间表的硬筹码。可用锚点报价先锚部分追溯（O3），把全额追溯（O1）留作最后一轮让步。\", \"cost\": {\"ap\": 1, \"concession\": \"I3 到 O2\"}, \"fallback\": {\"card_id\": \"mediation\", \"clause\": \"追溯期\", \"to\": \"O3\"}, \"expected\": \"把追溯期锚在可接受区间\"}",
+          "note_source": "us-france-dst-2021 coach_notes[3] issue=I2 行1132；evidence=FR-02（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I3-n05",
+          "kind": "next_move",
+          "title": "缩水征税权换降税",
+          "text": "美国真正怕的是歧视性征税权。可条件让步把市场国征税权从按销售额分配（O3）到有限市场国征税（O2），附仅对超大型平台，给美方非歧视表述，换 I1 到 O2 降税。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：DST歧视美国企业",
+              "quote": "France's Digital Services Tax is unreasonable or discriminatory and burdens or restricts U.S. commer"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"市场国征税权\", \"from\": \"O3\", \"to\": \"O2\", \"why\": \"美国真正怕的是歧视性征税权。可条件让步把市场国征税权从按销售额分配（O3）到有限市场国征税（O2），附仅对超大型平台，给美方非歧视表述，换 I1 到 O2 降税。\", \"cost\": {\"ap\": 1, \"concession\": \"I1 到 O2\"}, \"fallback\": {\"card_id\": \"issue_split\", \"clause\": \"市场国征税权\", \"to\": \"O3\"}, \"expected\": \"给美国非歧视表述\"}",
+          "note_source": "us-france-dst-2021 coach_notes[4] issue=I3 行1157；evidence=US-02（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I1-n06",
+          "kind": "next_move",
+          "title": "一档降税换撤关税",
+          "text": "3% 是政治符号，2% 才是可交易区间。可条件让步把 DST 税率从 O1 降到 O2，条件写死 I4 从 O2 到 O3 取消 301 关税；一次只降一档，留 O3 到第三轮。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：无限期暂停关税",
+              "quote": "suspending, until further notice, the additional duties on products of France"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"conditional_concession\", \"clause\": \"DST 税率与门槛\", \"from\": \"O1\", \"to\": \"O2\", \"why\": \"3% 是政治符号，2% 才是可交易区间。可条件让步把 DST 税率从 O1 降到 O2，条件写死 I4 从 O2 到 O3 取消 301 关税；一次只降一档，留 O3 到第三轮。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O3\"}, \"fallback\": {\"card_id\": \"issue_bundle\", \"clause\": \"DST 税率与门槛\", \"to\": \"O1\"}, \"expected\": \"把降税与撤关税写进同一份文本\"}",
+          "note_source": "us-france-dst-2021 coach_notes[7] issue=I1 行1198；evidence=US-04（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I3-n07",
+          "kind": "next_move",
+          "title": "分层征税权换撤关税",
+          "text": "把按销售额分配拆成两层，比直接退到 O2 更值钱。可用议题拆卡把市场国征税权从 O3 到 O2：超大型平台维持 O3、其余按 O2，同一文本换 I4 从 O2 到 O3 取消关税。",
+          "evidence": [
+            {
+              "kind": "offer",
+              "round": 0,
+              "label": "OECD公开：双支柱方案",
+              "quote": "two-pillar solution"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"issue_split\", \"clause\": \"市场国征税权\", \"from\": \"O3\", \"to\": \"O2\", \"why\": \"把按销售额分配拆成两层，比直接退到 O2 更值钱。可用议题拆卡把市场国征税权从 O3 到 O2：超大型平台维持 O3、其余按 O2，同一文本换 I4 从 O2 到 O3 取消关税。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O3\"}, \"fallback\": {\"card_id\": \"mediation\", \"clause\": \"市场国征税权\", \"to\": \"O3\"}, \"expected\": \"把征税权拆成两层再换关税\"}",
+          "note_source": "us-france-dst-2021 coach_notes[8] issue=I3 行1223；evidence=ALL-01（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I4-n08",
+          "kind": "next_move",
+          "title": "撤关税换同步撤税",
+          "text": "取消关税比暂停更能让华盛顿向国会交代，法国用支柱一生效即撤税给台阶。可打包把 301 报复关税从暂停 1 年（O2）到取消（O3），捆绑 I5 到 O3 与支柱一同步。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美方公开：终止301报复",
+              "quote": "termination of actions"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"issue_bundle\", \"clause\": \"301 报复关税\", \"from\": \"O2\", \"to\": \"O3\", \"why\": \"取消关税比暂停更能让华盛顿向国会交代，法国用支柱一生效即撤税给台阶。可打包把 301 报复关税从暂停 1 年（O2）到取消（O3），捆绑 I5 到 O3 与支柱一同步。\", \"cost\": {\"ap\": 1, \"concession\": \"I5 到 O3\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"301 报复关税\", \"to\": \"O4\"}, \"expected\": \"撤关税与撤税写进同一段\"}",
+          "note_source": "us-france-dst-2021 coach_notes[9] issue=I4 行1248；evidence=US-03（round=0 离线占位）"
+        },
+        {
+          "id": "us-france-dst-2021-I5-n09",
+          "kind": "next_move",
+          "title": "日落条款换撤关税",
+          "text": "过渡期是双方都能宣称胜利的条款，法国要同步、美国要日期。可用锚点报价把过渡期从与支柱一同步（O3）让到过渡至 2025（O2），附件写支柱一批准即恢复 O3。",
+          "evidence": [
+            {
+              "kind": "action",
+              "round": 0,
+              "label": "美法公开：DST过渡协议",
+              "quote": "agreement on digital services taxes"
+            }
+          ],
+          "ap_cost": 1,
+          "apply_hint": "{\"card_id\": \"anchor_offer\", \"clause\": \"过渡期与多边衔接\", \"from\": \"O3\", \"to\": \"O2\", \"why\": \"过渡期是双方都能宣称胜利的条款，法国要同步、美国要日期。可用锚点报价把过渡期从与支柱一同步（O3）让到过渡至 2025（O2），附件写支柱一批准即恢复 O3。\", \"cost\": {\"ap\": 1, \"concession\": \"I4 到 O3\"}, \"fallback\": {\"card_id\": \"mediation\", \"clause\": \"过渡期与多边衔接\", \"to\": \"O3\"}, \"expected\": \"把同步与日期写进同一句\"}",
+          "note_source": "us-france-dst-2021 coach_notes[10] issue=I5 行1273；evidence=ALL-02（round=0 离线占位）"
+        }
+      ],
+      "fail_reason": null,
+      "issue_type": {
+        "I1": "enumerated",
+        "I2": "enumerated",
+        "I3": "enumerated",
+        "I4": "enumerated",
+        "I5": "enumerated"
+      }
+    }
+  },
+  "skipped_notes": [
+    {
+      "case_id": "sixparty-2005",
+      "note_index": 7,
+      "issue_id": "I3",
+      "specific_advice": "第 1 轮 motion 设 I3 的「能源援助工作组」，由中方任主席；第 2 轮 joint 让韩日美按 4:3:3 分担。",
+      "reason": "六方 I3「设能源援助工作组」：无 apply_hint，且为履约机制非取值位移，属 D 决策 a（改写待 B 补援助额），本轮跳过"
+    },
+    {
+      "case_id": "chip-2025",
+      "note_index": 4,
+      "issue_id": "I3",
+      "specific_advice": "先提 O2，附「实体清单例外」；不要碰 O1。",
+      "reason": "芯片 I3「先提 O2，附实体清单例外」：无 apply_hint，与已补 O3→O2 条重复，属 D 决策 b（删），本轮跳过"
+    },
+    {
+      "case_id": "chip-2025",
+      "note_index": 8,
+      "issue_id": "I5",
+      "specific_advice": "用 O2 协商延期，配 O3 第三方仲裁作为备选。",
+      "reason": "芯片 I5「用 O2 协商延期」：无 apply_hint，initial=O2 导致 from=to，属 D 决策 c（改写待 B 补起点），本轮跳过"
+    },
+    {
+      "case_id": "us-france-dst-2021",
+      "note_index": 5,
+      "issue_id": "I4",
+      "specific_advice": "先给 O2 暂停1年，绑定 I1 降税；不要先给 O3。",
+      "reason": "数字税 I4「先给 O2 暂停 1 年」：无 apply_hint，initial=O2 导致 from=to，属 D 决策 d（改写待 B 补起点），本轮跳过"
+    },
+    {
+      "case_id": "us-france-dst-2021",
+      "note_index": 6,
+      "issue_id": "I5",
+      "specific_advice": "用 O3 与支柱一同步，附「2025 前完成」；给美国一个时间表。",
+      "reason": "数字税 I5「O3 与支柱一同步」：无 apply_hint，initial=O3 导致 from=to，属 D 决策 e（改写待 B 补起点），本轮跳过"
+    }
+  ]
+}
