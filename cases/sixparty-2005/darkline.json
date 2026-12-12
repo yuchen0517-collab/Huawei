@@ -1,0 +1,85 @@
+[
+  {
+    "beat": 1,
+    "title": "试探：一页纸换十分钟",
+    "initiator": "kp",
+    "target": "us",
+    "channel": "第三方传话",
+    "give": "口头确认暂停宁边 5MW 反应堆与后处理线 30 天（不计入 I1，不改桌上现状）",
+    "ask": "美方确认「不寻求政权更迭」，并让副团长在茶歇停留十分钟",
+    "condition": "美方代表主动走向朝方一侧、不带助手记录；朝方次日不在公开场合否认",
+    "public_log": "俄方代表团在茶歇期间与朝、美双方分别进行了非正式接触。",
+    "private_ledger": {
+      "flag": "us_kp_channel_open",
+      "term": "口头停堆 30 天，无文本",
+      "status": "open",
+      "leak_risk": "low"
+    },
+    "abort_signal": "美方在全会重申「先弃核、后谈判」，或朝方公开否认有接触",
+    "handoff": "朝方经俄方传话发起：给「口头停堆 30 天」，要「不寻求政权更迭 + 十分钟茶歇」；公开日志只写「俄方与朝美分别非正式接触」。",
+    "engine": {
+      "set_flags": [
+        "us_kp_channel_open"
+      ],
+      "issue_effects": {},
+      "note": "只开通道，不动任何 issue 数值；这一步失败则暗线整体不可用。"
+    }
+  },
+  {
+    "beat": 2,
+    "title": "交换：冻结换保证",
+    "initiator": "kp",
+    "target": "us",
+    "channel": "走廊",
+    "give": "停堆延长至 90 天；接受六方联合核查（I4=O2，仍在美方红线内）；允许 IAEA 人员重返宁边",
+    "ask": "美方单独签署一页安全保证（I2=O1）；在六方框架内推动首批 10 万吨重油（对应 I3=50 的首批）",
+    "condition": "美方先给首批重油的交付时间表，朝方才交宁边访问清单；密约不上桌",
+    "public_log": "朝美代表在会场走廊进行了简短交谈，未涉及正式议程。",
+    "private_ledger": {
+      "flag": "us_kp_bilateral",
+      "terms": {
+        "I1": "O3（仅场下，不上桌）",
+        "I2": "O1",
+        "I3": "50（首批 10）",
+        "I4": "O2"
+      },
+      "signers": "美方副团长 / 朝方副团长",
+      "status": "pending",
+      "leak_risk": "high"
+    },
+    "abort_signal": "美方要求把「全面弃核」写进同一页纸，或朝方要求先交付全部 50 万吨",
+    "handoff": "朝方在走廊发起：给「停堆 90 天 + I4=O2」，要「I2=O1 + 首批 10 万吨」；公开日志只写「简短交谈」；账本记 I1=O3 但不上桌。",
+    "engine": {
+      "set_flags": [
+        "us_kp_bilateral"
+      ],
+      "issue_effects": {},
+      "note": "密约只进账本与暗线态，不改桌上 issue；I1=O3 一旦写成正式条款即触美方 I1=O1 硬红线。"
+    }
+  },
+  {
+    "beat": 3,
+    "title": "带上桌或反悔：一页附件",
+    "initiator": "us",
+    "target": "cn",
+    "channel": "茶歇",
+    "give": "把第 2 拍的密约交给主席国，作为「主席声明附件」，不列为正式条款",
+    "ask": "朝方在全会确认「安全保证与冻结核同步」，不再要求先给轻水反应堆",
+    "condition": "美方公开说出「同步」二字，且附件不写 I1=O3 的条款编号（避免硬红线越界）",
+    "public_log": "主席国确认收到一份非正式文件，未列入正式议程。",
+    "private_ledger": {
+      "flag": "darkline_used",
+      "note": "附件形式上桌，六方无背书；升为正式条款即触发美方红线与 WALK_AWAY",
+      "status": "closed"
+    },
+    "abort_signal": "美方要求把附件升为正式条款，或朝方在全会宣读附件内容",
+    "handoff": "美方经茶歇把密约交主席国，只做「附件」：给「同步表述」，要「朝方确认同步」；公开日志写「收到非正式文件」；升格即走 E01。",
+    "engine": {
+      "set_flags": [
+        "darkline_used"
+      ],
+      "issue_effects": {},
+      "note": "E01 = WALK_AWAY + I1∈[O3,O4] + signatories_min 2 + darkline_used。认账时 C 需把 us、kp 计为 2 个签署方（双边默契），否则 signatories_min 2 永不命中。"
+    }
+  }
+]

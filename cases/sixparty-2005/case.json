@@ -6,6 +6,50 @@
     "timeframe": "2003-08-27 至 2005-09-19",
     "decision_point": "2005-09-19 共同声明签署前夜",
     "max_rounds": 8,
+    "relationships_initial": {
+      "cn": {
+        "us": 50,
+        "kp": 55,
+        "kr": 55,
+        "jp": 30,
+        "ru": 70
+      },
+      "us": {
+        "cn": 55,
+        "kp": 15,
+        "kr": 70,
+        "jp": 80,
+        "ru": 40
+      },
+      "kp": {
+        "cn": 50,
+        "us": 15,
+        "kr": 35,
+        "jp": 10,
+        "ru": 45
+      },
+      "kr": {
+        "cn": 60,
+        "us": 65,
+        "kp": 40,
+        "jp": 25,
+        "ru": 45
+      },
+      "jp": {
+        "cn": 25,
+        "us": 75,
+        "kp": 10,
+        "kr": 30,
+        "ru": 30
+      },
+      "ru": {
+        "cn": 70,
+        "us": 40,
+        "kp": 50,
+        "kr": 45,
+        "jp": 35
+      }
+    },
     "seats": [
       {
         "party_id": "cn",
@@ -162,7 +206,7 @@
     },
     {
       "assumption_id": "A8",
-      "text": "部分结局的 signatories_min 只表示签署方数量；六方按 2/3（4/6）表决，五方联合声明需 5 票赞成并共同签署该版本，如何生成五方文本由 C 的终局求值器裁定。",
+      "text": "部分结局的 signatories_min 只表示签署方数量；在 unanimity 表决下如何生成五方文本，由 C 的终局求值器裁定。",
       "reason": "案例数据只写数量，不写表决程序；五方签署与六方共识决的关系属规则侧口径。",
       "affects": [
         "I5"
@@ -175,6 +219,18 @@
       "affects": [
         "I1",
         "I2",
+        "I5"
+      ]
+    },
+    {
+      "assumption_id": "A10",
+      "text": "meta.relationships_initial 为按 2005 年 9 月共同声明前夜史实关系设定的教学估值（0–100，<35 冷淡 / 35–64 一般 / ≥65 热络）：朝美、朝日敌对；韩日、中日处 2005 年历史争端低点；中朝、朝俄为有限友好；中俄、美日、美韩同盟热络。",
+      "reason": "无公开权威来源给出成对信任刻度，数值只保证方向与相对排序符合史实，不代表可核查数据。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
         "I5"
       ]
     }
@@ -200,7 +256,7 @@
         ],
         "key_quotes": [
           {
-            "text": "Any party has the veto power, which has brought some difficulties to the smooth proceeding of the talks.",
+            "text": "Any party has the veto power",
             "source_id": "S13"
           },
           {
@@ -285,14 +341,14 @@
           "不可能缔结互不侵犯条约",
           "保留制裁与金融措施"
         ],
-        "style": "立场强硬、强调核查与履约、善用压力。",
+        "style": "立场强硬，强调核查与履约，善用制裁与关税压力。",
         "public_constraints": [
           "不得承认朝鲜拥核地位",
           "须保留可核查要求"
         ],
         "key_quotes": [
           {
-            "text": "The United States affirmed that it has no nuclear weapons on the Korean Peninsula and has no intention to attack or invade the DPRK with nuclear or conventional weapons.",
+            "text": "no intention to attack or invade the DPRK with nuclear or conventional weapons",
             "source_id": "S01"
           },
           {
@@ -393,7 +449,7 @@
         ],
         "key_quotes": [
           {
-            "text": "朝鲜方面表示渴望和平，愿与所有国家建立友谊，无核化是朝鲜总的目标，拥核不是目的。",
+            "text": "not its goal to have nuclear weapons",
             "source_id": "S05"
           },
           {
@@ -485,14 +541,14 @@
           "200 万千瓦电力",
           "反对军事手段"
         ],
-        "style": "务实调和、兼顾同胞情谊与安全。",
+        "style": "务实调和，兼顾同胞情谊与同盟安全，愿用能源换对话。",
         "public_constraints": [
           "坚持半岛无核化",
           "避免南北关系倒退"
         ],
         "key_quotes": [
           {
-            "text": "The ROK reaffirmed its proposal of July 12th 2005 concerning the provision of 2 million kilowatts of electric power to the DPRK.",
+            "text": "the provision of 2 million kilowatts of electric power to the DPRK",
             "source_id": "S01"
           },
           {
@@ -575,14 +631,14 @@
           "反对在核查与绑架问题未解决前提供实质性援助",
           "支持对朝施压"
         ],
-        "style": "谨慎强硬、强调核查、借议题施压。",
+        "style": "谨慎强硬，强调核查与绑架问题，借多边场合施压。",
         "public_constraints": [
           "坚持全面弃核",
           "要求可核查"
         ],
         "key_quotes": [
           {
-            "text": "Only after North Korea implements its commitment to abandon all nuclear weapons and existing nuclear programs in a verifiable manner, may we discuss the issue of a light-water reactor.",
+            "text": "Only after North Korea implements its commitment to abandon all nuclear weapons and existing nuclear programs in a verifiable manner, may we discuss the issue of a light-water reactor",
             "source_id": "S18"
           }
         ]
@@ -669,7 +725,7 @@
           "朝鲜弃核与解决其安全关切应同时推进",
           "保留在六方进程中的调解角色，避免被边缘化"
         ],
-        "style": "务实平衡、强调多边、避免边缘化。",
+        "style": "务实平衡，强调多边机制，避免在进程中被边缘化。",
         "public_constraints": [
           "支持无核化",
           "保持多边参与"
@@ -782,7 +838,7 @@
         }
       ],
       "initial": "O5",
-      "description": "确定弃核覆盖范围与推进节奏。现状是核计划仍在运行，O1–O4 均为方案选项；这是文本核心争议。"
+      "description": "确定弃核覆盖范围与推进节奏。现状是核计划仍在运行（O5），从全面弃核到保留和平利用四种方案都在桌上；争议在于先弃核还是先冻结、时限是否写死，以及和平利用核能算不算例外。"
     },
     {
       "issue_id": "I2",
@@ -817,7 +873,7 @@
         }
       ],
       "initial": "O5",
-      "description": "确定向朝鲜提供安全保障的方式与载体。2005 年 9 月尚无任何正式安全安排，O1–O4 都是待谈方案。"
+      "description": "确定向朝鲜提供安全保障的方式与载体。2005 年 9 月尚无任何正式安全安排（O5），书面保证、多边框架、和平协定、关系正常化四种方案并存；争议在双边还是多边、有无法律约束力。"
     },
     {
       "issue_id": "I3",
@@ -830,7 +886,7 @@
         "step": 10
       },
       "initial": 0,
-      "description": "确定对朝能源与经济援助的年度规模。现状为 0；重油援助是朝方最直接的对价诉求。"
+      "description": "确定对朝能源与经济援助的年度规模（0–100 万吨重油）。现状为 0，重油是朝方最直接的对价；争议在于先给油还是先冻核、援助是否逐批绑定核查，以及韩日美如何分担出资。"
     },
     {
       "issue_id": "I4",
@@ -860,7 +916,7 @@
         }
       ],
       "initial": "O4",
-      "description": "确定核查主体与履约验证机制。现状是没有核查安排，O1–O3 为方案选项。"
+      "description": "确定核查主体与履约验证机制。现状是没有核查安排（O4），IAEA 核查、六方联合核查、行动对行动三种方案并存；争议在核查授权范围、申报清单深度，以及「先冻后查」的顺序。"
     },
     {
       "issue_id": "I5",
@@ -895,24 +951,13 @@
         }
       ],
       "initial": "O5",
-      "description": "确定退出与重返机制及违约后的处理方式。现状是没有机制，O1–O4 为方案选项。"
+      "description": "确定退出与重返机制及违约后的处理方式。现状是没有机制（O5），自愿退出、暂停、有条件重返、制裁恢复四种方案并存；争议在谁先触发救济、退出后是否补偿，以及重返门槛。"
     }
   ],
   "sources": [
     {
       "source_id": "S01",
       "name": "Joint Statement of the Fourth Round of the Six-Party Talks",
-      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
-      "doc_no": null,
-      "url": "https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298752",
-      "published_at": "2005-09-19",
-      "confidence": "A",
-      "quote": "The DPRK committed to abandoning all nuclear weapons and existing nuclear programs",
-      "locator": "第 1 条，朝鲜承诺段"
-    },
-    {
-      "source_id": "S02",
-      "name": "Joint Statement of the Fourth Round of the Six-Party Talks Beijing, September 19, 2005",
       "issuer": "U.S. Department of State, Bureau of Public Affairs",
       "doc_no": "2005/T13-28",
       "url": "https://2001-2009.state.gov/r/pa/prs/ps/2005/53490.htm",
@@ -920,6 +965,17 @@
       "confidence": "A",
       "quote": "The DPRK committed to abandoning all nuclear weapons and existing nuclear programs",
       "locator": "第 1 条，朝鲜承诺段"
+    },
+    {
+      "source_id": "S02",
+      "name": "第四轮六方会谈共同声明（中文版，中国驻朝鲜大使馆）",
+      "issuer": "中华人民共和国驻朝鲜民主主义人民共和国大使馆",
+      "doc_no": "",
+      "url": "https://kp.china-embassy.gov.cn/zt/cxbdhwt/cxbdhwtzl/200701/t20070108_1345212.htm",
+      "published_at": "2005-09-19",
+      "confidence": "A",
+      "quote": "朝方承诺，放弃一切核武器及现有核计划，早日重返《不扩散核武器条约》，并回到国际原子能机构保障监督。",
+      "locator": "第一段，朝方承诺句"
     },
     {
       "source_id": "S05",
@@ -1039,8 +1095,52 @@
       "url": "http://www.kcna.co.jp/item/2009/200904/news14/20090414-23ee.html",
       "published_at": "2009-04-14",
       "confidence": "A",
-      "quote": "The DPRK will never participate in such six-party talks nor will it be bound any longer to any agreement of the talks",
+      "quote": "The DPRK will never participate in such six-party talks",
       "locator": "声明第二点；决策点之后事件，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S03",
+      "name": "Initial Actions for the Implementation of the Joint Statement",
+      "issuer": "Ministry of Foreign Affairs, Republic of Korea",
+      "doc_no": null,
+      "url": "https://www.mofa.go.kr/eng/brd/m_5476/view.do?seq=298755",
+      "published_at": "2007-02-13",
+      "confidence": "A",
+      "quote": "shut down and seal for the purpose of eventual abandonment the Yongbyon nuclear facility",
+      "locator": "II. 第 1 项；决策点之后，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S04",
+      "name": "Second-Phase Actions for the Implementation of the September 2005 Joint Statement",
+      "issuer": "U.S. Department of State (text by Chinese MFA)",
+      "doc_no": null,
+      "url": "https://2001-2009.state.gov/r/pa/prs/ps/2007/oct/93217.htm",
+      "published_at": "2007-10-03",
+      "confidence": "A",
+      "quote": "The DPRK agreed to disable all existing nuclear facilities",
+      "locator": "I. 第 1 项；决策点之后，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S09",
+      "name": "Security Council Resolution 1718 (2006)",
+      "issuer": "United Nations Security Council",
+      "doc_no": "S/RES/1718 (2006)",
+      "url": "https://documents.un.org/doc/undoc/gen/n06/572/07/pdf/n0657207.pdf",
+      "published_at": "2006-10-14",
+      "confidence": "A",
+      "quote": "Adopted by the Security Council at its 5551st meeting, on 14 October 2006",
+      "locator": "决议首部；决策点之后，仅供简报时间线引用"
+    },
+    {
+      "source_id": "S22",
+      "name": "DPRK Successfully Conducts Underground Nuclear Test (KCNA)",
+      "issuer": "Korean Central News Agency",
+      "doc_no": null,
+      "url": "http://kcna.co.jp/item/2006/200610/news10/10.htm",
+      "published_at": "2006-10-09",
+      "confidence": "A",
+      "quote": "successfully conducted an underground nuclear test under secure conditions on October 9",
+      "locator": "报道第 1 段；决策点之后，仅供简报时间线引用"
     }
   ],
   "facts": [
@@ -1745,7 +1845,7 @@
       },
       "summary": "朝美场下达成默契，其他四方被留在门外。",
       "epilogue": "走廊里的接触最终变成一纸双边默契：冻结换安全保证，写得含糊，却足够让双方各自回国交代。闭幕会上没有六方共同声明，其他四方才发现文本之外还有文本。密约没有六方背书，随时可能被下一轮风波撕毁；这一轮以正式会谈终止收场，但朝美之间留下了一条可以续接的暗线。",
-      "unlock_hint": "走通朝美暗线",
+      "unlock_hint": "在正式议程之外另开一条通道",
       "rarity": "hidden"
     },
     {
@@ -1922,6 +2022,48 @@
       "summary": "轮次用尽，六方未达成任何文本。",
       "epilogue": "第八轮结束，时钟走到零。六方没有签署任何文件，也没有宣布破裂；主席国只用一句「会谈将在适当时候继续」收尾。对在场的人来说，这不是结束，也不是开始，而是一次被时间打断的谈判。记者们在门外等了很久，只拍到代表们低头离场的背影。",
       "unlock_hint": "打满轮次仍未成交",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "五项条款全部未形成新约定，六方确认维持现状。",
+      "epilogue": "五项条款逐项表决，没有一项达到通过门槛。六方仍在共同声明上签了字，但文本里除了「确认现状、下轮再谈」之外没有新的承诺：弃核范围、安全保障、能源援助、核查安排、退出机制全部照旧。主席国把这一轮称为「没有倒退的一轮」——没有人拿到想要的东西，也没有人被迫接受不想要的东西。散会时没有人鼓掌，但也没有人离场。",
+      "unlock_hint": "五项条款全部未通过、仍完成签署",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E09",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "表决一项一项走完，有的条款写进了新文本，有的停在原样。最终声明因此既不是完整协议，也不是一纸空文：拿到新约定的议题被写进正文，没谈成的议题被明确标注「维持现状、下轮续议」。各方在签字前都翻到了自己最在意的那一条——有人满意，有人只是能接受。主席国说，这就是多边谈判的常态：不指望一次谈成全部，但要让每一步都能被签下来。",
+      "unlock_hint": "部分条款通过、其余维持现状并完成签署",
       "rarity": "common"
     }
   ],
@@ -2213,7 +2355,7 @@
       "issue_id": "I5",
       "leverage": "朝方 2003 年曾退出 NPT；给它一个「暂停而非退出」的台阶，比惩罚条款更能留住它。",
       "common_mistake": "写「退出即制裁」，朝方干脆先退出再谈。",
-      "specific_advice": "第 1 轮 motion 从 O5 无退出机制起步，先把「自愿退出（O1）」挡在文本外，落到 O2 暂停；第 2 轮 conditional 暂停期内保留观察员地位。",
+      "specific_advice": "第 1 轮 motion 把 I5 的 O1 自愿退出改为 O2 暂停；第 2 轮 conditional 暂停期内保留观察员地位。",
       "if_rejected": "朝方坚持 O1 时，写「退出需提前 90 天通知」，不写惩罚。",
       "red_flag": "朝方提前讨论退出程序，说明它在准备掀桌。",
       "apply_hint": {
