@@ -150,7 +150,7 @@ const BUCKETS = [
     notes: [
       '折叠模块 .fold-section（原生 details/summary）、三项指数 .metric 与进度轨 .metric-track、',
       '对方态势 .opponent-situation、渠道预览 .channel-preview、任务清单 .task-list、',
-      '关系矩阵 .rel-*（含 dim-affinity / dim-hostility / dim-trust 与 lv1~lv3 分级）。',
+      '关系矩阵 .rel-*（仅展示 dim-trust，含 lv1~lv3 分级）。',
       '.metric-track b 是「上一轮位置」的虚线刻度。'
     ],
     match: (sel) =>

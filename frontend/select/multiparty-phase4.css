@@ -688,8 +688,43 @@ body.modal-open {
   text-align: left;
 }
 
-.matrix-table td.is-self {
+.matrix-table td.is-self,
+.matrix-table td.is-related {
   color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(201, 160, 97, .28);
+}
+
+.matrix-table td.lv1 {
+  background: rgba(201, 160, 97, .06);
+}
+
+.matrix-table td.lv2 {
+  background: rgba(201, 160, 97, .12);
+}
+
+.matrix-table td.lv3 {
+  background: rgba(201, 160, 97, .2);
+}
+
+.matrix-table td.matrix-unobserved,
+.matrix-table td.matrix-diagonal {
+  color: var(--muted);
+  background: transparent;
+  font-size: 9px;
+}
+
+.matrix-table .relationship-delta {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+}
+
+.matrix-table .relationship-delta.is-positive {
+  color: var(--red, #d88673);
+}
+
+.matrix-table .relationship-delta.is-negative {
+  color: var(--green, #80bea0);
 }
 
 .matrix-table .matrix-bar {
@@ -1297,5 +1332,1316 @@ body.modal-open {
 
   .target-tab.active {
     transform: none;
+  }
+}
+
+/* ================================================================
+   阶段七 W6：逐条款导航与最终协议
+   ================================================================
+   只负责呈现 /state.clause 的下发内容：当前条款 / 轮次上限 / 三种结束原因 /
+   动议入口 / 当前表决 / 最终协议三计数与签署门。不在样式层做任何判定。
+   ================================================================ */
+
+.clause-nav {
+  margin-top: 14px;
+  padding: 12px 16px 13px;
+  border: 1px solid var(--line);
+  background: linear-gradient(150deg, rgba(34, 25, 16, .92), rgba(16, 12, 8, .92));
+}
+
+.clause-nav[hidden] {
+  display: none;
+}
+
+.clause-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.clause-nav-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.clause-nav-kicker {
+  color: var(--gold);
+  font: 9px Georgia, serif;
+  letter-spacing: .22em;
+}
+
+.clause-nav-heading strong {
+  color: var(--bright);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+.clause-nav-chip {
+  padding: 1px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.clause-nav-chip[data-phase="voting"] {
+  border-color: rgba(232, 163, 83, .6);
+  color: var(--fam-shaping);
+}
+
+.clause-nav-chip[data-phase="final_review"],
+.clause-nav-chip[data-phase="signing"] {
+  border-color: rgba(201, 160, 97, .55);
+  color: var(--gold);
+}
+
+.clause-nav-chip.is-live {
+  animation: clause-live 1.9s ease-in-out infinite;
+}
+
+.clause-nav-chip.is-reason {
+  border-color: rgba(201, 160, 97, .45);
+  color: var(--gold);
+}
+
+@keyframes clause-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+.clause-nav-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.clause-nav-actions button {
+  padding: 6px 12px;
+  font-size: 11.5px;
+}
+
+.clause-nav-actions .is-attention {
+  border-color: var(--gold);
+  color: var(--bright);
+}
+
+.clause-track {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0 0 2px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.clause-step {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 116px;
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .015);
+}
+
+.clause-step-index {
+  color: var(--muted);
+  font: 9.5px Georgia, serif;
+  letter-spacing: .16em;
+}
+
+.clause-step-name {
+  color: var(--bright);
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.clause-step-state {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.clause-step.is-current {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(201, 160, 97, .3);
+}
+
+.clause-step.is-current .clause-step-index {
+  color: var(--gold);
+}
+
+.clause-step.is-passed {
+  border-color: rgba(169, 213, 167, .45);
+}
+
+.clause-step.is-passed .clause-step-state {
+  color: var(--ok);
+}
+
+.clause-step.is-not_passed {
+  border-color: rgba(216, 97, 107, .5);
+}
+
+.clause-step.is-not_passed .clause-step-state {
+  color: var(--danger);
+}
+
+.clause-step.is-voting {
+  border-color: rgba(232, 163, 83, .65);
+}
+
+.clause-step.is-voting .clause-step-state {
+  color: var(--fam-shaping);
+}
+
+.clause-step.is-pending {
+  opacity: .72;
+}
+
+.clause-nav-note,
+.clause-motion-note {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.clause-motion-note.is-error {
+  color: var(--danger);
+}
+
+.clause-motion-note.is-ok {
+  color: var(--ok);
+}
+
+/* ---------------- 表决弹窗：表决块 / 最终协议块 ---------------- */
+
+.clause-line {
+  margin: -4px 0 12px;
+  color: var(--bright);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.vote-block,
+.protocol-block {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.modal-body .block-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 9px;
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.block-title span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.vote-note.is-quiet {
+  color: rgba(179, 160, 129, .85);
+}
+
+.protocol-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+
+.protocol-pill {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.protocol-pill.is-modified {
+  border-color: rgba(169, 213, 167, .5);
+  color: var(--ok);
+}
+
+.protocol-pill.is-maintained {
+  border-color: rgba(201, 160, 97, .5);
+  color: var(--gold);
+}
+
+.protocol-pill.is-rejected {
+  border-color: rgba(216, 97, 107, .5);
+  color: var(--danger);
+}
+
+.protocol-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.protocol-table th,
+.protocol-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(201, 160, 97, .14);
+  text-align: left;
+  vertical-align: top;
+}
+
+.protocol-table th {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.protocol-table td small {
+  display: block;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.protocol-table tr.is-rejected td {
+  color: var(--danger);
+}
+
+.protocol-table tr.is-maintained td:nth-child(5) {
+  color: var(--gold);
+}
+
+.protocol-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.protocol-actions small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media (max-width: 700px) {
+  .clause-nav {
+    padding: 10px 12px 12px;
+  }
+
+  .clause-nav-heading strong {
+    font-size: 13px;
+  }
+
+  .clause-track {
+    gap: 6px;
+  }
+
+  .clause-step {
+    min-width: 96px;
+    padding: 6px 8px;
+  }
+
+  .protocol-table th:nth-child(3),
+  .protocol-table td:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clause-nav-chip.is-live {
+    animation: none;
+  }
+}
+
+/* ================================================================
+   阶段十一 W14：场下接触（暗线）
+   —— 关系图两档 / 发起三步 / 待回应
+   口径：图上只有「谁和谁在接触」，正文只在参与双方的弹窗里；
+   两档 = 磋商中（呼吸亮）/ 已结束（常亮到本轮结束）。
+   ================================================================ */
+
+/* 关系图要画在席位卡片下面、圆桌装饰上面：三层各就各位。 */
+#seats {
+  z-index: 2;
+}
+
+.table-stage .shared-text {
+  z-index: 3;
+}
+
+.side-talk-graph {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.side-talk-graph[hidden] {
+  display: none;
+}
+
+.side-talk-link {
+  color: var(--gold);
+}
+
+.side-talk-line {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 6 5;
+}
+
+.side-talk-arrow {
+  fill: currentColor;
+  opacity: .92;
+}
+
+/* 第一档：磋商中 —— 呼吸亮 */
+.side-talk-link.is-negotiating {
+  color: var(--gold);
+}
+
+.side-talk-link.is-negotiating .side-talk-line,
+.side-talk-link.is-negotiating .side-talk-arrow {
+  animation: side-talk-breath 2.2s ease-in-out infinite;
+}
+
+/* 第二档：已结束 —— 常亮到本轮结束（描边更实、更暗） */
+.side-talk-link.is-closed {
+  color: rgba(179, 160, 129, .78);
+}
+
+.side-talk-link.is-closed .side-talk-line {
+  stroke-dasharray: none;
+  stroke-width: 1.2;
+}
+
+@keyframes side-talk-breath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+/* ---------------- 行动区入口 ---------------- */
+
+.side-talk-entry {
+  border-style: dashed;
+}
+
+.side-talk-entry[hidden] {
+  display: none;
+}
+
+.side-talk-entry.is-waiting {
+  border-color: rgba(232, 163, 83, .8);
+  color: var(--bright);
+}
+
+.side-talk-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+.side-talk-hint[hidden] {
+  display: none;
+}
+
+/* ---------------- 弹窗：三步 ---------------- */
+
+.side-talk-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.side-talk-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.side-talk-step b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 10px Georgia, serif;
+}
+
+.side-talk-step.is-current {
+  border-color: var(--gold);
+  background: rgba(201, 160, 97, .12);
+  color: var(--bright);
+}
+
+.side-talk-step.is-done {
+  border-color: rgba(169, 213, 167, .4);
+  color: var(--ok);
+}
+
+.side-talk-lead {
+  margin: 0 0 10px;
+  color: #d9c8aa;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.side-talk-lead b {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* 第一步：对象与难度 */
+.side-talk-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.side-talk-target {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: rgba(201, 160, 97, .04);
+  color: var(--muted);
+  font: 12px var(--serif);
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-talk-target:hover:not(:disabled) {
+  border-color: rgba(201, 160, 97, .6);
+  color: var(--bright);
+}
+
+.side-talk-target.is-selected {
+  border-color: var(--gold);
+  background: rgba(201, 160, 97, .14);
+  color: var(--bright);
+}
+
+.side-talk-target-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.side-talk-target-head strong {
+  color: var(--bright);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.side-talk-difficulty {
+  flex: none;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.side-talk-difficulty.is-cold { color: var(--danger); }
+.side-talk-difficulty.is-neutral { color: var(--gold); }
+.side-talk-difficulty.is-warm { color: var(--ok); }
+.side-talk-difficulty.is-unknown { color: var(--muted); }
+
+.side-talk-trust {
+  font-size: 11px;
+}
+
+.side-talk-target small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+/* 第二步：币种与结算事件 */
+.side-talk-kind-group,
+.side-talk-term {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 160, 97, .16);
+}
+
+.side-talk-kind-group h4,
+.side-talk-term h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--bright);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.side-talk-kind-group h4 span,
+.side-talk-term h4 span {
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.side-talk-kind-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.side-talk-kind {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: 12px var(--serif);
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-talk-kind strong {
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.side-talk-kind small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-kind.is-selected {
+  border-color: var(--gold);
+  background: rgba(201, 160, 97, .16);
+}
+
+.side-talk-settle {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+.side-talk-anchor {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(201, 160, 97, .24);
+  color: var(--gold);
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+/* 第三步：条款 / 选项与免责声明 */
+.side-talk-field {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.side-talk-field select,
+.side-talk-field input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: #120d08;
+  color: var(--bright);
+  font: 12px var(--serif);
+}
+
+.side-talk-field small.is-error {
+  color: var(--danger);
+  font-size: 10px;
+}
+
+.side-talk-number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.side-talk-number em {
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.side-talk-term-preview {
+  margin: 8px 0 0;
+  color: #d9c8aa;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.side-talk-locked {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--gold);
+  background: rgba(201, 160, 97, .08);
+  color: #d9c8aa;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.side-talk-locked span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-note.is-blocked {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--danger);
+  background: rgba(216, 97, 107, .08);
+  color: var(--danger);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.side-talk-summary {
+  display: grid;
+  gap: 3px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 160, 97, .28);
+  background: rgba(201, 160, 97, .06);
+}
+
+.side-talk-summary strong {
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.side-talk-summary span {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.side-talk-disclaimer {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed rgba(232, 163, 83, .6);
+  background: rgba(232, 163, 83, .07);
+  color: #f0d9b4;
+  font-size: 11.5px;
+  line-height: 1.75;
+}
+
+/* 免责声明进页脚：正文会滚动，它贴在按钮上方才叫「确认前必须展示」。 */
+.modal-foot .side-talk-disclaimer {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.side-talk-foot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* 第 2 / 3 步顶部的「跟谁、什么币种」 */
+.side-talk-target-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--gold);
+  background: rgba(201, 160, 97, .07);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.side-talk-target-line b {
+  color: var(--bright);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.side-talk-target-line span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-feedback {
+  min-height: 16px;
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.side-talk-feedback.is-error { color: var(--danger); }
+.side-talk-feedback.is-ok { color: var(--ok); }
+
+/* 待回应 / 我方账本 */
+.side-talk-waiting,
+.side-talk-track {
+  margin: 0 0 14px;
+}
+
+.side-talk-waiting h3,
+.side-talk-track h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+}
+
+.side-talk-waiting h3 span,
+.side-talk-track h3 span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.side-talk-slip {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 160, 97, .22);
+  background: rgba(21, 16, 11, .6);
+}
+
+.side-talk-slip.is-waiting {
+  border-color: rgba(232, 163, 83, .62);
+  background: rgba(232, 163, 83, .07);
+}
+
+.side-talk-slip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.side-talk-slip-head strong {
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.side-talk-slip-head span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-slip-terms {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.side-talk-slip-terms div {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.side-talk-slip-terms dt {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-slip-terms dd {
+  margin: 0;
+  color: #d9c8aa;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.side-talk-slip-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.side-talk-slip-actions small {
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.side-talk-slip-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.side-talk-track ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.side-talk-track li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid rgba(201, 160, 97, .14);
+  font-size: 11px;
+}
+
+.side-talk-track-who {
+  color: var(--bright);
+}
+
+.side-talk-track-state {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* ================================================================
+   阶段十一 W15：密使卡片 + 复盘块
+   —— 密使卡片是**非模态**的（不遮页面、不抢焦点、不阻塞回合推进）；
+      复盘块在 /debrief 弹窗里，逐笔分开列双方结果，并把信任变化与
+      完整精确矩阵联动。
+   ================================================================ */
+
+/* ---------------- 密使卡片 ---------------- */
+
+.side-talk-envoy {
+  position: fixed;
+  right: clamp(14px, 2.4vw, 28px);
+  bottom: calc(var(--target-bar-h) + 14px);
+  /* 高于底部目标条（45）、低于 toast（60）：卡片在，目标条仍在。 */
+  z-index: 46;
+  display: grid;
+  gap: 10px;
+  width: min(380px, calc(100vw - 28px));
+  /* 容器不吃点击：卡片之间的空隙不该挡住下面的谈判桌。 */
+  pointer-events: none;
+}
+
+.side-talk-envoy[hidden] {
+  display: none;
+}
+
+.side-talk-envoy-card {
+  pointer-events: auto;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid rgba(232, 163, 83, .55);
+  background: linear-gradient(180deg, rgba(28, 20, 12, .97), rgba(15, 11, 7, .98));
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+  animation: side-talk-envoy-in .28s ease-out;
+}
+
+@keyframes side-talk-envoy-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.side-talk-envoy-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.side-talk-envoy-tag {
+  padding: 2px 6px;
+  border: 1px solid rgba(232, 163, 83, .7);
+  color: var(--gold);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+}
+
+.side-talk-envoy-head strong {
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.side-talk-envoy-head em {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+}
+
+.side-talk-envoy .side-talk-slip-terms div {
+  grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.side-talk-envoy-actions {
+  gap: 6px;
+}
+
+.side-talk-envoy-actions .primary-button,
+.side-talk-envoy-actions .ghost-button {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.side-talk-ignore {
+  border-style: dashed;
+}
+
+.side-talk-envoy-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+/* ---------------- 复盘：场下接触 ---------------- */
+
+.side-talk-debrief {
+  margin: 18px 0 6px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 160, 97, .22);
+}
+
+.side-talk-debrief h3 span {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.side-talk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.side-talk-stat {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 160, 97, .2);
+  background: rgba(21, 16, 11, .55);
+}
+
+.side-talk-stat b {
+  color: var(--bright);
+  font: 16px/1.2 Georgia, serif;
+}
+
+.side-talk-stat span {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.side-talk-stat small {
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.side-talk-db-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.side-talk-db-label span {
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0;
+}
+
+.side-talk-debrief-pairs ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.side-talk-debrief-pairs li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid rgba(201, 160, 97, .14);
+  font-size: 11px;
+}
+
+.side-talk-db-pair {
+  color: var(--bright);
+}
+
+.side-talk-db-pair i {
+  color: var(--gold);
+  font-style: normal;
+}
+
+.side-talk-db-pair-state {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-debrief-list {
+  display: grid;
+  gap: 10px;
+}
+
+.side-talk-db-slip {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 160, 97, .22);
+  background: rgba(21, 16, 11, .6);
+}
+
+.side-talk-db-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.side-talk-db-head strong {
+  color: var(--bright);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.side-talk-db-head span {
+  padding: 1px 6px;
+  border: 1px solid rgba(201, 160, 97, .3);
+  color: var(--gold);
+  font-size: 9.5px;
+}
+
+.side-talk-db-head em {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-style: normal;
+}
+
+.side-talk-db-terms {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.side-talk-db-terms div {
+  display: grid;
+  grid-template-columns: minmax(64px, 26%) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.side-talk-db-terms dt {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-db-terms dd {
+  margin: 0;
+  color: #d9c8aa;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* 双方结果**分开两格**：同单一方兑现一方违约是常态，不许合并成一句。 */
+.side-talk-db-results {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 6px 0 2px;
+  border-top: 1px dashed rgba(201, 160, 97, .2);
+}
+
+.side-talk-db-side {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.side-talk-db-side b {
+  color: var(--bright);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.side-talk-result {
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  font-size: 9.5px;
+  font-style: normal;
+  letter-spacing: .06em;
+}
+
+.side-talk-result.is-honored { color: var(--ok); }
+.side-talk-result.is-broken { color: var(--danger); }
+.side-talk-result.is-released { color: var(--muted); }
+.side-talk-result.is-pending { color: var(--gold); }
+/* 没走到「已接受」的单没有义务：虚线灰字，别和「待结算」混成一个意思。 */
+.side-talk-result.is-none { color: var(--muted); border-style: dashed; }
+
+.side-talk-db-settlements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.side-talk-db-settlements li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border: 1px solid rgba(201, 160, 97, .12);
+  font-size: 10.5px;
+}
+
+.side-talk-db-obligor {
+  color: var(--bright);
+}
+
+.side-talk-db-trigger {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.side-talk-trust {
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.side-talk-db-none {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* 复盘里点「信任变化」后高亮的那一格（完整精确矩阵）。 */
+#debriefMatrix .is-trust-flash {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  background: rgba(201, 160, 97, .2);
+}
+
+@media (max-width: 700px) {
+  .side-talk-envoy {
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+
+  .side-talk-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .side-talk-db-terms div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .side-talk-steps {
+    flex-wrap: wrap;
+  }
+
+  .side-talk-kind-row,
+  .side-talk-targets {
+    grid-template-columns: 1fr;
+  }
+
+  .side-talk-slip-terms div {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 减动效：不呼吸，改静态描边——磋商中更粗更亮，已结束更细更暗。
+   虚线 / 实线的编码**两种环境下都保持**（磋商中永远虚线），只在线宽与透明度上分档，
+   否则同一个链接会因为开了「减少动态效果」而从虚线变实线，看着像换了一档。 */
+@media (prefers-reduced-motion: reduce) {
+  .side-talk-link.is-negotiating .side-talk-line,
+  .side-talk-link.is-negotiating .side-talk-arrow {
+    animation: none;
+    opacity: 1;
+  }
+
+  .side-talk-link.is-negotiating .side-talk-line {
+    stroke-width: 2.6;
+  }
+
+  .side-talk-link.is-closed .side-talk-line {
+    stroke-width: 1.1;
+  }
+
+  .side-talk-link.is-closed {
+    color: rgba(179, 160, 129, .7);
+  }
+
+  /* W15：密使卡片也不做入场动画（不改两层信息，只去掉动效）。 */
+  .side-talk-envoy-card {
+    animation: none;
   }
 }

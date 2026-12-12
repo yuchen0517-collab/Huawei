@@ -6,15 +6,20 @@
  *   · 初次进入默认全场，未选主体时提交 target_party_id=null；
  *   · 选美国后定向、切日本不改写旧历史、刷新后旧历史仍在；
  *   · 服务端拒绝（版本冲突）时不显示成「已提交」，也不落账；
- *   · 1440×900 / 1920×1080：表决弹窗按 seats 逐席显示、阈值读服务端、
- *     不遮挡底部主体选择、无横向滚动；
- *   · 另一种打法（全 AI）得到 E07，终局横幅与图鉴读服务端 ending_id；
+ *   · 1440×900 / 1920×1080：条款表决弹窗按 seats 逐席显示、阈值读服务端、
+ *     不遮挡底部主体选择、无横向滚动；三种票面都走正式 /vote；
+ *   · 另一种打法（全 AI）能跑到终局，终局横幅与图鉴读服务端 ending_id；
  *   · 全程无 JS 异常。
  *
- * 语音、动效、prefers-reduced-motion 由 phase5.e2e.mjs 验收；
- * 六方引擎、投票 4/6 / 6/6 / 少于 4 票、私牌隔离等由 pytest 验收。
+ * 12/12 起 /vote 只投「当前冻结条款」的那张表决：表决弹窗必须先有 ballot，
+ * 所以本文件的表决段先用 API 把第一条推到冻结（与 phase4.e2e.mjs 同口径）。
  *
- * 前置：api.py 跑在 8765，前端静态服务跑在 8123。
+ * 语音、动效、prefers-reduced-motion 由 phase5.e2e.mjs 验收；
+ * 六方引擎、4/6 / 6/6 / 少于 4 票、私牌隔离等由 pytest 验收。
+ *
+ * 前置：api.py 跑在 8765（或 MP_API 指定），前端静态服务跑在 8123（或 MP_WEB）。
+ * 建议以确定性口径起服务，避免事件卡改变指数、把离线 AI 推到提前 accept：
+ *   NEG_OFFLINE=1 NEG_EVENT_PROB=0 python api.py
  * 运行：node frontend/select/phase6.e2e.mjs
  */
 
@@ -27,6 +32,7 @@ const API = process.env.MP_API || 'http://127.0.0.1:8765';
 const WEB = process.env.MP_WEB || 'http://127.0.0.1:8123';
 const CHROME = process.env.MP_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9336;
+const SIX = ['cn', 'us', 'kp', 'kr', 'jp', 'ru'];
 const results = [];
 const consoleErrors = [];
 let chrome = null;
@@ -192,15 +198,31 @@ async function createSession(player = 'kp', caseId = 'sixparty-2005', mode = 'jo
   return response.json();
 }
 
+async function documentToken(cdp) {
+  // performance.timeOrigin 每次新文档都会变：用它确认「换的是新页面」，
+  // 而不是在旧执行上下文里把上一次的 session_id 当成了加载完成。
+  try {
+    return await evaluate(cdp, 'performance.timeOrigin');
+  } catch (_) {
+    return null;
+  }
+}
+
 async function openPage(cdp, sid, player = 'kp', caseId = 'sixparty-2005', mode = 'join') {
   const url = `${WEB}/select/multiparty.html?${new URLSearchParams({
     session: sid, player, case: caseId, mode, ai: 'offline', api: API
   })}`;
+  const before = await documentToken(cdp);
   await cdp.send('Page.navigate', { url });
+  await waitFor(async () => {
+    const token = await documentToken(cdp);
+    return token !== null && token !== before;
+  }, 20000, '页面没有换成新文档');
   await waitFor(async () => evaluate(cdp, `window.__multiparty?.app.state?.session_id === ${JSON.stringify(sid)}`), 20000, '页面未加载指定会话');
 }
 
 async function pauseDriver(cdp) {
+  await waitFor(async () => evaluate(cdp, 'Boolean(window.__multiparty && window.__multiparty.api)'), 20000, '页面脚本未就绪');
   await evaluate(cdp, `(() => {
     window.__multiparty.stopDriver();
     window.__multiparty.app.driver.paused = true;
@@ -210,7 +232,12 @@ async function pauseDriver(cdp) {
 }
 
 async function reloadPage(cdp, sid) {
+  const before = await documentToken(cdp);
   await cdp.send('Page.reload', { ignoreCache: true });
+  await waitFor(async () => {
+    const token = await documentToken(cdp);
+    return token !== null && token !== before;
+  }, 20000, '刷新没有产生新文档');
   await waitFor(async () => evaluate(cdp, `window.__multiparty?.app.state?.session_id === ${JSON.stringify(sid)}`), 20000, '刷新后页面没有重新载入会话');
 }
 
@@ -222,6 +249,117 @@ async function submitStatement(cdp, text) {
 
 async function historyRows(cdp) {
   return evaluate(cdp, `[...document.querySelectorAll('.history-row')].map(row => row.textContent.replace(/\\s+/g, ' ').trim())`);
+}
+
+// ---------------------------------------------------------------------------
+// HTTP 直连：把第一条推到冻结（表决弹窗必须先有 ballot）
+// ---------------------------------------------------------------------------
+
+async function apiFetch(path, body) {
+  const response = await fetch(`${API}${path}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok, status: response.status, data };
+}
+
+async function sessionState(sid, party = 'kp') {
+  const result = await apiFetch(`/session/${sid}/state?viewer=${party}`);
+  if (!result.ok) throw new Error(`读 /state 失败：${result.status} ${JSON.stringify(result.data).slice(0, 200)}`);
+  return result.data;
+}
+
+function latestOfferValue(state, clauseName, viewer = 'kp') {
+  const views = state.offers || {};
+  let best = null;
+  Object.keys(views).forEach(party => {
+    if (party === viewer) return;
+    const view = views[party] || {};
+    const version = Number(view.version) || 0;
+    const raw = (view.offers || {})[clauseName];
+    const value = raw && typeof raw === 'object' ? raw.option : raw;
+    if (version <= 0 || value === undefined || value === null || value === '') return;
+    if (!best || version > best.version) best = { version, value };
+  });
+  return best ? best.value : null;
+}
+
+async function driveClauseToBallot(sid, { viewer = 'kp', tag = '' } = {}) {
+  for (let step = 0; step < 80; step += 1) {
+    const state = await sessionState(sid, viewer);
+    if (state.status !== 'active') {
+      throw new Error(`条款流程在冻结前就被引擎终局（${state.ending_id}）：请以 NEG_EVENT_PROB=0 起服务，避免离线 AI 提前 accept 收口。`);
+    }
+    if (state.clause.clause_phase !== 'negotiating') return state;
+    const index = state.clause.current_clause_index;
+    const clause = state.clause.states[index];
+    const clientId = `w6-p6-${tag}-${index}-${step}`;
+    if (state.turn && state.turn.is_my_turn) {
+      const value = latestOfferValue(state, clause.name, viewer);
+      const base = {
+        client_action_id: clientId,
+        base_version: state.version,
+        conditions: [],
+        expected_effect: '',
+        card_id: null
+      };
+      let result = value === null
+        ? await apiFetch(`/session/${sid}/action`, {
+          ...base,
+          action_type: 'statement',
+          card_id: 'public_commitment',
+          card_payload: { text: '我方先听取各方方案。' },
+          offer_patch: {},
+          public_message: '我方先听取各方方案，稍后就当前条款对表。'
+        })
+        : await apiFetch(`/session/${sid}/action`, {
+          ...base,
+          action_type: 'offer',
+          offer_patch: { [clause.name]: { option: value, note: '对表' } },
+          expected_effect: '推进共同文本',
+          public_message: `我方就「${clause.name}」给出方案。`
+        });
+      if (!result.ok) {
+        result = await apiFetch(`/session/${sid}/action`, {
+          ...base,
+          client_action_id: `${clientId}-s`,
+          action_type: 'statement',
+          card_id: 'public_commitment',
+          card_payload: { text: '我方先听取各方方案。' },
+          offer_patch: {},
+          public_message: '我方先听取各方方案，稍后就当前条款对表。'
+        });
+        if (!result.ok) throw new Error(`玩家行动被拒：${result.status} ${JSON.stringify(result.data).slice(0, 240)}`);
+      }
+      continue;
+    }
+    const result = await apiFetch(`/session/${sid}/auto_step`, {});
+    if (result.ok || result.data?.current_state) continue;
+    throw new Error(`/auto_step 被拒：${result.status} ${JSON.stringify(result.data).slice(0, 240)}`);
+  }
+  const last = await sessionState(sid, viewer);
+  throw new Error(`80 步内没有推到表决：phase=${last.clause.clause_phase} index=${last.clause.current_clause_index}`);
+}
+
+async function castVoteViaApi(sid, party, value, ballotId) {
+  const body = { party_id: party, vote: value };
+  if (ballotId) body.ballot_id = ballotId;
+  const result = await apiFetch(`/session/${sid}/vote?viewer=${party}`, body);
+  if (!result.ok) throw new Error(`代 ${party} 投票失败：${result.status} ${JSON.stringify(result.data).slice(0, 240)}`);
+  return result.data;
+}
+
+async function pullState(cdp) {
+  const data = await evaluate(cdp, `(async () => {
+    const result = await window.__multiparty.api.state();
+    if (!result.ok) return null;
+    window.__multiparty.applyState(result.data);
+    return result.data;
+  })()`);
+  if (!data) throw new Error('页面拉取 /state 失败');
+  return data;
 }
 
 async function main() {
@@ -236,10 +374,14 @@ async function main() {
     active: document.querySelector('.target-tab.active')?.dataset.target || null,
     hint: document.getElementById('targetHint')?.textContent,
     targets: document.querySelectorAll('.target-tab').length,
-    rows: document.querySelectorAll('.history-row').length
+    rows: document.querySelectorAll('.history-row').length,
+    navHeadline: document.getElementById('clauseNavHeadline')?.textContent,
+    navHidden: document.getElementById('clauseNav').hidden
   }))()`);
   assert(fresh.active === 'all' && fresh.hint === '对全场发言', '初次进入默认对全场发言', JSON.stringify(fresh));
   assert(fresh.targets === 6 && fresh.rows === 0, '发言对象 = 全场 + 其他五席，账本为空', JSON.stringify(fresh));
+  assert(fresh.navHidden === false && /^当前条款 1\/\d+ · 第 1 轮（上限 5）$/.test(fresh.navHeadline),
+    '进桌即显示逐条款导航（第 1 轮）', fresh.navHeadline);
 
   await submitStatement(cdp, '我方建议各方先确认共同目标，再讨论具体条款。');
   await waitFor(async () => (await stateOf(cdp)).action_history.some(item => item.actor === 'cn'), 15000, '默认全场发言没有落账');
@@ -314,10 +456,16 @@ async function main() {
   assert(afterReject.action_history.filter(item => item.actor === 'cn').length === 1,
     '被拒绝的这笔没有落账', String(afterReject.action_history.length));
 
-  // ---- 4. 1440×900 / 1920×1080：表决弹窗与底部主体选择无遮挡 -------------
+  // ---- 4. 1440×900 / 1920×1080：条款表决弹窗与底部主体选择无遮挡 ---------
   const fourth = await createSession('kp');
+  const ballotState = await driveClauseToBallot(fourth.session_id, { tag: 'p6-ballot' });
+  assert(ballotState.clause.clause_phase === 'voting', '冻结开票后才有票可投（/vote 只投当前条款）', ballotState.clause.clause_phase);
+  const ballotIndex = ballotState.clause.states.findIndex(clause => clause.status === 'voting');
+  const ballot = ballotState.clause.states[ballotIndex];
   await openPage(cdp, fourth.session_id, 'kp');
   await pauseDriver(cdp);
+  await pullState(cdp);
+
   for (const [width, height] of [[1440, 900], [1920, 1080]]) {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
@@ -332,6 +480,8 @@ async function main() {
         bodyScrollWidth: document.body.scrollWidth,
         rows: document.querySelectorAll('#modalBody .vote-table tbody tr').length,
         rule: document.querySelector('#modalBody .vote-rule-line')?.textContent || '',
+        clauseLine: document.querySelector('#modalBody .clause-line')?.textContent || '',
+        protocolRows: document.querySelectorAll('#modalBody .protocol-table tbody tr').length,
         barVisible: bar.height > 40 && bar.bottom <= window.innerHeight + 1,
         barOnTop: Boolean(hit && (hit.closest('#targetBar') || hit.closest('.target-bar'))),
         title: document.getElementById('modalTitle').textContent
@@ -341,27 +491,14 @@ async function main() {
     assert(metrics.title === '表决与签署' && metrics.rows === 6,
       `${label} 表决弹窗按 seats 显示 6 席`, JSON.stringify({ title: metrics.title, rows: metrics.rows }));
     assert(metrics.rule.includes('4 / 6'), `${label} 阈值来自服务端 4/6`, metrics.rule);
+    assert(metrics.clauseLine.includes('表决中'), `${label} 弹窗写明当前条款与阶段`, metrics.clauseLine);
+    assert(metrics.protocolRows === 5, `${label} 弹窗逐条款列出最终协议 5 行`, String(metrics.protocolRows));
     assert(metrics.barVisible && metrics.barOnTop,
       `${label} 表决弹窗不遮挡底部主体选择`, JSON.stringify({ visible: metrics.barVisible, onTop: metrics.barOnTop }));
     assert(metrics.scrollWidth <= metrics.innerWidth + 1 && metrics.bodyScrollWidth <= metrics.innerWidth + 1,
       `${label} 无横向滚动`, JSON.stringify(metrics));
 
     if (width === 1440) {
-      // 赞成 / 反对 / 弃权都必须走正式 /vote，不能只改前端显示。
-      for (const [value, labelText] of [['no', '反对'], ['abstain', '弃权']]) {
-        await click(cdp, `[data-action="vote"][data-vote="${value}"]`);
-        await waitFor(async () => (await stateOf(cdp))?.votes?.kp === value, 15000, `${labelText}没有落到服务端`);
-        const serverVote = await (await fetch(`${API}/session/${fourth.session_id}/state?viewer=kp`)).json();
-        assert(serverVote.votes.kp === value, `${labelText}票写入服务端 /state.votes`, JSON.stringify(serverVote.votes));
-        const row = await evaluate(cdp, `[...document.querySelectorAll('#modalBody .vote-table tbody tr')].find(row => row.textContent.includes('朝鲜'))?.textContent.replace(/\\s+/g, ' ').trim() || ''`);
-        assert(row.includes(labelText), `${labelText}票逐席显示`, row);
-      }
-      // 未结算前重复投票：原样再投一次，票面不变、不报错。
-      await click(cdp, '[data-action="vote"][data-vote="abstain"]');
-      await waitFor(async () => (await textOf(cdp, '.vote-feedback')).includes('已提交'), 8000, '重复投票没有成功提示');
-      const repeated = await (await fetch(`${API}/session/${fourth.session_id}/state?viewer=kp`)).json();
-      assert(repeated.votes.kp === 'abstain', '未结算前重复投票仍按最后一次票面', JSON.stringify(repeated.votes));
-
       // 表决接口失败：明确报错，不冒充已提交，也不改票面。
       await evaluate(cdp, `(() => {
         window.__p6Vote = window.__multiparty.api.vote;
@@ -379,34 +516,78 @@ async function main() {
       })`);
       assert(failed.feedback.includes('模拟网络不可达') && !failed.feedback.includes('已提交'),
         '表决接口失败给出错误提示，不冒充成功', failed.feedback);
-      assert(failed.votes.kp === 'abstain', '表决接口失败时票面不变', JSON.stringify(failed.votes));
+      assert(!failed.votes.kp, '表决接口失败时票面不变', JSON.stringify(failed.votes));
       await evaluate(cdp, `(() => { window.__multiparty.api.vote = window.__p6Vote; return true; })()`);
+
+      // 反对必须走正式 /vote，写进当前条款的 votes。
+      await click(cdp, '[data-action="vote"][data-vote="no"]');
+      await waitFor(async () => (await stateOf(cdp))?.votes?.kp === 'no', 15000, '反对票没有落到服务端');
+      const serverVote = await (await fetch(`${API}/session/${fourth.session_id}/state?viewer=kp`)).json();
+      assert(serverVote.votes.kp === 'no', '反对票写入服务端 /state.votes', JSON.stringify(serverVote.votes));
+      assert(serverVote.clause.states[ballotIndex].ballot_id === ballot.ballot_id,
+        '票记在冻结条款的那张 ballot 上', ballot.ballot_id);
+      const kpRow = await evaluate(cdp, `[...document.querySelectorAll('#modalBody .vote-table tbody tr')].find(row => row.textContent.includes('朝鲜'))?.textContent.replace(/\\s+/g, ' ').trim() || ''`);
+      assert(kpRow.includes('反对'), '反对票逐席显示', kpRow);
+
+      // 其余两种票面由别的席位投，弹窗必须同时显示赞成 / 反对 / 弃权。
+      await castVoteViaApi(fourth.session_id, 'kr', 'yes', ballot.ballot_id);
+      await castVoteViaApi(fourth.session_id, 'jp', 'abstain', ballot.ballot_id);
+      await pullState(cdp);
+      const pills = await evaluate(cdp, `[...document.querySelectorAll('#modalBody .vote-pill')].map(node => node.textContent.replace(/\\s+/g, ' ').trim())`);
+      assert(pills.some(text => text.includes('赞成 1')) && pills.some(text => text.includes('反对 1')) && pills.some(text => text.includes('弃权 1')),
+        '三种票面都按服务端统计显示', JSON.stringify(pills));
+
+      // 已投不可改：再点一次会被服务端拒绝，票面不覆盖。
+      await evaluate(cdp, `(() => {
+        const node = document.querySelector('[data-action="vote"][data-vote="yes"]');
+        if (!node) return false;
+        node.disabled = false;
+        node.click();
+        return true;
+      })()`);
+      await waitFor(async () => (await textOf(cdp, '#modalBody .vote-feedback')).includes('投过'), 8000, '改投没有给出拒绝提示');
+      const recastState = await (await fetch(`${API}/session/${fourth.session_id}/state?viewer=kp`)).json();
+      assert(recastState.votes.kp === 'no', '已投不可改：票面仍是第一次的反对', JSON.stringify(recastState.votes));
+      pass('重复投票返回错误而非覆盖');
     }
 
     await click(cdp, '#modalFoot [data-action="close-modal"]');
     await waitFor(async () => evaluate(cdp, `!document.getElementById('modalOverlay').classList.contains('open')`), 4000, `${label} 弹窗没有关闭`);
   }
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
-  // ---- 5. 另一种打法：全 AI 走到 E07，终局/图鉴读服务端 -----------------
+  // ---- 5. 另一种打法：全 AI 走到终局，终局/图鉴读服务端 -----------------
   const auto = await createSession('kp', 'sixparty-2005', 'auto');
   let autoState = auto;
-  for (let step = 0; step < 80; step++) {
+  let autoSteps = 0;
+  // 逐条款局的最坏路径是「每条谈满 5 轮」：5 × 5 × 6 = 150 手 + 5 次表决 + 签署，
+  // 与 test_multiparty_engine.py 的上限同口径（220），这里留到 300 步。
+  for (let step = 0; step < 300; step++) {
     if (autoState.status === 'ended') break;
     const response = await fetch(`${API}/session/${auto.session_id}/auto_step`, { method: 'POST' });
     if (!response.ok) throw new Error(`auto_step 失败：${response.status} ${await response.text()}`);
     autoState = await response.json();
+    autoSteps = step + 1;
   }
-  assert(autoState.status === 'ended', '全 AI 自动局能跑到终局', String(autoState.status));
-  assert(autoState.ending_id === 'E07', '自动局得到另一个案例结局 E07', String(autoState.ending_id));
+  assert(autoState.status === 'ended', '全 AI 自动局能跑到终局', `${autoState.status}（${autoSteps} 步）`);
+  assert(Boolean(autoState.ending_id), '自动局由服务端给出 ending_id', String(autoState.ending_id));
+  assert(autoState.clause.clause_phase === 'terminal', '自动局条款流程同样收口', autoState.clause.clause_phase);
+  assert(autoState.clause.signing.complete === true, '签署门全部席位已表态', JSON.stringify(autoState.clause.signing));
 
   await openPage(cdp, auto.session_id, 'kp', 'sixparty-2005', 'auto');
   await waitFor(async () => (await stateOf(cdp))?.status === 'ended', 20000, '终局会话没有加载完成');
   const endedUi = await evaluate(cdp, `(() => ({
     banner: document.getElementById('turnBannerTitle').textContent,
-    submitDisabled: document.getElementById('submitAction').disabled
+    submitDisabled: document.getElementById('submitAction').disabled,
+    navPhase: document.getElementById('clauseNavPhase').textContent,
+    voteStatus: document.getElementById('voteStatus').textContent,
+    signatureCount: document.getElementById('signatureCount').textContent
   }))()`);
   assert(endedUi.banner.includes('终局'), '终局横幅来自服务端状态', endedUi.banner);
   assert(endedUi.submitDisabled, '终局后行动区关闭');
+  assert(endedUi.navPhase === '已终局', '条款导航随引擎终局收起', endedUi.navPhase);
+  assert(/已终局/.test(endedUi.voteStatus), '侧栏状态读服务端终局', endedUi.voteStatus);
+  assert(/已表态 6 \/ 6/.test(endedUi.signatureCount), '签署进度按签署门显示 6 / 6', endedUi.signatureCount);
 
   await click(cdp, '#galleryButton');
   await waitFor(async () => evaluate(cdp, `document.querySelectorAll('.gallery-card').length > 0`), 10000, '结局图鉴没有渲染');
@@ -417,13 +598,22 @@ async function main() {
       count: cards.length,
       currentId: current?.querySelector('em')?.textContent || '',
       currentText: current?.textContent.replace(/\\s+/g, ' ').trim() || '',
-      unlocked: cards.filter(card => card.classList.contains('is-unlocked')).length
+      engineLine: Boolean(document.querySelector('#modalBody .ending-line')),
+      unlocked: cards.filter(card => card.classList.contains('is-unlocked')).length,
+      rule: document.querySelector('.vote-rule-line')?.textContent || ''
     };
   })()`);
-  assert(gallery.count === 7, '图鉴按案例显示 7 个结局', String(gallery.count));
-  assert(gallery.currentId.includes('E07') && gallery.currentText.includes('本局达成'),
-    '图鉴标记本局 E07', JSON.stringify({ id: gallery.currentId, text: gallery.currentText.slice(0, 80) }));
-  assert(gallery.unlocked >= 1, '本局结局计入已解锁', String(gallery.unlocked));
+  assert(gallery.count === 9, '图鉴按案例显示 9 个结局', String(gallery.count));
+  assert(gallery.rule.includes('案例结局解锁'), '图鉴解锁数如实显示', gallery.rule);
+  if (gallery.engineLine) {
+    // 自动局可能以引擎通用结局收口（如 DEADLOCK / PARTIAL_AGREEMENT），
+    // 那一局不在案例 endings[] 表里：页面单独注明，不替服务端补映射。
+    pass('引擎通用结局单独注明，不映射成案例条目');
+  } else {
+    assert(gallery.currentId.includes(autoState.ending_id) && gallery.currentText.includes('本局达成'),
+      '图鉴标记本局结局', JSON.stringify({ id: gallery.currentId, text: gallery.currentText.slice(0, 80) }));
+    assert(gallery.unlocked >= 1, '本局结局计入已解锁', String(gallery.unlocked));
+  }
 
   // ---- 6. 无 JS 异常 ------------------------------------------------------
   assert(consoleErrors.length === 0, '全程无 JS 异常', consoleErrors.slice(0, 3).join(' | '));
@@ -436,7 +626,7 @@ try {
   process.exitCode = 0;
 } catch (error) {
   console.error(`\n✖ ${error.message}`);
-  if (consoleErrors.length) console.error('页面异常：', consoleErrors.slice(0, 5).join(' | '));
+  if (consoleErrors.length) console.error('页面异常：', consoleErrors.slice(0, 5));
   process.exitCode = 1;
 } finally {
   try {

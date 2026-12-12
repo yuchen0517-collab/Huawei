@@ -68,13 +68,15 @@ function enterTable() {
     ai: params.get('ai') || request.aiMode || 'auto'
   });
   if (params.has('api')) query.set('api', apiBase);
+  query.set('intro', '0');
+  const latestTable = '../../UI/Diplomat-多边谈判/index.html';
   const sessionId = params.get('session');
   if (sessionId) {
     query.set('session', sessionId);
-    location.href = `./multiparty.html?${query}`;
+    location.href = `${latestTable}?${query}`;
     return;
   }
-  query.set('next', '../select/multiparty.html');
+  query.set('next', latestTable);
   location.href = `../loading%20page/scenario%20loading.html?${query}`;
 }
 

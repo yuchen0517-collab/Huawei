@@ -1030,6 +1030,11 @@
   }
 
   /* ========== 谈判过程树（观战 / 多边复盘） ========== */
+  .report-relationships{overflow-x:auto;padding:12px;}
+  .report-relationships table{width:100%;min-width:520px;border-collapse:collapse;text-align:center;font-size:12px;}
+  .report-relationships th,.report-relationships td{padding:9px 10px;border:1px solid var(--divider);}
+  .report-relationships th{color:var(--gold);font-weight:500;background:var(--gold-soft);}
+  .report-relationships td{color:var(--text-primary);}
   .talk-tree{
     padding:12px 14px 14px;font-size:12px;
     max-height:520px;min-height:180px;
@@ -1301,6 +1306,16 @@
     <div class="card">
       <div class="talk-tree" id="talkTree"></div>
     </div>
+  </section>
+
+  <section class="section" id="relationshipSection" hidden>
+    <div class="section-title">
+      <div class="section-title-icon"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4zm12 0h4v4h-4zM4 16h4v4H4zm12 0h4v4h-4zM10 11h4v2h-4z"/></svg></div>
+      <span class="section-title-text">完整成对信任矩阵</span>
+      <span class="section-title-line"></span>
+      <span class="section-hint">终局公开 · 行是看方，列是被看方</span>
+    </div>
+    <div class="card"><div class="report-relationships" id="reportRelationships"></div></div>
   </section>
 
   <!-- 关键节点回顾（可展开手风琴） -->
@@ -1733,6 +1748,25 @@
     sec.hidden = false;
   }
 
+  function applyRelationships(data){
+    var sec = document.getElementById('relationshipSection');
+    var host = document.getElementById('reportRelationships');
+    var matrix = data && data.relationships;
+    var parties = Array.isArray(data.relationshipParties) ? data.relationshipParties : [];
+    if(!sec || !host || !matrix || !parties.length) return;
+    var html = '<table><thead><tr><th>看方 / 被看方</th>' + parties.map(function(p){
+      return '<th>' + esc(p.label || p.name || p.party_id) + '</th>';
+    }).join('') + '</tr></thead><tbody>' + parties.map(function(row){
+      return '<tr><th>' + esc(row.label || row.name || row.party_id) + '</th>' + parties.map(function(col){
+        if(row.party_id === col.party_id) return '<td>—</td>';
+        var value = matrix[row.party_id] && matrix[row.party_id][col.party_id];
+        return '<td>' + (typeof value === 'number' ? value : '—') + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+    host.innerHTML = html;
+    sec.hidden = false;
+  }
+
   function applySuggestions(data){
     var sug = document.querySelector('.suggestion-list');
     if(!sug || !Array.isArray(data.suggestions) || !data.suggestions.length) return;
@@ -1945,6 +1979,7 @@
       applyTasks(data);
       applyTimeline(data);
       applyTree(data);
+      applyRelationships(data);
       applySuggestions(data);
       if(data.scores) applyRadar(data.scores);
     }else{

@@ -5,7 +5,6 @@ import {
   MetricList,
   ModalController,
   NegotiationApp,
-  RelationMatrix,
   ReportContent,
 
   Speech,
@@ -39,6 +38,7 @@ import { initGradientWaves } from './background/gradientWaves.js';
 import { cardRules } from './domain/cardRegistry.js';
 import {
   configure as configureApi,
+  DEFAULT_BASE,
   httpMode,
   getState,
   postAction,
@@ -51,7 +51,6 @@ import { startReplay, replayInitialState, replayNextFrame, replayProgress } from
 const $ = (selector, root = document) => root.querySelector(selector);
 const store = new NegotiationStore();
 let replyTimer = null;
-let matrixDim = 'affinity';
 let treeTrigger = null;
 let submitting = false;
 let busyLeft = 0;
@@ -1033,12 +1032,6 @@ const actions = {
   'show-tree': () => openTree(),
   'close-tree': () => closeTree(),
   'jump-round': button => jumpToRound(Number.parseInt(button.dataset.round, 10)),
-  'matrix-dim': button => {
-    matrixDim = button.dataset.dim || 'affinity';
-    const target = $('#relationMatrix');
-    const props = situationProps();
-    if (target) target.innerHTML = RelationMatrix({ ...props, dim: matrixDim });
-  },
   'collapse-strategy': () => collapsePanel(),
   'reopen-strategy': () => reopenPanel(),
 
@@ -1158,11 +1151,11 @@ function situationProps() {
     deltas: store.state.metricDeltas || {},
     opponent: { ...other, ...(store.state.opponentMetrics || {}) },
     opponentDeltas: store.state.opponentDeltas || {},
-    dim: matrixDim,
     openIssues: store.state.openIssues || [],
     redlines: store.state.serverScenario?.redlines || [],
     clauseCount: (store.state.clauses || []).length,
-    parties
+    parties,
+    server: store.state.server
   };
 }
 
@@ -1276,7 +1269,9 @@ function buildReportFromDebrief(payload) {
       cards: cardRules.cards,
       limit: 12
     }),
-    suggestions
+    suggestions,
+    relationships: detail.relationships || null,
+    relationshipParties: store.state.server?.seats || []
   };
 }
 
@@ -1581,7 +1576,7 @@ async function bootSession() {
   if (demoMode) { bootReplayDemo(); return; }
   const sid = sessionParams.get('session');
   if (!sid) return;
-  configureApi({ sessionId: sid });
+  configureApi({ sessionId: sid, base: sessionParams.get('api') || DEFAULT_BASE });
   const ok = await hydrateFromServer();
   if (!ok) {
     toast.show('后端没有返回本局局面，请从起手式重新开局。');

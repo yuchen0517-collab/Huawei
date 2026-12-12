@@ -1,8 +1,9 @@
 /**
- * 多边桌 · 页面控制器（12/10 阶段四）
+ * 多边桌 · 页面控制器（12/10 阶段四；12/12 阶段十一 W14–W15）
  * ============================================================
  * 负责：拉 /state、按 actors 顺序串行推进 AI 席、行动区提交 /action、
- * 定向发言选择器、表决 / 签署弹窗、终局 / 复盘 / 图鉴入口。
+ * 定向发言选择器、表决 / 签署弹窗、终局 / 复盘 / 图鉴入口、
+ * 场下接触（关系图 / 发起三步 / 待回应 / 密使卡片 / 复盘块）。
  *
  * 几条硬口径（来自改造说明 §3 / 阶段四）：
  *   · 定向发言只改下一条发言的接收对象；旧历史按每条的 target_party_id 渲染；
@@ -14,22 +15,47 @@
 import {
   ACTION_TYPE_LABELS,
   ALL_TARGET,
+  CLAUSE_RESULT_LABELS,
+  SIDE_TALK_DISCLAIMER,
+  SIDE_TALK_KIND_LABELS,
   actionHistoryRows,
   actionSignature,
+  ballotView,
   buildActionBody,
+  buildSideTalkBody,
+  clauseFlowView,
   clausePartyOffers,
+  clauseStatusText,
   commonText,
   draftsFromClauses,
   driveDecision,
   indexRows,
   latestOffer,
   matchSeatOrder,
+  motionText,
   myIndexDeltas,
   proposeRoleClause,
+  protocolView,
   seatLabel,
   seatStateLabel,
   shortLabel,
+  sideTalkAnchorText,
+  sideTalkCanPropose,
+  sideTalkClauseChoices,
+  sideTalkDebriefPairs,
+  sideTalkDebriefView,
+  sideTalkDraftProblem,
+  sideTalkDraftSummary,
+  sideTalkEnabled,
+  sideTalkEnvoys,
+  sideTalkGraphView,
+  sideTalkOptionLabel,
+  sideTalkSettlementText,
+  sideTalkSlips,
+  sideTalkStatsView,
+  sideTalkTargetRows,
   signatureStats,
+  signingProgress,
   targetLabel,
   targetPhrase,
   targetProblem,
@@ -101,7 +127,15 @@ const ERROR_TEXT = {
   INVALID_PARTY: '席位不属于本局。',
   INVALID_VOTE: '投票值不合法。',
   AUTO_STATUS_ERROR: '自动推演状态异常，已停止推进。',
-  PHASE_CLOSED: '本场谈判已结束。'
+  PHASE_CLOSED: '本场谈判已结束。',
+  // 暗线（W14）：错误码与文案都由服务端下发，这里只在没有 detail 时兜底。
+  SIDE_TALK_DISABLED: '本局不启用场下接触：双边局没有旁人，纯自动推演局没有场下。',
+  SIDE_TALK_LIMIT: '场下接触的额度已经用完，本轮或这一对暂时不能再发起。',
+  SLIP_TARGET_CLOSED: '目标条款已冻结 / 已表决，不能再作为交易目标。',
+  SLIP_CLOSED: '这张交易单已经结束，不能再改。',
+  SLIP_HANDS_EXCEEDED: '已经用满 3 手，只能接受或拒绝。',
+  SLIP_NOT_YOUR_TURN: '现在轮到对方回应这张单。',
+  INVALID_TERMS: '交易条件不合法：币种 / 条款 / 选项必须是本局能谈的那三类义务之一。'
 };
 
 const app = {
@@ -124,6 +158,32 @@ const app = {
   modal: { open: false, kind: '', lastFocus: null },
   keys: { seats: '', clauses: '', cards: '', targets: '' },
   clauseKey: '',
+  clauseView: null,
+  // 逐条款流程（W6）：动议只在服务端响应里出现一次，前端按「本轮 + 本条」缓存；
+  // 换一轮 / 换一条 / 已开票就作废（服务端 /state 不投影 clause_motion）。
+  motion: { pending: null, feedback: { text: '', tone: '' } },
+  // 场下接触（W14）：三步草案 + 回应列表。草案只在前端存在，提交后服务端才是真值。
+  // W15 增 `dismissed`（「不理」过的密使卡片号，只影响本页显示）与 `envoy`（当前卡片视图）。
+  sideTalk: {
+    step: 1,
+    mode: 'propose',      // propose | counter
+    slipId: null,
+    target: null,
+    orientation: 'proposer',  // 我方在这张单上是 proposer 还是 counterparty（还价不换朝向）
+    kinds: { mine: 'vote', theirs: 'propose' },
+    terms: {
+      mine: { clauseId: '', option: '' },
+      theirs: { clauseId: '', option: '' }
+    },
+    feedback: { text: '', tone: '' },
+    busy: false,
+    client: null,
+    view: null,
+    slips: { all: [], waiting: [], waitingOnOther: [], closed: [] },
+    dismissed: [],
+    envoy: { rows: [], count: 0, empty: true, ids: [] },
+    envoySeen: []
+  },
   gallery: null,
   galleryPromise: null,
   debrief: null,
@@ -159,6 +219,10 @@ function playerIdentity(seat) {
 function canActNow() {
   const state = app.state;
   if (!state || state.status !== 'active' || app.busy) return false;
+  // 条款冻结 / 最终确认 / 签署期没有「行动」可提交：服务端一律 409 CLAUSE_FROZEN，
+  // 前端先把行动区关掉，别让玩家点了才看到拒绝。
+  const clausePhase = state.clause?.clause_phase;
+  if (clausePhase && clausePhase !== 'negotiating') return false;
   // 自动推演时只有「接管本席」之后才由玩家出牌；否则 AI 会同时抢同一手。
   if (runMode === 'auto' && !app.driver.takenOver) return false;
   if (!state.turn) return true;
@@ -168,7 +232,8 @@ function canActNow() {
 
 function canVoteNow() {
   const state = app.state;
-  return Boolean(state && state.status === 'active' && !app.busy);
+  if (!state || state.status !== 'active' || app.busy) return false;
+  return true;
 }
 
 function showTableError(message) {
@@ -208,6 +273,11 @@ function setMessage(text, tone = '') {
 
 function setVoteFeedback(text, tone = '') {
   app.voteFeedback = { text: text || '', tone };
+}
+
+/** 动议提示：与表决反馈分开，动议操作发生在谈判桌上，不在弹窗里。 */
+function setMotionFeedback(text, tone = '') {
+  app.motion.feedback = { text: text || '', tone };
 }
 
 function describeError(result) {
@@ -272,15 +342,34 @@ const api = {
     method: 'POST', body, idempotencyKey: key, timeout: 45000
   }),
   autoStep: () => request(`/session/${encodeURIComponent(sessionId)}/auto_step`, { method: 'POST', timeout: 90000 }),
-  vote: vote => request(`/session/${encodeURIComponent(sessionId)}/vote?viewer=${encodeURIComponent(viewer)}`, {
+  // W6：票绑当前条款的那一张表决。ballot_id 从 /state.clause.states[i].ballot_id 取；
+  // 客户端拿的是旧文本时服务端回 409 BALLOT_MISMATCH 并带上真正的 ballot_id。
+  vote: (vote, ballotId, clientActionId) => request(`/session/${encodeURIComponent(sessionId)}/vote?viewer=${encodeURIComponent(viewer)}`, {
     method: 'POST',
-    body: { party_id: myActor(), vote, base_version: app.state?.version }
+    body: {
+      party_id: myActor(),
+      vote,
+      ballot_id: ballotId ?? null,
+      base_version: app.state?.version,
+      ...(clientActionId ? { client_action_id: clientActionId } : {})
+    }
   }),
-  sign: () => request(`/session/${encodeURIComponent(sessionId)}/sign?viewer=${encodeURIComponent(viewer)}`, {
+  // 结束本条款谈判的动议：本轮末按 2/3 支持结算（同一轮只能提一条）。
+  motion: () => request(`/session/${encodeURIComponent(sessionId)}/clause/motion?viewer=${encodeURIComponent(viewer)}`, {
     method: 'POST',
-    body: { party_id: myActor(), base_version: app.state?.version }
+    body: { party_id: myActor() }
+  }),
+  // agree=false = 拒签最终协议（不回滚已锁定条款，只按部分签署求结局）。
+  sign: agree => request(`/session/${encodeURIComponent(sessionId)}/sign?viewer=${encodeURIComponent(viewer)}`, {
+    method: 'POST',
+    body: { party_id: myActor(), base_version: app.state?.version, agree: agree !== false }
   }),
   debrief: () => request(`/session/${encodeURIComponent(sessionId)}/debrief`, { method: 'POST', timeout: 60000 }),
+  // 场下接触（W14）：一份请求体走四个动作（propose / counter / accept / reject），
+  // 形状由 openapi 的 SideTalkRequest 固定；重复 client_action_id 返回首次响应。
+  sideTalk: body => request(`/session/${encodeURIComponent(sessionId)}/side_talk?viewer=${encodeURIComponent(viewer)}`, {
+    method: 'POST', body, timeout: 30000
+  }),
   gallery: () => request(`/cases/${encodeURIComponent(caseId || app.state?.case_id || '')}/gallery`),
   // 只读合法行动检查：不扣点、不推进版本、不写账本，与 /action 同一套判定。
   checkMove: body => request(`/session/${encodeURIComponent(sessionId)}/check_move`, {
@@ -383,10 +472,35 @@ function applyState(next, { initial = false } = {}) {
     app.selectedCardId = null;
   }
 
+  // 动议只在「本轮 + 本条 + 仍在谈判」时有效：换了轮 / 换了条款 / 已经开票，
+  // 缓存的动议与提示都要清掉，否则界面会替服务端记着一条早就作废的动议。
+  const motion = app.motion.pending;
+  const motionStale = Boolean(motion) && (
+    motion.global_round !== next.global_round
+    || motion.clause_index !== next.clause?.current_clause_index
+    || (next.clause?.clause_phase || 'negotiating') !== 'negotiating'
+    || next.status !== 'active'
+  );
+  if (motionStale) {
+    app.motion.pending = null;
+    // 换轮 / 换条款时把提示也清掉；只是本条款冻结时保留一句「动议已达门槛」。
+    if (previous && (
+      previous.global_round !== next.global_round
+      || previous.clause?.current_clause_index !== next.clause?.current_clause_index
+    )) {
+      app.motion.feedback = { text: '', tone: '' };
+    }
+  }
+  if (next.status === 'ended') {
+    app.motion.pending = null;
+    app.motion.feedback = { text: '', tone: '' };
+  }
+
   hideTableError();
   ensureLayout();
   paint();
   if (app.modal.open && app.modal.kind === 'vote') paintVoteModal();
+  if (app.modal.open && app.modal.kind === 'side-talk') paintSideTalkModal();
   talkForState(previous, next, { initial });
 
   if (next.status === 'ended') {
@@ -506,6 +620,7 @@ function paint() {
   const state = app.state;
   if (!state) return;
   paintSession();
+  paintClauseNav();
   paintTurnBanner();
   paintOrder();
   paintSeats();
@@ -522,13 +637,22 @@ function paint() {
   paintActionArea();
   paintAutoControls();
   paintVoiceControls();
+  // 场下关系图要读席位的实际位置，放在最后画（布局骨架刚重建过）。
+  paintSideTalkGraph();
+  // 密使卡片（W15）：非模态、不 stopDriver——卡片在的时候 AI 照常推进。
+  paintSideTalkEnvoy();
 }
 
 function paintSession() {
   const state = app.state;
   const meta = scenarioMeta();
   $('caseTitle').textContent = meta.title || state.case_id || caseId || '—';
-  $('roundValue').textContent = `${state.round} / ${meta.max_rounds ?? '—'}`;
+  // 逐条款局的整局上限是「条款数 × 5」，scenario.max_rounds 只是案例原值：
+  // 拿它当分母会把「第 9/8 轮」显示成异常，所以有条款流程时只报全局轮次。
+  const hasClauseFlow = Boolean(state.clause?.states?.length);
+  $('roundValue').textContent = hasClauseFlow
+    ? `全局第 ${state.round} 轮`
+    : `${state.round} / ${meta.max_rounds ?? '—'}`;
   const phase = state.status === 'ended'
     ? '已终局'
     : PHASE_LABELS[state.phase] || state.phase || '—';
@@ -541,7 +665,86 @@ function paintSession() {
   } else {
     $('turnValue').textContent = status.phase === 'ended'
       ? '已终局'
-      : status.phase === 'my-turn' ? '轮到你' : status.text.replace(/ · 第 \d+ 轮$/, '');
+      : status.phase === 'my-turn' ? '轮到你' : status.text.replace(/ · 第 \d+ 轮$/, '').replace(/ · 全局第 \d+ 轮$/, '');
+  }
+}
+
+/**
+ * 逐条款导航（W6）：谈判桌上那行「当前条款 X/N · 第 Y 轮（上限 5）」+ 三种结束
+ * 原因 + 动议入口。所有数字来自 /state.clause 与 /state.clause_round，前端不推算。
+ */
+function paintClauseNav() {
+  const section = $('clauseNav');
+  if (!section) return;
+  const view = clauseFlowView(app.state, { motion: app.motion.pending });
+  app.clauseView = view;
+  section.hidden = !view.present;
+  if (!view.present) return;
+
+  const headline = $('clauseNavHeadline');
+  if (headline) headline.textContent = view.headline;
+
+  const phase = $('clauseNavPhase');
+  if (phase) {
+    phase.textContent = view.phaseLabel;
+    phase.dataset.phase = view.phase;
+    phase.classList.toggle('is-live', view.phase === 'voting');
+  }
+
+  const reason = $('clauseNavReason');
+  if (reason) {
+    const show = Boolean(view.reasonLabel);
+    reason.hidden = !show;
+    reason.textContent = show ? `结束原因：${view.reasonLabel}` : '';
+    reason.dataset.reason = view.reason || '';
+    reason.title = view.reasonText;
+  }
+
+  const track = $('clauseTrack');
+  if (track) {
+    track.innerHTML = view.rows.map(row => {
+      const detail = [
+        row.statusLabel,
+        row.reasonLabel,
+        row.tallyText
+      ].filter(Boolean).join(' · ');
+      return `<li class="clause-step is-${esc(row.status)}${row.current ? ' is-current' : ''}${row.locked ? ' is-locked' : ''}"
+        data-clause-index="${row.index}" data-clause-id="${esc(row.clauseId)}"${row.current ? ' aria-current="step"' : ''}
+        title="${esc(`${row.ordinal}. ${row.name} · ${detail}${row.finalLabel ? ` · 最终文本 ${row.finalLabel}` : ''}`)}">
+        <span class="clause-step-index">${String(row.ordinal).padStart(2, '0')}</span>
+        <strong class="clause-step-name">${esc(row.name)}</strong>
+        <small class="clause-step-state">${esc(detail)}</small>
+      </li>`;
+    }).join('');
+  }
+
+  const note = $('clauseNavNote');
+  if (note) note.textContent = view.note;
+
+  const motionButton = $('clauseMotionButton');
+  if (motionButton) {
+    motionButton.disabled = !view.canMotion || app.busy;
+    motionButton.textContent = view.motionPending ? '动议待本轮末结算' : '发起结束动议';
+    motionButton.title = view.motionPending
+      ? view.motionText
+      : `提议提前结束本条款：本轮末按 2/3 支持结算（门槛 ${view.motionThreshold} 席）`;
+  }
+
+  const motionNote = $('clauseMotionNote');
+  if (motionNote) {
+    const text = app.motion.feedback.text || view.motionText;
+    motionNote.hidden = !text;
+    motionNote.textContent = text;
+    motionNote.classList.toggle('is-error', app.motion.feedback.tone === 'error');
+    motionNote.classList.toggle('is-ok', app.motion.feedback.tone === 'ok');
+  }
+
+  const voteButton = $('clauseVoteButton');
+  if (voteButton) {
+    voteButton.textContent = view.phase === 'voting'
+      ? '给本条款投票'
+      : (view.phase === 'final_review' || view.phase === 'signing') ? '最终协议与签署' : '条款表决 / 最终确认';
+    voteButton.classList.toggle('is-attention', view.phase === 'voting' || view.phase === 'final_review');
   }
 }
 
@@ -580,6 +783,26 @@ function paintTurnBanner() {
     title.textContent = state.turn ? '轮到你发言' : '双边谈判';
     note.textContent = `第 ${state.round} 轮 · 本次发言：${targetPhrase(seats(), app.target)} · 剩余行动点 ${state.action_points_left ?? 0}/${state.action_points ?? 1}`;
     if (action) action.hidden = true;
+    return;
+  }
+  // 逐条款流程的表决 / 最终确认期：没有回合可推，也没有行动可提交。
+  if (status.phase === 'clause') {
+    const view = app.clauseView || clauseFlowView(state, { motion: app.motion.pending });
+    const ballot = ballotView(state);
+    const protocol = protocolView(state);
+    title.textContent = view.phase === 'voting'
+      ? `条款表决中 · ${view.current?.name || view.headline}`
+      : '最终协议待各席位表态';
+    if (view.phase === 'voting') {
+      note.textContent = `${view.headline} · 已投 ${ballot.cast} / ${ballot.total}${ballot.remaining ? ` · 还有 ${ballot.remaining} 席` : ''} · 一席一票不可改`;
+    } else {
+      note.textContent = `${protocol.countsText || '全部条款已结算'} · ${protocol.ready ? `待 ${protocol.pendingCount} 席表态（签或拒签）` : '等待条款收口'}`;
+    }
+    if (action) {
+      action.hidden = false;
+      action.textContent = view.phase === 'voting' ? '去投票' : '去签署';
+      action.dataset.action = 'open-vote';
+    }
     return;
   }
   title.textContent = status.text;
@@ -647,22 +870,41 @@ function paintSharedText() {
 
 function paintSignatures() {
   const state = app.state;
-  const stats = signatureStats(state, seats());
-  $('signatureCount').textContent = `${stats.signed} / ${stats.total}`;
+  const flow = clauseFlowView(state, { motion: app.motion.pending });
+  // 有逐条款投影时，「签署进度」= 最终协议的逐席表态（W5 移交第 1 条：
+  // 已签 / 拒签 / 待表态一律读 clause.signing，不在前端数一遍）。
+  const progress = flow.present ? signingProgress(state, seats()) : null;
+  const stats = progress ? null : signatureStats(state, seats());
+  $('signatureCount').textContent = progress
+    ? progress.label
+    : `${stats.signed} / ${stats.total}`;
   const bar = $('signatureProgress');
-  if (bar) bar.style.width = `${stats.percent}%`;
-  $('signatureList').innerHTML = stats.rows.map(row => `<li><span>${esc(row.label)}</span><b>${row.signed ? `已签署 v${esc(row.version)}` : '未签署'} · ${voteLabel(row.vote)}</b></li>`).join('') || '<li>暂无席位数据</li>';
+  if (bar) bar.style.width = `${progress ? progress.percent : stats.percent}%`;
+  const rows = progress
+    ? progress.rows.map(row => `<li><span>${esc(row.label)}</span><b>${row.decisionLabel}${row.clauseVote ? ` · 条款票 ${row.clauseVoteLabel}` : ''}</b></li>`)
+    : stats.rows.map(row => `<li><span>${esc(row.label)}</span><b>${row.signed ? `已签署 v${esc(row.version)}` : '未签署'} · ${voteLabel(row.vote)}</b></li>`);
+  $('signatureList').innerHTML = rows.join('') || '<li>暂无席位数据</li>';
   $('voteRule').textContent = voteRuleText(state.vote_rule, state.vote_tally);
   const status = $('voteStatus');
   if (status) {
-    status.textContent = voteResultText(state);
-    status.classList.toggle('is-ok', state.status === 'active' && Boolean(state.vote_tally?.remaining === 0 && state.vote_tally?.passed));
-    status.classList.toggle('is-error', Boolean(state.vote_tally && state.vote_tally.cast === state.vote_tally.total && !state.vote_tally.passed));
+    const text = progress ? clauseStatusText(state) : voteResultText(state);
+    status.textContent = text;
+    const ballot = flow.present ? ballotView(state) : null;
+    status.classList.toggle('is-ok', Boolean(
+      state.status === 'active' && ballot && ballot.open && ballot.cast > 0 && ballot.remaining === 0 && ballot.passed
+    ));
+    status.classList.toggle('is-error', Boolean(
+      state.status === 'active' && ballot && ballot.open && ballot.remaining === 0 && !ballot.passed
+    ));
   }
   const entry = $('voteEntry');
   if (entry) {
     entry.disabled = false;
-    entry.textContent = state.status === 'ended' ? '查看表决结果' : '发起表决 / 查看表决';
+    entry.textContent = state.status === 'ended'
+      ? '查看表决与协议'
+      : flow.phase === 'voting' ? '给本条款投票'
+        : (flow.phase === 'final_review' || flow.phase === 'signing') ? '最终协议与签署'
+          : '条款表决 / 最终确认';
   }
 }
 
@@ -772,55 +1014,179 @@ function paintTargets() {
   if (hint) hint.textContent = targetPhrase(seats(), app.target);
 }
 
+const RELATIONSHIP_LEVEL_LABELS = { cold: '冷淡', neutral: '中性', warm: '热络' };
+
+function relationshipLevelClass(level) {
+  return level === 'warm' ? 'lv3' : level === 'neutral' ? 'lv2' : 'lv1';
+}
+
 function paintMatrix() {
   const host = $('matrixBody');
   if (!host) return;
   const state = app.state;
-  const rows = indexRows(state, seats());
-  $('matrixStatus').textContent = `${rows.length} 席 · 只读 /state.indices`;
-  const rel = state?.relationships || state?.relation_matrix;
-  const hasPairs = rel && typeof rel === 'object' && !Array.isArray(rel)
-    && Object.values(rel).some(value => value && typeof value === 'object' && Object.keys(value).length);
+  const labels = seats();
+  const outgoing = state?.relationships;
+  const incoming = state?.relationships_incoming;
+  const levels = state?.relationship_levels;
+  const deltas = state?.relationship_deltas || { outgoing: {}, incoming: {} };
+  const viewer = state?.viewer;
+  $('matrixStatus').textContent = `${labels.length}×${labels.length} · 成对信任`;
 
-  if (hasPairs) {
-    const labels = seats();
-    const head = labels.map(seat => `<th>${esc(shortLabel(seat.label))}</th>`).join('');
-    const body = labels.map(row => `<tr><th>${esc(shortLabel(row.label))}</th>${labels.map(col => {
-      if (row.party_id === col.party_id) return '<td>—</td>';
-      const value = Number(rel[row.party_id]?.[col.party_id]);
-      return `<td>${Number.isFinite(value) ? value : '—'}</td>`;
-    }).join('')}</tr>`).join('');
-    host.innerHTML = `<table class="matrix-table"><thead><tr><th>关系</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  if (!outgoing || !incoming || !levels || !viewer) {
+    host.innerHTML = '<p class="matrix-note">本局暂无成对信任投影；不使用公开指数代替双方信任。</p>';
     return;
   }
 
-  host.innerHTML = `<p class="matrix-note">服务端 state 未提供成对关系字段；下表是各方公开指数（只读），不在前端推算关系值。</p>
-    <table class="matrix-table"><thead><tr><th>席位</th><th>利益</th><th>形象</th><th>信任</th></tr></thead><tbody>
-      ${rows.map(row => `<tr><th>${esc(shortLabel(row.label))}</th>
-        <td class="${row.party === myActor() ? 'is-self' : ''}">${row.interest}</td>
-        <td class="${row.party === myActor() ? 'is-self' : ''}">${row.image}</td>
-        <td class="${row.party === myActor() ? 'is-self' : ''}">${row.trust}<span class="matrix-bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, row.trust))}%"></i></span></td>
-      </tr>`).join('')}
-    </tbody></table>`;
+  const head = labels.map(seat => `<th scope="col">${esc(shortLabel(seat.label))}</th>`).join('');
+  const body = labels.map(row => `<tr><th scope="row">${esc(shortLabel(row.label))}</th>${labels.map(col => {
+    const label = `${row.label} 对 ${col.label}`;
+    if (row.party_id === col.party_id) return `<td class="matrix-diagonal" aria-label="${esc(label)} 自身">—</td>`;
+    const level = levels[row.party_id]?.[col.party_id];
+    const levelLabel = RELATIONSHIP_LEVEL_LABELS[level] || '暂无等级';
+    const related = row.party_id === viewer || col.party_id === viewer;
+    if (!related) {
+      return `<td class="${relationshipLevelClass(level)}" aria-label="${esc(label)} ${levelLabel}">${levelLabel}</td>`;
+    }
+    const value = row.party_id === viewer ? outgoing[col.party_id] : incoming[row.party_id];
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      return `<td class="is-related" aria-label="${esc(label)} 无数据">—</td>`;
+    }
+    const delta = row.party_id === viewer
+      ? deltas.outgoing?.[col.party_id]
+      : deltas.incoming?.[row.party_id];
+    const deltaHTML = typeof delta === 'number' && delta !== 0
+      ? `<small class="relationship-delta ${delta > 0 ? 'is-positive' : 'is-negative'}">${delta > 0 ? `+${delta}` : delta}</small>`
+      : '';
+    return `<td class="is-related ${relationshipLevelClass(level)}" aria-label="${esc(label)} 成对信任 ${value}，${levelLabel}${delta ? `，本次增减 ${delta}` : ''}"><span>${value}</span>${deltaHTML}</td>`;
+  }).join('')}</tr>`).join('');
+  host.innerHTML = `<p class="matrix-note">我方一行是“我方信任谁”，我方一列是“谁信任我方”；这两处显示数值及本次 +/− 增减，其他格仅显示等级。</p><table class="matrix-table" aria-label="${labels.length} 方成对信任矩阵"><thead><tr><th>看方 / 被看方</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function fullRelationshipMatrixHTML(relationships) {
+  if (!relationships || typeof relationships !== 'object') return '';
+  const labels = seats();
+  const head = labels.map(seat => `<th scope="col">${esc(shortLabel(seat.label))}</th>`).join('');
+  const body = labels.map(row => `<tr><th scope="row">${esc(shortLabel(row.label))}</th>${labels.map(col => {
+    if (row.party_id === col.party_id) return '<td class="matrix-diagonal">—</td>';
+    const value = relationships[row.party_id]?.[col.party_id];
+    // 复盘是终局后唯一公开完整精确矩阵的地方（W13）。每一格带 observer→target，
+    // 让「场下接触」的信任变化能直接定位到这一格（PRD §9.5 末条）。
+    return `<td data-rel-from="${esc(row.party_id)}" data-rel-to="${esc(col.party_id)}"
+      data-rel-value="${typeof value === 'number' ? value : ''}"
+      aria-label="${esc(row.label)} 对 ${esc(col.label)} ${typeof value === 'number' ? value : '无数据'}">${typeof value === 'number' ? value : '—'}</td>`;
+  }).join('')}</tr>`).join('');
+  return `<h3>完整成对信任矩阵</h3><p class="matrix-note">终局复盘公开全部精确数值；行是看方，列是被看方。点「场下接触」里的信任变化可定位到对应格。</p><div class="matrix-scroll"><div id="debriefMatrix"><table class="matrix-table"><thead><tr><th>看方 / 被看方</th>${head}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+}
+
+/**
+ * 复盘「场下接触」一节（W15 / PRD §9.5）：全量账本 + 关系图全貌 + 三个统计。
+ *
+ * 三个数据都读 `/debrief`（W13 已下发）：`side_talk_ledger` 是全量账本（含被拒 /
+ * 谈崩 / 玩家没参加的单），`side_talk_stats` 是服务端现算的四个数，
+ * `relationships` 是完整精确矩阵（上一块）。这里只做排版，不重算任何统计、不裁剪。
+ *
+ * 每笔已接受交易**分别**列双方义务、各自结果、判定事件与信任变化——同一张单
+ * 「一方兑现、另一方违约」是常态，用一个「已兑现 / 已违约」盖住两边会读反。
+ */
+function sideTalkDebriefHTML(payload) {
+  const detail = payload?.debrief || {};
+  const ledger = Array.isArray(detail.side_talk_ledger) ? detail.side_talk_ledger : [];
+  const stats = sideTalkStatsView(detail.side_talk_stats);
+  const pairs = sideTalkDebriefPairs(ledger, seats());
+  const view = sideTalkDebriefView(app.state, seats(), ledger);
+  const statsHTML = stats.rows.map(row => `<span class="side-talk-stat" data-stat="${esc(row.key)}">
+      <b>${esc(row.value)}</b><span>${esc(row.label)}</span><small>${esc(row.note)}</small>
+    </span>`).join('');
+  const pairsHTML = pairs.empty ? '' : `<div class="side-talk-debrief-pairs" aria-label="场下关系图全貌">
+      <p class="side-talk-db-label">场下关系图全貌<span>${esc(pairs.ariaLabel)}</span></p>
+      <ul>${pairs.rows.map(row => `<li data-pair="${esc(row.key)}">
+        <span class="side-talk-db-pair">${esc(row.aLabel)} <i aria-hidden="true">↔</i> ${esc(row.bLabel)}</span>
+        <span class="side-talk-db-pair-state">${esc(row.text)}</span>
+      </li>`).join('')}</ul>
+    </div>`;
+  const rowsHTML = view.empty
+    ? '<p class="vote-note">本局没有场下接触：没有任何一张交易单落账。</p>'
+    : `<div class="side-talk-debrief-list">${view.rows.map(sideTalkDebriefRowHTML).join('')}</div>`;
+  return `<section class="side-talk-debrief" id="debriefSideTalk" aria-label="场下接触">
+    <h3>场下接触 <span>全量账本 · 含被拒绝 / 谈崩 / 你没参加的单</span></h3>
+    <div class="side-talk-stats" aria-label="三统计">${statsHTML}</div>
+    ${pairsHTML}
+    ${rowsHTML}
+  </section>`;
+}
+
+function sideTalkDebriefRowHTML(row) {
+  const resultCell = side => `<span class="side-talk-db-side" data-who="${esc(row.results[side].who)}">
+      <b>${esc(row.results[side].who)}</b>
+      <em class="side-talk-result ${esc(row.results[side].tone)}">${esc(row.results[side].label)}</em>
+    </span>`;
+  const settlements = row.settlements.length
+    ? `<ol class="side-talk-db-settlements">${row.settlements.map(entry => `<li data-trust-pair="${esc(entry.trust.pairKey)}" data-result="${esc(entry.result)}" data-trigger="${esc(entry.trigger)}">
+        <span class="side-talk-db-obligor">${esc(entry.obligorLabel)}</span>
+        <em class="side-talk-result ${esc(entry.resultTone)}">${esc(entry.resultLabel)}</em>
+        <span class="side-talk-db-trigger">判定事件：${esc(entry.triggerLabel)}${entry.round ? ` · 第 ${esc(entry.round)} 轮` : ''}</span>
+        <button type="button" class="ghost-button side-talk-trust" data-action="locate-trust"
+          data-observer="${esc(entry.trust.observer)}" data-target="${esc(entry.trust.target)}"
+          title="在完整矩阵里定位这一格">${esc(entry.trust.text)}</button>
+      </li>`).join('')}</ol>`
+    : '<p class="side-talk-db-none">没有判定流水（未接受 / 已拒绝 / 谈崩）。</p>';
+  return `<article class="side-talk-db-slip" data-slip="${esc(row.id)}" data-status="${esc(row.status)}"
+      data-different="${row.different ? 'true' : 'false'}"
+      data-pair-result="${esc(`${row.proposer}:${row.results.proposer.result},${row.counterparty}:${row.results.counterparty.result}`)}">
+    <header class="side-talk-db-head">
+      <strong>${esc(row.pairLabel)}</strong>
+      <span>${esc(row.statusLabel)}${row.rejectLabel ? ` · ${esc(row.rejectLabel)}` : ''}</span>
+      <em>${esc(row.initiatorLabel)}${row.round ? ` · 第 ${esc(row.round)} 轮建单` : ''} · ${esc(String(row.hands))}/${esc(String(row.maxHands))} 手</em>
+    </header>
+    <dl class="side-talk-db-terms">
+      <div><dt>${esc(row.proposerLabel)} 欠</dt><dd>${esc(row.terms.proposerOwes.text)}</dd></div>
+      <div><dt>${esc(row.counterpartyLabel)} 欠</dt><dd>${esc(row.terms.counterpartyOwes.text)}</dd></div>
+    </dl>
+    <div class="side-talk-db-results">${resultCell('proposer')}${resultCell('counterparty')}</div>
+    ${settlements}
+  </article>`;
+}
+
+/** 复盘里点「信任变化」→ 高亮完整矩阵的对应格（observer → target）。 */
+function locateTrustCell(observer, target) {
+  if (!observer || !target) return;
+  const cell = document.querySelector(
+    `#debriefMatrix [data-rel-from="${CSS.escape(observer)}"][data-rel-to="${CSS.escape(target)}"]`
+  );
+  if (!cell) {
+    showToast('完整矩阵里没有这一格。');
+    return;
+  }
+  document.querySelectorAll('#debriefMatrix .is-trust-flash').forEach(node => node.classList.remove('is-trust-flash'));
+  cell.classList.add('is-trust-flash');
+  cell.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  announce(`${seatLabel(seats(), observer)} 对 ${seatLabel(seats(), target)} 的信任格已定位。`);
 }
 
 function paintActionArea() {
   const state = app.state;
   const status = turnStatus(state, seats());
   const statusNode = $('actionStatus');
-  if (statusNode) statusNode.textContent = state?.status === 'ended' ? '已终局' : status.phase === 'my-turn' ? '轮到你' : status.text.replace(/ · 第 \d+ 轮$/, '');
+  if (statusNode) statusNode.textContent = state?.status === 'ended' ? '已终局' : status.phase === 'my-turn' ? '轮到你' : status.text.replace(/ · 第 \d+ 轮$/, '').replace(/ · 全局第 \d+ 轮$/, '');
 
+  const flow = clauseFlowView(state, { motion: app.motion.pending });
   const hint = $('actionHint');
   const card = selectedCard();
   if (hint) {
     if (!state) hint.textContent = '正在读取局面…';
     else if (state.status === 'ended') hint.textContent = '本场已结束；可以查看复盘与结局图鉴。';
+    // 条款冻结 / 最终确认 / 签署期：行动区整块关闭，指路到表决或最终协议。
+    else if (flow.present && flow.phase !== 'negotiating') hint.textContent = flow.phase === 'voting'
+      ? `本条款已冻结，正在表决（${flow.current?.name || flow.headline}）：行动暂不可提交，请先到「本条款表决」投票。`
+      : `全部条款已结算：行动与表决都已关闭，请到「最终协议」签署或拒签。`;
     else if (state.turn && !state.turn.is_my_turn) hint.textContent = `当前是 ${seatLabel(seats(), state.turn.current)} 的回合；轮到你再提交。定向选择只影响下一条发言，不插队。`;
     else if (runMode === 'auto' && !app.driver.takenOver && state.turn?.is_my_turn) hint.textContent = '自动推演中：点「接管本席」后由你出牌；否则 AI 会替你在本人回合行动。';
     else if (card) hint.textContent = card.target_clause
       ? `「${card.name}」必须写入「${card.target_clause}」条款；选中时已替你填入一个可改的报价。`
       : `「${card.name}」可执行 ${(card.action_types || []).map(type => ACTION_TYPE_LABELS[type] || type).join(' / ')}。报价在左侧报价板填写。`;
-    else hint.textContent = '选一张策略卡，或直接填写左侧报价后提交；公开声明会一起写入行动历史。';
+    else hint.textContent = flow.present && flow.current?.name
+      ? `本轮谈「${flow.current.name}」：选一张策略卡，或直接填写左侧报价后提交；谈满 ${flow.maxRounds} 轮或全员收敛即进入表决。`
+      : '选一张策略卡，或直接填写左侧报价后提交；公开声明会一起写入行动历史。';
   }
 
   const input = $('speechInput');
@@ -845,6 +1211,99 @@ function paintActionArea() {
   paintTargets();
   paintCards();
   paintCheckState();
+  paintSideTalkEntry();
+}
+
+/**
+ * 行动区的「场下接触」入口（W14）。
+ *
+ * 开关口径与服务端一致：双边局没有旁人、纯自动推演局没有场下（`SIDE_TALK_DISABLED`）。
+ * 条款冻结 / 最终确认期仍允许打开面板——那时候发起会被拒，但**回应**已有交易单
+ * 仍然合法，所以按钮不按条款阶段整个关掉，只在面板里写明「现在不能发起」。
+ */
+function paintSideTalkEntry() {
+  const state = app.state;
+  const button = $('sideTalkEntry');
+  const hint = $('sideTalkHint');
+  const enabled = sideTalkEnabled(state, runMode);
+  const slips = sideTalkSlips(state, seats(), myActor());
+  app.sideTalk.slips = slips;
+  if (button) {
+    button.hidden = !enabled;
+    button.disabled = !enabled || app.busy;
+    const waiting = slips.waiting.length;
+    button.textContent = waiting ? `场下接触 · 待回应 ${waiting}` : '场下接触';
+    button.classList.toggle('is-waiting', waiting > 0);
+    button.title = enabled
+      ? '与另一席位私下交换行动承诺（不占行动点、不进公开日志）'
+      : '本局不启用场下接触：双边局没有旁人，纯自动推演局没有场下';
+  }
+  if (hint) hint.hidden = !enabled;
+}
+
+/**
+ * 密使卡片（W15）：AI 发起、此刻等我回应的交易单，在回合边界主动弹出来。
+ *
+ * 三条硬口径（PRD §9.4 / 阶段划分 §3.5 / §12.14 移交第 1 条）：
+ *   · **不理 = 默认拒绝**：只在本页记一个忽略号，不发请求；服务端在目标条款
+ *     `ballot_open` 时记 `rejected(timeout)`，不扣信任、不记违约。
+ *   · **不阻塞回合推进**：用页面里的非模态 aside，不进 `#modalOverlay`、不
+ *     `stopDriver()`、不抢焦点，所以卡片在的时候 AI 照常推进、玩家照常行动。
+ *   · **没有倒计时**：卡片不读墙钟、不自造计时器；「什么时候作废」由服务端
+ *     的事件扫描决定。
+ */
+function paintSideTalkEnvoy() {
+  const host = $('sideTalkEnvoy');
+  if (!host) return;
+  // 与入口同一口径：双边局没有旁人、纯自动推演局没有场下、终局后不再弹卡片。
+  const view = sideTalkEnabled(app.state, runMode)
+    ? sideTalkEnvoys(app.state, seats(), myActor(), app.sideTalk.dismissed)
+    : { rows: [], count: 0, empty: true, ids: [] };
+  app.sideTalk.envoy = view;
+  host.hidden = view.empty;
+  if (view.empty) {
+    host.innerHTML = '';
+    app.sideTalk.envoySeen = [];
+    return;
+  }
+  host.innerHTML = view.rows.map(row => sideTalkEnvoyCardHTML(row)).join('');
+  // 新出现一张卡时只播报「谁发起」，不播报交易内容给旁人听。
+  const fresh = view.ids.filter(id => !app.sideTalk.envoySeen.includes(id));
+  if (app.sideTalk.envoySeen.length && fresh.length) {
+    announce(`收到一张密使卡片：${view.rows[0].otherLabel}发起场下接触。`);
+    showToast('收到一张密使卡片');
+  }
+  app.sideTalk.envoySeen = view.ids;
+}
+
+function sideTalkEnvoyCardHTML(row) {
+  return `<article class="side-talk-envoy-card" data-slip="${esc(row.id)}" data-status="${esc(row.status)}">
+    <header class="side-talk-envoy-head">
+      <span class="side-talk-envoy-tag">密使卡片</span>
+      <strong>${esc(row.headline)}</strong>
+      <em>${esc(row.kicker)}</em>
+    </header>
+    <dl class="side-talk-slip-terms">
+      <div><dt>我方欠</dt><dd>${esc(row.terms.mine.text)}</dd></div>
+      <div><dt>对方欠</dt><dd>${esc(row.terms.theirs.text)}</dd></div>
+    </dl>
+    <div class="side-talk-slip-actions side-talk-envoy-actions">
+      <button type="button" class="primary-button" data-action="side-talk-accept" data-slip="${esc(row.id)}">接受</button>
+      <button type="button" class="ghost-button" data-action="side-talk-counter" data-slip="${esc(row.id)}">还价</button>
+      <button type="button" class="ghost-button" data-action="side-talk-reject" data-slip="${esc(row.id)}">拒绝</button>
+      <button type="button" class="ghost-button side-talk-ignore" data-action="side-talk-ignore" data-slip="${esc(row.id)}">不理</button>
+    </div>
+    <p class="side-talk-envoy-note">${esc(row.note)}</p>
+  </article>`;
+}
+
+/** 「不理」：本页收起这张卡，不发任何请求（服务端开票时才记 timeout）。 */
+function ignoreSideTalk(slipId) {
+  if (!slipId) return;
+  if (!app.sideTalk.dismissed.includes(slipId)) app.sideTalk.dismissed.push(slipId);
+  paintSideTalkEnvoy();
+  showToast('已收起密使卡片：不理 = 默认拒绝，不扣信任');
+  announce('已收起密使卡片；不理视为默认拒绝，不记违约、不扣信任。');
 }
 
 function paintAutoControls() {
@@ -1563,6 +2022,13 @@ function closeModal() {
   document.body.classList.remove('modal-open');
   app.modal.kind = '';
   app.modal.open = false;
+  // 关掉就把内容清空：留着旧 DOM 会让「隐藏但可查询」的按钮参与自动化断言
+  // （也避免下次打开前的一瞬看到上一份正文）。
+  const body = $('modalBody');
+  const foot = $('modalFoot');
+  if (body) body.innerHTML = '';
+  if (foot) foot.innerHTML = '';
+  delete overlay.dataset.kind;
   const last = app.modal.lastFocus;
   app.modal.lastFocus = null;
   if (last && last.isConnected) last.focus({ preventScroll: true });
@@ -1607,13 +2073,149 @@ function paintVoteModal() {
   if (app.modal.kind !== 'vote') return;
   const state = app.state;
   if (!state) return;
-  const stats = signatureStats(state, seats());
+  const flow = clauseFlowView(state, { motion: app.motion.pending });
+  const ballot = ballotView(state);
+  const protocol = protocolView(state);
+  const feedback = app.voteFeedback.text
+    ? `<p class="vote-feedback ${app.voteFeedback.tone === 'error' ? 'is-error' : 'is-ok'}" role="status">${esc(app.voteFeedback.text)}</p>`
+    : '<p class="vote-feedback" role="status"></p>';
+
+  $('modalBody').innerHTML = flow.present
+    ? `${clauseLineHTML(state, flow, ballot)}${ballotBlockHTML(state, flow, ballot, protocol)}${protocolBlockHTML(state, protocol)}${negotiationSignHTML(state, flow)}${feedback}`
+    : `${legacyVoteBlockHTML(state)}${feedback}`;
+  $('modalFoot').innerHTML = '<button type="button" class="ghost-button" data-action="close-modal">返回会场</button>';
+}
+
+/** 弹窗顶部的两行：表决规则（服务端阈值）+ 条款流程（当前条款 / 轮次 / 阶段 / 结束原因）。 */
+function clauseLineHTML(state, flow, ballot) {
+  const rule = voteRuleText(state.vote_rule, ballot.tally || state.vote_tally);
+  const reason = flow.reasonLabel ? ` · 结束原因：${flow.reasonLabel}` : '';
+  return `<p class="vote-rule-line">${esc(rule)}</p>
+    <p class="clause-line">${esc(flow.headline)} · ${esc(flow.phaseLabel)}${esc(reason)}</p>`;
+}
+
+/** 当前条款的表决块：还没开票就明确说「没有票可投」，不拿空 tally 冒充票数。 */
+function ballotBlockHTML(state, flow, ballot, protocol) {
+  const ended = state.status !== 'active';
+  const canVote = ballot.open && ballot.canVote && !app.busy && !ended;
+  const tally = ballot.tally;
+  const counts = { yes: tally ? tally.yes : 0, no: tally ? tally.no : 0, abstain: tally ? tally.abstain : 0 };
+  const pills = ballot.open
+    ? [
+      `<span class="vote-pill yes">赞成 ${counts.yes}</span>`,
+      `<span class="vote-pill no">反对 ${counts.no}</span>`,
+      `<span class="vote-pill abstain">弃权 ${counts.abstain}</span>`,
+      `<span class="vote-pill">已投 ${ballot.cast} / ${ballot.total}</span>`,
+      ballot.remaining ? `<span class="vote-pill">未投票 ${ballot.remaining}</span>` : '',
+      tally && tally.passed ? '<span class="vote-pill yes">已达通过线</span>' : ''
+    ].filter(Boolean).join('')
+    : '';
+  const decisionRows = seats().map(seat => {
+    const vote = ballot.votes?.[seat.party_id] || null;
+    const signing = protocol.ready
+      ? (protocol.signingRows.find(item => item.party === seat.party_id)?.decisionLabel || '—')
+      : '—';
+    return `<tr class="${seat.party_id === myActor() ? 'is-me' : ''}">
+      <td>${esc(seat.label)}</td>
+      <td>${vote ? voteLabel(vote) : '未投票'}</td>
+      <td>${esc(signing)}</td>
+    </tr>`;
+  }).join('');
+  const body = ballot.open
+    ? `<div class="vote-summary">${pills}</div>
+      <table class="vote-table">
+        <thead><tr><th>席位</th><th>本条款表决</th><th>最终协议</th></tr></thead>
+        <tbody>${decisionRows}</tbody>
+      </table>
+      <div class="vote-choice" role="group" aria-label="本条款表决">
+        ${['yes', 'no', 'abstain'].map(value => `<button type="button" data-action="vote" data-vote="${value}" aria-pressed="${ballot.myVote === value}"${canVote ? '' : ' disabled'}>${voteLabel(value)}</button>`).join('')}
+      </div>
+      <p class="vote-note">${esc(ballot.note)}</p>
+      ${tally && tally.threshold
+        ? `<p class="vote-note">通过线 ${tally.threshold} / ${tally.total}（服务端 vote_rule 计算）${tally.vetoed && tally.vetoed.length ? ` · 否决权席位反对：${esc(tally.vetoed.join('、'))}` : ''}。决议由服务端判定，本页不推算。</p>`
+        : '<p class="vote-note">服务端未返回本轮门槛，页面只显示票面。</p>'}
+      <p class="vote-note is-quiet">冻结文本：${esc(ballot.draftLabel)} · 表决 ${esc(ballot.ballotId || '—')}（提案 v${ballot.proposalVersion}）</p>`
+    : `<p class="vote-note">${esc(ballot.note)}</p>`;
+  return `<section class="vote-block" aria-label="本条款表决">
+    <h3 class="block-title">本条款表决 <span>${ballot.open ? `${esc(ballot.clauseName)} · ${esc(ballot.ballotId || '')}` : '未开票'}</span></h3>
+    ${body}
+  </section>`;
+}
+
+/** 最终协议块：三计数 + 逐条款归属 + 签署门（签 / 拒签）。 */
+function protocolBlockHTML(state, protocol) {
+  const summary = protocol.summary;
+  const pills = summary
+    ? [
+      `<span class="protocol-pill is-modified">修改 ${summary.modified} 项</span>`,
+      `<span class="protocol-pill is-maintained">维持现状 ${summary.maintained} 项</span>`,
+      `<span class="protocol-pill is-rejected">未采用 ${summary.rejected} 项</span>`,
+      `<span class="protocol-pill">已结算 ${summary.settled} / ${summary.total}</span>`
+    ].join('')
+    : '';
+  const rows = protocol.rows.map(row => `<tr class="protocol-row is-${esc(row.result || row.status)}">
+      <td>${String(row.ordinal).padStart(2, '0')}</td>
+      <td>${esc(row.name)}${row.reasonLabel ? `<small>${esc(row.reasonLabel)}</small>` : ''}</td>
+      <td>${esc(row.baselineLabel || '—')}</td>
+      <td>${esc(row.tallyText || '未表决')}</td>
+      <td>${esc(row.resultLabel)}</td>
+      <td>${esc(row.finalLabel)}</td>
+    </tr>`).join('');
+  const signingText = protocol.ready
+    ? `签署门：已签 ${protocol.signedCount} · 拒签 ${protocol.declinedCount} · 待表态 ${protocol.pendingCount}${protocol.complete ? ' · 全部席位已表态' : ''}`
+    : '签署门：条款尚未全部结算，暂不能签整份协议。';
+  // 逐席表态表：签 / 拒签 / 待表态一律读 clause.signing，前端不自己数。
+  const signingTable = protocol.ready
+    ? `<table class="vote-table signing-table" aria-label="最终协议逐席表态">
+        <thead><tr><th>席位</th><th>最终协议</th><th>最后一票</th></tr></thead>
+        <tbody>${protocol.signingRows.map(row => `<tr class="${row.party === myActor() ? 'is-me' : ''}">
+          <td>${esc(row.label)}</td>
+          <td>${esc(row.decisionLabel)}</td>
+          <td>${esc(row.clauseVoteLabel)}</td>
+        </tr>`).join('')}</tbody>
+      </table>`
+    : '';
+  const actions = protocol.ready && !protocol.ended
+    ? `<div class="protocol-actions">
+        <button type="button" class="primary-button" data-action="sign-agree"${protocol.canSign && !app.busy ? '' : ' disabled'}>${protocol.myDecision === 'signed' ? '已签署最终协议' : '签署最终协议'}</button>
+        <button type="button" class="ghost-button" data-action="sign-decline"${protocol.canSign && !app.busy ? '' : ' disabled'}>${protocol.myDecision === 'declined' ? '已拒签' : '拒签最终协议'}</button>
+        <small>拒签不回滚任何已锁定条款，只让结局按「部分签署」计算。</small>
+      </div>`
+    : '';
+  const rejectedNote = protocol.rows.some(row => row.result === 'rejected')
+    ? '<p class="vote-note">「未采用」= 无原条款或冻结文本为空：该提案不写进最终协议，表决结论不因后续协商改变。</p>'
+    : '';
+  return `<section class="protocol-block" aria-label="最终协议">
+    <h3 class="block-title">最终协议 <span>${esc(protocol.progressText || '')}</span></h3>
+    <div class="protocol-pills">${pills}</div>
+    <table class="protocol-table">
+      <thead><tr><th>#</th><th>条款</th><th>原条款</th><th>表决</th><th>归属</th><th>最终文本</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="vote-note">${esc(signingText)}</p>
+    ${signingTable}
+    ${rejectedNote}
+    ${actions}
+  </section>`;
+}
+
+/** 谈判期仍保留「签当前文本」：只记录本人签了当前报价版本，不终止谈判。 */
+function negotiationSignHTML(state, flow) {
+  if (flow.phase !== 'negotiating' || flow.ended) return '';
+  const mySign = state.signatures?.[myActor()];
+  const label = mySign !== undefined && mySign !== null ? `已签当前文本 v${mySign}` : '签当前文本';
+  return `<div class="sign-row">
+    <span>谈判期签署只记录「本人签了当前文本」，不终止谈判；整份协议在全部条款结算后单独签。</span>
+    <button type="button" class="ghost-button" data-action="sign-current"${app.busy ? ' disabled' : ''}>${esc(label)}</button>
+  </div>`;
+}
+
+/** 没有条款投影时的回退：老服务端只有整桌表决，照旧渲染，不装作有条款流程。 */
+function legacyVoteBlockHTML(state) {
   const tally = state.vote_tally;
   const votes = state.votes || {};
   const ended = state.status !== 'active';
   const mine = votes[myActor()] || null;
-  const mySign = state.signatures?.[myActor()];
-  const latest = latestOffer(state, seats());
   const count = { yes: 0, no: 0, abstain: 0 };
   Object.values(votes).forEach(value => {
     if (value in count) count[value] += 1;
@@ -1627,35 +2229,19 @@ function paintVoteModal() {
     remaining: Math.max(0, seats().length - (count.yes + count.no + count.abstain))
   };
   const canVote = canVoteNow();
-  const note = ended
-    ? '本场已终局：投票与签署均由服务端关闭。'
-    : mine
-      ? `你已投「${voteLabel(mine)}」；全员投完才由服务端结算，未结算前可改投。`
-      : '每位席位各一票；全员投完服务端才结算，前端不推算结论。';
-  const rows = stats.rows.map(row => `<tr class="${row.party === myActor() ? 'is-me' : ''}">
+  const rows = signatureStats(state, seats()).rows.map(row => `<tr class="${row.party === myActor() ? 'is-me' : ''}">
       <td>${esc(row.label)}</td>
       <td>${row.signed ? `已签署 v${esc(row.version)}` : '未签署'}</td>
       <td>${voteLabel(row.vote)}</td>
     </tr>`).join('');
-  const turnNote = !ended && state.turn && !state.turn.is_my_turn
-    ? `当前是 ${seatLabel(seats(), state.turn.current)} 的回合；表决不受回合限制，可以先投，行动要等轮到你。`
-    : '';
-  const thresholdNote = tally
-    ? `<p class="vote-note">通过线 ${tally.threshold} / ${tally.total}（服务端 vote_rule 计算）：全员赞成 → 完整协议；达到通过线但未全员 → 联合/部分协议；未达通过线 → 按服务端 on_fail 退回谈判或僵局。结局以 <code>ending_id</code> 为准。</p>`
-    : `<p class="vote-note">服务端未返回 vote_tally，本页只显示逐席票面；是否通过由服务端判定。</p>`;
-  const feedback = app.voteFeedback.text
-    ? `<p class="vote-feedback ${app.voteFeedback.tone === 'error' ? 'is-error' : 'is-ok'}" role="status">${esc(app.voteFeedback.text)}</p>`
-    : '<p class="vote-feedback" role="status"></p>';
-
-  $('modalBody').innerHTML = `
-    <p class="vote-rule-line">${esc(voteRuleText(state.vote_rule, tally))}</p>
+  return `<p class="vote-rule-line">${esc(voteRuleText(state.vote_rule, tally))}</p>
+    <p class="clause-line">服务端未返回逐条款投影：本页只显示整桌票面。</p>
     <div class="vote-summary">
       <span class="vote-pill yes">赞成 ${shown.yes}</span>
       <span class="vote-pill no">反对 ${shown.no}</span>
       <span class="vote-pill abstain">弃权 ${shown.abstain}</span>
       <span class="vote-pill">已投 ${shown.cast} / ${shown.total}</span>
       ${shown.remaining ? `<span class="vote-pill">未表决 ${shown.remaining}</span>` : ''}
-      ${tally?.passed ? '<span class="vote-pill yes">已达通过线</span>' : ''}
     </div>
     <table class="vote-table">
       <thead><tr><th>席位</th><th>签署</th><th>表决</th></tr></thead>
@@ -1664,37 +2250,104 @@ function paintVoteModal() {
     <div class="vote-choice" role="group" aria-label="我的表决">
       ${['yes', 'no', 'abstain'].map(value => `<button type="button" data-action="vote" data-vote="${value}" aria-pressed="${mine === value}"${canVote ? '' : ' disabled'}>${voteLabel(value)}</button>`).join('')}
     </div>
-    <p class="vote-note">${esc(note)}</p>
-    ${turnNote ? `<p class="vote-note">${esc(turnNote)}</p>` : ''}
-    ${thresholdNote}
-    <div class="sign-row">
-      <span>当前文本：${latest ? `v${latest.version}` : '尚无报价版本'} · 已签署 ${stats.signed} / ${stats.total}</span>
-      <button type="button" class="ghost-button" data-action="sign-current"${!ended && !app.busy ? '' : ' disabled'}>${mySign !== undefined && mySign !== null ? `已签署 v${mySign}` : '签署当前文本'}</button>
-    </div>
-    ${feedback}
-  `;
-  $('modalFoot').innerHTML = '<button type="button" class="ghost-button" data-action="close-modal">返回会场</button>';
+    <p class="vote-note">${ended ? '本场已终局：投票与签署均由服务端关闭。' : '每位席位各一票；全员投完服务端才结算，前端不推算结论。'}</p>`;
 }
 
 async function castVote(vote) {
   if (app.busy) return;
-  if (!canVoteNow()) {
+  const ballot = ballotView(app.state);
+  if (app.state?.status !== 'active') {
     setVoteFeedback('本场已终局，不能投票。', 'error');
     paintVoteModal();
     return;
   }
+  if (!ballot.open) {
+    setVoteFeedback('当前没有开着的条款表决：本轮谈完（收敛 / 2/3 动议 / 第 5 轮上限）才开票。', 'error');
+    paintVoteModal();
+    return;
+  }
+  if (!ballot.canVote) {
+    setVoteFeedback('本条款你已经投过：一席一票，提交后不可修改。', 'error');
+    paintVoteModal();
+    return;
+  }
+  const indexBefore = ballot.index;
   app.busy = true;
   setVoteFeedback('正在提交表决…');
   paintVoteModal();
-  const result = await api.vote(vote);
+  const result = await api.vote(
+    vote,
+    ballot.ballotId,
+    `mp-vote-${ballot.ballotId}-${myActor()}-${vote}`
+  );
   app.busy = false;
   if (!result.ok) {
-    if (result.data?.error === 'VERSION_CONFLICT') {
-      // 投票接口的 409 只回 version、不回 current_state；主动拉一次最新局面，
-      // 让玩家在最新版本上重投，而不是拿着旧 base_version 反复失败。
+    const code = result.data?.engine_error || result.data?.error;
+    // 票绑在 ballot 上：拿的是旧文本 / 旧版本时服务端回真正的 ballot_id 与最新局面。
+    if (code === 'BALLOT_MISMATCH' || code === 'VERSION_CONFLICT' || code === 'CLAUSE_NOT_VOTING') {
       const fresh = await api.state();
       if (fresh.ok) applyState(fresh.data);
-      setVoteFeedback('局面已更新，已刷新为服务端最新状态；请确认后再投。', 'error');
+      const real = result.data?.ballot_id ? `（服务端当前表决 ${result.data.ballot_id}）` : '';
+      setVoteFeedback(`${describeError(result)}${real} 已按服务端最新局面刷新，请确认后再投。`, 'error');
+      paintVoteModal();
+      schedulePump(400);
+      return;
+    }
+    if (result.data?.current_state) applyState(result.data.current_state);
+    setVoteFeedback(describeError(result), 'error');
+    paintVoteModal();
+    return;
+  }
+  const ended = result.data.status !== 'active';
+  const settled = result.data.clause?.states?.[indexBefore];
+  const settledNow = Boolean(settled && settled.locked && settled.status !== 'voting');
+  const outcome = settledNow
+    ? `本条款已结算：${settled.status === 'passed' ? '通过' : '未通过'} · 赞成 ${settled.vote_result?.yes ?? 0} / 反对 ${settled.vote_result?.no ?? 0} / 弃权 ${settled.vote_result?.abstain ?? 0}。`
+    : `已提交：${voteLabel(vote)}。`;
+  setVoteFeedback(outcome, 'ok');
+  applyState(result.data);
+  if (ended) {
+    closeModal();
+    announce(outcome);
+    return;
+  }
+  paintVoteModal();
+  announce(outcome);
+  // 我方这一票可能刚好让本条款结算：结算后下一条款要继续谈，AI 得接着推进。
+  schedulePump(500);
+}
+
+/**
+ * 签署：一个函数两种语义（与服务端 sign_agreement 一致）。
+ *   · 谈判期 → 只记录「本人签了当前文本」，不终止谈判；
+ *   · 最终确认 / 签署期 → 签署门：agree=false 为明确拒签。
+ */
+async function signCurrent(agree = true) {
+  if (app.busy) return;
+  if (app.state?.status !== 'active') {
+    setVoteFeedback('本场已终局，不能签署。', 'error');
+    paintVoteModal();
+    return;
+  }
+  const flow = clauseFlowView(app.state, { motion: app.motion.pending });
+  const protocol = protocolView(app.state);
+  const gate = protocol.ready && flow.phase !== 'negotiating';
+  if (gate && protocol.myDecision !== 'pending') {
+    setVoteFeedback('本席位已经表过态：签过不能改拒签，拒签过不能补签。', 'error');
+    paintVoteModal();
+    return;
+  }
+  app.busy = true;
+  setVoteFeedback(gate ? (agree ? '正在签署最终协议…' : '正在拒签最终协议…') : '正在签署当前文本…');
+  paintVoteModal();
+  const result = await api.sign(agree);
+  app.busy = false;
+  if (!result.ok) {
+    const code = result.data?.engine_error || result.data?.error;
+    if (code === 'VERSION_CONFLICT' || code === 'SIGN_ALREADY_DECIDED') {
+      const fresh = await api.state();
+      if (fresh.ok) applyState(fresh.data);
+      setVoteFeedback(`${describeError(result)} 已按服务端最新局面刷新。`, 'error');
       paintVoteModal();
       return;
     }
@@ -1704,45 +2357,634 @@ async function castVote(vote) {
     return;
   }
   const ended = result.data.status !== 'active';
-  setVoteFeedback(`已提交：${voteLabel(vote)}。`, 'ok');
-  if (ended) closeModal();
   applyState(result.data);
-  if (!ended) {
-    paintVoteModal();
+  const mineVersion = result.data.signatures?.[myActor()];
+  const text = gate
+    ? (agree
+      ? '已签署最终协议。'
+      : '已拒签最终协议：不回滚任何已锁定条款，结局按部分签署计算。')
+    : `已签当前文本${mineVersion !== undefined ? `（v${mineVersion}）` : ''}。`;
+  setVoteFeedback(ended ? `${text} 本场已结算：${result.data.ending_id || '已结束'}。` : text, 'ok');
+  paintVoteModal();
+  announce(text);
+  speakLine(VOICE_LINES.sign);
+  if (ended) {
+    closeModal();
+    return;
   }
-  announce(`已投票：${voteLabel(vote)}`);
+  schedulePump(500);
 }
 
-async function signCurrent() {
+/**
+ * 结束本条款谈判的动议（W6 入口）。
+ *
+ * 服务端在**本轮末**按 2/3 支持结算：支持 = 发起人 + 最新正式报价已等于桌面文本
+ * 的席位。动议不立刻冻结，也不占回合；同一轮只能提一条（重复提 → 409
+ * MOTION_PENDING）。`/state` 不投影待结算动议，所以前端按「本轮 + 本条」缓存
+ * 服务端返回的 tally，换轮 / 换条款 / 开票就作废。
+ */
+async function proposeMotion() {
   if (app.busy) return;
+  const view = clauseFlowView(app.state, { motion: app.motion.pending });
+  if (!view.present) return;
   if (app.state?.status !== 'active') {
-    setVoteFeedback('本场已终局，不能签署。', 'error');
-    paintVoteModal();
+    setMotionFeedback('本场已终局，不能再提动议。', 'error');
+    paintClauseNav();
+    return;
+  }
+  if (view.phase !== 'negotiating') {
+    setMotionFeedback('当前条款已经冻结，动议入口只在谈判期可用。', 'error');
+    paintClauseNav();
+    return;
+  }
+  if (view.motionPending) {
+    setMotionFeedback(view.motionText, 'error');
+    paintClauseNav();
     return;
   }
   app.busy = true;
-  setVoteFeedback('正在签署当前文本…');
-  paintVoteModal();
-  const result = await api.sign();
+  setMotionFeedback('正在提交结束动议…');
+  paintClauseNav();
+  const result = await api.motion();
   app.busy = false;
   if (!result.ok) {
-    if (result.data?.error === 'VERSION_CONFLICT') {
-      const fresh = await api.state();
-      if (fresh.ok) applyState(fresh.data);
-      setVoteFeedback('局面已更新，已刷新为服务端最新状态；请确认后再签署。', 'error');
-      paintVoteModal();
-      return;
-    }
-    if (result.data?.current_state) applyState(result.data.current_state);
-    setVoteFeedback(describeError(result), 'error');
-    paintVoteModal();
+    if (result.data?.state) applyState(result.data.state);
+    setMotionFeedback(describeError(result), 'error');
+    paintClauseNav();
+    paintActionArea();
     return;
   }
-  setVoteFeedback(`已签署当前文本${result.data.signatures?.[myActor()] !== undefined ? `（v${result.data.signatures[myActor()]}）` : ''}。`, 'ok');
+  const tally = result.data.motion || {};
+  app.motion.pending = {
+    ...tally,
+    global_round: result.data.state?.global_round ?? app.state?.global_round,
+    clause_index: result.data.state?.clause?.current_clause_index ?? 0
+  };
+  if (result.data.state) applyState(result.data.state);
+  setMotionFeedback(motionText(app.motion.pending, seats()), tally.passed ? 'ok' : '');
+  paintClauseNav();
+  paintActionArea();
+  announce('已提交结束动议');
+  schedulePump(500);
+}
+
+// ---------------------------------------------------------------------------
+// 场下接触（W14）：关系图 + 发起三步 + 待回应
+// ---------------------------------------------------------------------------
+//
+// 三条硬口径：
+//   1. **关系图只画 `/state.side_talk_links`**（条目只有 a / b / state）。图上不出现
+//      条款、选项、金额、义务方或违约方；两档由 CSS 决定「呼吸 / 常亮」，
+//      `prefers-reduced-motion` 下改静态描边。坐标按 `.seat-position-*` 的实际
+//      位置现算，不写死一套百分比。
+//   2. **发起是三步**（选对象 → 选币种 → 填目标条款 / 选项）：币种选定后自动显示
+//      结算事件与结算锚点，不手填期限；确认前必须展示免责声明。
+//   3. **回应只对「轮到我」的单开放**（接受 / 还价 / 拒绝）。不理 = 默认拒绝：
+//      不记违约、不扣信任，服务端在目标条款 `ballot_open` 时自动作废。
+//
+// 服务端不给「还剩多少额度」的投影：额度满了就按 409 `SIDE_TALK_LIMIT` 如实提示，
+// 不在前端造第二份计数器（W8 冻结口径第 2 条）。
+
+/** 额度命中哪一条的人话（`SIDE_TALK_LIMIT` 的错误体带 `limit`）。 */
+const SIDE_TALK_LIMIT_HINTS = {
+  session_total: '每局最多 24 张交易单',
+  seat_round: '每人每全局轮只能发起 1 次',
+  pair_open: '同一对席位只能有 1 条未完成的还价谈判',
+  pair_clause: '同一对、同一目标条款只能有 1 条未结交易'
+};
+
+/** 三种币种在界面上的一句动作描述（结算事件文案在 core 里，随币种自动显示）。 */
+const SIDE_TALK_KIND_ACTIONS = {
+  vote: '表决时投赞成',
+  propose: '正式提交该选项',
+  inaction: '不提交该选项'
+};
+
+/** 席位在谈判桌上的实际中心点与半宽/半高（相对 `#tableStage`，单位 px）——画关系图用。 */
+function sideTalkPositions() {
+  const stage = $('tableStage');
+  if (!stage) return { positions: {}, width: 0, height: 0 };
+  const box = stage.getBoundingClientRect();
+  const positions = {};
+  seats().forEach(seat => {
+    const node = stage.querySelector(`.seat[data-party="${CSS.escape(seat.party_id)}"]`);
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    positions[seat.party_id] = {
+      x: rect.left - box.left + rect.width / 2,
+      y: rect.top - box.top + rect.height / 2,
+      // 半宽/半高一起量：连线端点要停在卡片边框外，不然箭头会被卡片盖住。
+      halfWidth: rect.width / 2,
+      halfHeight: rect.height / 2
+    };
+  });
+  return { positions, width: box.width, height: box.height };
+}
+
+/** 关系图重绘：两档 + 双向箭头，只在当前 `global_round` 有接触时显示。 */
+function paintSideTalkGraph() {
+  const svg = $('sideTalkGraph');
+  if (!svg) return;
+  const view = sideTalkGraphView(app.state, sideTalkPositions());
+  app.sideTalk.view = view;
+  svg.setAttribute('aria-label', view.ariaLabel);
+  // SVG 元素没有 `hidden` 这个 IDL 属性（只有 HTMLElement 有）：写 `svg.hidden = false`
+  // 只会在对象上加一个 expando，`[hidden]` 属性还在、图永远是 display:none。
+  // 所以这里只操作属性，判可见也只看属性 / computed display。
+  if (view.empty) {
+    svg.setAttribute('hidden', '');
+    svg.innerHTML = '';
+    return;
+  }
+  const width = Math.max(1, Math.round(view.width));
+  const height = Math.max(1, Math.round(view.height));
+  svg.removeAttribute('hidden');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const number = value => Number(value).toFixed(1);
+  svg.innerHTML = view.rows.map(row => {
+    const points = row.points;
+    if (!points) return '';
+    // 只画线 + 两个箭头 + 一句无障碍文案：这个层里没有任何交易内容可取。
+    return `<g class="side-talk-link is-${esc(row.mode)}" data-pair="${esc(row.key)}" data-state="${esc(row.state)}" role="img" aria-label="${esc(row.ariaLabel)}">
+      <title>${esc(row.ariaLabel)}</title>
+      <line class="side-talk-line" x1="${number(points.x1)}" y1="${number(points.y1)}" x2="${number(points.x2)}" y2="${number(points.y2)}"></line>
+      <polygon class="side-talk-arrow" points="${points.arrowA}"></polygon>
+      <polygon class="side-talk-arrow" points="${points.arrowB}"></polygon>
+    </g>`;
+  }).join('');
+}
+
+function sideTalkErrorText(result) {
+  const data = result?.data || {};
+  const limit = data.limit ? SIDE_TALK_LIMIT_HINTS[data.limit] : '';
+  if (data.detail) return limit ? `${data.detail}（${limit}）` : data.detail;
+  if (data.error && ERROR_TEXT[data.error]) return ERROR_TEXT[data.error];
+  return describeError(result);
+}
+
+function setSideTalkFeedback(text, tone = '') {
+  app.sideTalk.feedback = { text: text || '', tone };
+}
+
+/** 幂等号：同一份请求体重放沿用同一个号，换取「重复提交不产生第二张单」。 */
+function sideTalkClientId(body) {
+  const signature = JSON.stringify({ ...body, client_action_id: null });
+  if (app.sideTalk.client && app.sideTalk.client.signature === signature) {
+    return app.sideTalk.client.id;
+  }
+  const id = `st-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  app.sideTalk.client = { signature, id };
+  return id;
+}
+
+function resetSideTalkDraft() {
+  const choices = sideTalkClauseChoices(app.state);
+  const open = choices.filter(item => !item.closed);
+  const current = choices[app.state?.clause?.current_clause_index ?? 0];
+  // 默认填「当前正在谈的那一条」；它已冻结时退回第一条还开着的条款。
+  const fallback = (current && !current.closed ? current : open[0]) || choices[0] || null;
+  app.sideTalk.step = 1;
+  app.sideTalk.mode = 'propose';
+  app.sideTalk.slipId = null;
+  app.sideTalk.target = null;
+  app.sideTalk.orientation = 'proposer';
+  app.sideTalk.kinds = { mine: 'vote', theirs: 'propose' };
+  app.sideTalk.terms = {
+    mine: { clauseId: fallback?.clauseId || '', option: '' },
+    theirs: { clauseId: fallback?.clauseId || '', option: '' }
+  };
+  app.sideTalk.busy = false;
+  app.sideTalk.client = null;
+  setSideTalkFeedback('', '');
+}
+
+async function openSideTalk() {
+  if (app.busy) return;
+  if (!sideTalkEnabled(app.state, runMode)) {
+    showToast(ERROR_TEXT.SIDE_TALK_DISABLED);
+    return;
+  }
+  // 打开前先拉一次：交易单与关系图都是服务端投影，别拿上一轮的缓存当现状。
+  const result = await api.state();
+  if (result.ok) applyState(result.data);
+  resetSideTalkDraft();
+  openModal({
+    kind: 'side-talk',
+    title: '场下接触',
+    kicker: 'SIDE TALK',
+    body: '<p class="vote-note">正在读取交易账本…</p>',
+    foot: '<button type="button" class="ghost-button" data-action="close-modal">返回会场</button>'
+  });
+  paintSideTalkModal();
+  announce('已打开场下接触面板');
+}
+
+// ---------------- 弹窗渲染 ----------------
+
+function sideTalkStepsHTML(draft) {
+  const steps = [
+    { index: 1, label: '选对象' },
+    { index: 2, label: '选币种' },
+    { index: 3, label: '填目标条款' }
+  ];
+  return `<ol class="side-talk-steps" aria-label="发起步骤">${steps.map(step => `
+    <li class="side-talk-step${step.index === draft.step ? ' is-current' : ''}${step.index < draft.step ? ' is-done' : ''}"
+        data-step-chip="${step.index}"${step.index === draft.step ? ' aria-current="step"' : ''}>
+      <b>${step.index}</b>${esc(step.label)}
+    </li>`).join('')}</ol>`;
+}
+
+function sideTalkTargetsHTML(draft) {
+  const rows = sideTalkTargetRows(app.state, seats(), myActor());
+  if (!rows.length) return '<p class="vote-note">本局没有可以发起场下接触的其他席位。</p>';
+  return `<p class="side-talk-lead">选一个发起对象。难度只按「目标对我方」的信任定性给出，<b>不显示接受概率</b>。</p>
+    <div class="side-talk-targets" role="group" aria-label="选择发起对象">${rows.map(row => {
+      const selected = draft.target === row.party;
+      return `<button type="button" class="side-talk-target${selected ? ' is-selected' : ''}"
+        data-action="side-talk-target" data-target="${esc(row.party)}" aria-pressed="${selected}">
+        <span class="side-talk-target-head">
+          <strong>${esc(row.label)}</strong>
+          <em class="side-talk-difficulty ${esc(row.difficultyTone)}">${esc(row.difficulty)}</em>
+        </span>
+        <span class="side-talk-trust">${esc(row.text)}</span>
+        <small>${esc(row.note)}</small>
+      </button>`;
+    }).join('')}</div>`;
+}
+
+function sideTalkKindsHTML(draft) {
+  const groups = [
+    { side: 'mine', label: '我方义务', who: '我方' },
+    { side: 'theirs', label: '对方义务', who: '对方' }
+  ];
+  return `${sideTalkTargetLineHTML(draft)}<p class="side-talk-lead">一张交易单有两项义务：我方欠什么、对方欠什么。币种选定后不能靠还价换掉（换币种等于另开一张单）。</p>
+    ${groups.map(group => {
+      const kind = draft.kinds?.[group.side] || 'vote';
+      return `<section class="side-talk-kind-group" data-side="${group.side}">
+        <h4>${group.label}<span>${esc(SIDE_TALK_KIND_LABELS[kind] || '')}</span></h4>
+        <div class="side-talk-kind-row" role="group" aria-label="${group.label}币种">
+          ${Object.keys(SIDE_TALK_KIND_LABELS).map(item => {
+            const active = kind === item;
+            return `<button type="button" class="side-talk-kind${active ? ' is-selected' : ''}"
+              data-action="side-talk-kind" data-side="${group.side}" data-kind="${item}"
+              aria-pressed="${active}">
+              <strong>${esc(SIDE_TALK_KIND_LABELS[item])}</strong>
+              <small>${esc(SIDE_TALK_KIND_ACTIONS[item] || '')}</small>
+            </button>`;
+          }).join('')}
+        </div>
+        <p class="side-talk-settle">${esc(sideTalkSettlementText(kind, group.who))}</p>
+      </section>`;
+    }).join('')}
+    <p class="side-talk-anchor">${esc(sideTalkAnchorText(app.state, draft))}</p>`;
+}
+
+/**
+ * 第 2 / 3 步顶部的一行「跟谁、什么币种」：进入条款页后对象卡已经收起，
+ * 不补这一行玩家就得凭记忆反推「这张单是给谁的」。
+ */
+function sideTalkTargetLineHTML(draft) {
+  if (!draft.target) return '';
+  const label = seatLabel(seats(), draft.target);
+  return `<p class="side-talk-target-line">发起对象<b>${esc(label)}</b><span>我方（${esc(SIDE_TALK_KIND_LABELS[draft.kinds.mine])}）↔ 对方（${esc(SIDE_TALK_KIND_LABELS[draft.kinds.theirs])}）</span></p>`;
+}
+
+function sideTalkClauseSelectHTML(side, term, choices) {
+  const selected = choices.find(item => item.clauseId === term.clauseId);
+  return `<label class="side-talk-field">
+    <span>目标条款</span>
+    <select data-side-talk-clause="${side}" aria-label="目标条款">
+      <option value="">— 选择条款 —</option>
+      ${choices.map(item => `<option value="${esc(item.clauseId)}"${item.clauseId === term.clauseId ? ' selected' : ''}${item.closed ? ' disabled' : ''}>${esc(`${item.clauseId} · ${item.name}`)}${item.closed ? '（已冻结）' : ''}</option>`).join('')}
+    </select>
+    ${selected?.closed ? `<small class="is-error">${esc(selected.closedNote)}</small>` : ''}
+  </label>`;
+}
+
+function sideTalkOptionFieldHTML(side, term, choices) {
+  const choice = choices.find(item => item.clauseId === term.clauseId);
+  if (!choice) {
+    return `<label class="side-talk-field"><span>约定选项</span>
+      <select data-side-talk-option="${side}" aria-label="约定选项" disabled><option value="">先选目标条款</option></select>
+    </label>`;
+  }
+  if (choice.type === 'numeric') {
+    const range = choice.range || {};
+    return `<label class="side-talk-field">
+      <span>约定取值</span>
+      <span class="side-talk-number">
+        <input type="number" inputmode="numeric" data-side-talk-option="${side}"
+               value="${esc(term.option === '' || term.option === null || term.option === undefined ? '' : String(term.option))}"
+               min="${esc(String(range.min ?? 0))}" max="${esc(String(range.max ?? 100))}"
+               step="${esc(String(range.step ?? 1))}" placeholder="例如 ${esc(String(choice.initial ?? range.min ?? 0))}"
+               aria-label="约定取值">
+        <em>${esc(choice.unit || '')}</em>
+      </span>
+    </label>`;
+  }
+  return `<label class="side-talk-field">
+    <span>约定选项</span>
+    <select data-side-talk-option="${side}" aria-label="约定选项">
+      <option value="">— 选择选项 —</option>
+      ${choice.options.map(option => `<option value="${esc(option)}"${String(term.option) === String(option) ? ' selected' : ''}>${esc(sideTalkOptionLabel(choice, option))}</option>`).join('')}
+    </select>
+  </label>`;
+}
+
+function sideTalkTermsHTML(draft) {
+  const choices = sideTalkClauseChoices(app.state);
+  const summary = sideTalkDraftSummary(app.state, seats(), draft);
+  const problem = sideTalkDraftProblem(app.state, draft);
+  const locked = draft.mode === 'counter'
+    ? `<div class="side-talk-locked">还价沿用原单的对象与币种：与 <b>${esc(summary.targetLabel)}</b> · 我方（${esc(SIDE_TALK_KIND_LABELS[draft.kinds.mine])}）↔ 对方（${esc(SIDE_TALK_KIND_LABELS[draft.kinds.theirs])}）<span>币种不能换，只能改目标条款 / 选项</span></div>`
+    : '';
+  const groups = [
+    { side: 'mine', label: '我方义务' },
+    { side: 'theirs', label: '对方义务' }
+  ];
+  const panel = draft.mode === 'propose' && !sideTalkCanPropose(app.state)
+    ? `<p class="side-talk-note is-blocked">本条款已冻结 / 已进入最终确认：现在不能提交新的场下接触，只能回应已有的交易单。</p>`
+    : '';
+  const targetLine = draft.mode === 'propose' ? sideTalkTargetLineHTML(draft) : '';
+  return `${locked}${panel}${targetLine}
+    ${groups.map(group => {
+      const term = draft.terms?.[group.side] || { clauseId: '', option: '' };
+      const kind = draft.kinds?.[group.side] || 'vote';
+      return `<section class="side-talk-term" data-side="${group.side}">
+        <h4>${group.label}<span>${esc(SIDE_TALK_KIND_LABELS[kind] || '')}</span></h4>
+        ${sideTalkClauseSelectHTML(group.side, term, choices)}
+        ${sideTalkOptionFieldHTML(group.side, term, choices)}
+        <p class="side-talk-term-preview">${esc(summary.rows.find(row => row.side === group.side)?.text || '')}</p>
+      </section>`;
+    }).join('')}
+    <p class="side-talk-anchor">${esc(sideTalkAnchorText(app.state, draft))}</p>
+    <div class="side-talk-summary">
+      <strong>${esc(summary.headline)}</strong>
+      <span>${esc(problem
+        ? `还有条件没填完：${problem}`
+        : (draft.mode === 'counter' ? '确认后提交还价，仍轮到对方回应。' : '确认后发起交易单，对方可以接受 / 还价 / 拒绝。'))}</span>
+    </div>`;
+}
+
+function sideTalkSlipCardHTML(row) {
+  return `<article class="side-talk-slip${row.waiting ? ' is-waiting' : ''}" data-slip="${esc(row.id)}" data-status="${esc(row.status)}">
+    <header class="side-talk-slip-head">
+      <strong>${esc(row.otherLabel)} · ${esc(row.id)}</strong>
+      <span>${esc(row.turnLabel)}${row.hands ? ` · 第 ${row.hands} / ${row.maxHands} 手` : ''}</span>
+    </header>
+    <dl class="side-talk-slip-terms">
+      <div><dt>我方欠</dt><dd>${esc(row.terms.mine.text)}</dd></div>
+      <div><dt>对方欠</dt><dd>${esc(row.terms.theirs.text)}</dd></div>
+    </dl>
+    ${row.waiting ? `<div class="side-talk-slip-actions">
+      <button type="button" class="primary-button" data-action="side-talk-accept" data-slip="${esc(row.id)}">接受</button>
+      <button type="button" class="ghost-button" data-action="side-talk-counter" data-slip="${esc(row.id)}">还价</button>
+      <button type="button" class="ghost-button" data-action="side-talk-reject" data-slip="${esc(row.id)}">拒绝</button>
+      <small>不理 = 默认拒绝：不记违约、不扣信任，服务端会在目标条款开票时作废。</small>
+    </div>` : `<p class="side-talk-slip-note">${esc(row.statusLabel)}${row.rejectLabel ? ` · ${row.rejectLabel}` : ''}</p>`}
+  </article>`;
+}
+
+function sideTalkWaitingHTML(slips) {
+  if (!slips.waiting.length) return '';
+  return `<section class="side-talk-waiting" aria-label="待你回应的交易单">
+    <h3>待你回应<span>${slips.waiting.length} 张</span></h3>
+    ${slips.waiting.map(sideTalkSlipCardHTML).join('')}
+  </section>`;
+}
+
+function sideTalkTrackHTML(slips) {
+  const rows = slips.waitingOnOther.concat(slips.closed);
+  if (!rows.length) return '';
+  return `<section class="side-talk-track" aria-label="我方的场下接触">
+    <h3>我方的场下接触<span>${rows.length} 张</span></h3>
+    <ul>${rows.map(row => `<li data-slip="${esc(row.id)}" data-status="${esc(row.status)}">
+      <span class="side-talk-track-who">${esc(row.otherLabel)} · ${esc(row.id)}</span>
+      <span class="side-talk-track-state">${esc(row.turnLabel)}${row.rejectLabel ? ` · ${esc(row.rejectLabel)}` : ''}</span>
+    </li>`).join('')}</ul>
+  </section>`;
+}
+
+function sideTalkFootHTML(draft) {
+  const canPropose = sideTalkCanPropose(app.state);
+  const label = draft.mode === 'counter' ? '确认还价' : '确认发起';
+  // 免责声明放在**页脚**而不是正文末尾：正文会滚动，页脚一直贴在按钮上方，
+  // 所以「确认前必须展示」在任何窗口高度下都成立（PRD §9.3）。
+  const disclaimer = draft.step === 3
+    ? `<p class="side-talk-disclaimer" id="sideTalkDisclaimer" role="note">${esc(SIDE_TALK_DISCLAIMER)}</p>`
+    : '';
+  return `${disclaimer}<span class="side-talk-foot-actions">${[
+    '<button type="button" class="ghost-button" data-action="close-modal">返回会场</button>',
+    draft.step > 1 ? '<button type="button" class="ghost-button" data-action="side-talk-prev">上一步</button>' : '',
+    draft.step < 3
+      ? `<button type="button" class="primary-button" data-action="side-talk-next"${draft.step === 1 && (!draft.target || !canPropose) ? ' disabled' : ''}>下一步</button>`
+      : `<button type="button" class="primary-button" data-action="side-talk-submit"${draft.busy ? ' disabled' : ''}>${esc(label)}</button>`
+  ].join('')}</span>`;
+}
+
+function paintSideTalkModal() {
+  if (app.modal.kind !== 'side-talk') return;
+  const body = $('modalBody');
+  const foot = $('modalFoot');
+  if (!body || !foot) return;
+  const state = app.state;
+  if (!state) {
+    body.innerHTML = '<p class="vote-note">正在读取局面…</p>';
+    foot.innerHTML = '<button type="button" class="ghost-button" data-action="close-modal">返回会场</button>';
+    return;
+  }
+  const draft = app.sideTalk;
+  const slips = sideTalkSlips(state, seats(), myActor());
+  draft.slips = slips;
+  const feedback = draft.feedback.text
+    ? `<p class="side-talk-feedback ${draft.feedback.tone === 'error' ? 'is-error' : draft.feedback.tone === 'ok' ? 'is-ok' : ''}" role="status">${esc(draft.feedback.text)}</p>`
+    : '<p class="side-talk-feedback" role="status"></p>';
+  const panels = draft.step === 1
+    ? `<section class="side-talk-panel" data-panel="1">${sideTalkTargetsHTML(draft)}</section>`
+    : draft.step === 2
+      ? `<section class="side-talk-panel" data-panel="2">${sideTalkKindsHTML(draft)}</section>`
+      : `<section class="side-talk-panel" data-panel="3">${sideTalkTermsHTML(draft)}</section>`;
+  // 账本列表只在第 1 步铺开：进到条款页还在滚交易历史，草稿表单会被挤到屏幕外。
+  const ledger = draft.step === 1
+    ? `${sideTalkWaitingHTML(slips)}${sideTalkTrackHTML(slips)}`
+    : sideTalkWaitingHTML(slips);
+  body.innerHTML = `${sideTalkStepsHTML(draft)}${ledger}${panels}${feedback}`;
+  foot.innerHTML = sideTalkFootHTML(draft);
+  const overlay = $('modalOverlay');
+  if (overlay) overlay.dataset.kind = 'side-talk';
+}
+
+// ---------------- 交互 ----------------
+
+function sideTalkGo(step) {
+  const next = Math.max(1, Math.min(3, Number(step) || 1));
+  if (next === app.sideTalk.step) return;
+  app.sideTalk.step = next;
+  if (next === 1) app.sideTalk.mode = 'propose';
+  setSideTalkFeedback('');
+  paintSideTalkModal();
+}
+
+function sideTalkSelectTarget(party) {
+  if (!party) return;
+  app.sideTalk.target = party;
+  app.sideTalk.client = null;
+  setSideTalkFeedback('');
+  paintSideTalkModal();
+}
+
+function sideTalkSelectKind(side, kind) {
+  if (side !== 'mine' && side !== 'theirs') return;
+  if (!SIDE_TALK_KIND_LABELS[kind]) return;
+  app.sideTalk.kinds[side] = kind;
+  app.sideTalk.client = null;
+  setSideTalkFeedback('');
+  paintSideTalkModal();
+}
+
+/** 条款 / 选项控件改动：换条款时清掉选项（选项只能属于一个条款）。 */
+function onSideTalkTermChange(event) {
+  // 数值输入框由 `input` 事件增量更新，这里不重绘（否则失焦时会把焦点抢回来）。
+  if (event.target?.tagName === 'INPUT') return false;
+  const node = event.target.closest?.('[data-side-talk-clause], [data-side-talk-option]');
+  if (!node) return false;
+  // `data-side-talk-clause="mine"` / `data-side-talk-option="theirs"`：两侧各一套控件。
+  const isClause = node.dataset.sideTalkClause !== undefined;
+  const resolved = isClause ? node.dataset.sideTalkClause : node.dataset.sideTalkOption;
+  if (resolved !== 'mine' && resolved !== 'theirs') return false;
+  const term = app.sideTalk.terms[resolved] || { clauseId: '', option: '' };
+  if (isClause) {
+    term.clauseId = node.value;
+    term.option = '';
+  } else {
+    term.option = node.value;
+  }
+  app.sideTalk.terms[resolved] = term;
+  app.sideTalk.client = null;
+  // 重绘会把控件换掉：按「哪一侧的哪个字段」把焦点放回去。
+  const selector = isClause
+    ? `[data-side-talk-clause="${resolved}"]`
+    : `[data-side-talk-option="${resolved}"]`;
+  paintSideTalkModal();
+  document.querySelector(selector)?.focus({ preventScroll: true });
+  return true;
+}
+
+async function submitSideTalk() {
+  const state = app.state;
+  const draft = app.sideTalk;
+  if (draft.busy || app.busy || !state) return;
+  const action = draft.mode === 'counter' ? 'counter' : 'propose';
+  // 冻结 / 最终确认期不能发起新单；还价与接受是对已有交易单的回应，仍走服务端校验。
+  if (action === 'propose' && !sideTalkCanPropose(state)) {
+    setSideTalkFeedback('本条款已冻结 / 已进入最终确认：现在不能提交新的场下接触。', 'error');
+    paintSideTalkModal();
+    return;
+  }
+  const problem = sideTalkDraftProblem(state, draft);
+  if (problem) {
+    setSideTalkFeedback(problem, 'error');
+    paintSideTalkModal();
+    return;
+  }
+  const body = buildSideTalkBody(draft, {
+    action,
+    slipId: draft.slipId,
+    baseVersion: state.version
+  });
+  body.client_action_id = sideTalkClientId(body);
+  draft.busy = true;
+  setSideTalkFeedback(action === 'counter' ? '正在提交还价…' : '正在发起场下接触…');
+  paintSideTalkModal();
+  const result = await api.sideTalk(body);
+  draft.busy = false;
+  if (!result.ok) {
+    if (result.data?.current_state) applyState(result.data.current_state);
+    setSideTalkFeedback(sideTalkErrorText(result), 'error');
+    paintSideTalkModal();
+    paintActionArea();
+    return;
+  }
   applyState(result.data);
-  paintVoteModal();
-  announce('已签署当前文本');
-  speakLine(VOICE_LINES.sign);
+  const done = action === 'counter'
+    ? '已还价：等对方回应。'
+    : '已发起场下接触：等对方回应。';
+  resetSideTalkDraft();
+  setSideTalkFeedback(done, 'ok');
+  paintSideTalkModal();
+  paintActionArea();
+  showToast(action === 'counter' ? '已提交还价' : '已发起场下接触');
+  announce(done);
+}
+
+async function respondSideTalk(slipId, action) {
+  const state = app.state;
+  if (!slipId || app.busy || app.sideTalk.busy || !state) return;
+  const body = buildSideTalkBody({ slipId }, { action, baseVersion: state.version });
+  body.client_action_id = sideTalkClientId(body);
+  app.sideTalk.busy = true;
+  setSideTalkFeedback(action === 'accept' ? '正在接受这张单…' : '正在拒绝这张单…');
+  paintSideTalkModal();
+  const result = await api.sideTalk(body);
+  app.sideTalk.busy = false;
+  if (!result.ok) {
+    if (result.data?.current_state) applyState(result.data.current_state);
+    // 密使卡片也可能点了接受 / 拒绝：错误不能只写进弹窗（那是面板关着时看不见的）。
+    const text = sideTalkErrorText(result);
+    setSideTalkFeedback(text, 'error');
+    setMessage(text, 'error');
+    showToast(text);
+    paintSideTalkModal();
+    paintActionArea();
+    return;
+  }
+  applyState(result.data);
+  app.sideTalk.client = null;
+  app.sideTalk.step = 1;
+  app.sideTalk.mode = 'propose';
+  app.sideTalk.slipId = null;
+  const done = action === 'accept'
+    ? '已接受：义务在目标条款开票 / 冻结时结算，兑现或违约届时判定。'
+    : '已拒绝：不记违约、不扣信任。';
+  setSideTalkFeedback(done, 'ok');
+  paintSideTalkModal();
+  paintActionArea();
+  showToast(action === 'accept' ? '已接受场下交易' : '已拒绝场下交易');
+  announce(done);
+}
+
+/** 还价：把原单的条件装回第三步（对象 / 币种锁定，只能改条款与选项）。 */
+function startSideTalkCounter(slipId) {
+  const state = app.state;
+  const rows = sideTalkSlips(state, seats(), myActor());
+  const row = rows.all.find(item => item.id === slipId);
+  const raw = (state?.side_talks || []).find(item => item && item.id === slipId);
+  if (!row || !raw) {
+    setSideTalkFeedback('找不到这张交易单，请刷新状态后再试。', 'error');
+    paintSideTalkModal();
+    return;
+  }
+  const mineKey = row.orientation === 'proposer' ? 'proposer_owes' : 'counterparty_owes';
+  const otherKey = row.orientation === 'proposer' ? 'counterparty_owes' : 'proposer_owes';
+  const mine = raw.terms?.[mineKey] || {};
+  const theirs = raw.terms?.[otherKey] || {};
+  app.sideTalk.mode = 'counter';
+  app.sideTalk.slipId = slipId;
+  app.sideTalk.target = row.other;
+  app.sideTalk.orientation = row.orientation;
+  app.sideTalk.kinds = { mine: mine.kind || 'vote', theirs: theirs.kind || 'propose' };
+  app.sideTalk.terms = {
+    mine: { clauseId: mine.clause || '', option: mine.option ?? '' },
+    theirs: { clauseId: theirs.clause || '', option: theirs.option ?? '' }
+  };
+  app.sideTalk.step = 3;
+  app.sideTalk.client = null;
+  setSideTalkFeedback('还价只能改目标条款 / 选项，不能换币种；提交后仍轮到对方回应。');
+  // 从密使卡片点「还价」时弹窗还没开：还价要落到三步面板的第 3 步。
+  if (!app.modal.open || app.modal.kind !== 'side-talk') {
+    openModal({ kind: 'side-talk', title: '场下接触', kicker: 'SIDE TALK', body: '', foot: '' });
+  }
+  paintSideTalkModal();
 }
 
 // ---------------------------------------------------------------------------
@@ -1862,9 +3104,39 @@ function paintDebrief() {
     </div>
     ${(quality.missing || []).length ? `<h3>未谈成议题</h3><p>${esc((quality.missing || []).join('、'))}</p>` : ''}
     ${(quality.covered || []).length ? `<h3>已谈成议题</h3><p>${esc((quality.covered || []).join('、'))}</p>` : ''}
+    ${clauseDebriefHTML(detail)}
+    ${sideTalkDebriefHTML(payload)}
+    ${fullRelationshipMatrixHTML(detail.relationships)}
     <p class="vote-note">评分与结论文本由服务端 /debrief 返回，本页不重新加权。</p>`;
   $('modalFoot').innerHTML = `<button type="button" class="ghost-button" data-action="open-gallery">结局图鉴</button>
     <button type="button" class="primary-button" data-action="close-modal">返回会场</button>`;
+}
+
+/** 复盘里的条款收口：三计数 + 逐条款归属（服务端 /debrief 的 clause_summary / clause_protocol）。 */
+function clauseDebriefHTML(detail) {
+  const summary = detail?.clause_summary;
+  if (!summary) return '';
+  const rows = Array.isArray(detail.clause_protocol) ? detail.clause_protocol : [];
+  const table = rows.length
+    ? `<table class="protocol-table">
+        <thead><tr><th>#</th><th>条款</th><th>表决</th><th>归属</th><th>最终文本</th></tr></thead>
+        <tbody>${rows.map(row => `<tr class="protocol-row is-${esc(row.result || '')}">
+          <td>${String(Number(row.index) + 1).padStart(2, '0')}</td>
+          <td>${esc(row.name || row.clause_id || '')}</td>
+          <td>${row.vote_result ? `赞成 ${row.vote_result.yes ?? 0} · 反对 ${row.vote_result.no ?? 0} · 弃权 ${row.vote_result.abstain ?? 0}` : '未表决'}</td>
+          <td>${esc(CLAUSE_RESULT_LABELS[row.result] || row.result || '')}</td>
+          <td>${row.final_value === null || row.final_value === undefined ? '—' : esc(String(row.final_value))}</td>
+        </tr>`).join('')}</tbody>
+      </table>`
+    : '<p class="vote-note">本局没有已结算的条款（可能按引擎旧路径收口）。</p>';
+  return `<h3>条款收口</h3>
+    <p class="protocol-pills">
+      <span class="protocol-pill is-modified">修改 ${Number(summary.modified) || 0} 项</span>
+      <span class="protocol-pill is-maintained">维持现状 ${Number(summary.maintained) || 0} 项</span>
+      <span class="protocol-pill is-rejected">未采用 ${Number(summary.rejected) || 0} 项</span>
+      <span class="protocol-pill">已结算 ${Number(summary.settled) || 0} / ${Number(summary.total) || 0}</span>
+    </p>
+    ${table}`;
 }
 
 async function openGallery() {
@@ -1918,14 +3190,30 @@ const actions = {
     submitAction('walk_away');
   },
   'open-vote': () => openVote(),
+  'clause-motion': () => proposeMotion(),
   vote: button => castVote(button.dataset.vote),
-  'sign-current': () => signCurrent(),
+  'sign-agree': () => signCurrent(true),
+  'sign-decline': () => signCurrent(false),
+  'sign-current': () => signCurrent(true),
   'open-debrief': () => openDebrief(),
   'open-gallery': () => openGallery(),
   'close-modal': () => closeModal(),
   'toggle-auto': () => toggleAuto(),
   'toggle-takeover': () => toggleTakeover(),
   'retry-load': () => boot(),
+  // 阶段十一 W14：场下接触（发起三步 + 待回应）
+  'open-side-talk': () => openSideTalk(),
+  'side-talk-next': () => sideTalkGo(app.sideTalk.step + 1),
+  'side-talk-prev': () => sideTalkGo(app.sideTalk.step - 1),
+  'side-talk-target': button => sideTalkSelectTarget(button.dataset.target),
+  'side-talk-kind': button => sideTalkSelectKind(button.dataset.side, button.dataset.kind),
+  'side-talk-submit': () => submitSideTalk(),
+  'side-talk-accept': button => respondSideTalk(button.dataset.slip, 'accept'),
+  'side-talk-reject': button => respondSideTalk(button.dataset.slip, 'reject'),
+  'side-talk-counter': button => startSideTalkCounter(button.dataset.slip),
+  // W15：密使卡片「不理」与复盘里「信任变化 → 完整矩阵」的定位。
+  'side-talk-ignore': button => ignoreSideTalk(button.dataset.slip),
+  'locate-trust': button => locateTrustCell(button.dataset.observer, button.dataset.target),
   // 阶段五：教练面板与语音
   'toggle-coach': () => {
     app.coach.collapsed = !app.coach.collapsed;
@@ -1967,10 +3255,27 @@ document.addEventListener('input', event => {
     if (count) count.textContent = `${app.statement.length} / 600`;
     return;
   }
+  // 场下接触的数值条款：边输入边更新草案（不重绘，避免打断输入）。
+  if (event.target.matches?.('[data-side-talk-option]') && event.target.tagName === 'INPUT') {
+    const side = event.target.dataset.sideTalkOption;
+    if (side === 'mine' || side === 'theirs') {
+      app.sideTalk.terms[side] = { ...(app.sideTalk.terms[side] || {}), option: event.target.value };
+      app.sideTalk.client = null;
+      // 只同步那一侧的预览文字：整块重绘会让输入框丢焦点。
+      const preview = document.querySelector(`.side-talk-term[data-side="${side}"] .side-talk-term-preview`);
+      if (preview) {
+        const summary = sideTalkDraftSummary(app.state, seats(), app.sideTalk);
+        const row = summary.rows.find(item => item.side === side);
+        if (row) preview.textContent = row.text;
+      }
+    }
+    return;
+  }
   if (event.target.closest('[data-clause-input]')) onQuoteInput(event);
 });
 
 document.addEventListener('change', event => {
+  if (onSideTalkTermChange(event)) return;
   if (event.target.closest('[data-clause-input]')) onQuoteInput(event);
 });
 
@@ -2017,6 +3322,11 @@ document.addEventListener('visibilitychange', () => {
     schedulePump(300);
     paintVoiceControls();
   }
+});
+
+// 场下关系图按席位的实际位置画线：窗口尺寸一变（含 700px 断点换版式）就重画。
+window.addEventListener('resize', () => {
+  if (app.state) paintSideTalkGraph();
 });
 
 // 切页 / 关闭页面一律停：不留继续朗读的尾巴（阶段五验收项）。
@@ -2076,7 +3386,35 @@ window.__multiparty = {
   coachView: () => coachView(app.state?.coach_advice, app.state || {}),
   voice: () => app.voice.service,
   speakRow,
-  checkState: () => ({ ...app.check })
+  checkState: () => ({ ...app.check }),
+  // 阶段七 W6 探针：条款导航、当前表决、最终协议与动议
+  clauseView: () => clauseFlowView(app.state, { motion: app.motion.pending }),
+  ballotView: () => ballotView(app.state),
+  protocolView: () => protocolView(app.state),
+  signingProgress: () => signingProgress(app.state, seats()),
+  commonText: () => commonText(app.state, seats()),
+  proposeMotion,
+  motionState: () => ({ ...app.motion }),
+  // 阶段十一 W14 探针：场下关系图、发起三步与待回应
+  openSideTalk,
+  paintSideTalkGraph,
+  sideTalkGraph: () => app.sideTalk.view,
+  sideTalkSlips: () => sideTalkSlips(app.state, seats(), myActor()),
+  sideTalkState: () => ({ ...app.sideTalk }),
+  sideTalkSelectTarget,
+  sideTalkSelectKind,
+  sideTalkGo,
+  submitSideTalk,
+  respondSideTalk,
+  startSideTalkCounter,
+  // 阶段十一 W15 探针：密使卡片、复盘块、三统计与矩阵联动
+  paintSideTalkEnvoy,
+  sideTalkEnvoy: () => app.sideTalk.envoy,
+  ignoreSideTalk,
+  sideTalkDebrief: () => sideTalkDebriefView(app.state, seats(), app.debrief?.debrief?.side_talk_ledger || []),
+  sideTalkStats: () => sideTalkStatsView(app.debrief?.debrief?.side_talk_stats),
+  sideTalkPairs: () => sideTalkDebriefPairs(app.debrief?.debrief?.side_talk_ledger || [], seats()),
+  locateTrustCell
 };
 
 $('reviewLink').href = `./briefing.html?${new URLSearchParams({ case: caseId, player: viewer, session: sessionId, mode: runMode, ...(params.has('api') ? { api: apiBase } : {}) })}`;

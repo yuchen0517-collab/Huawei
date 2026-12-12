@@ -1,60 +1,89 @@
 import { Avatar, deltaClass, escapeHTML, FoldSection, formatDelta, icon, Metric } from './ui.js';
 import { CoachSlot } from './CoachPanel.js';
 
-const REL_DIMS = [
-  { id: 'affinity', label: '亲和' },
-  { id: 'hostility', label: '敌意' },
-  { id: 'trust', label: '信任' }
-];
-
 function clamp(value) {
   return Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 }
 
-/**
- * 关系矩阵：从双方指数推，不再写死。
- *   亲和 = 双方利益重叠程度（取我和对方 interest 的接近度）
- *   敌意 = 100 - 对方对我的信任
- *   信任 = 对方的 trust
- * 同一张表按 dim 取不同口径，行列都是「谁看谁」。
- */
-function relationMatrix(me, other, dim) {
-  const mine = { interest: clamp(me.interest), trust: clamp(me.trust) };
-  const theirs = { interest: clamp(other.interest), trust: clamp(other.trust) };
-  const affinity = (a, b) => clamp(100 - Math.abs(a.interest - b.interest));
-  const hostility = (a, b) => clamp(100 - b.trust);
-  const trust = (a, b) => clamp(b.trust);
-  const pick = { affinity, hostility, trust }[dim] || affinity;
-  return [
-    [null, pick(mine, theirs)],
-    [pick(theirs, mine), null]
-  ];
-}
+const relationshipLevelLabels = { cold: '冷淡', neutral: '中性', warm: '热络' };
 
-function level(value) {
-  if (value == null) return 'diagonal';
-  if (value >= 65) return 'lv3';
-  if (value >= 35) return 'lv2';
+function relationshipLevelClass(level) {
+  if (level === 'warm') return 'lv3';
+  if (level === 'neutral') return 'lv2';
   return 'lv1';
 }
 
-export function RelationMatrix({ dim = 'affinity', me = {}, other = {}, parties = [] }) {
-  const labels = parties.length === 2
-    ? parties.map(party => party.name.slice(0, 1))
-    : ['我', '对'];
-  const data = relationMatrix(me, other, dim);
-  const heads = labels.map(label => `<div class="rel-head">${label}</div>`).join('');
-  const rows = data.map((row, rowIndex) => {
-    const cells = row.map((value, colIndex) => value == null
-      ? `<div class="rel-cell rel-diagonal" aria-label="${labels[rowIndex]}对${labels[colIndex]} 无数据">—</div>`
-      : `<div class="rel-cell dim-${dim} ${level(value)}" aria-label="${labels[rowIndex]}对${labels[colIndex]} ${value}"><span class="rel-value">${value}</span><span class="rel-bar" aria-hidden="true"><i style="width:${value}%"></i></span></div>`).join('');
-    return `<div class="rel-row-label">${labels[rowIndex]}</div>${cells}`;
-  }).join('');
-  const pills = REL_DIMS.map(item => `<button class="rel-pill${item.id === dim ? ' active' : ''}" data-action="matrix-dim" data-dim="${item.id}" aria-pressed="${item.id === dim}">${item.label}</button>`).join('');
+/** 终局复盘的完整矩阵是 N×N 对象表；进行中的投影是「一行 / 一列」数字表。 */
+function isCompleteMatrix(source) {
+  if (!source || typeof source !== 'object') return false;
+  const values = Object.values(source);
+  return values.length > 0 && values.every(value => value && typeof value === 'object' && !Array.isArray(value));
+}
 
-  return `<div class="rel-matrix">
-    <div class="rel-dims" role="group" aria-label="关系矩阵维度">${pills}</div>
-    <div class="rel-grid"><div class="rel-corner" aria-hidden="true"></div>${heads}${rows}</div>
+/**
+ * 成对信任矩阵（PRD §9.2 / D13 / D21）。
+ *
+ * 一、进行中（/state 投影）：自己那一行是「我方信任谁」、自己那一列是「谁信任我方」，
+ *     这两处给精确数值与本次增减；**其他主体之间只有冷淡 / 中性 / 热络**——不出现
+ *     「未观测」，也不出现精确分值或变化量。等级只读 `relationship_levels`，
+ *     不从别的字段反推。
+ *
+ * 二、终局复盘（/debrief 的完整 N×N）：整个矩阵切换成精确数值，不再按 viewer
+ *     裁剪；这时不显示增减（复盘用交易账本里的 before / after 说明变化）。
+ *     传 `complete`，或直接把完整矩阵当 `relationships` 传进来，都会自动切换。
+ */
+export function RelationMatrix({ parties = [], relationships = null, incoming = null, levels = null, deltas = null, viewer = '', complete = null }) {
+  if (!parties.length) return '<p class="rel-empty">等待服务端成对信任…</p>';
+  // 完整矩阵可以显式传 `complete`，也可以由「值全是对象」的形状自动认出。
+  const matrix = isCompleteMatrix(complete) ? complete : isCompleteMatrix(relationships) ? relationships : null;
+  const labels = parties.map(party => {
+    const label = String(party.label || party.name || party.party_id || '');
+    return Array.from(label)[0] || '—';
+  });
+  const heads = labels.map(label => `<div class="rel-head">${escapeHTML(label)}</div>`).join('');
+  const rows = parties.map((row, rowIndex) => {
+    const cells = parties.map((col, colIndex) => {
+      const label = `${row.label || labels[rowIndex]} 对 ${col.label || labels[colIndex]}`;
+      if (rowIndex === colIndex) {
+        return `<div class="rel-cell rel-diagonal" aria-label="${escapeHTML(label)} 自身">—</div>`;
+      }
+      const level = levels?.[row.party_id]?.[col.party_id];
+      const levelLabel = relationshipLevelLabels[level] || '';
+      const attrs = `data-rel-from="${escapeHTML(row.party_id)}" data-rel-to="${escapeHTML(col.party_id)}"`;
+      if (matrix) {
+        const value = matrix?.[row.party_id]?.[col.party_id];
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          return `<div class="rel-cell dim-trust rel-complete ${relationshipLevelClass(level)}" ${attrs} aria-label="${escapeHTML(label)} 无数据">—</div>`;
+        }
+        return `<div class="rel-cell dim-trust rel-complete ${relationshipLevelClass(level)}" ${attrs} aria-label="${escapeHTML(label)} 成对信任 ${value}，${levelLabel || '等级未知'}"><span class="rel-value">${value}</span></div>`;
+      }
+      const related = row.party_id === viewer || col.party_id === viewer;
+      if (!related) {
+        // 其他主体之间：只有等级。没有等级数据就明说没有，不编「未观测」也不给数值。
+        const text = levelLabel || '—';
+        const aria = levelLabel ? `${levelLabel}` : '无等级数据';
+        return `<div class="rel-cell dim-trust ${relationshipLevelClass(level)}" ${attrs} aria-label="${escapeHTML(label)} ${aria}">${text}</div>`;
+      }
+      const value = row.party_id === viewer ? relationships?.[col.party_id] : incoming?.[row.party_id];
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return `<div class="rel-cell rel-related" ${attrs} aria-label="${escapeHTML(label)} 无数据">—</div>`;
+      }
+      const delta = row.party_id === viewer
+        ? deltas?.outgoing?.[col.party_id]
+        : deltas?.incoming?.[row.party_id];
+      const deltaHTML = typeof delta === 'number' && delta !== 0
+        ? `<span class="rel-delta ${delta > 0 ? 'is-positive' : 'is-negative'}">${delta > 0 ? `+${delta}` : delta}</span>`
+        : '';
+      return `<div class="rel-cell dim-trust rel-related ${relationshipLevelClass(level)}" ${attrs} aria-label="${escapeHTML(label)} 成对信任 ${value}，${levelLabel || '等级未知'}${delta ? `，本次增减 ${delta}` : ''}"><span class="rel-value">${value}</span>${deltaHTML}</div>`;
+    }).join('');
+    return `<div class="rel-row-label">${escapeHTML(labels[rowIndex])}</div>${cells}`;
+  }).join('');
+
+  return `<div class="rel-matrix${matrix ? ' is-complete' : ''}">
+    <div class="rel-grid" style="--rel-count:${parties.length}"><div class="rel-corner">看 / 被</div>${heads}${rows}</div>
+    <p class="rel-note">${matrix
+    ? '终局复盘：完整精确数值矩阵（行是看方、列是被看方）。'
+    : '我方一行一列显示数值及本次 +/− 增减，其他格仅显示等级。'}</p>
   </div>`;
 }
 
@@ -132,14 +161,13 @@ function RedlineList({ redlines = [] }) {
   return `<div class="task-list redline-list">${redlines.map(item => `<p><strong>${escapeHTML(item.clause)}</strong>：${escapeHTML(item.text)}</p>`).join('')}</div>`;
 }
 
-export function SituationPanel({ metrics = {}, deltas = {}, opponent = {}, opponentDeltas = {}, dim = 'affinity', openIssues = [], redlines = [], parties = [] }) {
-  const me = metrics;
+export function SituationPanel({ metrics = {}, deltas = {}, opponent = {}, opponentDeltas = {}, openIssues = [], redlines = [], parties = [], server = {} }) {
   return `<aside class="side-panel situation-panel" id="situationPanel" aria-label="态势分析" tabindex="-1">
     ${CoachSlot()}
     ${FoldSection({ title: '三项指数', content: `<div class="metric-list" id="metricList">${MetricList({ metrics, deltas })}</div>` })}
     ${FoldSection({ title: '对方态势', content: OpponentSituation({ opponent, deltas: opponentDeltas }) })}
     ${FoldSection({ title: '外交渠道', content: ChannelPreview({ openIssues }) })}
     ${FoldSection({ title: '谈判红线', badge: `${redlines.length} 条`, content: RedlineList({ redlines }) })}
-    ${FoldSection({ title: '关系矩阵', content: `<div id="relationMatrix">${RelationMatrix({ dim, me, other: opponent, parties })}</div>` })}
+    ${FoldSection({ title: '关系矩阵', content: `<div id="relationMatrix">${RelationMatrix({ parties: server.seats || [], relationships: server.relationships, incoming: server.relationships_incoming, levels: server.relationship_levels, deltas: server.relationship_deltas, viewer: server.viewer, complete: server.relationships_complete || null })}</div>` })}
   </aside>`;
 }

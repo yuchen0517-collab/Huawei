@@ -8,6 +8,7 @@
  *
  * 运行（先 `vite build`，把 dist 挂在 8124，api.py 挂在 8765）：
  *   node frontend/scripts/_phase5-vite-smoke.mjs
+ * 最新 UI 只验服务端态时设 SMOKE_SERVER_ONLY=1，并用 VITE_DEMO / MP_API 指定页面与 API。
  */
 
 import { spawn } from 'node:child_process';
@@ -19,6 +20,7 @@ const WEB = process.env.VITE_DEMO || 'http://127.0.0.1:8124/index.html';
 const API = process.env.MP_API || 'http://127.0.0.1:8765';
 const CHROME = process.env.MP_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9335;
+const SERVER_ONLY = process.env.SMOKE_SERVER_ONLY === '1';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const results = [];
@@ -160,27 +162,32 @@ async function main() {
   await connect();
 
   // ---- A. 纯演示态 ------------------------------------------------------
-  await load(WEB);
-  report(await evaluate(`Boolean(document.getElementById('app')?.children.length)`), 'Vite 演示页完成首屏渲染');
-  report(await evaluate(`Boolean(document.getElementById('coachSlot'))`), '教练槽位存在');
-  const requested = await evaluate(`(async () => {
-    const api = window.__diplomat;
-    if (!api || typeof api.requestCoach !== 'function') return false;
-    api.requestCoach();
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    return true;
-  })()`);
-  report(requested, '可向教练请求建议（window.__diplomat.requestCoach）');
-  await expandCoach();
-  const demo = await coachSnapshot();
-  report(demo.items > 0, '演示态教练渲染条目', `${demo.items} 条 / ${demo.kinds.join(',') || demo.empty}`);
-  report(demo.kinds.some(kind => ['next-move', 'risk', 'opportunity'].includes(kind)),
-    '条目类型是契约三值', demo.kinds.join(','));
-  report(demo.rawJsonShown === false, 'apply_hint 不以原始 JSON 出现在正文');
+  if (!SERVER_ONLY) {
+    await load(WEB);
+    report(await evaluate(`Boolean(document.getElementById('app')?.children.length)`), 'Vite 演示页完成首屏渲染');
+    report(await evaluate(`Boolean(document.getElementById('coachSlot'))`), '教练槽位存在');
+    const requested = await evaluate(`(async () => {
+      const api = window.__diplomat;
+      if (!api || typeof api.requestCoach !== 'function') return false;
+      api.requestCoach();
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return true;
+    })()`);
+    report(requested, '可向教练请求建议（window.__diplomat.requestCoach）');
+    await expandCoach();
+    const demo = await coachSnapshot();
+    report(demo.items > 0, '演示态教练渲染条目', `${demo.items} 条 / ${demo.kinds.join(',') || demo.empty}`);
+    report(demo.kinds.some(kind => ['next-move', 'risk', 'opportunity'].includes(kind)),
+      '条目类型是契约三值', demo.kinds.join(','));
+    report(demo.rawJsonShown === false, 'apply_hint 不以原始 JSON 出现在正文');
+  }
 
   // ---- B. 服务端态 ------------------------------------------------------
   const sid = await createReadySession();
-  await load(`${WEB}?session=${sid}`);
+  const serverUrl = new URL(WEB);
+  serverUrl.searchParams.set('session', sid);
+  serverUrl.searchParams.set('api', API);
+  await load(serverUrl.href);
   const hydrated = await evaluate(`(() => {
     const state = window.__diplomat.store.state;
     return {
@@ -191,6 +198,20 @@ async function main() {
   })()`);
   report(hydrated.serverSession === sid && hydrated.hasCoach,
     '带 session 时页面按服务端局面渲染（含 coach_advice）', JSON.stringify(hydrated));
+  const matrix = await evaluate(`(() => {
+    const server = window.__diplomat.store.state.server || {};
+    return {
+      seats: server.seats?.length || 0,
+      relationships: Boolean(server.relationships),
+      cells: document.querySelectorAll('#relationMatrix .rel-cell').length,
+      empty: Boolean(document.querySelector('#relationMatrix .rel-empty'))
+    };
+  })()`);
+  if (matrix.relationships) {
+    report(matrix.seats > 0 && matrix.cells === matrix.seats * matrix.seats,
+      '关系矩阵按服务端席位渲染 N×N 单元格', JSON.stringify(matrix));
+    report(!matrix.empty, '关系矩阵不再停留在等待服务端状态');
+  }
   await expandCoach();
   const live = await coachSnapshot();
   report(live.serverStatus === 'ready', '页面拿到真实 /state.coach_advice', String(live.serverStatus));
@@ -205,10 +226,22 @@ async function main() {
     report(true, '本局此版本没有 next_move 小报价单（risk/opportunity 不带卡）', live.kinds.join(','));
   }
 
+  for (const [width, height] of [[1440, 900], [1920, 1080]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await sleep(250);
+    const layout = await evaluate(`({
+      innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      bodyScrollWidth: document.body.scrollWidth
+    })`);
+    report(layout.scrollWidth <= width && layout.bodyScrollWidth <= width,
+      `${width}×${height} 无横向滚动`, JSON.stringify(layout));
+  }
+
   report(errors.length === 0, '页面无 JS 异常', errors.slice(0, 2).join(' | '));
 
   const passed = results.filter(row => row.ok).length;
-  console.log(`\nVite 演示页冒烟：${passed}/${results.length} 项通过。`);
+  console.log(`\n${SERVER_ONLY ? '最新 UI 服务端冒烟' : 'Vite 演示页冒烟'}：${passed}/${results.length} 项通过。`);
   return passed === results.length ? 0 : 1;
 }
 

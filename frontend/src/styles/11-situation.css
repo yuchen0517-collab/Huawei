@@ -5,7 +5,7 @@
 
    · 折叠模块 .fold-section（原生 details/summary）、三项指数 .metric 与进度轨 .metric-track、
    · 对方态势 .opponent-situation、渠道预览 .channel-preview、任务清单 .task-list、
-   · 关系矩阵 .rel-*（含 dim-affinity / dim-hostility / dim-trust 与 lv1~lv3 分级）。
+   · 关系矩阵 .rel-*（仅展示 dim-trust，含 lv1~lv3 分级）。
    · .metric-track b 是「上一轮位置」的虚线刻度。
 
    本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
@@ -331,6 +331,7 @@
 
 .rel-matrix {
   padding: 10px 12px;
+  overflow-x: auto;
 }
 
 .rel-dims {
@@ -340,29 +341,19 @@
 }
 
 .rel-pill {
+  display: inline-flex;
+  align-items: center;
   min-height: 26px;
   padding: 0 8px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.rel-pill:hover {
-  border-color: var(--line-strong);
-  color: var(--text-soft);
-}
-
-.rel-pill.active {
-  color: var(--gold-bright);
-  border-color: var(--gold);
+  border: 1px solid var(--gold);
   background: var(--gold-soft);
+  color: var(--gold-bright);
+  font-size: 10px;
 }
 
 .rel-grid {
   display: grid;
-  grid-template-columns: 26px repeat(2,minmax(0,1fr));
+  grid-template-columns: 36px repeat(var(--rel-count,2),minmax(40px,1fr));
   border: 1px solid var(--line);
   border-right: 0;
   border-bottom: 0;
@@ -399,6 +390,21 @@
   line-height: 1.2;
 }
 
+.rel-delta {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.rel-delta.is-positive {
+  color: var(--red);
+}
+
+.rel-delta.is-negative {
+  color: var(--green);
+}
+
 .rel-bar {
   display: block;
   height: 3px;
@@ -411,14 +417,6 @@
   display: block;
   height: 100%;
   background: var(--rel-color,var(--gold));
-}
-
-.rel-cell.dim-affinity {
-  --rel-color: var(--green);
-}
-
-.rel-cell.dim-hostility {
-  --rel-color: var(--red);
 }
 
 .rel-cell.dim-trust {
@@ -440,6 +438,25 @@
 .rel-cell.rel-diagonal {
   color: var(--muted);
   background: transparent;
+}
+
+.rel-cell.rel-related {
+  color: var(--gold-bright);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.rel-corner {
+  color: var(--muted);
+  font-size: 8px;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.rel-note, .rel-empty {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
 }
 
 @media (max-height:850px) and (min-width:901px) {
@@ -485,7 +502,7 @@
 
 @media (max-width:560px) {
   .rel-grid {
-    grid-template-columns: 24px repeat(2,minmax(0,1fr));
+    grid-template-columns: 24px repeat(var(--rel-count,2),minmax(40px,1fr));
   }
   .rel-pill {
     font-size: 9px;

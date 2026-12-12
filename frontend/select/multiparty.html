@@ -52,6 +52,24 @@
       <button type="button" class="ghost-button turn-banner-action" id="turnBannerAction" data-action="toggle-auto" hidden></button>
     </div>
 
+    <section class="clause-nav" id="clauseNav" aria-label="逐条款进度" hidden>
+      <div class="clause-nav-head">
+        <div class="clause-nav-heading">
+          <span class="clause-nav-kicker">CLAUSE FLOW</span>
+          <strong id="clauseNavHeadline">当前条款 —</strong>
+          <span class="clause-nav-chip" id="clauseNavPhase">—</span>
+          <span class="clause-nav-chip is-reason" id="clauseNavReason" hidden></span>
+        </div>
+        <div class="clause-nav-actions">
+          <button type="button" class="ghost-button" id="clauseMotionButton" data-action="clause-motion" title="提议提前结束本条款谈判（本轮末按 2/3 支持结算）">发起结束动议</button>
+          <button type="button" class="ghost-button" id="clauseVoteButton" data-action="open-vote">条款表决 / 最终确认</button>
+        </div>
+      </div>
+      <ol class="clause-track" id="clauseTrack" aria-label="条款进度"></ol>
+      <p class="clause-nav-note" id="clauseNavNote"></p>
+      <p class="clause-motion-note" id="clauseMotionNote" role="status" hidden></p>
+    </section>
+
     <section class="order-panel" aria-labelledby="order-title">
       <div class="section-heading"><h2 id="order-title">发言顺序</h2><span>actors · 与案例 seats[] 顺序一致 · 串行写状态</span></div>
       <ol id="speakerOrder" class="speaker-order"><li class="empty-row">正在读取固定发言顺序…</li></ol>
@@ -62,6 +80,10 @@
         <div class="section-heading"><h2 id="table-title">谈判席</h2><span id="viewerValue">seats · viewer=—</span></div>
         <div id="tableStage" class="table-stage">
           <div id="seats"></div>
+          <!-- 场下关系图（W14）：席位之间的双箭头，只画「谁和谁在接触」两档状态，
+               不含任何条款 / 选项 / 交易内容。坐标按 .seat-position-* 的实际位置算。 -->
+          <svg id="sideTalkGraph" class="side-talk-graph" role="img"
+               aria-label="场下关系图：当前轮没有场下接触" focusable="false" hidden></svg>
           <div class="shared-text">
             <small>SHARED TEXT</small>
             <strong>共同文本</strong>
@@ -139,7 +161,10 @@
             <button type="button" class="ghost-button" data-action="base-accept">接受当前文本</button>
             <button type="button" class="ghost-button" data-action="base-reject">拒绝</button>
             <button type="button" class="ghost-button" data-action="base-exit">退出谈判</button>
+            <button type="button" class="ghost-button side-talk-entry" id="sideTalkEntry"
+                    data-action="open-side-talk" title="与另一席位私下交换行动承诺（不占行动点、不进公开日志）" hidden>场下接触</button>
           </div>
+          <p class="side-talk-hint" id="sideTalkHint" hidden>场下接触不占行动点、不进公开日志；只有参与双方能看到交易内容，其他席位只看得见关系图上「谁和谁在接触」。</p>
           <p class="action-message" id="actionMessage" role="status"></p>
           <p class="check-note" id="checkNote" hidden></p>
 
@@ -153,7 +178,7 @@
 
       <section class="module matrix-module" aria-labelledby="matrix-title">
         <div class="section-heading"><h2 id="matrix-title">关系矩阵</h2><span id="matrixStatus">只读 state · 不在前端推算</span></div>
-        <div class="matrix-scroll" id="matrixBody"><p class="empty-note">等待服务端指数…</p></div>
+        <div class="matrix-scroll" id="matrixBody"><p class="empty-note">等待服务端成对信任…</p></div>
       </section>
     </div>
 
@@ -162,6 +187,10 @@
       定向发言只改变称呼对象，不插队、不跳过、不额外触发回应；私密交换仍走独立 side_talk 暗线。
       教练建议只来自 /state.coach_advice，只可定位报价板，不自动填草稿、不自动提交；提交前先走 /check_move 只读校验。
     </footer>
+
+    <!-- 密使卡片（W15）：AI 发起、等我回应的场下接触。非模态、不阻塞回合推进；
+         「不理」只在本页收起卡片，服务端在目标条款开票时记 rejected(timeout)。 -->
+    <aside class="side-talk-envoy" id="sideTalkEnvoy" aria-label="密使卡片" hidden></aside>
 
     <div class="target-bar" id="targetBar" aria-label="发言对象">
       <span class="target-bar-label">发言对象</span>
