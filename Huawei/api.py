@@ -2475,6 +2475,139 @@ def sign_agreement(rec: SessionRecord, party: str, version: int) -> dict:
         rec.mutation_lock.release()
 
 
+SIDE_TALK_KINDS = ("secret", "whisper")
+SIDE_TALK_MAX_TEXT = 600
+SIDE_TALK_MAX_TERMS = 5
+
+
+def record_side_talk(rec: SessionRecord, req: SideTalkRequest) -> dict:
+    """记录一条暗线 / 私下沟通。
+
+    边界（与 PRD 的口径一致）：
+    - from 必须是本会话席位（viewer），不允许替别方写；
+    - 只写侧信道账本，不消耗行动点、不改条款、不改指数、不进公开账本；
+    - text 只对参与方可见，第三人的 /state.side_talks 是空数组；
+    - client_action_id 幂等，重放返回同一条记录。
+    """
+    if not rec.mutation_lock.acquire(blocking=False):
+        raise ApiError(
+            429, "SESSION_BUSY",
+            "本会话有另一轮正在处理，请稍后重试；本次未记录暗线。",
+            extra={"retry_after": 1},
+        )
+    try:
+        with rec.state_lock:
+            engine = rec.engine
+            runtime = rec.runtime
+            ledger = copy.deepcopy(rec.idempotency_ledger)
+        actors = _actor_list(rec, engine)
+        actor = rec.my_actor or MY_ACTOR
+        if not req.from_ or req.from_ != actor:
+            raise ApiError(
+                403, "NOT_PARTICIPANT",
+                f"只能以本会话席位 {actor!r} 发起私下沟通，收到 {req.from_!r}。",
+            )
+        if req.from_ not in actors or req.to not in actors or req.from_ == req.to:
+            raise ApiError(
+                400, "INVALID_PARTY",
+                f"参与方不合法：from={req.from_!r} to={req.to!r}，本局席位为 {actors}。",
+            )
+        if req.kind not in SIDE_TALK_KINDS:
+            raise ApiError(
+                400, "INVALID_SIDE_TALK",
+                f"kind 只能是 {list(SIDE_TALK_KINDS)}，收到 {req.kind!r}。",
+            )
+        text = (req.text or "").strip()
+        if not text:
+            raise ApiError(400, "EMPTY_TEXT", "暗线内容不能为空。")
+        if len(text) > SIDE_TALK_MAX_TEXT:
+            raise ApiError(
+                400, "INVALID_SIDE_TALK",
+                f"暗线内容最多 {SIDE_TALK_MAX_TEXT} 字，收到 {len(text)} 字。",
+            )
+        if engine.state.status != "active" or engine.state.phase == "ended":
+            raise ApiError(
+                409, "ROUND_LOCKED",
+                ENGINE_ERRORS.get("PHASE_CLOSED", "谈判已结束，不能再发起私下沟通。"),
+                extra={"engine_error": "PHASE_CLOSED"},
+            )
+
+        current_state = project_engine_state(rec, engine, runtime)
+        current_version = current_state["version"]
+        if req.base_version is not None and req.base_version != current_version:
+            raise ApiError(
+                409, "VERSION_CONFLICT",
+                "客户端基线版本与服务端不一致，请按 current_state 刷新后重试。",
+                extra={"version": current_version, "current_state": current_state},
+            )
+        if req.client_action_id:
+            # 幂等账本只认 /action 的投影形状，暗线单独存在 side_talks 里按 client_action_id 查。
+            for item in rec.side_talks or []:
+                if isinstance(item, dict) and item.get("client_action_id") == req.client_action_id:
+                    return {
+                        "side_talk_id": item.get("id"),
+                        "round": item.get("round"),
+                        "participants": list(item.get("participants") or []),
+                    }
+
+        terms = req.terms or []
+        if len(terms) > SIDE_TALK_MAX_TERMS:
+            raise ApiError(
+                400, "INVALID_SIDE_TALK",
+                f"terms 最多 {SIDE_TALK_MAX_TERMS} 条，收到 {len(terms)} 条。",
+            )
+        clause_names = {
+            clause.get("name")
+            for clause in (engine.scenario.get("clauses") or [])
+            if isinstance(clause, dict) and isinstance(clause.get("name"), str)
+        }
+        for term in terms:
+            if not isinstance(term, dict):
+                raise ApiError(400, "INVALID_SIDE_TALK", "terms 的每一项必须是对象。")
+            clause = term.get("clause")
+            if clause is not None and clause_names and clause not in clause_names:
+                raise ApiError(
+                    400, "INVALID_SIDE_TALK",
+                    f"terms 里的条款 {clause!r} 不在本场景条款中。",
+                )
+
+        entry = {
+            "id": f"st-{uuid.uuid4().hex[:8]}",
+            "from": req.from_,
+            "to": req.to,
+            "participants": [req.from_, req.to],
+            "round": int(engine.state.round),
+            "kind": req.kind,
+            "text": text,
+            "terms": [copy.deepcopy(term) for term in terms],
+            "revealed": False,
+            "client_action_id": req.client_action_id,
+            "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        }
+        result = {
+            "side_talk_id": entry["id"],
+            "round": entry["round"],
+            "participants": list(entry["participants"]),
+        }
+
+        before = copy.deepcopy(list(rec.side_talks or []))
+        rec.side_talks = before + [copy.deepcopy(entry)]
+        try:
+            persist_session(
+                rec, engine, runtime, ledger,
+                rec.auto_status, rec.auto_terminal_type, rec.auto_last_error,
+            )
+        except session_store.SessionStoreCommitUnknown:
+            rec.side_talks = before
+            raise internal_api_error()
+        except Exception:
+            rec.side_talks = before
+            raise internal_api_error()
+        return result
+    finally:
+        rec.mutation_lock.release()
+
+
 def lookup_snapshot(rec: SessionRecord, at_version: int, at_action_id: str | None) -> dict | None:
     with rec.state_lock:
         snapshots = copy.deepcopy(rec.snapshots)
@@ -3826,6 +3959,19 @@ class SignRequest(BaseModel):
     version: int
 
 
+class SideTalkRequest(BaseModel):
+    """暗线 / 私下沟通。from 是 Python 关键字，用 alias 接收。"""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    from_: str = Field(alias="from")
+    to: str
+    kind: Literal["secret", "whisper"] = "secret"
+    text: str
+    terms: list[dict] = Field(default_factory=list)
+    client_action_id: str | None = None
+    base_version: int | None = None
+
+
 app = FastAPI(title="谈判 HTTP API")
 app.add_middleware(
     CORSMiddleware,
@@ -4148,6 +4294,21 @@ def vote_endpoint(session_id: str, req: VoteRequest) -> dict:
 )
 def sign_endpoint(session_id: str, req: SignRequest) -> dict:
     return sign_agreement(get_session(session_id), req.party, req.version)
+
+
+@app.post(
+    "/session/{session_id}/side_talk",
+    responses={
+        400: {"model": ErrorEnvelope, "description": "INVALID_PARTY / INVALID_SIDE_TALK / EMPTY_TEXT"},
+        403: {"model": ErrorEnvelope, "description": "NOT_PARTICIPANT"},
+        404: {"model": ErrorEnvelope, "description": "SESSION_NOT_FOUND"},
+        409: {"model": ErrorEnvelope, "description": "VERSION_CONFLICT / ROUND_LOCKED"},
+        429: {"model": ErrorEnvelope, "description": "SESSION_BUSY"},
+    },
+)
+def side_talk_endpoint(session_id: str, req: SideTalkRequest) -> dict:
+    """记录一条暗线 / 私下沟通；只对参与方可见，不改指数与条款。"""
+    return record_side_talk(get_session(session_id), req)
 
 
 @app.post(
