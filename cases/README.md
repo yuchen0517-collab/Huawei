@@ -7,6 +7,8 @@ cases/<case_id>/
   case.json        # 机器可读：meta/parties/issues/sources/facts/timeline/events/endings/coach_notes
   sources.md       # 人读来源清单（由 case.json 生成，可手改）
   briefing.md      # 背景 + 角色卡文案（由 case.json 生成，可手改）
+  darkline.json    # 仅 sixparty：朝美暗线 3 拍，A 做弹窗、C 记账
+  darkline.md      # 仅 sixparty：暗线说明、每拍接口与 E01 机制
 ~~~
 
 ## 当前案例
