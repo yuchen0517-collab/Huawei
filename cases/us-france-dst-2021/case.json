@@ -438,7 +438,7 @@
       "url": "https://www.impots.gouv.fr/actualite/presentation-de-la-taxe-sur-les-services-fournis-par-les-grandes-entreprises-du-secteur",
       "published_at": "2019",
       "confidence": "A",
-      "quote": "3% 税率与营收门槛",
+      "quote": "La taxe est calculée en appliquant un taux de 3 % sur le montant des sommes perçues",
       "locator": "全文",
       "status": "verified"
     },
@@ -486,7 +486,7 @@
       "url": "https://www.federalregister.gov/documents/2021/11/18/2021-25199/termination-of-actions-in-the-section-301-digital-services-tax-investigations-of-austria-france",
       "published_at": "2021-11-18",
       "confidence": "A",
-      "quote": "termination of actions",
+      "quote": "In coordination with Treasury, USTR will monitor implementation of the removal of these countries' DSTs as provided for under Pillar 1 and the transitional approach as provided in the joint statement.",
       "locator": "全文",
       "status": "verified"
     },
@@ -498,7 +498,7 @@
       "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2021/october/ustr-welcomes-agreement-austria-france-italy-spain-and-united-kingdom-digital-services-taxes",
       "published_at": "2021-10-21",
       "confidence": "A",
-      "quote": "agreement on digital services taxes",
+      "quote": "In return, the United States will terminate the currently-suspended additional duties on goods of Austria, France, Italy, Spain, and the United Kingdom that had been adopted in the DST Section 301 investigations.",
       "locator": "全文",
       "status": "verified"
     },
@@ -615,7 +615,7 @@
       "text": "2021年10月21日，美国与法国等五国就DST过渡安排达成协议。",
       "type": "行动",
       "source_id": "S06",
-      "quote": "agreement on digital services taxes",
+      "quote": "the United States will terminate the currently-suspended additional duties on goods of Austria, France, Italy, Spain, and the United Kingdom",
       "applies_to": [
         "I1",
         "I5"
@@ -627,7 +627,7 @@
       "text": "2021年11月18日，USTR终止对法国DST的301报复行动。",
       "type": "行动",
       "source_id": "S05",
-      "quote": "termination of actions",
+      "quote": "USTR will monitor implementation of the removal of these countries' DSTs as provided for under Pillar 1",
       "applies_to": [
         "I4"
       ],

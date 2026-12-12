@@ -495,7 +495,7 @@
       "url": "https://www.bis.gov/press-release/commerce-strengthens-restrictions-advanced-computing-semiconductors-semiconductor-manufacturing-equipment",
       "published_at": "2023-10-17",
       "confidence": "A",
-      "quote": "美国商务部工业和安全局 BIS",
+      "quote": "the U.S. government will determine within 25 days whether the transaction may proceed under the license exception or instead require a license",
       "locator": "",
       "status": "verified"
     },
@@ -519,7 +519,7 @@
       "url": "https://www.bis.gov/press-release/department-commerce-revises-license-review-policy-semiconductors-exported-china",
       "published_at": "2026-01-15",
       "confidence": "A",
-      "quote": "美国商务部工业和安全局 BIS",
+      "quote": "BIS will now review export license applications for the Nvidia H200, AMD MI325X, and similar chips on a case-by-case basis",
       "locator": "",
       "status": "verified"
     },
@@ -615,7 +615,7 @@
       "url": "https://english.news.cn/20250512/3bfe051fddb1495abced83014ba39298/c.html",
       "published_at": "2025-05-12",
       "confidence": "B",
-      "quote": "关税休战与磋商机制",
+      "quote": "suspending 24 percentage points of that rate for an initial period of 90 days",
       "locator": "待补",
       "status": "verified"
     },
