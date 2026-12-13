@@ -116,14 +116,19 @@ def resolve_effects(
         if not isinstance(spec, dict):
             raise EffectConfigError("E_EFFECT_FIELD", f"{party} 的 effect 必须是对象", party=party)
         for field, value in spec.items():
-            if field not in EFFECT_DELTA_KEYS:
+            # B 的 case.json 写 {"trust": 1}；C 的旧口径写 {"trust_delta": 1}，两种都认。
+            if field in EFFECT_DELTA_KEYS:
+                index = EFFECT_DELTA_KEYS[field]
+            elif field in ("interest", "image", "trust"):
+                index = field
+            else:
                 raise EffectConfigError("E_EFFECT_FIELD", f"未知 delta 键 {field!r}", party=party, field=str(field))
             try:
                 delta = int(value or 0)
             except (TypeError, ValueError):
                 raise EffectConfigError("E_EFFECT_FIELD", f"{field} 必须是整数", party=party, field=str(field))
             if delta:
-                changes.append((party, EFFECT_DELTA_KEYS[field], delta))
+                changes.append((party, index, delta))
     return changes
 
 # 议题 → 池键。compiled 出来的场景没有这些字样，就按默认池走。
@@ -222,7 +227,7 @@ def _card_effects(card: dict, side: str) -> dict[str, int]:
     out: dict[str, int] = {}
     for index in INDEX_KEYS:
         try:
-            delta = int(raw.get(index + "_delta", 0) or 0)
+            delta = int(raw.get(index + "_delta", raw.get(index, 0)) or 0)
         except (TypeError, ValueError):
             delta = 0
         if delta:

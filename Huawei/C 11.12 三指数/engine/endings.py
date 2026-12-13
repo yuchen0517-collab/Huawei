@@ -30,6 +30,16 @@ from typing import Any, Dict, List, Optional
 ENDING_KEYS = frozenset(
     {"terminal", "clauses", "signatories_min", "indices", "flags"}
 )
+
+# 数据兼容：B 的 case.json 用 ending_id / WALK_AWAY / TIMEOUT；
+# 引擎内部用 id / WITHDRAWAL / ROUNDS_EXHAUSTED。只做比较前归一化，不改写数据。
+TERMINAL_ALIASES = {"WALK_AWAY": "WITHDRAWAL", "TIMEOUT": "ROUNDS_EXHAUSTED"}
+
+
+def _entry_id(entry: dict) -> Optional[str]:
+    if not isinstance(entry, dict):
+        return None
+    return entry.get("id") or entry.get("ending_id")
 # 枚举条款允许的比较器（数值条款只能用 >= <= ==；in 用数组）。
 CLAUSE_OPS = frozenset({">=", "<=", "==", "in"})
 
@@ -242,13 +252,16 @@ def validate_endings(
     if warnings is None:
         warnings = []
     case_id = scenario.get("case_id") or scenario.get("scenario_id")
+    allowed_flags = set(KNOWN_DATA_FLAGS) | {
+        str(flag) for flag in (scenario.get("allowed_flags") or []) if isinstance(flag, str)
+    }
     seen: set = set()
     collapse_count = 0
     has_fallback = False
     for entry in table:
         if not isinstance(entry, dict):
             raise EndingsConfigError("E_CONDITION_KEY", "endings 条目必须是对象", case_id=case_id)
-        ending_id = entry.get("id")
+        ending_id = _entry_id(entry)
         if isinstance(ending_id, str) and ending_id:
             if ending_id in seen:
                 raise EndingsConfigError(
@@ -327,13 +340,17 @@ def validate_endings(
                     case_id=case_id,
                     ending_id=ending_id,
                 )
-            if flag not in KNOWN_DATA_FLAGS:
+            if flag not in allowed_flags:
                 raise EndingsConfigError(
                     "E_FLAG", f"未知 flag {flag!r}", case_id=case_id, ending_id=ending_id
                 )
     if collapse_count > 1:
         raise EndingsConfigError("E_COLLAPSE", "同一 case 的 collapse 类结局超过 1 条", case_id=case_id)
-    if require_fallback and not has_fallback:
+    if (
+        require_fallback
+        and scenario.get("endings_require_fallback", True) is not False
+        and not has_fallback
+    ):
         raise EndingsConfigError("E_NO_FALLBACK", "endings 末尾缺少 fallback 结局", case_id=case_id)
     return warnings
 
@@ -440,7 +457,9 @@ def _terminal_met(condition: dict, terminal_type: Optional[str]) -> bool:
         terminals = [terminals]
     if not terminals:
         return True
-    return terminal_type in terminals
+    wanted = {TERMINAL_ALIASES.get(str(item), str(item)) for item in terminals}
+    actual = TERMINAL_ALIASES.get(str(terminal_type), str(terminal_type))
+    return actual in wanted
 
 
 def _condition_matches(
@@ -472,7 +491,7 @@ def _condition_matches(
 # ---------------------------------------------------------------------------
 def _rule_by_id(table: List[dict], ending_id: str) -> dict:
     for entry in table:
-        if entry.get("id") == ending_id:
+        if _entry_id(entry) == ending_id:
             return entry
     return {"id": ending_id, "title": ENDING_TITLES.get(ending_id, ending_id), "summary": ""}
 
@@ -571,14 +590,14 @@ def resolve_ending(
         if condition is None:
             if warnings is not None:
                 warnings.append(
-                    {"code": "ENDING_CONDITION_MISSING", "ending_id": entry.get("id")}
+                    {"code": "ENDING_CONDITION_MISSING", "ending_id": _entry_id(entry)}
                 )
             continue
         if not isinstance(condition, dict):
             continue
         if _condition_matches(condition, state, terminal_type, actors, signed):
             return _materialize(
-                scenario, entry.get("id"), terminal_type, actors, signed, entry=entry
+                scenario, _entry_id(entry), terminal_type, actors, signed, entry=entry
             )
 
     ending_id = _propose_ending_id(state, scenario, terminal_type, actors, signed)

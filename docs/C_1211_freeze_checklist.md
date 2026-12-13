@@ -88,5 +88,6 @@ cd "Huawei"
 | 日期 | 提交 | 内容 | 原因 | 影响面 |
 |---|---|---|---|---|
 | 2026-12-12 | `C: 12/12 暗线账本 + side_talk 接口 + 隔离测试` | 新增 `POST /session/{id}/side_talk`；`SessionRecord.side_talks` 开始写入 | 计划内 P1（分工 12/12：暗线规则 / 密约账本 / 隔离测试） | 只增不改：`side_talks` 本就在冻结字段内；不消耗行动点、不进公开账本、不改指数与条款 |
+| 2026-12-13 | `C: 12/13 语音收尾 + 全量回归 + B 数据兼容 + 功能冻结` | 引擎兼容 B 的 `ending_id` / `WALK_AWAY` / `TIMEOUT` / `trust` 键 / `allowed_flags` / 可选 fallback | 计划内 12/13：修 bug（B 数据格式不兼容） | 只做比较前归一化与白名单扩展，不改任何对外契约字段 |
 
 > 已知缺口：静态 `openapi.json` 尚未包含 `/side_talk`（本次不改 schema），由 A 在文档整理时一并重生成。
