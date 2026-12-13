@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "description": "六方会谈多边教练样例 2 条 + 暗线教练样例 2 条，共 4 条 item。合成上下文、非真实账本。（12/13 纠偏版：item 顶层严格 7 字段，无 _scope）",
+    "file_kind": "多边/暗线 coach_advice 样例（供 A 联调与 D 生成管线参考，不进 /state 正式协议）",
+    "origin": "issues/parties/timeline/events 来自 cases/sixparty-2005/case.json（feat/negotiator-a @ 8c0d974，git show 直读未切分支）；交易单/关系图字段取自 darkline_contract.py、api.py 的 SideTalkProjection / SideTalkLinkProjection 与 openapi.json 直读。",
+    "synthetic_note": "side_talks / side_talk_links / round / basis_round 均为【合成】局面上下文，非真实账本；本样例不含任何真实 action_id；evidence.round=7 为合成的终局前轮次（basis_round=7）。",
+    "secret_note": "why 仅引用公开立场（parties.public / timeline / events / side_talk_links）与我方(cn)自己的私牌关切；未使用其他任何席位的 private（对方红线/权重/BATNA/隐藏任务）。",
+    "apply_hint_note": "多边 next_move 的 apply_hint 为完整可落报价板结构（clause 用 issues[].name，from/to 在 issues 值域内）；暗线 next_move 的 apply_hint 为【占位】（card_id 用 card_registry.json 的 id，clause/from/to=null，cost={ap:0,concession:'-'}），不进 /state 正式协议、仅供提示，显式标注『暗线建议不落报价板、apply_hint 仅供提示、不自动提交』，不硬套数值。",
+    "evidence_note": "暗线样例用 evidence.kind=event 承载公开关系图/我方账本观察；当前前端 coach.js evidenceOk 缺 event 分支会整条过滤，需 A 补 event（联调准备清单_1212.md 第 2 项）后方可显示。多边样例用 kind=offer，当前口径可直接显示。暗线样例为联调设计输入，不作为正式 coach_advice 下发。",
+    "contract_ref": "coach_advice_contract_draft.md 定稿契约：item 顶层固定 7 字段；apply_hint 为 JSON 字符串、单条 clause/from/to；cost={ap,concession}；无 risk 字段；evidence.kind∈{action,offer,event}、label≤20。",
+    "item_scope": {
+      "sixparty-2005-I1-multi-01": "多边（六方）· 复用双边 v1 I1 数值位移，why 改为主席国斡旋口吻",
+      "sixparty-2005-I4-multi-02": "多边（六方）· I4 需多边化：六方联合核查 + 中方协调，why 引用俄方公开立场",
+      "sixparty-2005-darkline-ru-01": "暗线（场下接触）· 仅读公开 side_talk_links(cn-ru negotiating) + 我方参与的 cn-ru 交易单；不读第三方单",
+      "sixparty-2005-darkline-kr-02": "暗线（场下接触）· 仅读公开 side_talk_links(cn-kr closed) + 我方参与的 cn-kr 交易单；不读第三方单"
+    },
+    "viewer": "cn",
+    "case_id": "sixparty-2005"
+  },
+  "items": [
+    {
+      "id": "sixparty-2005-I1-multi-01",
+      "kind": "next_move",
+      "title": "分阶段弃核先立节点",
+      "text": "朝方公开坚持同步行动、不接受先拆核设施；我方作为主席国可把弃核范围从现状（O5）写成先冻结核计划的阶段节点（O3），并以安全保证到多边框架（I2→O2）作对价。我方底线不接受永久拥核（O4/O5），O3 属我方可接受区间。",
+      "evidence": [
+        {
+          "kind": "offer",
+          "round": 7,
+          "clause": "弃核范围与时限",
+          "label": "六方共识分阶段",
+          "quote": "in step-by-step manner and in a simultaneous and parallel way"
+        }
+      ],
+      "ap_cost": 1,
+      "apply_hint": "{\"card_id\": \"performance_node\", \"clause\": \"弃核范围与时限\", \"from\": \"O5\", \"to\": \"O3\", \"why\": \"朝方公开坚持同步行动、不接受先拆核设施；我方作为主席国可把弃核范围从现状（O5）写成先冻结核计划的阶段节点（O3），并以安全保证到多边框架（I2→O2）作对价。我方底线不接受永久拥核（O4/O5），O3 属我方可接受区间。\", \"cost\": {\"ap\": 1, \"concession\": \"I2 到 O2\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"弃核范围与时限\", \"to\": \"O2\"}, \"expected\": \"形成分阶段路线图，不自动提交\"}"
+    },
+    {
+      "id": "sixparty-2005-I4-multi-02",
+      "kind": "next_move",
+      "title": "中方协调六方核查",
+      "text": "美日要可核查、朝方怕主权受损；我方作为主席国可借斡旋把核查从无核查现状（O4）写成六方联合核查（O2），由中方任协调方，既给朝方主权台阶，也满足美日可核查要求，并可绑能源援助节点。",
+      "evidence": [
+        {
+          "kind": "offer",
+          "round": 7,
+          "clause": "核查与履约",
+          "label": "俄方称修订稿可接受",
+          "quote": "The draft common document presented by China is acceptable to all parties"
+        }
+      ],
+      "ap_cost": 1,
+      "apply_hint": "{\"card_id\": \"mediation\", \"clause\": \"核查与履约\", \"from\": \"O4\", \"to\": \"O2\", \"why\": \"美日要可核查、朝方怕主权受损；我方作为主席国可借斡旋把核查从无核查现状（O4）写成六方联合核查（O2），由中方任协调方，既给朝方主权台阶，也满足美日可核查要求，并可绑能源援助节点。\", \"cost\": {\"ap\": 1, \"concession\": \"I3 到 40 万吨/年\"}, \"fallback\": {\"card_id\": \"conditional_concession\", \"clause\": \"核查与履约\", \"to\": \"O1\"}, \"expected\": \"把核查写成六方联合\"}"
+    },
+    {
+      "id": "sixparty-2005-darkline-ru-01",
+      "kind": "next_move",
+      "title": "可与俄方场下接触",
+      "text": "公开关系图显示我方与俄方仍在场下接触（negotiating）；我方与俄方那张交易单处于 pending、轮到我方回应。可考虑推进与俄方的场下沟通，借俄方公开称「中方修订稿可接受」的立场巩固多边框架。仅场下接触提示，不消耗行动点、不落报价板；暗线建议不落报价板、apply_hint 仅供提示、不自动提交。",
+      "evidence": [
+        {
+          "kind": "event",
+          "round": 7,
+          "clause": null,
+          "label": "关系图:我方-俄方",
+          "quote": null
+        }
+      ],
+      "ap_cost": null,
+      "apply_hint": "{\"card_id\": \"probe_priority\", \"clause\": null, \"from\": null, \"to\": null, \"why\": \"公开关系图显示我方与俄方仍在场下接触（negotiating）；我方与俄方那张交易单处于 pending、轮到我方回应。可考虑推进与俄方的场下沟通，借俄方公开称「中方修订稿可接受」的立场巩固多边框架。仅场下接触提示，不消耗行动点、不落报价板；暗线建议不落报价板、apply_hint 仅供提示、不自动提交。\", \"cost\": {\"ap\": 0, \"concession\": \"-\"}, \"fallback\": null, \"expected\": \"暗线建议：仅提示场下接触对象，不落报价板、apply_hint 仅供提示、不自动提交\"}"
+    },
+    {
+      "id": "sixparty-2005-darkline-kr-02",
+      "kind": "next_move",
+      "title": "可借韩方推能源对价",
+      "text": "韩方公开提出向朝提供 200 万千瓦电力的能源援助；公开关系图显示我方与韩方本轮的单已 closed、双方义务均已履行。可考虑本轮再与韩方做场下接触，协调能源援助与核查绑定口径。仅场下接触提示，不消耗行动点、不落报价板；暗线建议不落报价板、apply_hint 仅供提示、不自动提交。",
+      "evidence": [
+        {
+          "kind": "event",
+          "round": 7,
+          "clause": null,
+          "label": "关系图:我方-韩方",
+          "quote": null
+        }
+      ],
+      "ap_cost": null,
+      "apply_hint": "{\"card_id\": \"mediation\", \"clause\": null, \"from\": null, \"to\": null, \"why\": \"韩方公开提出向朝提供 200 万千瓦电力的能源援助；公开关系图显示我方与韩方本轮的单已 closed、双方义务均已履行。可考虑本轮再与韩方做场下接触，协调能源援助与核查绑定口径。仅场下接触提示，不消耗行动点、不落报价板；暗线建议不落报价板、apply_hint 仅供提示、不自动提交。\", \"cost\": {\"ap\": 0, \"concession\": \"-\"}, \"fallback\": null, \"expected\": \"暗线建议：仅提示场下接触对象，不落报价板、apply_hint 仅供提示、不自动提交\"}"
+    }
+  ]
+}

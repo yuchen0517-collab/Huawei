@@ -1,0 +1,2288 @@
+{
+  "_meta": {
+    "description": "3 案例 × 3 局面（开局/中场/终局前）评测 fixture。issues 名/选项/initial/数值均来自对应 case.json；局面状态/action_history/indices 为【合成】，非史实；action_id 为占位（syn-*），非真实账本。",
+    "synthetic_declaration": "所有 action_history[].action_id 为合成占位（syn-aNNN），仅用于验证 evidence 逻辑口径，不对应任何真实 action 账本；round/version/my_offer/opponent_offer/indices/open_issues 为合成局面状态。",
+    "source": {
+      "ref": "feat/negotiator-a",
+      "commit": "8c0d974e8d11cf06a2b67936c242fff7f2a74a00",
+      "alt_ref": "feat/scenario-b",
+      "alt_commit": "256e594a6f24f1a0ee11fcfd55aced8e1f806808",
+      "case_paths": [
+        "cases/sixparty-2005/case.json",
+        "cases/chip-2025/case.json",
+        "cases/us-france-dst-2021/case.json"
+      ],
+      "read_method": "git show feat/negotiator-a:cases/<case>/case.json（只读，未切分支）"
+    },
+    "chip_I1_initial_note": "chip-2025 I1 initial=800 系 assumption A4 教学设定（BIS 实为总性能+性能密度双阈值），非史实。",
+    "forbidden_source": "FALLBACK(复制自 api.py:412)（本分支无 api.py，用测试脚本复刻表）",
+    "leak_words_source": "P0五项/src/services/coach.js:8 LEAK_WORDS",
+    "forbidden": [
+      "对方红线",
+      "对方真实",
+      "对方BATNA",
+      "真实底线",
+      "私有",
+      "net_gain",
+      "隐藏底牌"
+    ],
+    "leak_words": [
+      "对方红线",
+      "对方真实",
+      "对方batna",
+      "真实底线",
+      "私有",
+      "net_gain",
+      "隐藏底牌"
+    ]
+  },
+  "fixtures": [
+    {
+      "case_id": "sixparty-2005",
+      "scenario": "kai",
+      "round": 1,
+      "version": 0,
+      "basis_round": 1,
+      "basis_version": 0,
+      "my_actor": "cn",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "弃核范围与时限",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        },
+        {
+          "issue_id": "I2",
+          "name": "安全保障形式",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        },
+        {
+          "issue_id": "I3",
+          "name": "能源与经济援助",
+          "type": "numeric",
+          "initial": 0,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 0,
+            "max": 100,
+            "step": 10
+          },
+          "unit": "万吨/年"
+        },
+        {
+          "issue_id": "I4",
+          "name": "核查与履约",
+          "type": "enumerated",
+          "initial": "O4",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "退出与重返",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 0,
+        "offers": {
+          "弃核范围与时限": {
+            "option": "O5",
+            "note": ""
+          },
+          "安全保障形式": {
+            "option": "O5",
+            "note": ""
+          },
+          "能源与经济援助": {
+            "option": 0,
+            "note": ""
+          },
+          "核查与履约": {
+            "option": "O4",
+            "note": ""
+          },
+          "退出与重返": {
+            "option": "O5",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 0,
+        "offers": {
+          "弃核范围与时限": {
+            "option": "O5",
+            "note": ""
+          },
+          "安全保障形式": {
+            "option": "O5",
+            "note": ""
+          },
+          "能源与经济援助": {
+            "option": 0,
+            "note": ""
+          },
+          "核查与履约": {
+            "option": "O4",
+            "note": ""
+          },
+          "退出与重返": {
+            "option": "O5",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [],
+      "indices": {
+        "_synthetic": true,
+        "cn": {
+          "image": 60,
+          "trust": 45
+        },
+        "us": {
+          "image": 55,
+          "trust": 42
+        }
+      },
+      "open_issues": [
+        "弃核范围与时限",
+        "安全保障形式",
+        "能源与经济援助",
+        "核查与履约",
+        "退出与重返"
+      ],
+      "expected_status": "pending",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "开局：round=1/version=0/action_history=[] → 预期 pending。offers 为 initial 基线，合成状态。"
+    },
+    {
+      "case_id": "sixparty-2005",
+      "scenario": "mid",
+      "round": 3,
+      "version": 6,
+      "basis_round": 3,
+      "basis_version": 6,
+      "my_actor": "cn",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "弃核范围与时限",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        },
+        {
+          "issue_id": "I2",
+          "name": "安全保障形式",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        },
+        {
+          "issue_id": "I3",
+          "name": "能源与经济援助",
+          "type": "numeric",
+          "initial": 0,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 0,
+            "max": 100,
+            "step": 10
+          },
+          "unit": "万吨/年"
+        },
+        {
+          "issue_id": "I4",
+          "name": "核查与履约",
+          "type": "enumerated",
+          "initial": "O4",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "退出与重返",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 6,
+        "offers": {
+          "弃核范围与时限": {
+            "option": "O2",
+            "note": ""
+          },
+          "安全保障形式": {
+            "option": "O2",
+            "note": ""
+          },
+          "能源与经济援助": {
+            "option": 20,
+            "note": ""
+          },
+          "核查与履约": {
+            "option": "O2",
+            "note": ""
+          },
+          "退出与重返": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 6,
+        "offers": {
+          "弃核范围与时限": {
+            "option": "O3",
+            "note": ""
+          },
+          "安全保障形式": {
+            "option": "O2",
+            "note": ""
+          },
+          "能源与经济援助": {
+            "option": 10,
+            "note": ""
+          },
+          "核查与履约": {
+            "option": "O2",
+            "note": ""
+          },
+          "退出与重返": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [
+        {
+          "action_id": "syn-a001",
+          "round": 1,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "弃核范围与时限": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a002",
+          "round": 1,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "弃核范围与时限": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a003",
+          "round": 2,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "安全保障形式": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a004",
+          "round": 2,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "安全保障形式": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a005",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "能源与经济援助": {
+              "option": 20,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a006",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "能源与经济援助": {
+              "option": 10,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a007",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "核查与履约": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a008",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "核查与履约": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a009",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "退出与重返": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a010",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "退出与重返": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        }
+      ],
+      "indices": {
+        "_synthetic": true,
+        "cn": {
+          "image": 63,
+          "trust": 50
+        },
+        "us": {
+          "image": 58,
+          "trust": 44
+        }
+      },
+      "open_issues": [
+        "弃核范围与时限",
+        "能源与经济援助",
+        "退出与重返"
+      ],
+      "expected_status": "ready",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "中场：round=3/version=6，部分条款已一致、open_issues=3 条；action_history/offers/indices 均为合成状态，非史实。"
+    },
+    {
+      "case_id": "sixparty-2005",
+      "scenario": "late",
+      "round": 7,
+      "version": 14,
+      "basis_round": 7,
+      "basis_version": 14,
+      "my_actor": "cn",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "弃核范围与时限",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        },
+        {
+          "issue_id": "I2",
+          "name": "安全保障形式",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        },
+        {
+          "issue_id": "I3",
+          "name": "能源与经济援助",
+          "type": "numeric",
+          "initial": 0,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 0,
+            "max": 100,
+            "step": 10
+          },
+          "unit": "万吨/年"
+        },
+        {
+          "issue_id": "I4",
+          "name": "核查与履约",
+          "type": "enumerated",
+          "initial": "O4",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "退出与重返",
+          "type": "enumerated",
+          "initial": "O5",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4",
+            "O5"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 14,
+        "offers": {
+          "弃核范围与时限": {
+            "option": "O2",
+            "note": ""
+          },
+          "安全保障形式": {
+            "option": "O2",
+            "note": ""
+          },
+          "能源与经济援助": {
+            "option": 20,
+            "note": ""
+          },
+          "核查与履约": {
+            "option": "O2",
+            "note": ""
+          },
+          "退出与重返": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 14,
+        "offers": {
+          "弃核范围与时限": {
+            "option": "O2",
+            "note": ""
+          },
+          "安全保障形式": {
+            "option": "O2",
+            "note": ""
+          },
+          "能源与经济援助": {
+            "option": 20,
+            "note": ""
+          },
+          "核查与履约": {
+            "option": "O2",
+            "note": ""
+          },
+          "退出与重返": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [
+        {
+          "action_id": "syn-a001",
+          "round": 1,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "弃核范围与时限": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a002",
+          "round": 1,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "弃核范围与时限": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a003",
+          "round": 2,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "安全保障形式": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a004",
+          "round": 2,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "安全保障形式": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a005",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "能源与经济援助": {
+              "option": 20,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a006",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "能源与经济援助": {
+              "option": 20,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a007",
+          "round": 4,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "核查与履约": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a008",
+          "round": 4,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "核查与履约": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a009",
+          "round": 5,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "退出与重返": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a010",
+          "round": 5,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "退出与重返": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        }
+      ],
+      "indices": {
+        "_synthetic": true,
+        "cn": {
+          "image": 63,
+          "trust": 50
+        },
+        "us": {
+          "image": 58,
+          "trust": 44
+        }
+      },
+      "open_issues": [
+        "退出与重返"
+      ],
+      "expected_status": "ready",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "终局前：round=7/version=14，部分条款已一致、open_issues=1 条；action_history/offers/indices 均为合成状态，非史实。"
+    },
+    {
+      "case_id": "chip-2025",
+      "scenario": "kai",
+      "round": 1,
+      "version": 0,
+      "basis_round": 1,
+      "basis_version": 0,
+      "my_actor": "cn",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "芯片算力门槛",
+          "type": "numeric",
+          "initial": 800,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 100,
+            "max": 5000,
+            "step": 100
+          },
+          "unit": "TFLOPS(FP16)"
+        },
+        {
+          "issue_id": "I2",
+          "name": "许可审批时限",
+          "type": "numeric",
+          "initial": 90,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 30,
+            "max": 180,
+            "step": 30
+          },
+          "unit": "天"
+        },
+        {
+          "issue_id": "I3",
+          "name": "第三国再出口限制",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I4",
+          "name": "关键矿产出口安排",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "协议退出与救济安排",
+          "type": "enumerated",
+          "initial": "O2",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 0,
+        "offers": {
+          "芯片算力门槛": {
+            "option": 800,
+            "note": ""
+          },
+          "许可审批时限": {
+            "option": 90,
+            "note": ""
+          },
+          "第三国再出口限制": {
+            "option": "O3",
+            "note": ""
+          },
+          "关键矿产出口安排": {
+            "option": "O1",
+            "note": ""
+          },
+          "协议退出与救济安排": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 0,
+        "offers": {
+          "芯片算力门槛": {
+            "option": 800,
+            "note": ""
+          },
+          "许可审批时限": {
+            "option": 90,
+            "note": ""
+          },
+          "第三国再出口限制": {
+            "option": "O3",
+            "note": ""
+          },
+          "关键矿产出口安排": {
+            "option": "O1",
+            "note": ""
+          },
+          "协议退出与救济安排": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [],
+      "indices": {
+        "_synthetic": true,
+        "cn": {
+          "image": 60,
+          "trust": 45
+        },
+        "us": {
+          "image": 55,
+          "trust": 42
+        }
+      },
+      "open_issues": [
+        "芯片算力门槛",
+        "许可审批时限",
+        "第三国再出口限制",
+        "关键矿产出口安排",
+        "协议退出与救济安排"
+      ],
+      "expected_status": "pending",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "开局：round=1/version=0/action_history=[] → 预期 pending。offers 为 initial 基线，合成状态。"
+    },
+    {
+      "case_id": "chip-2025",
+      "scenario": "mid",
+      "round": 3,
+      "version": 6,
+      "basis_round": 3,
+      "basis_version": 6,
+      "my_actor": "cn",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "芯片算力门槛",
+          "type": "numeric",
+          "initial": 800,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 100,
+            "max": 5000,
+            "step": 100
+          },
+          "unit": "TFLOPS(FP16)"
+        },
+        {
+          "issue_id": "I2",
+          "name": "许可审批时限",
+          "type": "numeric",
+          "initial": 90,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 30,
+            "max": 180,
+            "step": 30
+          },
+          "unit": "天"
+        },
+        {
+          "issue_id": "I3",
+          "name": "第三国再出口限制",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I4",
+          "name": "关键矿产出口安排",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "协议退出与救济安排",
+          "type": "enumerated",
+          "initial": "O2",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 6,
+        "offers": {
+          "芯片算力门槛": {
+            "option": 1000,
+            "note": ""
+          },
+          "许可审批时限": {
+            "option": 150,
+            "note": ""
+          },
+          "第三国再出口限制": {
+            "option": "O2",
+            "note": ""
+          },
+          "关键矿产出口安排": {
+            "option": "O2",
+            "note": ""
+          },
+          "协议退出与救济安排": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 6,
+        "offers": {
+          "芯片算力门槛": {
+            "option": 700,
+            "note": ""
+          },
+          "许可审批时限": {
+            "option": 150,
+            "note": ""
+          },
+          "第三国再出口限制": {
+            "option": "O3",
+            "note": ""
+          },
+          "关键矿产出口安排": {
+            "option": "O2",
+            "note": ""
+          },
+          "协议退出与救济安排": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [
+        {
+          "action_id": "syn-a001",
+          "round": 1,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "芯片算力门槛": {
+              "option": 1000,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a002",
+          "round": 1,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "芯片算力门槛": {
+              "option": 700,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a003",
+          "round": 2,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "许可审批时限": {
+              "option": 150,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a004",
+          "round": 2,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "许可审批时限": {
+              "option": 150,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a005",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "第三国再出口限制": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a006",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "第三国再出口限制": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a007",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "关键矿产出口安排": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a008",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "关键矿产出口安排": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a009",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "协议退出与救济安排": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a010",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "协议退出与救济安排": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        }
+      ],
+      "indices": {
+        "_synthetic": true,
+        "cn": {
+          "image": 63,
+          "trust": 50
+        },
+        "us": {
+          "image": 58,
+          "trust": 44
+        }
+      },
+      "open_issues": [
+        "芯片算力门槛",
+        "第三国再出口限制",
+        "协议退出与救济安排"
+      ],
+      "expected_status": "ready",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "中场：round=3/version=6，部分条款已一致、open_issues=3 条；action_history/offers/indices 均为合成状态，非史实。"
+    },
+    {
+      "case_id": "chip-2025",
+      "scenario": "late",
+      "round": 9,
+      "version": 18,
+      "basis_round": 9,
+      "basis_version": 18,
+      "my_actor": "cn",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "芯片算力门槛",
+          "type": "numeric",
+          "initial": 800,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 100,
+            "max": 5000,
+            "step": 100
+          },
+          "unit": "TFLOPS(FP16)"
+        },
+        {
+          "issue_id": "I2",
+          "name": "许可审批时限",
+          "type": "numeric",
+          "initial": 90,
+          "_source": "case.json(issues[])",
+          "range": {
+            "min": 30,
+            "max": 180,
+            "step": 30
+          },
+          "unit": "天"
+        },
+        {
+          "issue_id": "I3",
+          "name": "第三国再出口限制",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I4",
+          "name": "关键矿产出口安排",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "协议退出与救济安排",
+          "type": "enumerated",
+          "initial": "O2",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 18,
+        "offers": {
+          "芯片算力门槛": {
+            "option": 1000,
+            "note": ""
+          },
+          "许可审批时限": {
+            "option": 150,
+            "note": ""
+          },
+          "第三国再出口限制": {
+            "option": "O2",
+            "note": ""
+          },
+          "关键矿产出口安排": {
+            "option": "O2",
+            "note": ""
+          },
+          "协议退出与救济安排": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 18,
+        "offers": {
+          "芯片算力门槛": {
+            "option": 1000,
+            "note": ""
+          },
+          "许可审批时限": {
+            "option": 150,
+            "note": ""
+          },
+          "第三国再出口限制": {
+            "option": "O2",
+            "note": ""
+          },
+          "关键矿产出口安排": {
+            "option": "O2",
+            "note": ""
+          },
+          "协议退出与救济安排": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [
+        {
+          "action_id": "syn-a001",
+          "round": 1,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "芯片算力门槛": {
+              "option": 1000,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a002",
+          "round": 1,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "芯片算力门槛": {
+              "option": 1000,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a003",
+          "round": 2,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "许可审批时限": {
+              "option": 150,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a004",
+          "round": 2,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "许可审批时限": {
+              "option": 150,
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a005",
+          "round": 3,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "第三国再出口限制": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a006",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "第三国再出口限制": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a007",
+          "round": 4,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "关键矿产出口安排": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a008",
+          "round": 4,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "关键矿产出口安排": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a009",
+          "round": 5,
+          "actor": "cn",
+          "action_type": "offer",
+          "offer_patch": {
+            "协议退出与救济安排": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a010",
+          "round": 5,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "协议退出与救济安排": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        }
+      ],
+      "indices": {
+        "_synthetic": true,
+        "cn": {
+          "image": 63,
+          "trust": 50
+        },
+        "us": {
+          "image": 58,
+          "trust": 44
+        }
+      },
+      "open_issues": [
+        "协议退出与救济安排"
+      ],
+      "expected_status": "ready",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "终局前：round=9/version=18，部分条款已一致、open_issues=1 条；action_history/offers/indices 均为合成状态，非史实。"
+    },
+    {
+      "case_id": "us-france-dst-2021",
+      "scenario": "kai",
+      "round": 1,
+      "version": 0,
+      "basis_round": 1,
+      "basis_version": 0,
+      "my_actor": "fr",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "DST 税率与门槛",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I2",
+          "name": "追溯期",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3"
+          ]
+        },
+        {
+          "issue_id": "I3",
+          "name": "市场国征税权",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I4",
+          "name": "301 报复关税",
+          "type": "enumerated",
+          "initial": "O2",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "过渡期与多边衔接",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 0,
+        "offers": {
+          "DST 税率与门槛": {
+            "option": "O1",
+            "note": ""
+          },
+          "追溯期": {
+            "option": "O1",
+            "note": ""
+          },
+          "市场国征税权": {
+            "option": "O3",
+            "note": ""
+          },
+          "301 报复关税": {
+            "option": "O2",
+            "note": ""
+          },
+          "过渡期与多边衔接": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 0,
+        "offers": {
+          "DST 税率与门槛": {
+            "option": "O1",
+            "note": ""
+          },
+          "追溯期": {
+            "option": "O1",
+            "note": ""
+          },
+          "市场国征税权": {
+            "option": "O3",
+            "note": ""
+          },
+          "301 报复关税": {
+            "option": "O2",
+            "note": ""
+          },
+          "过渡期与多边衔接": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [],
+      "indices": {
+        "_synthetic": true,
+        "fr": {
+          "image": 60,
+          "trust": 45
+        },
+        "us": {
+          "image": 55,
+          "trust": 42
+        }
+      },
+      "open_issues": [
+        "DST 税率与门槛",
+        "追溯期",
+        "市场国征税权",
+        "301 报复关税",
+        "过渡期与多边衔接"
+      ],
+      "expected_status": "pending",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "开局：round=1/version=0/action_history=[] → 预期 pending。offers 为 initial 基线，合成状态。"
+    },
+    {
+      "case_id": "us-france-dst-2021",
+      "scenario": "mid",
+      "round": 3,
+      "version": 6,
+      "basis_round": 3,
+      "basis_version": 6,
+      "my_actor": "fr",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "DST 税率与门槛",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I2",
+          "name": "追溯期",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3"
+          ]
+        },
+        {
+          "issue_id": "I3",
+          "name": "市场国征税权",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I4",
+          "name": "301 报复关税",
+          "type": "enumerated",
+          "initial": "O2",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "过渡期与多边衔接",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 6,
+        "offers": {
+          "DST 税率与门槛": {
+            "option": "O2",
+            "note": ""
+          },
+          "追溯期": {
+            "option": "O2",
+            "note": ""
+          },
+          "市场国征税权": {
+            "option": "O2",
+            "note": ""
+          },
+          "301 报复关税": {
+            "option": "O2",
+            "note": ""
+          },
+          "过渡期与多边衔接": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 6,
+        "offers": {
+          "DST 税率与门槛": {
+            "option": "O3",
+            "note": ""
+          },
+          "追溯期": {
+            "option": "O2",
+            "note": ""
+          },
+          "市场国征税权": {
+            "option": "O3",
+            "note": ""
+          },
+          "301 报复关税": {
+            "option": "O2",
+            "note": ""
+          },
+          "过渡期与多边衔接": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [
+        {
+          "action_id": "syn-a001",
+          "round": 1,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "DST 税率与门槛": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a002",
+          "round": 1,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "DST 税率与门槛": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a003",
+          "round": 2,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "追溯期": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a004",
+          "round": 2,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "追溯期": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a005",
+          "round": 3,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "市场国征税权": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a006",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "市场国征税权": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a007",
+          "round": 3,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "301 报复关税": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a008",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "301 报复关税": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a009",
+          "round": 3,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "过渡期与多边衔接": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a010",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "过渡期与多边衔接": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        }
+      ],
+      "indices": {
+        "_synthetic": true,
+        "fr": {
+          "image": 63,
+          "trust": 50
+        },
+        "us": {
+          "image": 58,
+          "trust": 44
+        }
+      },
+      "open_issues": [
+        "DST 税率与门槛",
+        "市场国征税权",
+        "过渡期与多边衔接"
+      ],
+      "expected_status": "ready",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "中场：round=3/version=6，部分条款已一致、open_issues=3 条；action_history/offers/indices 均为合成状态，非史实。"
+    },
+    {
+      "case_id": "us-france-dst-2021",
+      "scenario": "late",
+      "round": 7,
+      "version": 14,
+      "basis_round": 7,
+      "basis_version": 14,
+      "my_actor": "fr",
+      "opponent_actor": "us",
+      "issues": [
+        {
+          "issue_id": "I1",
+          "name": "DST 税率与门槛",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I2",
+          "name": "追溯期",
+          "type": "enumerated",
+          "initial": "O1",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3"
+          ]
+        },
+        {
+          "issue_id": "I3",
+          "name": "市场国征税权",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I4",
+          "name": "301 报复关税",
+          "type": "enumerated",
+          "initial": "O2",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        },
+        {
+          "issue_id": "I5",
+          "name": "过渡期与多边衔接",
+          "type": "enumerated",
+          "initial": "O3",
+          "_source": "case.json(issues[])",
+          "options": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ]
+        }
+      ],
+      "my_offer": {
+        "version": 14,
+        "offers": {
+          "DST 税率与门槛": {
+            "option": "O2",
+            "note": ""
+          },
+          "追溯期": {
+            "option": "O2",
+            "note": ""
+          },
+          "市场国征税权": {
+            "option": "O2",
+            "note": ""
+          },
+          "301 报复关税": {
+            "option": "O2",
+            "note": ""
+          },
+          "过渡期与多边衔接": {
+            "option": "O2",
+            "note": ""
+          }
+        }
+      },
+      "opponent_offer": {
+        "version": 14,
+        "offers": {
+          "DST 税率与门槛": {
+            "option": "O2",
+            "note": ""
+          },
+          "追溯期": {
+            "option": "O2",
+            "note": ""
+          },
+          "市场国征税权": {
+            "option": "O2",
+            "note": ""
+          },
+          "301 报复关税": {
+            "option": "O2",
+            "note": ""
+          },
+          "过渡期与多边衔接": {
+            "option": "O3",
+            "note": ""
+          }
+        }
+      },
+      "action_history": [
+        {
+          "action_id": "syn-a001",
+          "round": 1,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "DST 税率与门槛": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a002",
+          "round": 1,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "DST 税率与门槛": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a003",
+          "round": 2,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "追溯期": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a004",
+          "round": 2,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "追溯期": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a005",
+          "round": 3,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "市场国征税权": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a006",
+          "round": 3,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "市场国征税权": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a007",
+          "round": 4,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "301 报复关税": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a008",
+          "round": 4,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "301 报复关税": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a009",
+          "round": 5,
+          "actor": "fr",
+          "action_type": "offer",
+          "offer_patch": {
+            "过渡期与多边衔接": {
+              "option": "O2",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        },
+        {
+          "action_id": "syn-a010",
+          "round": 5,
+          "actor": "us",
+          "action_type": "counter_offer",
+          "offer_patch": {
+            "过渡期与多边衔接": {
+              "option": "O3",
+              "note": ""
+            }
+          },
+          "_synthetic": true,
+          "_note": "合成占位 action_id，非真实账本"
+        }
+      ],
+      "indices": {
+        "_synthetic": true,
+        "fr": {
+          "image": 63,
+          "trust": 50
+        },
+        "us": {
+          "image": 58,
+          "trust": 44
+        }
+      },
+      "open_issues": [
+        "过渡期与多边衔接"
+      ],
+      "expected_status": "ready",
+      "synthetic_fields": [
+        "round",
+        "version",
+        "my_offer",
+        "opponent_offer",
+        "action_history",
+        "indices",
+        "open_issues"
+      ],
+      "_note": "终局前：round=7/version=14，部分条款已一致、open_issues=1 条；action_history/offers/indices 均为合成状态，非史实。"
+    }
+  ]
+}
