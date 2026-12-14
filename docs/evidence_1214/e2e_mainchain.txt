@@ -1,0 +1,12 @@
+﻿# cd Huawei && .venv\Scripts\python.exe -m pytest -v test_c1211_mainchain.py
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.4.2, pluggy-1.7.0 -- C:\Users\Lenovo\OneDrive\�ĵ�\GitHub\Huawei\Huawei\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Lenovo\OneDrive\�ĵ�\GitHub\Huawei\Huawei
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 1 item
+
+test_c1211_mainchain.py::test_sixparty_main_chain_then_bilateral_legacy PASSED
+
+============================== 1 passed in 0.70s ==============================

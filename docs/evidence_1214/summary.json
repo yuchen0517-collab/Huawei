@@ -1,0 +1,30 @@
+﻿{
+    "commit":  "15e3677bd6f79afe4dbde5ea1a1fb2c5ec3e5bdb",
+    "collected_at":  "2026-12-14T09:23:37+08:00",
+    "suites":  [
+                   {
+                       "name":  "huawei_subset",
+                       "passed":  49,
+                       "failed":  0,
+                       "command":  "cd Huawei \u0026\u0026 .venv\\Scripts\\python.exe -m pytest -q test_vote_sign.py test_c1211_mainchain.py test_multilateral_events.py test_check_move.py test_side_talk_isolation.py test_case_schema_compat.py"
+                   },
+                   {
+                       "name":  "engine",
+                       "passed":  281,
+                       "failed":  0,
+                       "command":  "cd \u0027C 11.12 三指数\u0027 \u0026\u0026 ..\\.venv\\Scripts\\python.exe -m pytest -q tests"
+                   },
+                   {
+                       "name":  "scenario",
+                       "passed":  113,
+                       "failed":  0,
+                       "command":  "cd \u0027scenario agent v2\u0027 \u0026\u0026 ..\\.venv\\Scripts\\python.exe -m pytest -q tests"
+                   },
+                   {
+                       "name":  "mainchain",
+                       "passed":  1,
+                       "failed":  0,
+                       "command":  "cd Huawei \u0026\u0026 .venv\\Scripts\\python.exe -m pytest -v test_c1211_mainchain.py"
+                   }
+               ]
+}

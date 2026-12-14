@@ -1,0 +1,3 @@
+﻿# cd Huawei && .venv\Scripts\python.exe -m pytest -q test_vote_sign.py test_c1211_mainchain.py test_multilateral_events.py test_check_move.py test_side_talk_isolation.py test_case_schema_compat.py
+.................................................
+49 passed in 1.71s
