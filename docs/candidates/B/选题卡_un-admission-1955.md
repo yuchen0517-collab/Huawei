@@ -88,6 +88,7 @@
 | F03 | 安理会第 109 号决议向联大推荐了 16 国名单。 | S05 | （安理会决议） | I1 |
 | F04 | 草案为 A/L.208，由大会全体会议审议。 | S01 | A/L.208 | I1 |
 | F05 | 决议标题为「Admission of new Members to the United Nations」。 | S01 | Admission of new Members to the United Nations | I1 |
+| F06 | 决议列于第 10 届会议议程第 21 项，由全体会议审议。 | S01 | Plenary 21 A/PV.555 | I2 |
 
 时间线：
 
