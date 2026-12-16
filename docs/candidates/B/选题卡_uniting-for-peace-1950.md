@@ -61,7 +61,7 @@
 | 论坛 / 会议 | 联合国大会第 5 届会议，第 302 次全体会议，1950-11-03（`A/PV.302`） |
 | 议程项编号与官方名称 | 第 68 项（第一委员会）：United Action for Peace（决议表题名「Uniting for peace」，S01） |
 | 规则依据 | 《联合国宪章》第 18 条第 2 款(b)项（维持国际和平与安全的建议） |
-| 「重要问题」如何确定 | 属第 18 条第 2 款(b)项（维护国际和平与安全的建议），按类别适用 2/3；**A/PV.302 全文无第 18 条第 3 款动议、也无相关表决**；Repertory（1945–1954）§§101–102 的「明示重要问题 / 未明示而适用 2/3」清单均未列本案（2026-12-16 已核） |
+| 「重要问题」如何确定 | 属第 18 条第 2 款(b)项（维护国际和平与安全的建议），按类别适用 2/3；**A/PV.299–302 四份全会记录全文均无第 18 条第 3 款动议、也无相关表决**；Repertory（1945–1954）§§101–102 的「明示重要问题 / 未明示而适用 2/3」清单均未列本案（2026-12-16 已核） |
 | 关键表决 | 决议整体：52 赞成、5 反对、2 弃权（`A/PV.302` 第 73 段，S01）；决议表另列 A/RES/377(V)B 52-0-6、A/RES/377(V)C 57-0-0 |
 | 分母口径 | 出席并投票 = 52 + 5 = 57；2/3 = 38；52 票通过；弃权 2 票不计 |
 | 4–6 席映射 | 6 席：美、苏、法、印、墨、澳；理由见 §1 |
@@ -76,7 +76,7 @@
 | S02 | Uniting for peace | UNGA | A/RES/377(V) | 1950-11-03 | https://www.un.org/unispal/document/uniting-for-peace-ga-resolution-03nov1950/ | If not in session at the time, the General Assembly may meet in emergency special session within twenty-four hours of the request therefor. | 决议正文第 1 段（UNISPAL 全文 HTML） | A |
 | S03 | Charter of the United Nations, Article 18 | United Nations | — | 1945-06-26 | https://legal.un.org/repertory/art18.shtml | recommendations with respect to the maintenance of international peace and security | 第 18 条第 2 款(b) | A |
 | S04 | General Assembly, 5th session, 302nd plenary meeting | UNGA | A/PV.302 | 1950-11-03 | https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf | （全会记录 PDF） | — | A |
-| S05 | Uniting for Peace – General Assembly resolution 377 (V) | UN Audiovisual Library of International Law | — | — | https://legal.un.org/Avl/ha/ufp/ufp.html | Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950 | 记录说明 | A |
+| S05 | Uniting for Peace – General Assembly resolution 377 (V) | UN Audiovisual Library of International Law | — | — | https://legal.un.org/Avl/ha/ufp/ufp.html | Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950 | 汇编页（含 A/PV.299–302 记录链接） | A |
 | S06 | Security Council resolution 84 (1950) | UNSC | S/RES/84(1950) | 1950-07-07 | https://digitallibrary.un.org/record/112027/files/S_RES_84%281950%29-EN.pdf | （安理会决议 PDF） | — | A |
 | S07 | Repertory of Practice of United Nations Organs, Article 18, vol. 1 (1945–1954) | UN Codification Division | — | — | https://legal.un.org/repertory/art18.shtml | has not expressly determined that a particular decision constitutes a recommendation | §§101–103、133；study PDF 为同目录 rep_orig_vol1_art18.pdf | A |
 
@@ -124,7 +124,7 @@
 - **敏感点**：朝鲜战争与「侵略」措辞，只写历史文本；不得涉及现实朝鲜半岛判断。
 - **来源风险**：A/RES/377(V) 与 A/PV.302 为 PDF/网页，需 A 浏览器打开并摘句；本环境只能核到决议表与宪章。
 - **链接更新（2026-12-16）**：`docs.un.org` 页面为 JS 渲染，部分浏览器打不开；S02 改用 UNISPAL 决议全文 HTML，S04/S06 改用 UN Digital Library 直链 PDF。
-- **B31 已核（2026-12-16）**：A/PV.302 全文无第 18 条第 3 款动议或相关表决；UN《Repertory of Practice》Article 18（1945–1954）§§101–102 的清单均未列 Uniting for Peace，§103 称大会从未明示某决定构成 (b) 项建议（按议题性质推断），§133 称无明示适用 18(3) 增设类别的决定 → 2/3 仅按 18(2)(b) 类别适用。A/PV.302：https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf ；Repertory：https://legal.un.org/repertory/art18.shtml 。
+- **B31 已核（2026-12-16）**：A/PV.299、300、301、302 四份全会记录全文检索，均无第 18 条第 3 款动议或相关表决；UN《Repertory of Practice》Article 18（1945–1954）§§101–102 的清单均未列 Uniting for Peace，§103 称大会从未明示某决定构成 (b) 项建议（按议题性质推断），§133 称无明示适用 18(3) 增设类别的决定 → 2/3 仅按 18(2)(b) 类别适用。记录：A/PV.299 https://digitallibrary.un.org/record/737780/files/A_PV-299-EN.pdf ；A/PV.300 https://digitallibrary.un.org/record/737781/files/A_PV-300-EN.pdf ；A/PV.301 https://digitallibrary.un.org/record/1491382/files/A_PV-301-EN.pdf ；A/PV.302 https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf ；AVL 汇编页 https://legal.un.org/Avl/ha/ufp/ufp.html ；Repertory https://legal.un.org/repertory/art18.shtml 。
 - **待核实**：EV-03/EV-04 的日期与票数。
 - **待 A 决策**：是否接受本案；若因「2/3 依据不是显式动议」被质疑，可替换为同组内的 `un-china-representation-1971`（已有显式动议）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/uniting-for-peace-1950/插画清单.md`。
