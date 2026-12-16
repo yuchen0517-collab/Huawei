@@ -122,6 +122,7 @@
 - **敏感点**：朝鲜战争与「侵略」措辞，只写历史文本；不得涉及现实朝鲜半岛判断。
 - **来源风险**：A/RES/377(V) 与 A/PV.302 为 PDF/网页，需 A 浏览器打开并摘句；本环境只能核到决议表与宪章。
 - **链接更新（2026-12-16）**：`docs.un.org` 页面为 JS 渲染，部分浏览器打不开；S02 改用 UNISPAL 决议全文 HTML，S04/S06 改用 UN Digital Library 直链 PDF。
+- **B31 复核（是否有第 18 条第 3 款动议）**：A/PV.302 PDF https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf ；A/PV.299–302 与 377(V) 的 AVL 汇编页 https://legal.un.org/Avl/ha/ufp/ufp.html ；宪章第 18 条 https://legal.un.org/repertory/art18.shtml 。
 - **待核实**：是否记录中有另行的第 18 条第 3 款重要问题动议（若没有，就以第 18 条第 2 款(b)项为唯一依据）；EV-03/EV-04 的日期与票数。
 - **待 A 决策**：是否接受本案；若因「2/3 依据不是显式动议」被质疑，可替换为同组内的 `un-china-representation-1971`（已有显式动议）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/uniting-for-peace-1950/插画清单.md`。

@@ -100,6 +100,7 @@
 
 - **敏感点**：药品数据保护与国内药价，只写条款不写价格政治。
 - **来源风险**：S05 摘要页 SSL 超时、DFAT 页面超时；建议 A 补一条澳大利亚外交贸易部（DFAT）一手来源。
+- **「糖不进协定」两个来源及时间点**：① USTR Summary（S02）**2004-02（谈判结束时）**：https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html ；② DFAT《Guide to the Agreement》3. Agriculture **2005-01-01 生效后（澳方指南）**：https://www.dfat.gov.au/about-us/publications/trade-investment/australia-united-states-free-trade-agreement-guide-to-the-agreement/Pages/3-agriculture 。
 - **待核实**：EV-01–EV-05 的具体日期与出处；「糖不进协定」的官方原文；2002-11-14 启动谈判的 USTR 公告。
 - **待 A 决策**：是否把 I5（劳工/环境）换成「政府采购」或「文化例外」。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/us-australia-fta-2004/插画清单.md`。
