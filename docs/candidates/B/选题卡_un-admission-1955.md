@@ -73,11 +73,11 @@
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
 | S01 | UN General Assembly Resolutions Tables · 10th Session (1955) | UN Dag Hammarskjöld Library | — | — | https://research.un.org/en/docs/ga/quick/regular/10 | A/RES/995(X) … A/PV.555 14 Dec. 1955 56-0-1 A/L.208 Admission of new Members to the United Nations | 表内 995 行 | A |
-| S02 | Admission of new Members to the United Nations | UNGA | A/RES/995(X) | 1955-12-14 | https://docs.un.org/en/A/RES/995(X) | （决议文本页） | — | A |
+| S02 | Admission of new Members to the United Nations | UNGA | A/RES/995(X) | 1955-12-14 | https://digitallibrary.un.org/record/209584/files/A_RES_995%28X%29-EN.pdf | （决议 PDF） | — | A |
 | S03 | Charter of the United Nations, Article 18 | United Nations | — | 1945-06-26 | https://legal.un.org/repertory/art18.shtml | the admission of new Members to the United Nations | 第 18 条第 2 款(d) | A |
-| S04 | General Assembly, 10th session, 555th plenary meeting | UNGA | A/PV.555 | 1955-12-14 | https://docs.un.org/en/A/PV.555 | （全会记录） | — | A |
-| S05 | Security Council resolution 109 (1955) | UNSC | S/RES/109(1955) | 1955-12-14 | https://docs.un.org/en/S/RES/109(1955) | （安理会推荐决议） | — | A |
-| S06 | 决议草案 A/L.208 | UNGA | A/L.208 | 1955-12 | https://digitallibrary.un.org/search?ln=en&p=A%2FL.208&of=hb | （草案记录） | — | A |
+| S04 | General Assembly, 10th session, 555th plenary meeting | UNGA | A/PV.555 | 1955-12-14 | https://digitallibrary.un.org/record/646501/files/A_PV-555-EN.pdf | （全会记录 PDF） | — | A |
+| S05 | Security Council resolution 109 (1955) | UNSC | S/RES/109(1955) | 1955-12-14 | https://digitallibrary.un.org/record/112082/files/S_RES_109%281955%29-EN.pdf | （安理会推荐决议 PDF） | — | A |
+| S06 | 决议草案 A/L.208 | UNGA | A/L.208 | 1955-12 | https://digitallibrary.un.org/record/668593 | （草案记录页） | — | A |
 
 ## 6. 初步事实与时间线
 
@@ -119,6 +119,7 @@
 ## 8. 风险与待确认 / 需协调事项
 
 - **来源风险**：A/PV.555、安理会 109 号决议为网页/PDF，需 A 浏览器打开并摘句；本环境只能核到决议表与宪章。
+- **链接更新（2026-12-16）**：`docs.un.org` 页面为 JS 渲染，部分浏览器打不开；S02/S04/S05 改用 UN Digital Library 直链 PDF，S06 改用记录页。
 - **待核实**：安理会 109 号决议的会议号与日期；16 国名单是否与决议文本一致；EV-02/EV-03 的日期。
 - **待 A 决策**：是否接受本案；若认为「入联」与 B 组「安全/军控」方向有距离，可改用 `un-china-representation-1971` 或 `uniting-for-peace-1950`（三案已同时交，A 可择优合并）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/un-admission-1955/插画清单.md`。

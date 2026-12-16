@@ -75,7 +75,7 @@
 | S01 | UN General Assembly Resolutions Tables · 26th Session (1971) | UN Dag Hammarskjöld Library | — | — | https://research.un.org/en/docs/ga/quick/regular/26 | A/RES/2758(XXVI) … A/PV.1976 25 Oct. 1971 76-35-17 A/L.630 and Add.1-2 | 表内 2758 行 | A |
 | S02 | Restoration of the lawful rights of the People's Republic of China in the United Nations | UNGA | A/RES/2758(XXVI) | 1971-10-25 | https://digitallibrary.un.org/record/192054 | Adopted at the 1976th plenary meeting, 25 Oct. 1971. | 记录 500 字段 | A |
 | S03 | Charter of the United Nations, Article 18 | United Nations | — | 1945-06-26 | https://legal.un.org/repertory/art18.shtml | Decisions of the General Assembly on important questions shall be made by a two-thirds majority of the members present and voting. | 第 18 条第 2 款 | A |
-| S04 | General Assembly, 26th session, 1976th plenary meeting | UNGA | A/PV.1976 | 1971-10-25 | https://docs.un.org/en/A/PV.1976 | （记录 PDF/网页，需浏览器打开） | 全会记录 | A |
+| S04 | General Assembly, 26th session, 1976th plenary meeting | UNGA | A/PV.1976 | 1971-10-25 | https://digitallibrary.un.org/record/735611/files/A_PV-1976-EN.pdf | （全会记录 PDF） | 全会记录 | A |
 | S05 | 联大第 26 届会议第 2758 号决议草案 | UNGA | A/L.630 and Add.1-2 | 1971-10 | https://digitallibrary.un.org/search?ln=en&p=A%2FL.630&of=hb | （草案记录；A 浏览器打开） | — | A |
 | S06 | UN Digital Library：A/RES/2758(XXVI) 档案 | UN | — | 1971-10-25 | https://digitallibrary.un.org/search?ln=en&p=A%2FRES%2F2758%28XXVI%29&of=hb | A/RES/2758(XXVI) | 记录检索 | A |
 
@@ -120,6 +120,7 @@
 
 - **敏感点**：涉及台湾地位，措辞必须完全使用 1971 年联大记录用语（「蒋介石集团」「台湾当局」等历史称谓）；只写历史，不写现实政治判断。
 - **来源风险**：A/PV.1976 为扫描/大页面，段落号需 A 用浏览器打开并定位；`A/L.630` 草案页需确认。
+- **链接更新（2026-12-16）**：S04 改用 UN Digital Library 直链 PDF（`A_PV-1976-EN.pdf`，已验证 200）。
 - **待核实**：重要问题动议的 59-55-15 票数、提案国数量（23 国）、EV-05 的退场时间。
 - **待 A 决策**：是否接受该题；若因敏感度退回，建议替换为 `uniting-for-peace-1950`（同一组内已有）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/un-china-representation-1971/插画清单.md`。

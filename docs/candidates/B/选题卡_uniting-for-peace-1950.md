@@ -73,11 +73,11 @@
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
 | S01 | UN General Assembly Resolutions Tables · 5th Session (1950-1951) | UN Dag Hammarskjöld Library | — | — | https://research.un.org/en/docs/ga/quick/regular/5 | A/RES/377(V) … A/PV.302 03 Nov. 1950 52-5-2 | 表内 377 行 | A |
-| S02 | Uniting for peace | UNGA | A/RES/377(V) | 1950-11-03 | https://docs.un.org/en/A/RES/377(V) | （决议文本页，需浏览器打开） | — | A |
+| S02 | Uniting for peace | UNGA | A/RES/377(V) | 1950-11-03 | https://www.un.org/unispal/document/uniting-for-peace-ga-resolution-03nov1950/ | If not in session at the time, the General Assembly may meet in emergency special session within twenty-four hours of the request therefor. | 决议正文第 1 段（UNISPAL 全文 HTML） | A |
 | S03 | Charter of the United Nations, Article 18 | United Nations | — | 1945-06-26 | https://legal.un.org/repertory/art18.shtml | recommendations with respect to the maintenance of international peace and security | 第 18 条第 2 款(b) | A |
-| S04 | General Assembly, 5th session, 302nd plenary meeting | UNGA | A/PV.302 | 1950-11-03 | https://docs.un.org/en/A/PV.302 | （全会记录） | — | A |
+| S04 | General Assembly, 5th session, 302nd plenary meeting | UNGA | A/PV.302 | 1950-11-03 | https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf | （全会记录 PDF） | — | A |
 | S05 | Uniting for Peace – General Assembly resolution 377 (V) | UN Audiovisual Library of International Law | — | — | https://legal.un.org/Avl/ha/ufp/ufp.html | Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950 | 记录说明 | A |
-| S06 | Security Council resolution 84 (1950) | UNSC | S/RES/84(1950) | 1950-07-07 | https://docs.un.org/en/S/RES/84(1950) | （安理会决议） | — | A |
+| S06 | Security Council resolution 84 (1950) | UNSC | S/RES/84(1950) | 1950-07-07 | https://digitallibrary.un.org/record/112027/files/S_RES_84%281950%29-EN.pdf | （安理会决议 PDF） | — | A |
 
 ## 6. 初步事实与时间线
 
@@ -121,6 +121,7 @@
 
 - **敏感点**：朝鲜战争与「侵略」措辞，只写历史文本；不得涉及现实朝鲜半岛判断。
 - **来源风险**：A/RES/377(V) 与 A/PV.302 为 PDF/网页，需 A 浏览器打开并摘句；本环境只能核到决议表与宪章。
+- **链接更新（2026-12-16）**：`docs.un.org` 页面为 JS 渲染，部分浏览器打不开；S02 改用 UNISPAL 决议全文 HTML，S04/S06 改用 UN Digital Library 直链 PDF。
 - **待核实**：是否记录中有另行的第 18 条第 3 款重要问题动议（若没有，就以第 18 条第 2 款(b)项为唯一依据）；EV-03/EV-04 的日期与票数。
 - **待 A 决策**：是否接受本案；若因「2/3 依据不是显式动议」被质疑，可替换为同组内的 `un-china-representation-1971`（已有显式动议）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/uniting-for-peace-1950/插画清单.md`。
