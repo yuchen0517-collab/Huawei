@@ -1,0 +1,1034 @@
+{
+  "meta": {
+    "case_id": "us-japan-trade-2019",
+    "title": "2019·美日贸易协定：农产品准入与汽车关税的交换",
+    "type": "historical",
+    "case_type_label": "史料局·双边",
+    "timeframe": "2018-10-16 至 2020-01-01",
+    "decision_point": "2019-10-07 美日贸易协定签署前夜",
+    "max_rounds": 10,
+    "relationships_initial": {
+      "us": {
+        "jp": 55
+      },
+      "jp": {
+        "us": 50
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（USTR）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "jp",
+        "label": "日本（外务省/经产省/农林水产省）",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "unanimity",
+      "threshold": 1,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "先谈农产品还是先谈数字规则",
+        "options": [
+          "先农产品",
+          "先数字",
+          "同步"
+        ]
+      },
+      {
+        "round": 6,
+        "label": "汽车 232 关税是否写入文本",
+        "options": [
+          "写入协定",
+          "仅联合声明",
+          "不承诺"
+        ]
+      },
+      {
+        "round": 9,
+        "label": "农产品开放是否到 CP-TPP 水平",
+        "options": [
+          "到 CP-TPP",
+          "分阶段配额",
+          "仅小幅下调"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S06",
+      "S07",
+      "S12"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "农产品市场准入": "O2",
+        "汽车及零部件关税": "O1",
+        "数字贸易规则": "O1",
+        "原产地与产品标准": "O1"
+      },
+      "passed_clauses": [
+        "农产品市场准入",
+        "汽车及零部件关税",
+        "数字贸易规则",
+        "原产地与产品标准"
+      ],
+      "signatories": [
+        "us",
+        "jp"
+      ]
+    }
+  },
+  "background": "2018 年 10 月，美国正式通知国会拟启动对日贸易谈判。2019 年 4 月起双方在华盛顿启动磋商，议题集中在日本农产品市场准入与美国对汽车及零部件的 232 关税选项。美方希望以日本开放牛肉、猪肉、小麦、乳制品等市场换取农业出口，日方则要求美方明确不加征汽车关税，并以 TPP11 已达成的水平为上限。2019 年 9 月 25 日双方发表联合声明宣布达成一致，10 月 7 日签署贸易协定与数字贸易协定。本轮为 2019-10-07 签署前夜的封闭式双边磋商；汽车关税属于联合声明/场外承诺，数字贸易规则与原产地标准同步谈判。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "I2 汽车及零部件关税不在 2019 年协定文本内，本局把它作为 2019-09-25 联合声明/日本外务省记者会的场外承诺处理；历史回放按 O1 记录。",
+      "reason": "选题卡已按 A 决定保留 I2，同时明确其不属于协定文本；本局需要把场外承诺写成可报价条款。",
+      "affects": [
+        "I2"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "日本农产品让步最终为分阶段削减并设国别配额（O2），低于 CP-TPP 全面开放（O1）；本局不逐项复刻牛肉、猪肉、小麦、乳制品税率。",
+      "reason": "选题卡与 USTR 摘要只给方向与规模，未给逐项税率；O2 已能表达「分阶段 + 配额」的交换结构。",
+      "affects": [
+        "I1"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "各方目标权重、红线与成对信任为教学设定，不代表各方正式授权。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "美方",
+      "public": {
+        "institution": "USTR（贸易代表办公室）",
+        "position": "要求日本开放牛肉、猪肉、小麦、乳制品等市场；保留汽车及零部件的 232 关税选项",
+        "position_highlights": [
+          "要求日本开放牛肉、猪肉、小麦、乳制品等市场",
+          "保留汽车及零部件的 232 关税选项"
+        ],
+        "style": "以关税筹码换农产品准入，把汽车保证留在文本外",
+        "public_constraints": [
+          "农业州要求日本开放牛肉、猪肉、小麦、乳制品",
+          "不在协定文本中写入汽车 232 关税承诺",
+          "国会要求保留可随时恢复关税的选项"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "Japan will eliminate or lower tariffs for certain U.S. agricultural products."
+          },
+          {
+            "source_id": "S02",
+            "text": "On October 7, 2019, the United States and Japan signed the U.S.-Japan Trade Agreement"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不接受维持农产品现状（O4）"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "数字贸易至少要有有限条款（不接受 O3 不纳入）"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "维持现有关税与 232 汽车关税选项，继续以关税施压。",
+          "basis": "美国保留 232 条款选项，农业州持续施压。"
+        },
+        "hidden_task": "在不把汽车关税承诺写成协定条款的前提下，拿到日本农产品降税表。",
+        "priority_ranking": [
+          "I1",
+          "I3",
+          "I2",
+          "I4"
+        ],
+        "win_condition": "日本在 I1 至少到 O2 且 I3 到 O1，美方保留 I2 的关税选项。"
+      }
+    },
+    {
+      "party_id": "jp",
+      "name": "日本",
+      "role_label": "日方",
+      "public": {
+        "institution": "外务省 / 经济产业省 / 农林水产省",
+        "position": "以 TPP11 已达成的水平为上限谈判；要求美方明确不加征汽车关税",
+        "position_highlights": [
+          "以 TPP11 已达成的水平为上限谈判",
+          "要求美方明确不加征汽车关税"
+        ],
+        "style": "以 TPP11 水平为锚，先换汽车关税确定性",
+        "public_constraints": [
+          "农产品让步不超过 TPP11 已达成的水平",
+          "汽车及零部件关税须获得美方明确保证",
+          "国内农业团体反对大幅开放敏感品"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S07",
+            "text": "the both sides reached final agreement on the Japan-United States Trade Agreement"
+          },
+          {
+            "source_id": "S12",
+            "text": "measures such as quantitative restrictions and voluntary export restrictions will not be imposed"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O3",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "不接受美方保留加征 232 汽车关税的选项"
+          },
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不能维持农产品市场现状（O4）"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "继续按 TPP11 框架与中国、欧盟等谈判，同时承受美国 232 汽车关税威胁。",
+          "basis": "日本已加入 TPP11，具备替代市场。"
+        },
+        "hidden_task": "用有限农产品让步换取美方不新增汽车关税的明确承诺。",
+        "priority_ranking": [
+          "I2",
+          "I1",
+          "I4",
+          "I3"
+        ],
+        "win_condition": "I2 到 O1（书面或联合声明）且 I1 不高于 O2。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "农产品市场准入",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "全面开放（CP-TPP 水平）",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "分阶段削减并设国别配额",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "仅小幅下调",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "维持现状",
+          "order": 4
+        }
+      ],
+      "initial": "O4",
+      "description": "日本政治敏感品（牛肉、猪肉、小麦、乳品、葡萄酒）降税幅度与配额"
+    },
+    {
+      "issue_id": "I2",
+      "name": "汽车及零部件关税",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "美方承诺不加征 232 关税",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "维持现状（随时可加）",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "设出口配额",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "加征关税",
+          "order": 4
+        }
+      ],
+      "initial": "O2",
+      "description": "日本要求「不新增」的书面保证；美方要保留筹码；本项不在 2019 年协定文本内，属于 2019-09-25 联合声明/日本外务省记者会的场外承诺"
+    },
+    {
+      "issue_id": "I3",
+      "name": "数字贸易规则",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "高标准（跨境数据自由流动、禁数据本地化、数字税约束）",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "有限条款",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不纳入",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "是否与货物协定打包签署 U.S.-Japan Digital Trade Agreement"
+    },
+    {
+      "issue_id": "I4",
+      "name": "原产地与产品标准",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "与 CP-TPP 对齐",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "单独设定美日规则",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "维持现状",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "工业品关税取消与原产地规则如何配套"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "FACT SHEET on U.S.-Japan Trade Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2019/september/fact-sheet-us-japan-trade-agreement",
+      "published_at": "2019-09",
+      "confidence": "A",
+      "quote": "Japan will eliminate or lower tariffs for certain U.S. agricultural products.",
+      "locator": "第 1 节第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "U.S.-Japan Trade Agreement Negotiations",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/countries-regions/japan-korea-apec/japan/us-japan-trade-agreement-negotiations",
+      "published_at": "2019-10-07",
+      "confidence": "A",
+      "quote": "On October 7, 2019, the United States and Japan signed the U.S.-Japan Trade Agreement",
+      "locator": "页面概述段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "U.S.-Japan Trade Agreement Text",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/countries-regions/japan-korea-APEC/japan/us-japan-trade-agreement-negotiations/us-japan-trade-agreement-text",
+      "published_at": "2019-10-07",
+      "confidence": "A",
+      "quote": "will eliminate or reduce tariffs on certain agricultural and industrial products",
+      "locator": "首段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "FACT SHEET on Agriculture-Related Provisions of the U.S.-Japan Trade Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2019/october/agriculture%E2%80%90related-provisions-of-us-japan-trade-agreement",
+      "published_at": "2019-10",
+      "confidence": "A",
+      "quote": "3.0 billion of U.S. exports will benefit from staged tariff elimination",
+      "locator": "第 1 节",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Ambassador Lighthizer Lauds Japan's Approval of the U.S.-Japan Trade Agreement and the U.S.-Japan Digital Trade Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/december/ambassador-lighthizer-lauds-japan",
+      "published_at": "2019-12",
+      "confidence": "A",
+      "quote": "to go into effect on January 1, 2020",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "U.S.-Japan Digital Trade Agreement Text",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/countries-regions/japan-korea-apec/japan/us-japan-trade-agreement-negotiations/us-japan-digital-trade-agreement-text",
+      "published_at": "2019-10-07",
+      "confidence": "A",
+      "quote": "The U.S.-Japan Digital Trade Agreement establishes high-standard rules in this area",
+      "locator": "首段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S07",
+      "name": "Japan-U.S. Summit Meeting",
+      "issuer": "Ministry of Foreign Affairs of Japan",
+      "doc_no": "",
+      "url": "https://web.archive.org/web/20191207073517/https://www.mofa.go.jp/na/na1/us/page4e_001102.html",
+      "published_at": "2019-09-25",
+      "confidence": "A",
+      "quote": "the both sides reached final agreement on the Japan-United States Trade Agreement",
+      "locator": "首脑会谈概要第 2 点（Wayback 快照；原文 https://www.mofa.go.jp/na/na1/us/page4e_001102.html）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S08",
+      "name": "Statement from USTR on Meetings to Discuss the United States-Japan Trade Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/april/statement-ustr-meetings-discuss",
+      "published_at": "2019-04-16",
+      "confidence": "A",
+      "quote": "met with Japan’s Economic Revitalization Minister Toshimitsu Motegi on April 15-16 in Washington",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S09",
+      "name": "Japan-U.S. Summit Meeting and Other Events（The Prime Minister in Action）",
+      "issuer": "Prime Minister of Japan and His Cabinet",
+      "doc_no": "",
+      "url": "https://japan.kantei.go.jp/98_abe/actions/201905/_00040.html",
+      "published_at": "2019-05-27",
+      "confidence": "A",
+      "quote": "On May 27, 2019, Prime Minister Shinzo Abe held a summit meeting",
+      "locator": "正文第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S10",
+      "name": "G20 Osaka Summit: First Day（The Prime Minister in Action）",
+      "issuer": "Prime Minister of Japan and His Cabinet",
+      "doc_no": "",
+      "url": "https://japan.kantei.go.jp/98_abe/actions/201906/_00064.html",
+      "published_at": "2019-06-28",
+      "confidence": "A",
+      "quote": "On June 28, 2019, Prime Minister Shinzo Abe ... hosted the G20 Osaka Summit",
+      "locator": "正文第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S11",
+      "name": "令和元年7月21日執行 参議院議員通常選挙 速報結果",
+      "issuer": "総務省（Ministry of Internal Affairs and Communications）",
+      "doc_no": "",
+      "url": "https://www.soumu.go.jp/senkyo/senkyo_s/data/sangiin25/",
+      "published_at": "2019-07-21",
+      "confidence": "A",
+      "quote": "令和元年7月21日執行 参議院議員通常選挙",
+      "locator": "ページ見出し",
+      "status": "verified"
+    },
+    {
+      "source_id": "S12",
+      "name": "Extraordinary Press Conference by Foreign Minister MOTEGI Toshimitsu",
+      "issuer": "Ministry of Foreign Affairs of Japan",
+      "doc_no": "",
+      "url": "https://www.mofa.go.jp/press/kaiken/kaiken4e_000699.html",
+      "published_at": "2019-09-25",
+      "confidence": "A",
+      "quote": "measures such as quantitative restrictions and voluntary export restrictions will not be imposed",
+      "locator": "2019-09-25 记者会（汽车/零部件关税场外确认）",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "美日 2019 年 4 月启动贸易谈判，10 月 7 日签署贸易与数字贸易协定。",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "Negotiations started in April 2019. On October 7, 2019…",
+      "applies_to": [
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "日本将对部分美国农产品取消或下调关税，其余设国别配额。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "Japan will eliminate or lower tariffs for certain U.S. agricultural products.",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "日本对 CP-TPP 水平的农产品分批降税，覆盖猪肉、牛肉、奶酪等。",
+      "type": "事实",
+      "source_id": "S04",
+      "quote": "staged tariff elimination matching access conditions in the CP-TPP agreement.",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "双方签署数字贸易协定，确立高标准数字贸易规则。",
+      "type": "事实",
+      "source_id": "S06",
+      "quote": "high-standard rules in this area",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "两项协定于 2020 年 1 月 1 日生效。",
+      "type": "事实",
+      "source_id": "S05",
+      "quote": "go into effect on January 1, 2020.",
+      "applies_to": [
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2018-10-16",
+      "event": "USTR 正式通知国会拟启动对日贸易谈判",
+      "source_id": "S02"
+    },
+    {
+      "date": "2019-04-15",
+      "event": "USTR 与茂木在华盛顿会谈；S02 记谈判于 2019 年 4 月启动",
+      "source_id": "S08"
+    },
+    {
+      "date": "2019-09-25",
+      "event": "美日发表联合声明，宣布就贸易协定达成一致",
+      "source_id": "S02"
+    },
+    {
+      "date": "2019-10-07",
+      "event": "签署 U.S.-Japan Trade Agreement 与 Digital Trade Agreement",
+      "source_id": "S02"
+    },
+    {
+      "date": "2020-01-01",
+      "event": "两项协定生效",
+      "source_id": "S05"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "谈判在华盛顿启动",
+      "date": "2019-04-15",
+      "actors": [
+        "us",
+        "jp"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S08",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "jp": {
+          "trust": -1
+        }
+      },
+      "text": "美日贸易谈判在华盛顿启动，美方要求日本在农产品上给出具体降税表，日方强调汽车关税不能成为新的压力点；双方同意按部门分组磋商。",
+      "flavor": "第一轮，先试探的不是价格，是顺序。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "特朗普访日与首脑会谈",
+      "date": "2019-05-27",
+      "actors": [
+        "us",
+        "jp"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S09",
+      "effects": {
+        "us": {
+          "image": 1
+        },
+        "jp": {
+          "interest": -1
+        }
+      },
+      "text": "特朗普以国宾身份访日，与安倍会谈贸易议题；美方公开称「协议很快达成」，日本坚持按 CP-TPP 水平谈，双方同意加快工作层磋商。",
+      "flavor": "首脑的飞机还没落地，文本已经要收口。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "大阪 G20 成为窗口",
+      "date": "2019-06-28",
+      "actors": [
+        "us",
+        "jp"
+      ],
+      "issue_ids": [
+        "I2",
+        "I3"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "jp": {
+          "trust": 1
+        }
+      },
+      "text": "大阪 G20 期间，美日首脑确认继续谈贸易与数字贸易；美方暗示避免在峰会前升级汽车关税，日方则把数字规则作为可交换的筹码。",
+      "flavor": "峰会的合影，是给谈判用的时钟。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "日本参议院选举",
+      "date": "2019-07-21",
+      "actors": [
+        "jp"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S11",
+      "effects": {
+        "jp": {
+          "interest": -1
+        },
+        "us": {
+          "trust": -1
+        }
+      },
+      "text": "日本参议院选举结束，执政联盟保住多数；农业团体要求「不开放敏感品」，谈判代表据此在牛肉、猪肉、乳品上收紧让步幅度，选举结果使谈判代表更谨慎。",
+      "flavor": "选票把谈判桌往回拉了一格。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "联合声明宣布达成一致",
+      "date": "2019-09-25",
+      "actors": [
+        "us",
+        "jp"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S07",
+      "effects": {
+        "us": {
+          "trust": 2,
+          "image": 1
+        },
+        "jp": {
+          "trust": 2,
+          "image": 1
+        }
+      },
+      "text": "美日在联大期间发表声明，宣布就贸易协定达成一致：日本开放农产品，美方维持汽车关税现状；数字贸易协定同步公布，等待签署，双方争取年内完成生效程序。",
+      "flavor": "文本谈完了，签字还在等一个仪式。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "美日贸易与数字贸易协定签署",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "日本分阶段开放农产品，美日签署货物与数字贸易协定。",
+      "epilogue": "2019-10-07 签署的两份协定把农产品降税表与数字贸易高标准规则固定下来；汽车 232 关税未写入文本，只以 2019-09-25 联合声明/外务省记者会的场外承诺处理。日本得到不新增的保证，美国保留随时恢复的选项，文本之外的汽车安排仍是下一轮摩擦的引信。",
+      "unlock_hint": "农产品与数字规则同时落定",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "只签货物协定",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "货物协定先签，数字贸易规则留待后续。",
+      "epilogue": "双方先把农产品降税与原产地规则写成文本，数字贸易规则因跨境数据流动与数字税条款未谈拢而留到下一轮。日本拿到汽车关税的场外保证，美国拿到部分农产品市场准入；谈判没有破裂，但数字规则的时间表被推后。",
+      "unlock_hint": "货物先行，数字留白",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "数字贸易先行",
+      "type": "framework",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O4"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "数字贸易规则先落地，农产品市场准入未谈成。",
+      "epilogue": "数字贸易协定先签署，跨境数据流动与禁止数据本地化写进高标准条款；农产品降税表因日本国内敏感品阻力未能落地。美方在汽车关税上给了场外保证，但货物市场准入的窗口被推迟。",
+      "unlock_hint": "先把数字规则签下来",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E04",
+      "title": "汽车关税挡住协议",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美方拒绝写明不加征 232 关税，日方不签。",
+      "epilogue": "谈判在汽车关税上卡死：美方只肯说维持现有选项，日方要求明确不加征；双方都把这条视为不能退让的底线，最终没有形成可签署文本。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "谈判破裂",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "双方互相指责缺乏诚意，磋商中止。",
+      "epilogue": "农产品与汽车两条线同时失控，代表各自回国请示后谈判中止。美日同盟仍在，但贸易协定的窗口被关闭，下一轮需要重新安排议程。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "轮次耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "磋商拖到轮次用尽，未形成最终文本。",
+      "epilogue": "议程在数字规则与原产地条款间来回拉扯，轮次用完仍没有全套文本。双方同意继续工作层磋商，但本轮没有可签署的结果。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "美国农业州是谈判的真实需求方，日方愿意在 TPP11 水平内让步；用 I2 的汽车保证换 I1。",
+      "common_mistake": "一上来要求日本全面开放敏感品，逼日本拿 TPP11 上限当挡箭牌。",
+      "specific_advice": "先承诺 I2=O1（不加征 232），再要求 I1 从 O4 走到 O2。",
+      "if_rejected": "改把 I1 降到 O3，换 I4=O1 的工业品安排。",
+      "red_flag": "日本只说按 TPP11 水平却拒绝写具体降税表，说明它在拖。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "汽车关税是日本的命门，也是美国最便宜的筹码。",
+      "common_mistake": "把 I2 写成协定条款，日方会因国内程序不签；美方也失去筹码。",
+      "specific_advice": "用联合声明/场外承诺处理 I2=O1，文本里保留美方维持现状的表述。",
+      "if_rejected": "改给 I2=O2 并换 I1 到 O1，但日本可能拒绝签字。",
+      "red_flag": "美方只肯给口头保证，日方就会在别的条款上加价。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "日本需要数字贸易规则的市场确定性，但不愿被数字税约束绑死。",
+      "common_mistake": "把数字税约束写得太满，日本把 I3 退回 O2。",
+      "specific_advice": "先接受 O1 的跨境数据流动与禁本地化，数字税约束留到执行附件。",
+      "if_rejected": "退到 O2 有限条款，换 I1 保持 O2。",
+      "red_flag": "日方开始把数字贸易与汽车谈判分开，说明它怕被捆绑。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "原产地与产品标准是美日产业界的共同利益，不是谁压谁。",
+      "common_mistake": "单独设计美日规则，导致企业双层合规、国会反对。",
+      "specific_advice": "把 I4 定在 O1（与 CP-TPP 对齐），用它换日本在 I1 上的具体降税表。",
+      "if_rejected": "退到 O2 单独规则，但要求日方在 I2 让步。",
+      "red_flag": "日方要求把原产地规则与数字贸易分开签，说明它想拆分打包。"
+    }
+  ]
+}

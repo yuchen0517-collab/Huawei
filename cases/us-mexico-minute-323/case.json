@@ -1,0 +1,993 @@
+{
+  "meta": {
+    "case_id": "us-mexico-minute-323",
+    "title": "2017·美墨科罗拉多河 323 号纪要：短缺削减、储水与海水淡化",
+    "type": "historical",
+    "case_type_label": "史料局·双边",
+    "timeframe": "2017-01-20 至 2017-09-21",
+    "decision_point": "2017-09-21 美墨 323 号纪要签署前夜",
+    "max_rounds": 12,
+    "relationships_initial": {
+      "us": {
+        "mx": 45
+      },
+      "mx": {
+        "us": 40
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（IBWC/内政部）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "mx",
+        "label": "墨西哥（CONAGUA/外交部）",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "unanimity",
+      "threshold": 1,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 2,
+        "label": "短缺年份削减量如何定",
+        "options": [
+          "先定削减量",
+          "先谈储水",
+          "同步"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "节余水是否存入美国水库",
+        "options": [
+          "扩大存水",
+          "维持现状",
+          "取消 ICMA"
+        ]
+      },
+      {
+        "round": 8,
+        "label": "海水淡化由谁买单",
+        "options": [
+          "双方分摊",
+          "墨方出资",
+          "美方出资"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S05",
+      "S06",
+      "S07"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "短缺年份削减量": 5,
+        "墨西哥水储备（ICMA/周转账户）": "O1",
+        "海水淡化项目": "O2",
+        "节水与效率项目": "O3"
+      },
+      "passed_clauses": [
+        "短缺年份削减量",
+        "墨西哥水储备（ICMA/周转账户）",
+        "海水淡化项目",
+        "节水与效率项目"
+      ],
+      "signatories": [
+        "us",
+        "mx"
+      ]
+    }
+  },
+  "background": "2017 年，美墨就科罗拉多河水资源管理展开新纪要谈判。319 号纪要的削减安排到期，流域干旱持续，美国要求墨西哥在短缺年份削减取水并将节余水存入美国水库；墨西哥要求确保 1944 年水条约执行，并换取美国对太平洋沿岸海水淡化与边境水基础设施的资金与承诺。2017 年 9 月 21 日，双方在 Ciudad Juarez 签署第 323 号纪要。本轮为 2017-09-21 签署前夜的封闭式双边磋商；事件卡所列日期与来源见正文。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "I1 用单一数值表示短缺削减的第一档；Minute 323 实际包含 5/7/12.5 万英亩英尺/年三档，本局历史回放取 5 万（第一档），不逐档模拟。",
+      "reason": "引擎数值议题只能取单一值；本局保留削减交换结构，不逐档模拟。",
+      "affects": [
+        "I1"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "I3 历史回放取 O2（先做可研与融资）：Minute 323 时海水淡化仍为研究/待具体协议阶段。",
+      "reason": "S01/S03 只确认研究/待具体协议；本局不把可研写成投运。",
+      "affects": [
+        "I3"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "I4 历史回放取 O3（美方出资）：Minute 323 第 IX 节规定美国向墨西哥提供资金用于节水项目；本局不拆解双方投入比例。",
+      "reason": "公开报告提到美方出资，但本局不逐项拆分资金；以 O3 表示美方出钱、墨方出水的交换。",
+      "affects": [
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "S05 使用本地归档 assets/sources/Press_Release_092717.pdf；case.json 中的 URL 指向原 Wayback 快照。",
+      "reason": "B 组已把 S05 改为本地归档，避免依赖翻墙；公开链接仍保留原 URL 便于溯源。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "各方目标权重、红线与成对信任为教学设定。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "美方",
+      "public": {
+        "institution": "内政部 / 国际边界和水委员会（IBWC，美方）",
+        "position": "要求墨西哥在短缺时削减取水，并将节水存入美国水库；反对无上限的额外供水",
+        "position_highlights": [
+          "要求墨西哥在短缺时削减取水",
+          "将节水存入美国水库",
+          "反对无上限的额外供水"
+        ],
+        "style": "以干旱压力换取削减与储水，强调可核查",
+        "public_constraints": [
+          "西部州要求短缺时削减取水",
+          "反对无上限额外供水",
+          "节余水应存入美国水库"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "The Commissioners met in Ciudad Juarez, Chihuahua on September 21, 2017"
+          },
+          {
+            "source_id": "S02",
+            "text": "Signed at Ciudad Juarez, September 21, 2017"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 15,
+            "weight": 0.4,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 5,
+            "hard": true,
+            "reason": "削减量不能低于 5 万英亩英尺/年"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不能取消 ICMA 与储水安排"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "按 1944 年条约最低供水义务执行，短期供水不确定性上升。",
+          "basis": "美国西部州与水务局要求削减。"
+        },
+        "hidden_task": "在短缺年份锁定削减量，并让墨西哥把节余水存入美国水库。",
+        "priority_ranking": [
+          "I1",
+          "I2",
+          "I3",
+          "I4"
+        ],
+        "win_condition": "I1 至少 10 且 I2=O1。"
+      }
+    },
+    {
+      "party_id": "mx",
+      "name": "墨西哥",
+      "role_label": "墨方",
+      "public": {
+        "institution": "外交部 / 国家水资源委员会（CONAGUA）",
+        "position": "要求确保 1944 年条约执行、换取美国对海水淡化与边境水基础设施的资金与承诺",
+        "position_highlights": [
+          "确保 1944 年条约执行",
+          "换取美国对海水淡化与边境水基础设施的资金与承诺"
+        ],
+        "style": "以条约权利为底线，用储水与节水安排换投资",
+        "public_constraints": [
+          "确保 1944 年水条约执行",
+          "要求美方对海水淡化与边境水基础设施提供资金与承诺",
+          "不接受无上限削减"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "a Revolving Account for Mexican waters in storage in the United States"
+          },
+          {
+            "source_id": "S06",
+            "text": "con este acuerdo se da certidumbre a las operaciones hidráulicas de ambos países"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 5,
+            "weight": 0.35,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 15,
+            "hard": true,
+            "reason": "削减量不能高于 15 万英亩英尺/年"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "海水淡化不能推迟（不接受 O3）"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "按 1944 年条约最低义务执行，缺少美国对海水淡化与边境水设施的资金承诺。",
+          "basis": "墨西哥需要年度水权确定性与基础设施投资。"
+        },
+        "hidden_task": "确保 1944 年条约执行，并换取美国对海水淡化与边境水基础设施的资金与承诺。",
+        "priority_ranking": [
+          "I2",
+          "I3",
+          "I1",
+          "I4"
+        ],
+        "win_condition": "I1 不高于 10 且 I2=O1、I3 不晚于可研。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "短缺年份削减量",
+      "type": "numeric",
+      "unit": "万英亩英尺/年",
+      "range": {
+        "min": 0,
+        "max": 25,
+        "step": 5
+      },
+      "initial": 0,
+      "description": "削减触发条件、由谁宣布短缺、削减由哪一方承担"
+    },
+    {
+      "issue_id": "I2",
+      "name": "墨西哥水储备（ICMA/周转账户）",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "扩大 ICMA 并新增墨西哥水储备",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "仅维持 319 号纪要既有 ICMA",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "取消 ICMA",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "储存容量、蒸发损失、调取优先权"
+    },
+    {
+      "issue_id": "I3",
+      "name": "海水淡化项目",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "太平洋沿岸海水淡化厂投运",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "先做可研与融资",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "推迟",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "产能规模、水价、谁买单、水权归属"
+    },
+    {
+      "issue_id": "I4",
+      "name": "节水与效率项目",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "双方分摊投资",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "仅墨方出资",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "仅美方出资",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "项目清单、节余归属；与移民/边境议题脱钩"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "Minute No. 323: Extension of Cooperative Measures and Adoption of a Binational Water Scarcity Contingency Plan in the Colorado River Basin",
+      "issuer": "IBWC",
+      "doc_no": "Minute 323",
+      "url": "https://ibwc.azurewebsites.net/Files/Minutes/Min323.pdf",
+      "published_at": "2017-09-21",
+      "confidence": "A",
+      "quote": "The Commissioners met in Ciudad Juarez, Chihuahua on September 21, 2017",
+      "locator": "p.1 首段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Boundaries and Boundary Waters: Minute No. 323 of the International Boundary and Water Commission, United States of America and Mexico, Signed at Ciudad Juarez, September 21, 2017",
+      "issuer": "U.S. Department of State / GPO",
+      "doc_no": "TIAS 17-927.1",
+      "url": "https://www.govinfo.gov/content/pkg/GOVPUB-S-PURL-gpo195043/pdf/GOVPUB-S-PURL-gpo195043.pdf",
+      "published_at": "2017（签署 2017-09-21）",
+      "confidence": "A",
+      "quote": "Signed at Ciudad Juarez, September 21, 2017",
+      "locator": "govinfo 记录标题/封面",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Joint Report of the Principal Engineers with the Implementing Details of the Binational Water Scarcity Contingency Plan in the Colorado River Basin",
+      "issuer": "IBWC",
+      "doc_no": "",
+      "url": "https://ibwc.azurewebsites.net/wp-content/uploads/2023/04/joint_report_min323_bi_water_scarcity_contingency_plan_final.pdf",
+      "published_at": "2019-07-11",
+      "confidence": "A",
+      "quote": "provisions for the implementation of a Binational Water Scarcity Contingency Plan",
+      "locator": "p.1 第1段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Minutes Archive（IBWC 纪要索引）",
+      "issuer": "IBWC",
+      "doc_no": "",
+      "url": "https://ibwc.azurewebsites.net/minutes/",
+      "published_at": "",
+      "confidence": "A",
+      "quote": "new Colorado River Agreement, Minute 323",
+      "locator": "Minute 323 条目（datePublished 2017-09-27）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "United States and Mexico Conclude Colorado River Agreement（IBWC press release）",
+      "issuer": "IBWC",
+      "doc_no": "",
+      "url": "https://web.archive.org/web/2023id_/https://www.ibwc.gov/Files/Press_Release_092717.pdf",
+      "published_at": "2017-09-27",
+      "confidence": "A",
+      "quote": "signed the Minute on September 21 in Ciudad Juarez, Chihuahua",
+      "locator": "p.1 第1段；本地归档 assets/sources/Press_Release_092717.pdf",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "México y Estados Unidos concluyen acuerdo sobre el Río Colorado",
+      "issuer": "CILA / SRE (México)",
+      "doc_no": "",
+      "url": "https://cila.sre.gob.mx/cilanorte/index.php/prensa/140-mexeuacuerdorc",
+      "published_at": "2017-09-27",
+      "confidence": "A",
+      "quote": "con este acuerdo se da certidumbre a las operaciones hidráulicas de ambos países",
+      "locator": "墨西哥专员 Roberto Salmón 发言（CILA 新闻稿）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S07",
+      "name": "Report on, Discussion and Consideration of Action for Domestic Agreements Necessary to Implement Minute 323",
+      "issuer": "Arizona Department of Water Resources / CAP",
+      "doc_no": "",
+      "url": "https://library.cap-az.com/documents/meetings/2017-08-03/1639-7.%20web%20Minute%20323.pdf",
+      "published_at": "2017-07-21",
+      "confidence": "A",
+      "quote": "both countries are reviewing the draft Minute 323 ... preparing to sign the Minute as early as mid-September",
+      "locator": "Action Brief（2017-08-03 会议材料）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S09",
+      "name": "Hydrologic Update, June 13, 2017",
+      "issuer": "Colorado River Commission of Nevada",
+      "doc_no": "",
+      "url": "https://nevadacheckup.state.nv.us/files.php/hydrology/c9a07f22e4c1dd5eb234f184d022d945/CRC-Hydrology-Report-June-2017",
+      "published_at": "2017-06-13",
+      "confidence": "A",
+      "quote": "As of June 12, 2017 — Lake Mead 1,081.0 ft",
+      "locator": "Lake Mead 表（As of June 12, 2017）；交叉核对（第三方水位日历）：https://mead.uslakes.info/Level/Calendar/2017/06/",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "两国于 2017-09-21 在 Ciudad Juarez 签署第 323 号纪要。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "MINUTE NO. 323 … September 21, 2017",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "纪要包含 Binational Water Scarcity Contingency Plan（低水位节水安排）。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "BINATIONAL WATER SCARCITY CONTINGENCY PLAN",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "纪要设墨西哥水储备（含 ICMA），墨方节余水可储存在美国水库。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "a Revolving Account for Mexican waters in storage in the United States",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "纪要包含海水淡化与节水项目安排。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "Water Conservation Projects；Binational Desalination Plant at the Pacific Ocean coast",
+      "applies_to": [
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "纪要依据 1944 年水条约签署，双方签署。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "in furtherance of the 1944 Water Treaty；Signed at Ciudad Juarez, September 21, 2017",
+      "applies_to": [],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "2017-06-13 内华达州水文更新显示 Lake Mead 水位约 1,081 英尺。",
+      "type": "事实",
+      "source_id": "S09",
+      "quote": "As of June 12, 2017 — Lake Mead 1,081.0 ft",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2017-06-08",
+      "event": "CAWCD 董事会听取 Minute 323 国内协议与谈判进展",
+      "source_id": "S07"
+    },
+    {
+      "date": "2017-06-13",
+      "event": "内华达州科罗拉多河委员会水文更新：Lake Mead 水位约 1,081 英尺",
+      "source_id": "S09"
+    },
+    {
+      "date": "2017-07-21",
+      "event": "美墨审查 323 号纪要草案，准备 9 月中旬签署",
+      "source_id": "S07"
+    },
+    {
+      "date": "2017-08-03",
+      "event": "亚利桑那州开会讨论实施 Minute 323 的国内协议",
+      "source_id": "S07"
+    },
+    {
+      "date": "2017-09-21",
+      "event": "美墨签署第 323 号纪要",
+      "source_id": "S01"
+    },
+    {
+      "date": "2017-09-27",
+      "event": "双方政府批准 Minute 323",
+      "source_id": "S05"
+    },
+    {
+      "date": "2019-07-11",
+      "event": "IBWC 联合报告发布实施细节",
+      "source_id": "S03"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "CAWCD 董事会听取 323 号纪要进展",
+      "date": "2017-06-08",
+      "actors": [
+        "us",
+        "mx"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S07",
+      "effects": {
+        "us": {
+          "trust": -1
+        },
+        "mx": {
+          "trust": -1
+        }
+      },
+      "text": "CAWCD 董事会 6 月 8 日会议听取 Minute 323 国内协议与谈判进展；州级水务机构仍须在签署前完成国内协议审批，时间表趋紧。",
+      "flavor": "协议在州一级慢慢盖章，签字桌还没定。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "Lake Mead 水位接近短缺线",
+      "date": "2017-06-13",
+      "actors": [
+        "us",
+        "mx"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S09",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "mx": {
+          "trust": -1
+        }
+      },
+      "text": "内华达州科罗拉多河委员会 6 月水文更新显示，Lake Mead 水位约 1,081 英尺，仍接近短缺触发线；水库水位持续走低，短缺削减与储水安排成为谈判焦点。",
+      "flavor": "水位线一降，条款就要重新写。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "双方审查 323 号纪要草案",
+      "date": "2017-07-21",
+      "actors": [
+        "us",
+        "mx"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S07",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "mx": {
+          "interest": 1
+        }
+      },
+      "text": "美墨双方通过外交程序审查 Minute 323 草案，准备最早于 9 月中旬签署；319 号纪要的到期压力推动续约谈判进入收尾，墨西哥的年度调水与下游供水安排待新纪要锁定。",
+      "flavor": "到期日，比谈判桌更有说服力。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "海水淡化与国内配套协议",
+      "date": "2017-08-03",
+      "actors": [
+        "us",
+        "mx"
+      ],
+      "issue_ids": [
+        "I3",
+        "I4"
+      ],
+      "source_id": "S07",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "mx": {
+          "interest": 1
+        }
+      },
+      "text": "亚利桑那州水资源部门开会讨论批准实施 Minute 323 所需的国内协议；边境海水淡化与节水项目的融资、实施细节是配套议题，州级批准成为签署前的关卡。",
+      "flavor": "海水淡化的账本，比咸水还难算。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "纪要签署",
+      "date": "2017-09-21",
+      "actors": [
+        "us",
+        "mx"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "trust": 2,
+          "image": 1
+        },
+        "mx": {
+          "trust": 2,
+          "image": 1
+        }
+      },
+      "text": "美墨签署 323 号纪要：延续 319 号纪要的框架，加入短缺削减、节余储水与海水淡化等安排，作为 1944 年水条约的补充。",
+      "flavor": "签完这一页，河水还是同一河水，规则换了。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "323 号纪要续签",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": ">=",
+            "value": 5
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "短缺削减与节余储水写入新纪要，海水淡化继续推进。",
+      "epilogue": "双方在 Ciudad Juarez 签署第 323 号纪要：短缺年份削减量被写入，墨西哥节余水可存入美国水库；海水淡化项目进入可研/实施安排，节水项目与资金支持按纪要安排推进。纪要延续 1944 年水条约框架，但削减触发与储水调取规则仍需两国国内程序跟进。",
+      "unlock_hint": "削减与储水同步写入",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "只续期不扩储",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "<=",
+            "value": 5
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "只延续 319 号纪要框架，未扩大储水安排。",
+      "epilogue": "双方只续签了 319 号纪要的既有安排，削减量停在低位，墨西哥水储备与海水淡化没有实质推进。美国西部州不满削减力度，墨西哥则担心下一次干旱仍缺少新水源。",
+      "unlock_hint": "只续期，不扩储",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "海水淡化换削减",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": ">=",
+            "value": 5
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美方支持海水淡化投运，墨西哥接受更明确的削减。",
+      "epilogue": "海水淡化项目被推到投运，墨西哥接受短缺年份削减；储水与节水安排仍在工作层继续谈。新水源的消息缓解了墨方国内压力，但削减触发条件没有最终写死，下一轮仍要补条款。",
+      "unlock_hint": "用海水淡化换削减",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E04",
+      "title": "削减量谈不拢",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "墨西哥不接受更高削减，美国不接受无削减的续期。",
+      "epilogue": "美国要求明确的短缺削减，墨西哥坚持削减上限；储水与海水淡化也没能单独打包，谈判停在签署前。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "纪要延期",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "双方无法在签署前达成一致，323 号纪要延期。",
+      "epilogue": "削减条款与海水淡化融资谈不拢，双方宣布纪要延期。319 号纪要到期后的安排出现空窗，边境水务部门被迫按 1944 年条约最低义务执行。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "回到 1944 年条约",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到轮次用尽，回到 1944 年条约最低义务。",
+      "epilogue": "轮次用完仍未形成新纪要，双方只能回到 1944 年条约的最低供水义务。干旱年份的削减与储水问题被留到下一次谈判。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "美国要削减量，墨西哥怕无上限；用储水与海水淡化换削减。",
+      "common_mistake": "一上来要 20 万，墨西哥直接封死谈判。",
+      "specific_advice": "先把 I1 锚在 10 万，再给 I2=O1 储水扩大。",
+      "if_rejected": "退到 5 万，换 I3 可研与 I4 分摊。",
+      "red_flag": "墨西哥只谈 1944 年条约最低义务、不谈额外供水，说明它在守底线。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "节余水存在美国水库，对美方是筹码、对墨方是水权保险。",
+      "common_mistake": "只扩储不说蒸发损失与调取规则，墨方担心取不回水。",
+      "specific_advice": "用 I2=O1 加周转账户与蒸发规则，换 I1 至少 10 万。",
+      "if_rejected": "停在 O2，换 I3=O1 海水淡化。",
+      "red_flag": "美方要求把储水与移民议题脱钩，说明它怕国内政治捆绑。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "海水淡化是墨方要的新水源，美方要的是削减承诺。",
+      "common_mistake": "把海水淡化写成已投运，美方不会为可研买单。",
+      "specific_advice": "先做 O2 可研与融资，换 I1=10 万削减。",
+      "if_rejected": "退到 O3 推迟，要求 I4=O1 双方分摊。",
+      "red_flag": "墨方要求美方先承诺水价与融资，说明它要的是资金而非可研。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "节水项目谁出钱，决定墨方是否愿意把节余存美国。",
+      "common_mistake": "让墨方单独出资，墨方拿不到国内政治回报。",
+      "specific_advice": "用 I4=O1 双方分摊，换 I1=10 万与 I2=O1。",
+      "if_rejected": "停在 O2 仅墨方，换 I3=O2 可研。",
+      "red_flag": "美方把节水与移民/边境脱钩，说明它不想用资金换边境议题。"
+    }
+  ]
+}

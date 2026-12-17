@@ -1,0 +1,1437 @@
+{
+  "meta": {
+    "case_id": "un-scale-1972",
+    "title": "1972·联合国会费 25% 上限：分摊比额与重要问题认定",
+    "type": "historical",
+    "case_type_label": "史料局·多边",
+    "timeframe": "1972-10 至 1972-12-13",
+    "decision_point": "1972-12-13 联大第二十七届第 2108 次全会，议程项目 77，对 A/8952 决议草案 B（25% 上限）表决",
+    "max_rounds": 9,
+    "relationships_initial": {
+      "us": {
+        "su": 15,
+        "uk": 65,
+        "es": 55,
+        "jp": 60,
+        "pl": 15
+      },
+      "su": {
+        "us": 15,
+        "uk": 20,
+        "es": 30,
+        "jp": 25,
+        "pl": 75
+      },
+      "uk": {
+        "us": 65,
+        "su": 20,
+        "es": 55,
+        "jp": 60,
+        "pl": 20
+      },
+      "es": {
+        "us": 55,
+        "su": 30,
+        "uk": 55,
+        "jp": 55,
+        "pl": 30
+      },
+      "jp": {
+        "us": 60,
+        "su": 25,
+        "uk": 60,
+        "es": 55,
+        "pl": 25
+      },
+      "pl": {
+        "us": 15,
+        "su": 75,
+        "uk": 20,
+        "es": 30,
+        "jp": 25
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（提案国/最大分摊国）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "su",
+        "label": "苏联",
+        "player_selectable": true
+      },
+      {
+        "party_id": "uk",
+        "label": "英国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "es",
+        "label": "西班牙",
+        "player_selectable": true
+      },
+      {
+        "party_id": "jp",
+        "label": "日本",
+        "player_selectable": true
+      },
+      {
+        "party_id": "pl",
+        "label": "波兰",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "two_thirds_present_voting",
+      "threshold": 0.6667,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "25% 上限的实施方式",
+        "options": [
+          "立即",
+          "逐步",
+          "维持现行"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "最低分摊比率",
+        "options": [
+          "0.02%",
+          "0.03%",
+          "0.04%"
+        ]
+      },
+      {
+        "round": 7,
+        "label": "低人均收入宽减",
+        "options": [
+          "维持",
+          "调整",
+          "取消"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "美国最高分摊上限": 25,
+        "最低分摊比率": 0.04,
+        "低人均收入宽减": "O1",
+        "25%上限的实施节奏": "O2"
+      },
+      "passed_clauses": [
+        "美国最高分摊上限",
+        "25%上限的实施节奏"
+      ],
+      "signatories": [
+        "us",
+        "uk",
+        "es",
+        "jp"
+      ]
+    }
+  },
+  "background": "1972 年 10 月，第五委员会审议 1974–1976 年分摊比额。美国提出把最高分摊率从 31.52% 降到 25%（决议草案 B）；苏联与波兰反对把美国减负转给其他国家，英国、西班牙、日本支持。12 月 13 日全会期间，巴巴多斯代表请求说明四份比额决议草案是否需 2/3；法律顾问在 A/PV.2108 第 160–173 段给出意见，认为分摊比额及影响比额的基本原则属于《宪章》第 18 条第 2 款预算问题，主席裁定四份草案均须 2/3。草案 B 以 81 票赞成、27 票反对、22 票弃权通过，成为 A/RES/2961 B (XXVII)。真实联大 130 余个会员国简化为 6 席。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "真实联大 1972 年有 130 余个会员国，本局 6 席为关键行为体简化；历史票数 81-27-22 只作背景。",
+      "reason": "引擎一桌 6 席；选题卡已按提案国、苏联集团、主要分摊国与摇摆席简化。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "法律顾问意见与主席裁定把分摊比额认定为《宪章》第 18 条第 2 款预算问题，本局用 two_thirds_present_voting；I1 步长取 0.01（选题卡建议 1），以兼容初始值 31.52 与上限 33.33。",
+      "reason": "选题卡要求把“重要问题”认定作为本案例的程序核心。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "历史回放按草案 B 收口：上限 25% + 逐步实施；最低摊款与低人均收入宽减未随 B 通过，I2 取 0.04、I3 取 O1。",
+      "reason": "A/RES/2961 B 只通过 25% 上限；draft C/D 另案处理。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "各方目标权重、红线、BATNA 与初始信任为教学设定；西班牙是否换成法国、是否单列程序议题不在本局自动解决。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "6 席全员在场时 2/3 门槛为 4 票；若弃权，出席并投票分母相应减少。",
+      "reason": "选题卡要求验证 4/6 与弃权两种票型。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "提案国/最大分摊国",
+      "public": {
+        "institution": "最大分摊国；提出 25% 上限（draft B）",
+        "position": "认为 1948 年以来会员从 58 增至 130 余，31.52% 过高，应降至 25%；表决后称这是“建设性决定”",
+        "position_highlights": [
+          "认为 1948 年以来会员从 58 增至 130 余",
+          "31.52% 过高，应降至 25%",
+          "表决后称这是“建设性决定”"
+        ],
+        "style": "以 25% 上限为锚，用逐步实施换主要分摊国支持",
+        "public_constraints": [
+          "1948 年以来会员从 58 增至 130 余，31.52% 过高",
+          "25% 是目标上限",
+          "不能让本决议立即给其他国家加负",
+          "需要法律顾问意见支撑 2/3 程序"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "81 votes to 27, with 22 abstentions"
+          },
+          {
+            "source_id": "S03",
+            "text": "shall not exceed 25 per cent of the total"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 25,
+            "weight": 0.4,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0.02,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 30,
+            "hard": true,
+            "reason": "25% 是目标，超过 30% 不能接受"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不能维持现行 O3"
+          },
+          {
+            "issue_id": "I2",
+            "op": "max",
+            "value": 0.04,
+            "hard": true,
+            "reason": "最低摊款不能高于 0.04%"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "继续按 31.52% 分摊并推动程序重估；可能以拖欠/国内压力施压。",
+          "basis": "美国是最大分摊国，掌握提案与国内财政压力。"
+        },
+        "hidden_task": "把 25% 写成原则并以新会员份额与正常增额逐步实现，避免立即加价条款被主要分摊国否决。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≤ 28 且 I4 为 O2，I2 ≤ 0.02。"
+      }
+    },
+    {
+      "party_id": "su",
+      "name": "苏联",
+      "role_label": "反对阵营",
+      "public": {
+        "institution": "第二大分摊国；安理会常任理事国",
+        "position": "反对把美国负担转给他国；称 25% 上限“unjustified, unfounded, and unjust”；投反对票",
+        "position_highlights": [
+          "反对把美国负担转给他国",
+          "称 25% 上限“unjustified, unfounded, and unjust”",
+          "投反对票"
+        ],
+        "style": "反对把美国减负转给中低收入国家，要求支付能力重估",
+        "public_constraints": [
+          "反对把美国负担转给他国",
+          "称 25% 上限 unjustified, unfounded, and unjust",
+          "主张由委员会按支付能力重估",
+          "不能让社会主义阵营与发展中国家承担差额"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "unjustified, unfounded, and unjust"
+          },
+          {
+            "source_id": "S01",
+            "text": "Against: Union of Soviet Socialist Republics, Poland"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 31.52,
+            "weight": 0.35,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0.04,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O3",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 31,
+            "hard": true,
+            "reason": "反对把美国负担转给中低收入国家"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "拒绝 25% 上限，最多接受维持现状"
+          },
+          {
+            "issue_id": "I2",
+            "op": "min",
+            "value": 0.04,
+            "hard": false,
+            "reason": "最低摊款不应下降，否则负担转给大国"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "在联大反对并通过舆论批评 25% 上限；票数不足以单独否决，但可拉走摇摆票。",
+          "basis": "苏联是第二大分摊国，在反殖民与支付能力议题上有阵营动员能力。"
+        },
+        "hidden_task": "维护支付能力原则，拒绝把美国减负转嫁给苏联集团与发展中国家。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≥ 31 或 I4 为 O3。"
+      }
+    },
+    {
+      "party_id": "uk",
+      "name": "英国",
+      "role_label": "主要分摊国/赞成",
+      "public": {
+        "institution": "主要分摊国；安理会常任理事国",
+        "position": "支持 25% 上限；投赞成票",
+        "position_highlights": [
+          "支持 25% 上限",
+          "投赞成票"
+        ],
+        "style": "支持 25% 上限，但要求逐步实施与时间表，避免自己份额跳升",
+        "public_constraints": [
+          "支持 25% 上限",
+          "重视支付能力原则",
+          "不愿立即被加价",
+          "希望把新会员份额用于减负"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持 25% 上限"
+          },
+          {
+            "source_id": "S01",
+            "text": "投赞成票"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 25,
+            "weight": 0.4,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0.02,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 28,
+            "hard": true,
+            "reason": "超过 28% 无法向国内解释"
+          },
+          {
+            "issue_id": "I2",
+            "op": "max",
+            "value": 0.04,
+            "hard": true,
+            "reason": "最低摊款不能高于 0.04%"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不能只作原则声明或不实施"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "支持 25% 上限但要求逐步实施；若立即加价，可转向弃权。",
+          "basis": "英国是主要分摊国，在支付能力原则上有长期立场。"
+        },
+        "hidden_task": "支持 25% 上限，但要求逐步实施与时间表，控制自身份额上升。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≤ 25 且 I4 为 O2。"
+      }
+    },
+    {
+      "party_id": "es",
+      "name": "西班牙",
+      "role_label": "中等分摊国/摇摆",
+      "public": {
+        "institution": "中等分摊国；摇摆席",
+        "position": "支持 25% 上限；投赞成票",
+        "position_highlights": [
+          "支持 25% 上限",
+          "投赞成票"
+        ],
+        "style": "在支持上限与避免自身份额上升之间摇摆，用宽减换支持",
+        "public_constraints": [
+          "支持 25% 上限",
+          "关注低人均收入宽减",
+          "担心中等分摊国被 triennial increase 自动加价",
+          "需要在发展议题上取得回报"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持 25% 上限"
+          },
+          {
+            "source_id": "S01",
+            "text": "投赞成票"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 25,
+            "weight": 0.35,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0.02,
+            "weight": 0.2,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 28,
+            "hard": true,
+            "reason": "西班牙的份额不能因此跳升"
+          },
+          {
+            "issue_id": "I2",
+            "op": "max",
+            "value": 0.03,
+            "hard": true,
+            "reason": "最低摊款应下调以减轻低收入国家"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不接受维持现行 O3"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "支持 25% 上限但要求宽减；若自身份额上升，可转向弃权或反对。",
+          "basis": "西班牙是中等分摊国，关心低人均收入宽减与其他国家份额调整。"
+        },
+        "hidden_task": "以支持 25% 换低人均收入宽减与最低摊款下降，防止自身份额上升。",
+        "priority_ranking": [
+          "I1",
+          "I2",
+          "I4",
+          "I3"
+        ],
+        "win_condition": "I1 ≤ 25 且 I2 ≤ 0.02。"
+      }
+    },
+    {
+      "party_id": "jp",
+      "name": "日本",
+      "role_label": "主要分摊国/份额上升期",
+      "public": {
+        "institution": "主要分摊国；份额上升期",
+        "position": "支持 25% 上限；投赞成票",
+        "position_highlights": [
+          "支持 25% 上限",
+          "投赞成票"
+        ],
+        "style": "支持 25% 上限，但要在宽减与逐步实施上取得保障",
+        "public_constraints": [
+          "支持 25% 上限",
+          "份额处于上升期，担心自动加价",
+          "希望低人均收入宽减调整",
+          "重视 2/3 程序的合法性"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持 25% 上限"
+          },
+          {
+            "source_id": "S01",
+            "text": "投赞成票"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 25,
+            "weight": 0.35,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0.02,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 27,
+            "hard": true,
+            "reason": "不能立即升到更高份额"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不能只作原则声明"
+          },
+          {
+            "issue_id": "I2",
+            "op": "max",
+            "value": 0.04,
+            "hard": true,
+            "reason": "最低摊款不应上升"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "支持 25% 上限，但要求宽减与逐步实施；若程序认定失败，可能转向观望。",
+          "basis": "日本是主要分摊国，份额处于上升期，关心宽减与实施节奏。"
+        },
+        "hidden_task": "在支持上限的同时争取宽减调整，避免份额跳升。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≤ 25 且 I4 为 O2。"
+      }
+    },
+    {
+      "party_id": "pl",
+      "name": "波兰",
+      "role_label": "苏联集团成员",
+      "public": {
+        "institution": "苏联集团成员",
+        "position": "反对 25% 上限；投反对票",
+        "position_highlights": [
+          "反对 25% 上限",
+          "投反对票"
+        ],
+        "style": "与苏联共同反对转嫁负担，要求美国份额维持或按支付能力重估",
+        "public_constraints": [
+          "反对 25% 上限",
+          "支持苏联的支付能力立场",
+          "不愿承担美国减负的差额",
+          "投反对票"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "Against: Union of Soviet Socialist Republics, Poland"
+          },
+          {
+            "source_id": "S01",
+            "text": "反对 25% 上限"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 31.52,
+            "weight": 0.35,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0.04,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O3",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 31,
+            "hard": true,
+            "reason": "反对把美国负担转给中低收入国家"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "反对 25% 上限，最多接受维持现状"
+          }
+        ],
+        "batna": {
+          "utility": 35,
+          "description": "与苏联共同投反对票；票数不足以单独否决，但可拉走摇摆票。",
+          "basis": "波兰是苏联集团成员，在分摊比额上跟随苏联立场。"
+        },
+        "hidden_task": "维护支付能力原则，反对 25% 上限成为长期先例。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≥ 31 或 I4 为 O3。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "美国最高分摊上限",
+      "type": "numeric",
+      "unit": "%",
+      "range": {
+        "min": 25,
+        "max": 33.33,
+        "step": 0.01
+      },
+      "initial": 31.52,
+      "description": "美国要 25%；苏联集团反对；其他主要分摊国担心自己份额上升"
+    },
+    {
+      "issue_id": "I2",
+      "name": "最低分摊比率",
+      "type": "numeric",
+      "unit": "%",
+      "range": {
+        "min": 0.02,
+        "max": 0.04,
+        "step": 0.01
+      },
+      "initial": 0.04,
+      "description": "发展中国家要求降到 0.02%；draft D"
+    },
+    {
+      "issue_id": "I3",
+      "name": "低人均收入宽减",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "维持现行公式",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "调整公式",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "取消",
+          "order": 3
+        }
+      ],
+      "initial": "O1",
+      "description": "调整可减轻低收入国家负担，但会增加其他国家份额；draft C"
+    },
+    {
+      "issue_id": "I4",
+      "name": "25%上限的实施节奏",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "立即降至25%",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "用新会员份额与正常增额逐步降至25%",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "维持现行",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "美国要“as soon as practicable”，主要分摊国不愿立即被加价；draft B(b) 的 (i)(ii)"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "General Assembly, 27th session, 2108th plenary meeting",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/PV.2108",
+      "url": "https://docs.un.org/en/A/PV.2108",
+      "published_at": "1972-12-13",
+      "confidence": "A",
+      "quote": "“Draft resolution B was adopted by 81 votes to 27, with 22 abstentions (resolution 2961 B (XXVII)).”",
+      "locator": "第177段（表决）；第160–174段（法律意见/裁定）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Statement of the Legal Counsel ... budgetary questions",
+      "issuer": "UN Juridical Yearbook",
+      "doc_no": "1972, pp.159–162",
+      "url": "https://legal.un.org/unjuridicalyearbook/pdfs/english/by_volume/1972/chpVI.pdf",
+      "published_at": "1972-12-13",
+      "confidence": "A",
+      "quote": "“the adoption of a scale should be considered as an ‘important’ question”",
+      "locator": "pp.160–162（法律顾问意见）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Scale of assessments ... (draft resolution B: 25 per cent ceiling)",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/RES/2961 B (XXVII)",
+      "url": "https://docs.un.org/en/A/RES/2961(XXVII)",
+      "published_at": "1972-12-13",
+      "confidence": "A",
+      "quote": "“the maximum contribution of any one Member State ... shall not exceed 25 per cent of the total”",
+      "locator": "执行段第1段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Charter of the United Nations, Article 18",
+      "issuer": "United Nations",
+      "doc_no": "",
+      "url": "https://www.un.org/en/about-us/un-charter",
+      "published_at": "1945-06-26",
+      "confidence": "A",
+      "quote": "“Decisions of the General Assembly on important questions shall be made by a two-thirds majority of the members present and voting.”",
+      "locator": "第18条第2款",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Report of the Fifth Committee (A/8952)",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/8952",
+      "url": "https://docs.un.org/en/A/8952",
+      "published_at": "1972",
+      "confidence": "A",
+      "quote": "建议大会通过 A、B、C、D 四份决议草案；B 为 25% 上限",
+      "locator": "第27段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "Scale of assessments for 1974–1976",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/RES/3062 (XXVIII)",
+      "url": "https://docs.un.org/en/A/RES/3062(XXVIII)",
+      "published_at": "1973-11-09",
+      "confidence": "A",
+      "quote": "“The scale of assessments ... for the financial years 1974, 1975 and 1976 shall be as follows”",
+      "locator": "执行段 (a)",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "美国 1971–1973 年分摊率为 31.52%",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“from 31.5 per cent to 25 per cent”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "美国提出 25% 上限，并以“新会员份额+正常增额”逐步实施",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "“as soon as practicable”",
+      "applies_to": [
+        "I1",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "法律顾问认为分摊比额属预算问题，须 2/3",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“adoption of a scale should be considered as an ‘important’ question”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "主席裁定四份决议草案均须 2/3",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“it is my ruling that the four draft resolutions require a two-thirds majority”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "决议草案 B 以 81-27-22 通过",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“81 votes to 27, with 22 abstentions”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "draft D 要求把最低摊款从 0.04% 降到 0.02%",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“lower the floor ... from 0.04 per cent to 0.02 per cent”",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F07",
+      "text": "1972 年只有 1137 (XII) 有“2/3 通过”的明确记录先例",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“In only one instance do the records reflect an apparent determination that a two-thirds majority is required”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "1972-10-21/22",
+      "event": "第五委员会审议 1974–1976 年分摊比额（A/8952）",
+      "source_id": "S05"
+    },
+    {
+      "date": "1972-12-13",
+      "event": "法律顾问意见与主席裁定：四份比额草案均须 2/3",
+      "source_id": "S01"
+    },
+    {
+      "date": "1972-12-13",
+      "event": "草案 B 以 81-27-22 通过，成为 A/RES/2961 B (XXVII)",
+      "source_id": "S01"
+    },
+    {
+      "date": "1973-11-09",
+      "event": "A/RES/3062 (XXVIII) 通过 1974–1976 年比额",
+      "source_id": "S06"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "五委审议比额",
+      "date": "1972-10-21",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "es",
+        "jp",
+        "pl"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "第五委员会开始审议 1974–1976 年分摊比额；美国提出把最高分摊率降到 25%，苏联集团与中等分摊国对负担转移提出质疑。",
+      "flavor": "比额战从五委开始。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "巴巴多斯要求法律意见",
+      "date": "1972-12-13",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "es",
+        "jp",
+        "pl"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "su": {
+          "trust": 1
+        },
+        "uk": {
+          "trust": 1
+        },
+        "es": {
+          "trust": 1
+        },
+        "jp": {
+          "trust": 1
+        },
+        "pl": {
+          "trust": 1
+        }
+      },
+      "text": "巴巴多斯代表请求主席说明四份比额决议草案是否需三分之二多数；全会因此暂停表决，等待法律顾问意见，这一程序问题可能改变整个表决门槛。",
+      "flavor": "有人先问规则。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "法律顾问：属预算问题",
+      "date": "1972-12-13",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "es",
+        "jp",
+        "pl"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "法律顾问意见认为，分摊比额及影响比额的基本原则属于《宪章》第 18 条第 2 款预算问题；采用新比额须出席并投票会员国三分之二多数。",
+      "flavor": "法律顾问把门抬高。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "主席裁定四草案须2/3",
+      "date": "1972-12-13",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "es",
+        "jp",
+        "pl"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "interest": 1
+        },
+        "uk": {
+          "interest": 1
+        },
+        "es": {
+          "interest": 1
+        },
+        "jp": {
+          "interest": 1
+        },
+        "pl": {
+          "interest": 1
+        }
+      },
+      "text": "大会主席依据《宪章》第 18 条第 2 款裁定，四份决议草案均须三分之二多数；这使 25% 上限案的表决门槛被正式抬高。",
+      "flavor": "主席一锤定音。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "25%上限81-27-22通过",
+      "date": "1972-12-13",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "es",
+        "jp",
+        "pl"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "决议草案 B 以 81 票赞成、27 票反对、22 票弃权通过；美国 25% 上限以 108 张出席并投票票数的 75% 越过三分之二门槛。",
+      "flavor": "81 比 27，25% 过线。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "25% 上限与逐步实施",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "==",
+            "value": 25
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "A/RES/2961 B (XXVII) 以 81-27-22 通过，25% 上限逐步实施。",
+      "epilogue": "1972-12-13 联大第 2108 次全会以 81 票赞成、27 票反对、22 票弃权通过决议草案 B；美国最高分摊率从 31.52% 降到 25%，并以新会员份额与正常增额逐步实现。法律顾问意见与主席裁定确认该案须出席并投票 2/3。",
+      "unlock_hint": "25% 上限在 2/3 门槛下通过",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "25% 立即实施",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "==",
+            "value": 25
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "25% 上限立即生效，不作逐步过渡。",
+      "epilogue": "推演结局：25% 上限立即落到下一年度比额，主要分摊国被立即加价。美国拿到上限，但英国、日本、西班牙的国内解释成本上升，下一轮比额谈判更激烈。",
+      "unlock_hint": "25% 立即落地",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E03",
+      "title": "仅原则声明，未定 25%",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": ">=",
+            "value": 30
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O3"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "25% 上限未落地，只留下支付能力原则声明。",
+      "epilogue": "推演结局：美国未能把 25% 写成上限，只得到“按支付能力重估”的原则声明；苏联集团与中等分摊国的压力使草案 B 被拆散或搁置。",
+      "unlock_hint": "原则留下，数字没定",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E04",
+      "title": "分摊比额谈判僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "25% 上限与支付能力原则互不相让，表决陷入僵局。",
+      "epilogue": "美国要 25%，苏联与波兰反对转嫁，英国、日本、西班牙要求宽减与逐步实施；各方都不愿先让，草案 B 无法收口。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "程序或反对票阻击",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "25% 上限被程序问题或反对票阻止。",
+      "epilogue": "苏联集团成功把议题说成简单多数事项，或拉走摇摆票使赞成不足 2/3；25% 上限没有通过，分摊比额维持现行。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "第二十七届会期耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到 1972 年底，25% 上限未能表决。",
+      "epilogue": "第 27 届会期耗尽，分摊比额问题被推回第五委员会。1974–1976 年比额仍未定，各国按旧比额临时摊款。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "25% 上限是美国的核心诉求，也是苏联集团与中等分摊国的负担转移焦点；4/6 刚好过 2/3。",
+      "common_mistake": "只喊 25% 却拒绝任何逐步实施或宽减，会把英国、日本、西班牙推到弃权。",
+      "specific_advice": "用 I1=25 换 I4=O2（逐步实施）与 I2=0.02（最低摊款下降）。",
+      "if_rejected": "若主要分摊国要求更低，就退到 I1=28 并保留 I4=O2，作为下一轮再降的基础。",
+      "red_flag": "美国只要 25% 却拒绝说明谁承担差额，苏联会把议题说成“赖账”。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "最低摊款是发展中国家与发展中中等国家的诉求，也常被拿来交换大国接受上限。",
+      "common_mistake": "把最低摊款当成技术数字，忽略它关系到最穷国家的会费负担。",
+      "specific_advice": "用 I2=0.02 换西班牙、日本支持 I1=25，并把它与宽减调整一起打包。",
+      "if_rejected": "若大国拒绝下降，就退到 I2=0.03 并换 I3=O2（宽减调整）。",
+      "red_flag": "苏联一边说支持发展中国家一边拒绝最低摊款下降，说明它只关心阵营负担。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "低人均收入宽减是中等分摊国避免份额跳升的缓冲，也是美国可以低成本给出的让步。",
+      "common_mistake": "把宽减维持当作无关紧要，会让西班牙、日本认为支持 25% 没有回报。",
+      "specific_advice": "用 I3=O2（调整公式）换 I1=25 与 I4=O2。",
+      "if_rejected": "若美国拒绝调整，就要求 I2=0.02 并把宽减写进下一轮审议。",
+      "red_flag": "美国只谈总额却拒绝任何宽减调整，中等分摊国会怀疑它只想把负担推给自己。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "实施节奏决定谁被立即加价；O2 是历史落点，O1 立即实施会激怒主要分摊国。",
+      "common_mistake": "把 25% 写成立即生效，英国、日本、西班牙会在国内压力下转向反对。",
+      "specific_advice": "用 I4=O2（逐步、用新会员份额与正常增额）换 I1=25 与 I2=0.02。",
+      "if_rejected": "若美国坚持立即，就要求 I1=28 作为缓冲，并保留 I3=O2。",
+      "red_flag": "美国一边要求立即 25% 一边拒绝宽减，说明它准备用票数强推而不顾主要分摊国。"
+    }
+  ]
+}

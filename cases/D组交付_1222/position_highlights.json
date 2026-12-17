@@ -1,0 +1,212 @@
+{
+  "note": "按 docs/高亮规则_1217.md §2 准备：position 取各选题卡 §1 席位表的“公开立场摘要”原文，position_highlights 均为 position 的原文子串。待完整包生成 case.json 时，写入 parties[].public.position / public.position_highlights。",
+  "prepared_at": "2026-12-17",
+  "cases": {
+    "nile-waters-1959": {
+      "title": "尼罗河水权分配协定",
+      "status": "formal",
+      "parties": {
+        "eg": {
+          "position": "维护既得用水与阿斯旺高坝蓄水安排，主张上游不得单方减流",
+          "position_highlights": [
+            "维护既得用水与阿斯旺高坝蓄水安排",
+            "主张上游不得单方减流"
+          ]
+        },
+        "sd": {
+          "position": "要求明确年度份额、扩大灌溉与水电项目，并设联合技术监督",
+          "position_highlights": [
+            "要求明确年度份额",
+            "扩大灌溉与水电项目",
+            "设联合技术监督"
+          ]
+        }
+      }
+    },
+    "itaipu-treaty-1973": {
+      "title": "伊泰普水电站条约",
+      "status": "formal",
+      "parties": {
+        "br": {
+          "position": "要确保电力供应与上游开发，主张共管公司与统一调度",
+          "position_highlights": [
+            "确保电力供应与上游开发",
+            "主张共管公司与统一调度"
+          ]
+        },
+        "py": {
+          "position": "要更高售电收益、电价与主权可见度，关注边界与淹没区",
+          "position_highlights": [
+            "更高售电收益、电价与主权可见度",
+            "关注边界与淹没区"
+          ]
+        }
+      }
+    },
+    "bakassi-greentree-2006": {
+      "title": "巴卡西半岛格林特里协定",
+      "status": "formal",
+      "parties": {
+        "ng": {
+          "position": "要求保障巴卡西尼日利亚居民权利，撤军要有台阶与时限",
+          "position_highlights": [
+            "要求保障巴卡西尼日利亚居民权利",
+            "撤军要有台阶与时限"
+          ]
+        },
+        "cm": {
+          "position": "要求按 ICJ 判决实现主权移交，反对无限期拖延",
+          "position_highlights": [
+            "要求按 ICJ 判决实现主权移交",
+            "反对无限期拖延"
+          ]
+        }
+      }
+    },
+    "un-nauru-trusteeship-1947": {
+      "title": "瑙鲁托管协定表决",
+      "status": "formal",
+      "parties": {
+        "au": {
+          "position": "主张以托管协定稳定行政管理，控制成本与战略安排",
+          "position_highlights": [
+            "主张以托管协定稳定行政管理",
+            "控制成本与战略安排"
+          ]
+        },
+        "nz": {
+          "position": "支持托管安排，强调区域合作",
+          "position_highlights": [
+            "支持托管安排",
+            "强调区域合作"
+          ]
+        },
+        "uk": {
+          "position": "支持托管协定，关注太平洋战略利益",
+          "position_highlights": [
+            "支持托管协定",
+            "关注太平洋战略利益"
+          ]
+        },
+        "us": {
+          "position": "关注战略托管与安全安排，倾向有条件支持",
+          "position_highlights": [
+            "关注战略托管与安全安排",
+            "倾向有条件支持"
+          ]
+        },
+        "su": {
+          "position": "批评托管延续殖民，要求自决与更强监督",
+          "position_highlights": [
+            "批评托管延续殖民",
+            "要求自决与更强监督"
+          ]
+        },
+        "in": {
+          "position": "要求明确自决时间表与报告义务，是摇摆席",
+          "position_highlights": [
+            "要求明确自决时间表与报告义务",
+            "是摇摆席"
+          ]
+        }
+      }
+    },
+    "un-southwest-africa-trusteeship-1947": {
+      "title": "西南非洲托管协定表决",
+      "status": "formal",
+      "parties": {
+        "za": {
+          "position": "拒绝提交托管协定，主张合并西南非洲",
+          "position_highlights": [
+            "拒绝提交托管协定",
+            "主张合并西南非洲"
+          ]
+        },
+        "uk": {
+          "position": "倾向维持现状，关注帝国利益",
+          "position_highlights": [
+            "倾向维持现状",
+            "关注帝国利益"
+          ]
+        },
+        "us": {
+          "position": "要求国际监督，反对单方合并",
+          "position_highlights": [
+            "要求国际监督",
+            "反对单方合并"
+          ]
+        },
+        "su": {
+          "position": "强烈反对南非合并，要求自决",
+          "position_highlights": [
+            "强烈反对南非合并",
+            "要求自决"
+          ]
+        },
+        "in": {
+          "position": "要求托管与自决，是摇摆席",
+          "position_highlights": [
+            "要求托管与自决",
+            "是摇摆席"
+          ]
+        },
+        "eg": {
+          "position": "要求结束委任统治、明确自决",
+          "position_highlights": [
+            "要求结束委任统治",
+            "明确自决"
+          ]
+        }
+      }
+    },
+    "un-palestine-partition-1947": {
+      "title": "联合国巴勒斯坦分治决议表决",
+      "status": "formal",
+      "parties": {
+        "us": {
+          "position": "支持分治并推动经济联盟，对边界与保障条款有主导诉求",
+          "position_highlights": [
+            "支持分治并推动经济联盟",
+            "对边界与保障条款有主导诉求"
+          ]
+        },
+        "su": {
+          "position": "支持两个国家方案，强调反殖民与民族自决叙事",
+          "position_highlights": [
+            "支持两个国家方案",
+            "强调反殖民与民族自决叙事"
+          ]
+        },
+        "uk": {
+          "position": "托管国，1939 白皮书后立场摇摆，最终弃权、不愿强制执行",
+          "position_highlights": [
+            "1939 白皮书后立场摇摆",
+            "最终弃权、不愿强制执行"
+          ]
+        },
+        "fr": {
+          "position": "支持分治，关注圣地与国际共管安排",
+          "position_highlights": [
+            "支持分治",
+            "关注圣地与国际共管安排"
+          ]
+        },
+        "eg": {
+          "position": "反对分治，主张单一国家与自决，代表阿拉伯国家立场",
+          "position_highlights": [
+            "反对分治",
+            "主张单一国家与自决",
+            "代表阿拉伯国家立场"
+          ]
+        },
+        "sa": {
+          "position": "反对分治，坚持统一国家与宗教圣地诉求",
+          "position_highlights": [
+            "反对分治",
+            "坚持统一国家与宗教圣地诉求"
+          ]
+        }
+      }
+    }
+  }
+}

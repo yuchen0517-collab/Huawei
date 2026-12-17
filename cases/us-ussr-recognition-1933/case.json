@@ -1,0 +1,1075 @@
+{
+  "meta": {
+    "case_id": "us-ussr-recognition-1933",
+    "title": "1933·美苏建交与债务换文：承认、反宣传与索赔让与",
+    "type": "historical",
+    "case_type_label": "史料局·双边",
+    "timeframe": "1933-10 至 1933-11-16",
+    "decision_point": "1933-11-16 罗斯福与李维诺夫交换 11 封函件及 1 份备忘录，美国宣布与苏联建交",
+    "max_rounds": 9,
+    "relationships_initial": {
+      "us": {
+        "su": 20
+      },
+      "su": {
+        "us": 15
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（国务院）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "su",
+        "label": "苏联（外交人民委员部）",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "unanimity",
+      "threshold": 1,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "承认与条件的先后",
+        "options": [
+          "先承认",
+          "先条件",
+          "同步"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "旧债处理路径",
+        "options": [
+          "现金清偿",
+          "索赔让与",
+          "留待后续"
+        ]
+      },
+      {
+        "round": 7,
+        "label": "贸易与信贷",
+        "options": [
+          "正常贸易",
+          "出口信贷",
+          "不发展贸易"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S05"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "承认与建交": "O1",
+        "旧债与索赔": 0,
+        "不干涉与反宣传": "O1",
+        "宗教自由与在苏美国人权利": "O1",
+        "贸易与信贷": "O1"
+      },
+      "passed_clauses": [
+        "承认与建交",
+        "不干涉与反宣传",
+        "宗教自由与在苏美国人权利",
+        "贸易与信贷"
+      ],
+      "signatories": [
+        "us",
+        "su"
+      ]
+    }
+  },
+  "background": "1933 年 10 月，美国罗斯福政府与苏联外交人民委员李维诺夫在华盛顿谈判。11 月 8 日赫尔—李维诺夫公报确认双方就承认、债务和宣传问题举行正式会谈；11 月 10 日联合声明称将解决悬案；11 月 15 日美方提出不少于 7500 万美元的旧债/索赔最低安排；11 月 16 日双方交换 11 封函件及 1 份备忘录，美国宣布与苏联建立正常外交关系。苏联作不干涉、反宣传、宗教权利与索赔让与承诺，但债务总额未定，美方未获得现金清偿，也未给苏联政府贷款。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "本局 2 席；美国以行政换文而非参议院条约实施，苏联以政府承诺实施。",
+      "reason": "1933 年美苏尚未建交，谈判在华盛顿进行，形式为正式外交函件。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "I2 用 0–150 百万美元表示旧债/索赔现金清偿额；历史回放取 0，因为最终只有 Litvinov Assignment、未确定总额。",
+      "reason": "选题卡指出债务最终并未结清，只取得索赔让与；数值条款用 0 表示无现金清偿。",
+      "affects": [
+        "I2"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "I1 的 O1 是全面建交并交换大使；I3/I4 的 O1 是写入换文与领事公约的书面承诺。",
+      "reason": "引擎枚举选项只能表示承诺强度，具体信件内容以来源为准。",
+      "affects": [
+        "I1",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "各方目标权重、红线、BATNA 与初始信任为教学设定；美国参议院与苏联国内强硬派是外部约束。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "I5 的 O1 是建交后正常贸易但不给政府贷款；O2 是出口信贷；历史回放取 O1。",
+      "reason": "最终换文没有政府贷款，但有正常贸易安排。",
+      "affects": [
+        "I5"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "美国（国务院）",
+      "public": {
+        "institution": "政府；总统罗斯福、国务卿赫尔、布利特",
+        "position": "承认以解决债务/索赔、停止共产国际宣传、保障宗教自由与在苏美国人权利为条件；先要 7500 万美元最低还款",
+        "position_highlights": [
+          "承认以解决债务/索赔、停止共产国际宣传、保障宗教自由与在苏美国人权利为条件",
+          "先要 7500 万美元最低还款"
+        ],
+        "style": "以承认换书面承诺，用索赔让与替代现金旧债",
+        "public_constraints": [
+          "承认必须伴随债务/索赔安排",
+          "共产国际与官方宣传必须停止",
+          "宗教自由与在苏美国人权利须有保障",
+          "先不承担政府信贷风险"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "decided to establish normal diplomatic relations"
+          },
+          {
+            "source_id": "S02",
+            "text": "a sum to be not less than $75,000,000"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 75,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不接受维持不承认（O3）作为结果"
+          },
+          {
+            "issue_id": "I2",
+            "op": "min",
+            "value": 75,
+            "hard": false,
+            "reason": "期望至少 7500 万美元，但可用索赔让与替代现金"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "共产国际宣传必须停止"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "宗教与在苏美国人权利须有保障"
+          },
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "贸易与信贷可谈，不接受不发展贸易（O3）"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "继续不承认苏联；美苏贸易有限，共产国际宣传持续，美国国内反苏情绪高。",
+          "basis": "美国掌握承认与信贷筹码，但 16 年不承认已损害贸易与情报渠道。"
+        },
+        "hidden_task": "以全面建交换书面反宣传、宗教权利与 Litvinov Assignment，现金旧债不成为承认前提。",
+        "priority_ranking": [
+          "I1",
+          "I3",
+          "I4",
+          "I5",
+          "I2"
+        ],
+        "win_condition": "I1 为 O1、I3 为 O1、I4 为 O1、I5 为 O1，I2 不高于 75。"
+      }
+    },
+    {
+      "party_id": "su",
+      "name": "苏联（历史实体）",
+      "role_label": "苏联（外交人民委员部）",
+      "public": {
+        "institution": "政府；外交人民委员李维诺夫",
+        "position": "要正常外交关系、贸易与信贷；同意不干涉、反宣传、宗教权利与索赔让与；但称 7500 万美元最低额“过高”、无权接受",
+        "position_highlights": [
+          "要正常外交关系、贸易与信贷",
+          "同意不干涉、反宣传、宗教权利与索赔让与",
+          "称 7500 万美元最低额“过高”、无权接受"
+        ],
+        "style": "以反宣传、宗教与索赔让与换全面承认，拒绝现金旧债",
+        "public_constraints": [
+          "要平等承认与全面建交",
+          "不接受 7500 万美元最低还款",
+          "要贸易与信贷",
+          "不干涉与反宣传可写入书面承诺"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S03",
+            "text": "does hereby release and assign all such amounts to the Government of the United States"
+          },
+          {
+            "source_id": "S01",
+            "text": "freedom of conscience and the free exercise of religion"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "要平等承认与全面建交"
+          },
+          {
+            "issue_id": "I2",
+            "op": "max",
+            "value": 25,
+            "hard": true,
+            "reason": "不接受 7500 万美元最低还款"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "同意不干涉/反宣传，不接受不承诺（O3）"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "同意宗教与在苏美国人权利保障"
+          },
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "要贸易与信贷，不接受不发展贸易（O3）"
+          }
+        ],
+        "batna": {
+          "utility": 35,
+          "description": "维持不被承认、以自给与第三国贸易为主；但缺乏美国信贷、技术与外交渠道。",
+          "basis": "苏联掌握不干涉/反宣传承诺与索赔让与，但急需外交承认与贸易信贷。"
+        },
+        "hidden_task": "以 Litvinov Assignment 与反宣传、宗教承诺换全面承认，避免现金旧债并争取贸易信贷。",
+        "priority_ranking": [
+          "I1",
+          "I5",
+          "I2",
+          "I3",
+          "I4"
+        ],
+        "win_condition": "I1 为 O1、I2 ≤ 25、I3 为 O1 或 O2、I5 为 O1 或 O2。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "承认与建交",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "立即全面建交、交换大使",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "仅事实承认/经贸接触",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "维持不承认",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "美国要条件；苏联要平等承认；16 年不承认的终点"
+    },
+    {
+      "issue_id": "I2",
+      "name": "旧债与索赔",
+      "type": "numeric",
+      "unit": "百万美元",
+      "range": {
+        "min": 0,
+        "max": 150,
+        "step": 25
+      },
+      "initial": 0,
+      "description": "美国要至少 7500 万美元；苏联称过高；最终只取得索赔让与，未定总额"
+    },
+    {
+      "issue_id": "I3",
+      "name": "不干涉与反宣传",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "书面承诺不干涉、约束政府/组织/个人",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "口头保证",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不承诺",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "美国要求停止共产国际与官方宣传；苏联要求对等的不干涉"
+    },
+    {
+      "issue_id": "I4",
+      "name": "宗教自由与在苏美国人权利",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "书面保障、纳入领事公约",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "一般承诺",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不承诺",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "美国要礼拜自由、律师权；苏联以国内法说明并同意写入领事公约"
+    },
+    {
+      "issue_id": "I5",
+      "name": "贸易与信贷",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "建交后正常贸易、未给政府贷款",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "提供出口信贷",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不发展贸易",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "苏联要信贷；美国要先把债务/宣传问题解决；最终未给政府贷款"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "Exchange of communications between President Roosevelt and Mr. Litvinov, November 16, 1933",
+      "issuer": "US Congress (Congressional Record)",
+      "doc_no": "78 Cong. Rec. Pt. 1, pp. 465–470",
+      "url": "https://www.govinfo.gov/content/pkg/GPO-CRECB-1934-pt1-v78/pdf/GPO-CRECB-1934-pt1-v78-7.pdf",
+      "published_at": "1934-01-11",
+      "confidence": "A",
+      "quote": "“the Government of the United States has decided to establish normal diplomatic relations”",
+      "locator": "第465–470页",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Memorandum by President Roosevelt and the Soviet Commissar for Foreign Affairs (Litvinov)",
+      "issuer": "US Department of State (FRUS)",
+      "doc_no": "FRUS 1933, Vol. II, doc. 584",
+      "url": "https://digital.library.wisc.edu/1711.dl/GMKR2RIJA7SP38K",
+      "published_at": "1933-11-15",
+      "confidence": "A",
+      "quote": "“a sum to be not less than $75,000,000”",
+      "locator": "Vol. II, Document 584",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "The Soviet Commissar for Foreign Affairs (Litvinov) to President Roosevelt",
+      "issuer": "US Department of State (FRUS)",
+      "doc_no": "FRUS 1933–1939, doc. 32",
+      "url": "https://digital.library.wisc.edu/1711.dl/GTCSR77LNULAY8F",
+      "published_at": "1933-11-16",
+      "confidence": "A",
+      "quote": "“does hereby release and assign all such amounts to the Government of the United States”",
+      "locator": "Document 32",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Recognition by the United States of the Soviet Union, November 16, 1933",
+      "issuer": "US Department of State (FRUS)",
+      "doc_no": "FRUS 1933–1939, ch. 1, docs. 1–59",
+      "url": "https://digital.library.wisc.edu/1711.dl/GTCSR77LNULAY8F",
+      "published_at": "1933-11-16",
+      "confidence": "A",
+      "quote": "“Recognition by the United States of the Soviet Union, November 16, 1933”",
+      "locator": "章首及第1–59件",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "United States v. Belmont, 301 U.S. 324 (1937)",
+      "issuer": "US Supreme Court / Library of Congress",
+      "doc_no": "301 U.S. 324",
+      "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep301/usrep301324/usrep301324.pdf",
+      "published_at": "1937-05-03",
+      "confidence": "A",
+      "quote": "“the Soviet Government ... assigned to the United States”",
+      "locator": "判决意见",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "1933-11-16 美苏交换函件，决定建立正常外交关系",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“decided to establish normal diplomatic relations”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "美国要求苏联支付不少于 7500 万美元旧债/索赔",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“not less than $75,000,000”",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "苏联同意把对美公民的债权让与美国政府",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "“release and assign all such amounts”",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "苏联承诺不干涉美国内政、约束政府组织与人员",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“refrain from interfering in any manner in the internal affairs”",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "苏联承诺在领事公约中写入党教自由条款",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“freedom of conscience and the free exercise of religion”",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "最终换文未确定债务总额，只作“preparatory”安排",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“preparatory to a final settlement of the claims and counterclaims”",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F07",
+      "text": "美国国内把反宣传承诺视为承认的核心条件",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“complete and effective and conclusive defense against the infiltration of America by subversive propaganda”",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "1933-11-08",
+      "event": "赫尔—李维诺夫公报确认就承认、债务与宣传举行正式会谈",
+      "source_id": "S04"
+    },
+    {
+      "date": "1933-11-10",
+      "event": "美苏联合声明称将解决悬案",
+      "source_id": "S04"
+    },
+    {
+      "date": "1933-11-15",
+      "event": "罗斯福—李维诺夫备忘录提出不少于 7500 万美元的最低安排",
+      "source_id": "S02"
+    },
+    {
+      "date": "1933-11-16",
+      "event": "交换 11 封函件及备忘录，美国宣布与苏联建交",
+      "source_id": "S01"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "赫尔—李维诺夫公报",
+      "date": "1933-11-08",
+      "actors": [
+        "us",
+        "su"
+      ],
+      "issue_ids": [
+        "I1",
+        "I3"
+      ],
+      "source_id": "S04",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "su": {
+          "trust": 1
+        }
+      },
+      "text": "美国国务卿赫尔与苏联外交人民委员李维诺夫发表联合公报，确认双方正在华盛顿就承认、债务和宣传问题举行正式会谈，双方同意继续就悬案交换文本。",
+      "flavor": "华盛顿的会谈公开了。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "罗斯福—李维诺夫声明",
+      "date": "1933-11-10",
+      "actors": [
+        "us",
+        "su"
+      ],
+      "issue_ids": [
+        "I1",
+        "I3"
+      ],
+      "source_id": "S04",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "interest": 1
+        }
+      },
+      "text": "罗斯福与李维诺夫发表联合声明，宣布将解决悬案并尽快完成承认安排；美方强调债务、反宣传与宗教权利必须写入承诺，会谈由此进入具体条件阶段。",
+      "flavor": "两位主角站到台前。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "7500万美元备忘录",
+      "date": "1933-11-15",
+      "actors": [
+        "us",
+        "su"
+      ],
+      "issue_ids": [
+        "I2"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "罗斯福与李维诺夫就旧债与索赔交换备忘录，美方提出不少于 7500 万美元的最低安排；苏方对金额表示保留，债务问题留待后续谈判。",
+      "flavor": "七千五百万的底线。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "承认与建交换文",
+      "date": "1933-11-16",
+      "actors": [
+        "us",
+        "su"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "trust": 2
+        },
+        "su": {
+          "trust": 2
+        }
+      },
+      "text": "罗斯福与李维诺夫交换 11 封函件及备忘录，美国宣布与苏联建立正常外交关系并互派大使，结束近 16 年的不承认，双方随后着手互派大使。",
+      "flavor": "十六年的僵局结束。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "索赔让与",
+      "date": "1933-11-16",
+      "actors": [
+        "us",
+        "su"
+      ],
+      "issue_ids": [
+        "I2"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "李维诺夫在换文中同意把苏联政府对美国公民的债权让与美国政府，为后续债务谈判设定临时安排；美方并未拿到现金清偿，这为后续债务谈判留下接口。",
+      "flavor": "先把债权交给对方。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "美苏建交与索赔让与",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I2": {
+            "op": "<=",
+            "value": 25
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I5": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "1933-11-16 美苏换文建交，苏联作反宣传、宗教与索赔让与承诺，现金旧债未定。",
+      "epilogue": "换文把全面承认、书面不干涉与反宣传、领事公约中的宗教权利、Litvinov Assignment 与正常贸易绑在一起；美方未取得 7500 万美元现金清偿，也未给苏联政府贷款。债务问题被留待后续。",
+      "unlock_hint": "建交 + 书面承诺 + 索赔让与",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "仅事实承认与经贸接触",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I2": {
+            "op": "<=",
+            "value": 25
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 1,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美国只给事实承认与经贸接触，未建立大使级外交关系。",
+      "epilogue": "双方以事实承认和有限贸易安排收场，苏联没有得到完全的外交承认，美国也没有拿到完整的书面承诺。关系正常化被推迟到下一轮。",
+      "unlock_hint": "事实承认，全面建交后置",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "全面建交并给出出口信贷",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I2": {
+            "op": "<=",
+            "value": 25
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I5": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美苏全面建交，苏联承诺反宣传与宗教权利，美国另给出口信贷。",
+      "epilogue": "这是一个推演结局：双方仍以 Litvinov Assignment 处理索赔，但美国同意在贸易之外提供出口信贷。它满足了苏联对信贷的诉求，也把美国的风险敞口写进了后续争论。",
+      "unlock_hint": "建交 + 承诺 + 出口信贷",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E04",
+      "title": "华盛顿谈判僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "承认、债务与宣传承诺互不相让，谈判陷入僵局。",
+      "epilogue": "美国坚持 7500 万美元最低还款与停止宣传，苏联拒绝把现金旧债作为承认前提；双方都不愿先让，华盛顿会谈未能收口。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "谈判破裂，继续不承认",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美苏谈判破裂，美国维持不承认与宣传指责。",
+      "epilogue": "一方退出谈判，美国继续不承认苏联，苏联加强反美宣传。16 年不承认状态延续，贸易与信贷渠道没有打开。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "1933 年窗口耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到年末，换文未能按时完成。",
+      "epilogue": "美苏只留下几轮公报与备忘录，承认与债务安排没有收口。美国国内对承认苏联的争论延续到次年。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "承认是苏联最想要的，也是美国国内最敏感的让步；O1 全面建交换书面承诺，O2 只是事实承认。",
+      "common_mistake": "美国无条件先给承认，会失去要求反宣传与债务安排的全部杠杆。",
+      "specific_advice": "用 I1=O1 换 I3=O1、I4=O1 与 I2 的索赔让与，明确承认与承诺同步生效。",
+      "if_rejected": "若美方只肯给 O2，就要求 I5=O1 与书面承诺先落地，再争取下轮建交。",
+      "red_flag": "美方口头说建交却拒绝任何书面承诺，说明它想空手拿承认的好处。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "旧债是美方国内政治的硬指标，但历史结果是“未定 + 索赔让与”，不是现金清偿。",
+      "common_mistake": "把 7500 万美元写成承认的前提，会把苏联逼到拒签并让谈判回到原点。",
+      "specific_advice": "接受 Litvinov Assignment 作为临时安排，用 I2=0（或 ≤25）换 I1=O1；现金总额留待后续。",
+      "if_rejected": "若美方坚持现金，就用 I5=O2（出口信贷）或 I4=O1 的书面保障作替代。",
+      "red_flag": "美方只谈历史债务却拒绝讨论索赔让与的互惠内容，说明它想把债务当单方面筹码。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "不干涉与反宣传是美方承认条件中的第一位；苏联最怕被要求约束共产国际与国内组织。",
+      "common_mistake": "把它当作纯口头保证（O2）会让美国参议院与舆论认为承诺不可核查。",
+      "specific_advice": "用 I3=O1 换 I1=O1，并把约束政府/组织/个人的范围写清楚。",
+      "if_rejected": "若苏联只肯 O2，就要求 I2=0 加 I4=O1 作为补偿。",
+      "red_flag": "苏联只肯口头保证却仍要求全面建交，美方会怀疑承诺没有约束力。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "宗教自由与在苏美国人权利是美方的道义要求，也是苏联可低成本给出的书面条款。",
+      "common_mistake": "把它完全拒掉（O3），会让美国国内的宗教团体与媒体反对承认。",
+      "specific_advice": "用 I4=O1（写入换文与领事公约）换 I1=O1 与 I2≤25。",
+      "if_rejected": "若苏联不肯写入领事公约，就退到 I4=O2（一般承诺）并换 I3=O1。",
+      "red_flag": "苏联一边接受宗教条款一边限制在苏美国人法律渠道，说明承诺只是纸面。"
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "苏联要贸易与信贷，美国要先把债务/宣传问题解决；历史落点是正常贸易但不给政府贷款。",
+      "common_mistake": "把出口信贷（O2）当作自动结果，会触发美国国内对“资助苏联”的反弹。",
+      "specific_advice": "用 I5=O1 换 I3=O1 与 I2 的让与，信贷留待关系正常化后再谈。",
+      "if_rejected": "若苏联坚持信贷，就用 I5=O2 换 I3=O1、I4=O1，并要求 I2≤25。",
+      "red_flag": "苏联只要信贷却不愿作反宣传承诺，说明它想把经济好处与政治条件脱钩。"
+    }
+  ]
+}

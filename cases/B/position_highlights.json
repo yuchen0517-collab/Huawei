@@ -1,0 +1,183 @@
+{
+  "note": "按 docs/高亮规则_1217.md §2 准备：position 取各选题卡 §1 席位表的“公开立场摘要”原文，position_highlights 均为 position 的原文子串。待完整包生成 case.json 时，写入 parties[].public.position / public.position_highlights。",
+  "prepared_at": "2026-12-17",
+  "cases": {
+    "us-japan-trade-2019": {
+      "title": "美日贸易协定（2019）",
+      "status": "formal",
+      "parties": {
+        "us": {
+          "position": "要求日本开放牛肉、猪肉、小麦、乳制品等市场；保留汽车及零部件的 232 关税选项",
+          "position_highlights": [
+            "要求日本开放牛肉、猪肉、小麦、乳制品等市场",
+            "保留汽车及零部件的 232 关税选项"
+          ]
+        },
+        "jp": {
+          "position": "以 TPP11 已达成的水平为上限谈判；要求美方明确不加征汽车关税",
+          "position_highlights": [
+            "以 TPP11 已达成的水平为上限谈判",
+            "要求美方明确不加征汽车关税"
+          ]
+        }
+      }
+    },
+    "us-australia-fta-2004": {
+      "title": "美澳自由贸易协定（2004）",
+      "status": "formal",
+      "parties": {
+        "us": {
+          "position": "立即取消制造业关税，但糖与部分乳品不开放；要求澳方强化知识产权与投资审查协同",
+          "position_highlights": [
+            "立即取消制造业关税",
+            "糖与部分乳品不开放",
+            "要求澳方强化知识产权与投资审查协同"
+          ]
+        },
+        "au": {
+          "position": "争取农产品（糖、牛肉、乳品）进入美国市场，同时接受投资审查与知识产权条款",
+          "position_highlights": [
+            "争取农产品（糖、牛肉、乳品）进入美国市场",
+            "接受投资审查与知识产权条款"
+          ]
+        }
+      }
+    },
+    "us-mexico-minute-323": {
+      "title": "美墨科罗拉多河 323 号纪要（2017）",
+      "status": "formal",
+      "parties": {
+        "us": {
+          "position": "要求墨西哥在短缺时削减取水，并将节水存入美国水库；反对无上限的额外供水",
+          "position_highlights": [
+            "要求墨西哥在短缺时削减取水",
+            "将节水存入美国水库",
+            "反对无上限的额外供水"
+          ]
+        },
+        "mx": {
+          "position": "要求确保 1944 年条约执行、换取美国对海水淡化与边境水基础设施的资金与承诺",
+          "position_highlights": [
+            "确保 1944 年条约执行",
+            "换取美国对海水淡化与边境水基础设施的资金与承诺"
+          ]
+        }
+      }
+    },
+    "un-china-representation-1971": {
+      "title": "联大第 2758 号：中国代表权（1971）",
+      "status": "formal",
+      "parties": {
+        "cn": {
+          "position": "要求恢复中华人民共和国在联合国的一切合法权利，驱逐台湾当局代表",
+          "position_highlights": [
+            "恢复中华人民共和国在联合国的一切合法权利",
+            "驱逐台湾当局代表"
+          ]
+        },
+        "us": {
+          "position": "反对驱逐台湾当局；提出「双重代表权」与「重要问题」两项草案",
+          "position_highlights": [
+            "反对驱逐台湾当局",
+            "提出「双重代表权」与「重要问题」两项草案"
+          ]
+        },
+        "su": {
+          "position": "支持阿尔巴尼亚等 23 国提案，要求立即驱逐台湾当局",
+          "position_highlights": [
+            "支持阿尔巴尼亚等 23 国提案",
+            "要求立即驱逐台湾当局"
+          ]
+        },
+        "jp": {
+          "position": "与美国共同提出双重代表权方案",
+          "position_highlights": [
+            "与美国共同提出双重代表权方案"
+          ]
+        },
+        "in": {
+          "position": "支持恢复中华人民共和国席位（票型：赞成）",
+          "position_highlights": [
+            "支持恢复中华人民共和国席位"
+          ]
+        },
+        "mx": {
+          "position": "支持恢复中华人民共和国席位；可作为摇摆席",
+          "position_highlights": [
+            "支持恢复中华人民共和国席位",
+            "可作为摇摆席"
+          ]
+        }
+      }
+    },
+    "uniting-for-peace-1950": {
+      "title": "联大第 377(V) 号：联合一致共策和平（1950）",
+      "status": "formal",
+      "parties": {
+        "us": {
+          "position": "推动联大在安理会失灵时立即审议并作出建议；主张会员国维持可用的武装力量",
+          "position_highlights": [
+            "推动联大在安理会失灵时立即审议并作出建议",
+            "主张会员国维持可用的武装力量"
+          ]
+        },
+        "su": {
+          "position": "反对绕开安理会；称 377(V) 是「战争机器」，要求维护安理会专属职责",
+          "position_highlights": [
+            "反对绕开安理会",
+            "称 377(V) 是「战争机器」",
+            "要求维护安理会专属职责"
+          ]
+        },
+        "fr": {
+          "position": "支持集体安全，但对自动军事承诺保持保留",
+          "position_highlights": [
+            "支持集体安全",
+            "对自动军事承诺保持保留"
+          ]
+        },
+        "in": {
+          "position": "反对把联大变成军事工具；历史上对 377(V) 投弃权票（摇摆席）",
+          "position_highlights": [
+            "反对把联大变成军事工具",
+            "历史上对 377(V) 投弃权票"
+          ]
+        },
+        "mx": {
+          "position": "支持联合国集体行动，但要求限定在联合国框架与地区组织内（摇摆席）",
+          "position_highlights": [
+            "支持联合国集体行动",
+            "要求限定在联合国框架与地区组织内"
+          ]
+        },
+        "au": {
+          "position": "支持 377(V)，愿参与集体措施",
+          "position_highlights": [
+            "支持 377(V)",
+            "愿参与集体措施"
+          ]
+        }
+      }
+    },
+    "us-philippines-edca-2014": {
+      "title": "美菲《强化防务合作协议》（EDCA，2014）",
+      "status": "backup",
+      "parties": {
+        "us": {
+          "position": "推动轮换准入、设施建设与预置，服务 HADR 与地区安全；不寻求永久基地",
+          "position_highlights": [
+            "推动轮换准入、设施建设与预置",
+            "不寻求永久基地"
+          ]
+        },
+        "ph": {
+          "position": "遵守 1987 年宪法、无永久基地、无核武、逐项同意、菲方控制；以 EDCA 支持 AFP 现代化",
+          "position_highlights": [
+            "遵守 1987 年宪法、无永久基地、无核武、逐项同意、菲方控制",
+            "以 EDCA 支持 AFP 现代化"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1067 @@
+{
+  "meta": {
+    "case_id": "us-australia-fta-2004",
+    "title": "2004·美澳自由贸易协定：制造业关税、农业配额与规则让渡",
+    "type": "historical",
+    "case_type_label": "史料局·双边",
+    "timeframe": "2002-11-13 至 2005-01-01",
+    "decision_point": "2004-05-18 美澳自由贸易协定签署前夜",
+    "max_rounds": 11,
+    "relationships_initial": {
+      "us": {
+        "au": 65
+      },
+      "au": {
+        "us": 65
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（USTR）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "au",
+        "label": "澳大利亚（DFAT/贸易部）",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "unanimity",
+      "threshold": 1,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 2,
+        "label": "先谈制造业关税还是先谈知识产权与药品",
+        "options": [
+          "先关税",
+          "先知识产权",
+          "同步"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "糖与乳品是否开放",
+        "options": [
+          "全面开放",
+          "配额分阶段",
+          "维持例外"
+        ]
+      },
+      {
+        "round": 8,
+        "label": "劳工与环境是否纳入可执行条款",
+        "options": [
+          "可执行条款",
+          "仅合作机制",
+          "不纳入"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S07",
+      "S09"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "制造业关税": "O1",
+        "农产品准入": "O2",
+        "投资审查": "O1",
+        "知识产权与药品": "O1",
+        "劳工与环境": "O2"
+      },
+      "passed_clauses": [
+        "制造业关税",
+        "农产品准入",
+        "投资审查",
+        "知识产权与药品",
+        "劳工与环境"
+      ],
+      "signatories": [
+        "us",
+        "au"
+      ]
+    }
+  },
+  "background": "2002 年 11 月 13 日，USTR 通知国会并宣布启动美澳自由贸易协定谈判。双方在制造业关税、农产品准入、投资审查、知识产权与药品、劳工与环境等议题上展开磋商。美方要求澳大利亚在知识产权和投资规则上让步，同时保留糖与部分乳品的保护；澳方要求美国立即取消制造业关税并开放农业（糖、牛肉、乳品）。2004 年 2 月 8 日 USTR 发布协定摘要，5 月 18 日签署，2005 年 1 月 1 日生效。本轮为 2004-05-18 签署前夜的封闭式双边磋商，糖与乳品例外、劳工/环境章节和药品数据保护是最后争议。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "I2 用 O2 表示配额 + 分阶段：糖维持既有配额，乳品超配额关税不变，牛肉与乳品按配额逐年扩大；本局不逐项复刻税率。",
+      "reason": "选题卡已核糖与乳品的例外；逐项税率不在本局可报价粒度内。",
+      "affects": [
+        "I2"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "AUSFTA 第 18/19 章劳工与环境在本局按仅合作机制（O2）处理，没有提升为可诉争端解决条款。",
+      "reason": "A 已决定保留 I5 并按 S09/S10 补来源；本局不逐条复刻章节条文。",
+      "affects": [
+        "I5"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "各方目标权重、红线与成对信任为教学设定，不代表各方正式授权。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "美方",
+      "public": {
+        "institution": "USTR（贸易代表办公室）",
+        "position": "立即取消制造业关税，但糖与部分乳品不开放；要求澳方强化知识产权与投资审查协同",
+        "position_highlights": [
+          "立即取消制造业关税",
+          "糖与部分乳品不开放",
+          "要求澳方强化知识产权与投资审查协同"
+        ],
+        "style": "以规则换市场，农业敏感品不让步",
+        "public_constraints": [
+          "知识产权与药品数据保护不得弱化",
+          "糖与部分乳品维持配额/例外",
+          "国会与劳工团体要求劳工环境可执行条款"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "eliminate more than 99 percent of manufactured goods tariffs between the two countries from day one"
+          },
+          {
+            "source_id": "S02",
+            "text": "most significant immediate reduction of industrial tariffs ever achieved"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3",
+              "O4"
+            ],
+            "hard": true,
+            "reason": "糖与乳品不能全面开放（不接受 O1）"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "知识产权与药品条款不能弱化（不接受 O3）"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "维持现有关税与投资审查，继续在 WTO/区域框架施压。",
+          "basis": "美国农产品与知识产权游说团体支持强硬。"
+        },
+        "hidden_task": "用制造业关税让步换取澳大利亚在知识产权与投资规则上的让步。",
+        "priority_ranking": [
+          "I4",
+          "I2",
+          "I1",
+          "I3",
+          "I5"
+        ],
+        "win_condition": "I4=O1、I3 不收紧（O1/O2），且 I2 不全面开放。"
+      }
+    },
+    {
+      "party_id": "au",
+      "name": "澳大利亚",
+      "role_label": "澳方",
+      "public": {
+        "institution": "外交贸易部（DFAT）/ 贸易部",
+        "position": "争取农产品（糖、牛肉、乳品）进入美国市场，同时接受投资审查与知识产权条款",
+        "position_highlights": [
+          "争取农产品（糖、牛肉、乳品）进入美国市场",
+          "接受投资审查与知识产权条款"
+        ],
+        "style": "以农业与制造业市场准入为优先，愿在规则上让步",
+        "public_constraints": [
+          "制造业要求首日零关税",
+          "农业要求糖、牛肉、乳品进入美国市场",
+          "投资审查与知识产权不能牺牲主权裁量"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S06",
+            "text": "signed by the Minister for Trade, Mark Vaile and United States Trade Representative"
+          },
+          {
+            "source_id": "S01",
+            "text": "signed a landmark Free Trade Agreement"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.1,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须取消或分阶段取消制造业关税（不接受 O3/O4）"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "农业必须获得实质准入（不接受 O3/O4）"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "继续在 CP-TPP/其他 FTA 框架下推进，制造业承担关税成本。",
+          "basis": "澳大利亚是农业出口国，需要美国市场准入。"
+        },
+        "hidden_task": "用投资审查与知识产权让步换取制造业与农业市场准入。",
+        "priority_ranking": [
+          "I1",
+          "I2",
+          "I3",
+          "I5",
+          "I4"
+        ],
+        "win_condition": "I1=O1 且 I2 至少 O2。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "制造业关税",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "99% 立即零关税",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "分 5–10 年取消",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "保留敏感品类",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "维持",
+          "order": 4
+        }
+      ],
+      "initial": "O4",
+      "description": "取消的覆盖面与时间表；是否给汽车/纺织例外"
+    },
+    {
+      "issue_id": "I2",
+      "name": "农产品准入",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "全面开放（含糖、乳品）",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "配额 + 分阶段",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "排除糖与乳品",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "维持",
+          "order": 4
+        }
+      ],
+      "initial": "O4",
+      "description": "糖与乳品是否例外；牛肉配额如何分配"
+    },
+    {
+      "issue_id": "I3",
+      "name": "投资审查",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "大幅提高审查门槛",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "维持现有门槛",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "取消审查",
+          "order": 3
+        },
+        {
+          "option_id": "O4",
+          "label": "收紧",
+          "order": 4
+        }
+      ],
+      "initial": "O2",
+      "description": "美国投资者在澳的审查门槛；国家安全例外"
+    },
+    {
+      "issue_id": "I4",
+      "name": "知识产权与药品",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "强化（数据保护、专利链接）",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "维持",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "弱化",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "药品数据保护期与仿制药上市时间的交换"
+    },
+    {
+      "issue_id": "I5",
+      "name": "劳工与环境",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "可执行条款",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "仅合作机制",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不纳入",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "是否纳入争端解决；美方国会与工会的要求；AUSFTA 第 18 章（劳工）/第 19 章（环境）"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "United States and Australia Sign Free Trade Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/archive/Document_Library/Press_Releases/2004/May/United_States_Australia_Sign_Free_Trade_Agreement_text.html",
+      "published_at": "2004-05-18",
+      "confidence": "A",
+      "quote": "eliminate more than 99 percent of manufactured goods tariffs between the two countries from day one",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Summary of the U.S.-Australia Free Trade Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html",
+      "published_at": "2004-02-08",
+      "confidence": "A",
+      "quote": "most significant immediate reduction of industrial tariffs ever achieved",
+      "locator": "制造业段；Agriculture/Sugar、Dairy 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Landmark U.S.-Australia Free Trade Agreement Goes Into Effect Today",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/archive/Document_Library/Press_Releases/2005/January/Lmark_US-Australia_Free_Trade_Agreement_Goes_Into_Effect_Today_text.html",
+      "published_at": "2005-01-01",
+      "confidence": "A",
+      "quote": "the United States - Australia Free Trade Agreement (FTA) entered into force today",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Australia Free Trade Agreement（页面）",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/trade-agreements/free-trade-agreements/australian-fta",
+      "published_at": "",
+      "confidence": "A",
+      "quote": "Australia Free Trade Agreement",
+      "locator": "页面标题",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "U.S.-Australia Free Trade Agreement: Brief Summary of the Agreement",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://web.archive.org/web/2016/https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/US-Australia_Free_Trade_Agreement_Brief_Summary_of_the_Agreement_text.html",
+      "published_at": "2004-02",
+      "confidence": "A",
+      "quote": "the agreement uses tariff-rate quotas (TRQ) to respond to these concerns while increasing trade",
+      "locator": "农业/Beef 段（Wayback 快照）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "Free Trade Agreements — United States",
+      "issuer": "Australian Border Force (Department of Home Affairs)",
+      "doc_no": "",
+      "url": "https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/united-states",
+      "published_at": "2026-10-20（页面更新）",
+      "confidence": "A",
+      "quote": "signed by the Minister for Trade, Mark Vaile and United States Trade Representative",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S07",
+      "name": "USTR Zoellick Notifies Congress of Intent To Initiate Free Trade Negotiations With Australia",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/archive/Document_Library/Press_Releases/2002/November/USTR_Zoellick_Notifies_Congress_of_Intent_To_Initiate_Free_Trade_Negotiations_With_Australia.html",
+      "published_at": "2002-11-13",
+      "confidence": "A",
+      "quote": "formally notified Congressional leaders of U.S. objectives and goals for negotiations",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S08",
+      "name": "Australia's Free Trade Agreement with the United States — Appendix A: Milestones",
+      "issuer": "Parliament of Australia (Senate Committee)",
+      "doc_no": "",
+      "url": "https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Former_Committees/freetrade/report/interim/e01app1",
+      "published_at": "2004",
+      "confidence": "A",
+      "quote": "19–23 May 2003; 21–25 July 2003; 27–31 October 2003",
+      "locator": "Milestones 表",
+      "status": "verified"
+    },
+    {
+      "source_id": "S09",
+      "name": "Trade Advisory Groups Report on U.S.-Australia FTA",
+      "issuer": "USTR",
+      "doc_no": "",
+      "url": "https://ustr.gov/archive/Document_Library/Press_Releases/2004/March/Trade_Advisory_Groups_Report_on_US-Australia_FTA_printer.html",
+      "published_at": "2004-03-16",
+      "confidence": "A",
+      "quote": "The Labor Advisory Committee (LAC) was the only group to specifically urge Congress to reject the agreement.",
+      "locator": "第 1 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S10",
+      "name": "Australia-United States Free Trade Agreement (full text)",
+      "issuer": "Australian Treaties / AustLII",
+      "doc_no": "ATS 2005/1",
+      "url": "https://www.austlii.edu.au/au/other/dfat/treaties/ATS/2005/2005_1010.pdf",
+      "published_at": "2005-01-01",
+      "confidence": "A",
+      "quote": "Chapter Eighteen - Labour ... Chapter Nineteen - Environment",
+      "locator": "Chapters 18–19",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "美澳 2004-05-18 签署 FTA，2005-01-01 生效。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "signed a landmark Free Trade Agreement; entered into force today",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "协定自第一天起取消双方 99% 以上制造业关税。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "more than 99 percent of manufactured goods tariffs … from day one",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "USTR 称其为美国 FTA 史上最大规模的立即工业关税削减。",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "most significant immediate reduction of industrial tariffs",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "这是 1988 年美加 FTA 之后美国与发达国家的首个 FTA。",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "first FTA between the United States and a developed country",
+      "applies_to": [],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "美国对糖维持既有配额（澳糖 2004 财年 87,402 吨）；乳品不改变超配额关税。",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "Australia’s current quota access for sugar is unchanged",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2002-11-13",
+      "event": "USTR 通知国会并宣布启动美澳 FTA 谈判",
+      "source_id": "S07"
+    },
+    {
+      "date": "2003-05-19",
+      "event": "美澳 FTA 第二轮谈判在夏威夷举行",
+      "source_id": "S08"
+    },
+    {
+      "date": "2003-10-27",
+      "event": "美澳 FTA 第四轮谈判在堪培拉举行",
+      "source_id": "S08"
+    },
+    {
+      "date": "2004-02-08",
+      "event": "USTR 发布协定摘要（Summary）",
+      "source_id": "S02"
+    },
+    {
+      "date": "2004-05-18",
+      "event": "美澳签署自由贸易协定",
+      "source_id": "S01"
+    },
+    {
+      "date": "2005-01-01",
+      "event": "美澳 FTA 生效",
+      "source_id": "S03"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "美澳宣布启动 FTA 谈判",
+      "date": "2002-11-13",
+      "actors": [
+        "us",
+        "au"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S07",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "au": {
+          "trust": 1
+        }
+      },
+      "text": "美澳宣布启动自由贸易协定谈判，目标是十年内实现货物与服务贸易自由化。澳大利亚把糖与牛肉列入优先清单，美国则把知识产权与投资规则摆上桌面。",
+      "flavor": "谈判桌上，先摆的是清单。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "第二轮谈判在夏威夷",
+      "date": "2003-05-19",
+      "actors": [
+        "us",
+        "au"
+      ],
+      "issue_ids": [
+        "I2"
+      ],
+      "source_id": "S08",
+      "effects": {
+        "au": {
+          "interest": -2
+        },
+        "us": {
+          "trust": -1
+        }
+      },
+      "text": "美澳 FTA 第二轮谈判在夏威夷举行，农业市场准入（糖、牛肉、乳品）与知识产权是主要议题；双方尚未交换完整出价，谈判转入工作层密集磋商。",
+      "flavor": "糖罐子，是两国最硬的软肋。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "第四轮谈判在堪培拉",
+      "date": "2003-10-27",
+      "actors": [
+        "us",
+        "au"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S08",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "au": {
+          "trust": -1
+        }
+      },
+      "text": "美澳 FTA 第四轮谈判在堪培拉举行，制造业市场准入、知识产权与药品规则进入密集磋商；美方提出首日取消 99% 制造品关税，澳方对药品数据保护与专利链接条款有保留。",
+      "flavor": "关税一删，药价就要重算。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "谈判收官",
+      "date": "2004-02-08",
+      "actors": [
+        "us",
+        "au"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "au": {
+          "interest": 2
+        }
+      },
+      "text": "美澳宣布谈判结束：制造业关税立即归零，牛肉与乳品按配额逐年扩大，糖不进协定；投资审查与知识产权条款同步写入，谈判团队随即进入签字与国内审批准备。",
+      "flavor": "收口的时候，没人再提糖。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "国会与产业施压",
+      "date": "2004-03-16",
+      "actors": [
+        "us"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S09",
+      "effects": {
+        "us": {
+          "trust": -1
+        },
+        "au": {
+          "trust": -1
+        }
+      },
+      "text": "美国贸易咨询委员会发布对美澳 FTA 的报告；劳工咨询委员会建议国会拒绝协定，工会与产业团体对劳工/环境条款施压，AUSFTA 的劳工与环境章节成为国会审议焦点。",
+      "flavor": "签名的日期，被国内的麦克风拖住。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "美澳自由贸易协定签署",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I5": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "制造业关税首日取消，农业按配额开放，知识产权与投资规则同步。",
+      "epilogue": "2004-05-18 签署的美澳 FTA 把 99% 以上制造业关税从第一天起取消，牛肉与乳品按配额逐年扩大，糖维持原有配额、不进一步开放；投资审查门槛与知识产权/药品数据保护按美方要求调整，劳工与环境以合作机制入章。双方都拿到核心利益，但糖与药品条款的争议被推到国内批准阶段。",
+      "unlock_hint": "制造业、农业与规则同时成交",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "只签工业品与规则",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O3",
+              "O4"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "制造业关税取消，但农业被排除。",
+      "epilogue": "双方在制造业关税与知识产权上成交，但糖、乳品与牛肉准入未纳入文本。澳大利亚制造业获益，农业团体则指责政府在农业上让步不足；美方保住农业保护，却要面对澳方对协定平衡性的质疑。",
+      "unlock_hint": "工业品先行，农业留白",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "劳工环境仅合作机制",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I5": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "协定保留劳工与环境章节，但只设合作机制。",
+      "epilogue": "劳工与环境被写入协定，但没有绑定争端解决；美方工会与国会批评其缺乏牙齿，澳方则认为合作机制更符合自身制度。协定得以签署，但批准阶段仍会围绕这两章反复拉扯。",
+      "unlock_hint": "把劳工环境放进合作机制",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E04",
+      "title": "糖与知识产权僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "糖与乳品让步与药品数据保护谈不拢。",
+      "epilogue": "美方拒绝在糖与乳品上进一步开放，澳方拒绝在药品数据保护上让步；两边的国内利益集团都把这条视为红线，谈判停在签署前。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "谈判破裂",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "双方拒绝在核心议题上让步，谈判中止。",
+      "epilogue": "制造业关税与农业准入的交换破裂，知识产权条款也没能单独成文。双方各自回国解释，协定窗口被推迟。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "轮次耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "磋商拖到轮次用尽，未形成最终文本。",
+      "epilogue": "谈判在糖、乳品与药品条款间反复拉锯，轮次用完仍没有全套文本。双方同意继续工作层磋商，但本轮没有可签署的结果。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "澳大利亚制造业和农业都想要美国市场，美方可以首日零关税换规则。",
+      "common_mistake": "把制造业关税和农业准入捆绑过紧，澳方以糖为借口整包拒绝。",
+      "specific_advice": "先给 I1=O1（首日零关税），再要求 I4=O1 与 I3 不收紧。",
+      "if_rejected": "退到 I1=O2 分阶段，但要求 I2=O2。",
+      "red_flag": "澳方把糖与牛肉绑定说全有或全无，说明它在试探美方底线。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "糖是美方最难让的，乳品与牛肉配额是可交换空间。",
+      "common_mistake": "要求澳大利亚全面开放糖，直接触发美国糖业游说反弹。",
+      "specific_advice": "用 I2=O2 配额+分阶段，牛肉/乳品给配额，糖维持现状。",
+      "if_rejected": "退到 I2=O3 排除糖与乳品，换 I4=O1。",
+      "red_flag": "美方只谈牛肉不讲乳品，说明糖已被排除。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "投资审查门槛是澳大利亚可给的规则让步，换制造业关税。",
+      "common_mistake": "把投资审查等同于取消审查，澳方国内政治不接受。",
+      "specific_advice": "用 I3=O1 大幅提高门槛，不透支国家安全例外。",
+      "if_rejected": "停在 O2，换 I1=O2 分阶段。",
+      "red_flag": "澳方要求把投资审查与国家安全例外分开写，说明它要保留裁量。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "药品数据保护与专利链接是美方药企核心利益。",
+      "common_mistake": "只谈关税不碰 I4，美方国会不批。",
+      "specific_advice": "用 I4=O1 换 I1=O1，同时对澳方药价做过渡安排。",
+      "if_rejected": "I4=O2，换 I2=O2 或 I3=O1。",
+      "red_flag": "澳方把药品条款与人道采购分开，说明它准备让 I4 停在 O2。"
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "劳工与环境是美方国会和工会的附加条件，不是澳方核心利益。",
+      "common_mistake": "把 I5 做成可执行争端解决条款，澳方直接拒签。",
+      "specific_advice": "把 I5 停在 O2 合作机制，换取美方在糖/乳品上的让步。",
+      "if_rejected": "I5=O3 不纳入，但要美方给议会一个交代。",
+      "red_flag": "美方工会要求 I5 可执行，说明它在为国会投票加码。"
+    }
+  ]
+}

@@ -1,0 +1,1380 @@
+{
+  "meta": {
+    "case_id": "uniting-for-peace-1950",
+    "title": "1950·联大第 377(V) 号：联合一致共策和平与安理会失灵",
+    "type": "historical",
+    "case_type_label": "史料局·多边",
+    "timeframe": "1950-06-25 至 1950-11-03",
+    "decision_point": "1950-11-03 联大第 5 届会议第 302 次全体会议",
+    "max_rounds": 11,
+    "relationships_initial": {
+      "us": {
+        "su": 15,
+        "fr": 65,
+        "in": 45,
+        "mx": 50,
+        "au": 70
+      },
+      "su": {
+        "us": 15,
+        "fr": 30,
+        "in": 50,
+        "mx": 40,
+        "au": 25
+      },
+      "fr": {
+        "us": 60,
+        "su": 30,
+        "in": 50,
+        "mx": 50,
+        "au": 60
+      },
+      "in": {
+        "us": 45,
+        "su": 55,
+        "fr": 50,
+        "mx": 55,
+        "au": 50
+      },
+      "mx": {
+        "us": 50,
+        "su": 40,
+        "fr": 50,
+        "in": 55,
+        "au": 50
+      },
+      "au": {
+        "us": 70,
+        "su": 25,
+        "fr": 55,
+        "in": 50,
+        "mx": 50
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "su",
+        "label": "苏联",
+        "player_selectable": true
+      },
+      {
+        "party_id": "fr",
+        "label": "法国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "in",
+        "label": "印度",
+        "player_selectable": true
+      },
+      {
+        "party_id": "mx",
+        "label": "墨西哥",
+        "player_selectable": true
+      },
+      {
+        "party_id": "au",
+        "label": "澳大利亚",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "two_thirds_present_voting",
+      "threshold": 0.6667,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 2,
+        "label": "是否绕开安理会由联大接管",
+        "options": [
+          "联大立即审议",
+          "等等安理会",
+          "仅发声明"
+        ]
+      },
+      {
+        "round": 4,
+        "label": "集体措施是否包含会员国武装力量",
+        "options": [
+          "可用武装力量",
+          "后勤设施",
+          "不设军事条款"
+        ]
+      },
+      {
+        "round": 6,
+        "label": "常设机构权限到哪一步",
+        "options": [
+          "两个委员会",
+          "临时工作组",
+          "不设"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "紧急特别会议召集": "O1",
+        "集体措施与武力": "O1",
+        "常设机构": "O1"
+      },
+      "passed_clauses": [
+        "紧急特别会议召集",
+        "集体措施与武力",
+        "常设机构"
+      ],
+      "signatories": [
+        "us",
+        "fr",
+        "au",
+        "mx"
+      ]
+    }
+  },
+  "background": "1950 年 6 月朝鲜战争爆发后，安理会因苏联缺席/否决而难以采取行动。美国推动联大在安理会失灵时立即审议并作出建议，并主张会员国维持可用的武装力量；苏联反对绕开安理会，称 377(V) 是「战争机器」。1950 年 10 月 21 日第一委员会结束审议，11 月 3 日联大以 52-5-2 通过第 377(V) 号「联合一致共策和平」决议。本轮为 1950-11-03 第 302 次全体会议前的封闭式多边磋商，6 席为关键行为体简化；印度、墨西哥为摇摆席。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "本局按 1950 朝鲜危机中的 377(V) 宽口径，event_window 从 1950-06-25 开始；EV-01/02/03 是外部冲击/前史，不全是第一委员会正式磋商。",
+      "reason": "选题卡已按 A 的宽口径保留；若按严格口径，需另换事件。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "真实联大 1950 年有 60 个会员国，本局只取 6 席；省略英国及当时代表中国的中华民国政府等会员国，只作历史背景，不做席位/球皮。",
+      "reason": "按 A 最新口径，1971 年前的中国代表权安排不做可玩席位；英国与 54 个会员国省略。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "I1 采用 O1「安理会 7 票即可召集」代表 377(V) 的联大接管机制；决议文本同时包含多数会员国可召集（O2），本局只取 O1 作历史回放值。",
+      "reason": "引擎枚举议题只能选一个选项；本局保留 377(V) 的核心机制，不逐个复刻两种召集路径。",
+      "affects": [
+        "I1"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "各方红线在本局记为软红线，避免未签署席位的政治底线把联大多数通过自动改判退出。",
+      "reason": "联大多数通过允许反对者不签署；引擎的硬红线扫描会把未签署方的硬红线命中改判 WITHDRAWAL。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "I4（朝鲜认定与援助）已移出议题表，降为背景/事件；本局只有 I1–I3。",
+      "reason": "按 A 决定，377(V) 局只保留机制性议题。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    },
+    {
+      "assumption_id": "A6",
+      "text": "各方目标权重、红线与成对信任为教学设定。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "提案国",
+      "public": {
+        "institution": "国务院 / 代表团",
+        "position": "推动联大在安理会失灵时立即审议并作出建议；主张会员国维持可用的武装力量",
+        "position_highlights": [
+          "推动联大在安理会失灵时立即审议并作出建议",
+          "主张会员国维持可用的武装力量"
+        ],
+        "style": "以安理会失灵为由，推动联大接管集体安全",
+        "public_constraints": [
+          "安理会失灵时由联大立即审议",
+          "会员国维持可用武装力量",
+          "建立常设机构处理集体措施"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S04",
+            "text": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions."
+          },
+          {
+            "source_id": "S05",
+            "text": "Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.4,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须让联大在安理会失灵时能够召集"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须保留某种集体措施"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "继续依靠安理会与联合国军，机制受苏联否决权牵制。",
+          "basis": "美国需要把集体行动从安理会搬到联大。"
+        },
+        "hidden_task": "把安理会失灵时的集体行动权交给联大。",
+        "priority_ranking": [
+          "I2",
+          "I1",
+          "I3"
+        ],
+        "win_condition": "I1=O1、I2=O1、I3=O1。"
+      }
+    },
+    {
+      "party_id": "su",
+      "name": "苏联",
+      "role_label": "反对方",
+      "public": {
+        "institution": "代表团",
+        "position": "反对绕开安理会；称 377(V) 是「战争机器」，要求维护安理会专属职责",
+        "position_highlights": [
+          "反对绕开安理会",
+          "称 377(V) 是「战争机器」",
+          "要求维护安理会专属职责"
+        ],
+        "style": "以安理会专属职责为底线，反对联大扩权",
+        "public_constraints": [
+          "反对绕开安理会",
+          "要求维护安理会专属职责",
+          "称 377(V) 是「战争机器」"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S04",
+            "text": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions."
+          },
+          {
+            "source_id": "S05",
+            "text": "Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O3",
+            "weight": 0.4,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O3",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O3",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O3"
+            ],
+            "hard": false,
+            "reason": "必须维护安理会的排他权"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O3"
+            ],
+            "hard": false,
+            "reason": "反对联大设军事条款"
+          }
+        ],
+        "batna": {
+          "utility": 65,
+          "description": "继续利用安理会否决权阻止西方主导的集体行动。",
+          "basis": "苏联在安理会拥有否决权。"
+        },
+        "hidden_task": "保住安理会的排他权，阻止联大成为绕过否决权的常设机制。",
+        "priority_ranking": [
+          "I1",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1=O3 且 I2=O3。"
+      }
+    },
+    {
+      "party_id": "fr",
+      "name": "法国",
+      "role_label": "提案国",
+      "public": {
+        "institution": "代表团",
+        "position": "支持集体安全，但对自动军事承诺保持保留",
+        "position_highlights": [
+          "支持集体安全",
+          "对自动军事承诺保持保留"
+        ],
+        "style": "支持集体安全但对自动军事承诺保持保留",
+        "public_constraints": [
+          "支持集体安全",
+          "对自动军事承诺保持保留",
+          "重视联合国框架与区域组织"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S04",
+            "text": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions."
+          },
+          {
+            "source_id": "S05",
+            "text": "Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.35,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须保留某种常设机构"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "对自动军事承诺保持保留"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "在安理会与联大之间保持平衡，不支持自动军事承诺。",
+          "basis": "法国需要美国支持欧洲安全，但不愿被自动卷入。"
+        },
+        "hidden_task": "支持集体安全但限制自动军事承诺，保留法国在联合国框架内的裁量。",
+        "priority_ranking": [
+          "I2",
+          "I3",
+          "I1"
+        ],
+        "win_condition": "I1=O2 且 I2 不设自动军事条款（O2/O3）。"
+      }
+    },
+    {
+      "party_id": "in",
+      "name": "印度",
+      "role_label": "摇摆席",
+      "public": {
+        "institution": "代表团",
+        "position": "反对把联大变成军事工具；历史上对 377(V) 投弃权票（摇摆席）",
+        "position_highlights": [
+          "反对把联大变成军事工具",
+          "历史上对 377(V) 投弃权票"
+        ],
+        "style": "以不结盟与反军事化立场施压，倾向弃权",
+        "public_constraints": [
+          "反对把联大变成军事工具",
+          "要求限定在联合国框架与地区组织内",
+          "历史上对 377(V) 投弃权票"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S04",
+            "text": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions."
+          },
+          {
+            "source_id": "S01",
+            "text": "A/RES/377(V) … 52-5-2；A/RES/376(V) … 47-5-7"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O3",
+            "weight": 0.4,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "反对联大设军事条款"
+          },
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "反对绕开安理会的排他权"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "投弃权票，继续在不结盟运动中保持独立。",
+          "basis": "印度反对把联大变成军事工具。"
+        },
+        "hidden_task": "避免联大成为绕过安理会的军事机器，同时保留印度在亚非国家中的领导地位。",
+        "priority_ranking": [
+          "I2",
+          "I3",
+          "I1"
+        ],
+        "win_condition": "I2=O3（不设军事条款）或至少 O2，I3=O2。"
+      }
+    },
+    {
+      "party_id": "mx",
+      "name": "墨西哥",
+      "role_label": "摇摆席",
+      "public": {
+        "institution": "代表团",
+        "position": "支持联合国集体行动，但要求限定在联合国框架与地区组织内（摇摆席）",
+        "position_highlights": [
+          "支持联合国集体行动",
+          "要求限定在联合国框架与地区组织内"
+        ],
+        "style": "支持集体行动但要求联合国框架与地区组织约束",
+        "public_constraints": [
+          "支持联合国集体行动",
+          "要求限定在联合国框架与地区组织内",
+          "可作为摇摆席"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S04",
+            "text": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions."
+          },
+          {
+            "source_id": "S05",
+            "text": "Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.35,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "不愿常设机构权限过大"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "反对自动军事承诺"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "投弃权票或要求把机制限制在联合国框架内。",
+          "basis": "墨西哥支持集体行动但担心大国把小国拖入战争。"
+        },
+        "hidden_task": "支持联合国集体行动，但要求限定在联合国框架与地区组织内。",
+        "priority_ranking": [
+          "I3",
+          "I2",
+          "I1"
+        ],
+        "win_condition": "I1/I2 至少到 O2，I3 不设过大常设机构。"
+      }
+    },
+    {
+      "party_id": "au",
+      "name": "澳大利亚",
+      "role_label": "提案国",
+      "public": {
+        "institution": "代表团",
+        "position": "支持 377(V)，愿参与集体措施",
+        "position_highlights": [
+          "支持 377(V)",
+          "愿参与集体措施"
+        ],
+        "style": "支持 377(V)，愿参与集体措施",
+        "public_constraints": [
+          "支持 377(V)",
+          "愿参与集体措施",
+          "与美国保持同盟协调"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S04",
+            "text": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions."
+          },
+          {
+            "source_id": "S05",
+            "text": "Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O1",
+            "weight": 0.4,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须让联大在安理会失灵时能够召集"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "倾向保留集体措施"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "作为美国盟友参与联合国军，接受既有安排。",
+          "basis": "澳大利亚支持 377(V) 并参战。"
+        },
+        "hidden_task": "支持 377(V) 通过，并争取参与集体措施。",
+        "priority_ranking": [
+          "I2",
+          "I3",
+          "I1"
+        ],
+        "win_condition": "I1=O1、I2=O1。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "紧急特别会议召集",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "安理会 7 票即可召集",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "多数会员国可召集",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "仅安理会可召集",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "谁来启动、门槛多高、是否受安理会否决约束"
+    },
+    {
+      "issue_id": "I2",
+      "name": "集体措施与武力",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "会员国维持可用武装力量",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "仅提供后勤与设施",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不设军事条款",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "是否成立常设军事机制；谁来指挥"
+    },
+    {
+      "issue_id": "I3",
+      "name": "常设机构",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "设集体措施委员会 + 和平观察委员会",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "只设临时工作组",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不设",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "委员会的成员、职权与报告义务"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "UN General Assembly Resolutions Tables · 5th Session (1950-1951)",
+      "issuer": "UN Dag Hammarskjöld Library",
+      "doc_no": "",
+      "url": "https://research.un.org/en/docs/ga/quick/regular/5",
+      "published_at": "",
+      "confidence": "A",
+      "quote": "A/RES/377(V) … 52-5-2；A/RES/376(V) … 47-5-7",
+      "locator": "表内 376/377 行",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Uniting for peace",
+      "issuer": "UNGA",
+      "doc_no": "A/RES/377(V)",
+      "url": "https://www.un.org/unispal/document/uniting-for-peace-ga-resolution-03nov1950/",
+      "published_at": "1950-11-03",
+      "confidence": "A",
+      "quote": "the General Assembly may meet in emergency special session within twenty-four hours of the request",
+      "locator": "决议正文第 1 段（UNISPAL 全文 HTML）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Charter of the United Nations, Article 18",
+      "issuer": "United Nations",
+      "doc_no": "",
+      "url": "https://legal.un.org/repertory/art18.shtml",
+      "published_at": "1945-06-26",
+      "confidence": "A",
+      "quote": "recommendations with respect to the maintenance of international peace and security",
+      "locator": "第 18 条第 2 款(b)",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "General Assembly, 5th session, 302nd plenary meeting",
+      "issuer": "UNGA",
+      "doc_no": "A/PV.302",
+      "url": "https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf",
+      "published_at": "1950-11-03",
+      "confidence": "A",
+      "quote": "The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions.",
+      "locator": "A/PV.302 第 73 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Uniting for Peace – General Assembly resolution 377 (V)",
+      "issuer": "UN Audiovisual Library of International Law",
+      "doc_no": "",
+      "url": "https://legal.un.org/Avl/ha/ufp/ufp.html",
+      "published_at": "",
+      "confidence": "A",
+      "quote": "Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950",
+      "locator": "汇编页（含 A/PV.299–302 记录链接）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "Security Council resolution 84 (1950)",
+      "issuer": "UNSC",
+      "doc_no": "S/RES/84(1950)",
+      "url": "https://digitallibrary.un.org/record/112027/files/S_RES_84%281950%29-EN.pdf",
+      "published_at": "1950-07-07",
+      "confidence": "A",
+      "quote": "make such forces and other assistance available to a unified command under the United States",
+      "locator": "S/RES/84(1950) 第 3 段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S07",
+      "name": "Repertory of Practice of United Nations Organs, Article 18, vol. 1 (1945–1954)",
+      "issuer": "UN Codification Division",
+      "doc_no": "",
+      "url": "https://legal.un.org/repertory/art18/english/rep_orig_vol1_art18.pdf",
+      "published_at": "",
+      "confidence": "A",
+      "quote": "has not expressly determined that a particular decision constitutes a recommendation",
+      "locator": "§§101–103、133（PDF）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S08",
+      "name": "Security Council resolution 82 (1950)",
+      "issuer": "UNSC",
+      "doc_no": "S/RES/82(1950)",
+      "url": "https://digitallibrary.un.org/record/112025/files/S_RES_82%281950%29-EN.pdf",
+      "published_at": "1950-06-25",
+      "confidence": "A",
+      "quote": "furnish such assistance to the Republic of Korea as may be necessary to repel the armed attack",
+      "locator": "执行段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S09",
+      "name": "Security Council, 480th meeting",
+      "issuer": "UNSC",
+      "doc_no": "S/PV.480",
+      "url": "https://docs.un.org/en/S/PV.480",
+      "published_at": "1950-08-01",
+      "confidence": "A",
+      "quote": "480th MEETING: 1 AUGUST 1950",
+      "locator": "会议记录（苏联代表回任主席、中国代表权争议）",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "1950-11-03 联大以 52-5-2 通过第 377(V) 号决议。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "52-5-2",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "决议按《宪章》第 18 条第 2 款(b)项属重要问题，适用 2/3。",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "maintenance of international peace and security",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "决议在安理会因否决权失灵时，授权联大召开紧急特别会议。",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "the General Assembly may meet in emergency special session within twenty-four hours",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "决议设集体措施委员会与和平观察委员会。",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "Establishes a Peace Observation Commission；Establishes a Collective Measures Committee",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "1950-07-07 安理会第 84 号决议建议会员国向韩国提供援助。",
+      "type": "事实",
+      "source_id": "S06",
+      "quote": "make such forces and other assistance available to a unified command under the United States",
+      "applies_to": [],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "决议 A/B/C 三部分分别以 52-5-2、57-0-6、57-0-0 通过。",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "A/RES/377(V)A-C … 52-5-2；B 57-0-6；C 57-0-0",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F07",
+      "text": "Repertory 的「明示重要问题」与「未明示而适用 2/3」清单均未列 1950 年 Uniting for Peace；大会也从未明示某决定为 (b) 项建议。",
+      "type": "事实",
+      "source_id": "S07",
+      "quote": "has not expressly determined that a particular decision constitutes a recommendation",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "1950-06-25",
+      "event": "朝鲜战争爆发；安理会通过第 82 号决议",
+      "source_id": "S08"
+    },
+    {
+      "date": "1950-07-07",
+      "event": "安理会通过第 84 号决议",
+      "source_id": "S06"
+    },
+    {
+      "date": "1950-08-01",
+      "event": "苏联代表重返安理会（第 480 次会议）",
+      "source_id": "S09"
+    },
+    {
+      "date": "1950-10-07",
+      "event": "联大以 47-5-7 通过第 376(V) 号决议",
+      "source_id": "S01"
+    },
+    {
+      "date": "1950-10-21",
+      "event": "第一委员会结束对 377(V) 的审议",
+      "source_id": "S05"
+    },
+    {
+      "date": "1950-11-03",
+      "event": "联大第 377(V) 号通过",
+      "source_id": "S01"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "安理会第 84 号决议",
+      "date": "1950-07-07",
+      "actors": [
+        "us",
+        "su",
+        "fr",
+        "au"
+      ],
+      "issue_ids": [
+        "I2"
+      ],
+      "source_id": "S06",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "su": {
+          "trust": -2
+        }
+      },
+      "text": "安理会通过第 84 号决议，建议会员国向韩国提供军事援助并置于统一指挥之下；苏联代表缺席，否决权未能阻止决议，联合国军由此成形。",
+      "flavor": "缺席本身，也是一种投票。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "苏联重返安理会",
+      "date": "1950-08-01",
+      "actors": [
+        "su",
+        "us"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S09",
+      "effects": {
+        "su": {
+          "interest": 1
+        },
+        "us": {
+          "trust": -1
+        }
+      },
+      "text": "苏联代表回到安理会并轮任主席，否决权重新生效；美方意识到安理会在朝鲜问题上将被冻结，转向联大推动新机制，要把安全责任搬到全体会议。",
+      "flavor": "椅子空着时，决议过得最快。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "联大第 376(V) 号",
+      "date": "1950-10-07",
+      "actors": [
+        "us",
+        "su"
+      ],
+      "issue_ids": [],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "trust": -2
+        }
+      },
+      "text": "联大以 47 票赞成、5 票反对、7 票弃权通过第 376(V) 号决议（A/PV.294），确认朝鲜问题的和平解决方向并支持联合国行动；苏联阵营反对，但提案在全体会议过关。",
+      "flavor": "大会第一次把「朝鲜」写成全体的事。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "第一委员会通过草案",
+      "date": "1950-10-21",
+      "actors": [
+        "us",
+        "fr",
+        "au",
+        "in",
+        "mx"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S05",
+      "effects": {
+        "in": {
+          "trust": 1
+        },
+        "us": {
+          "interest": -1
+        }
+      },
+      "text": "第一委员会结束对“联合一致共策和平”的审议并通过三份决议草案，随后以 A/1456 报告提交全会；印度、墨西哥要求把「常设机构」的职权压缩为观察与报告，这一妥协为全会表决铺路。",
+      "flavor": "委员会的妥协，决定全体能走多远。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "第 377(V) 号决议通过",
+      "date": "1950-11-03",
+      "actors": [
+        "us",
+        "su",
+        "fr",
+        "in",
+        "mx",
+        "au"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "su": {
+          "trust": -3
+        }
+      },
+      "text": "全体会议以 52 票赞成、5 票反对、2 票弃权通过「联合一致共策和平」，设立紧急特别会议与常设机构，安理会失灵时联大可直接审议。",
+      "flavor": "安理会的一票否决，有了另一个出口。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "联合一致共策和平通过",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "377(V) 通过：联大在安理会失灵时可开紧急特别会议并设常设机构。",
+      "epilogue": "1950-11-03 联大以 52-5-2 通过第 377(V) 号决议：安理会因否决权失灵时，联大可召开紧急特别会议；会员国维持可用武装力量，并设集体措施委员会与和平观察委员会。六席模拟中四票赞成，印度弃权、苏联反对；真实票数仍以大会议事录为准。",
+      "unlock_hint": "2/3 通过 377(V)",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "原则声明",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ]
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "只通过原则声明，未设军事条款与常设机构。",
+      "epilogue": "联大只通过了一份原则声明：安理会失灵时可以审议，但不设军事条款，常设机构也停在临时工作组。美国没拿到可用的集体措施，苏联保住了安理会排他权的实质，印度与墨西哥认为这是避免战争升级的底线。",
+      "unlock_hint": "只发原则，不设机制",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "常设机构受限",
+      "type": "coalition",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "常设机构被压成临时工作组，集体措施保留但权限受限。",
+      "epilogue": "377(V) 保留了联大接管与集体措施，但常设机构只设临时工作组，没有两个委员会。美国拿到机制入口，苏联与印度则把机构权限压缩到观察与报告。",
+      "unlock_hint": "把常设机构压成工作组",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E04",
+      "title": "安理会排他权守住",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "苏联阵营拖住议程，未形成机制性决议。",
+      "epilogue": "苏联以安理会专属职责为底线，印度与墨西哥拒绝自动军事承诺；美国无法凑足 2/3，377(V) 的机制性条款没有形成。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "退出或破裂",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "一方退出或拒绝表决，磋商中止。",
+      "epilogue": "谈判在军事条款与常设机构权限上破裂，一方拒绝继续磋商。联大未能形成 377(V) 式机制，安理会失灵的问题被留到下一年。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "轮次耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "程序战拖到轮次用尽，未形成 377(V) 机制。",
+      "epilogue": "程序动议与修正案消耗了轮次，最终没有形成可表决的完整文本。紧急特别会议与常设机构的设想被推迟。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "安理会瘫痪是美国的理由，也是苏联的软肋；印度墨西哥要的是联大监督。",
+      "common_mistake": "把 I1 写成联大完全取代安理会，印度墨西哥直接退场。",
+      "specific_advice": "用 I1=O1/O2 + I3=O2 的观察机构换摇摆席。",
+      "if_rejected": "退到 I2=O2 仅后勤，换 I1=O1。",
+      "red_flag": "苏联把战争机器挂嘴边，说明它要的是安理会排他权。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "武力条款是美国最想要的，也是印度最怕的；用常设机构的观察权换。",
+      "common_mistake": "直接把 I2 推到 O1，印度、墨西哥以弃权抵制。",
+      "specific_advice": "先给 I2=O1 + I3=O2 观察机构，再要求 I1=O1。",
+      "if_rejected": "退到 I2=O2 后勤设施，换 I1=O2。",
+      "red_flag": "印度开始谈不结盟，说明它准备弃权。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "常设机构是功能性的，不设或过大都不利。",
+      "common_mistake": "把 I3 直接写成 O1 两个委员会，墨西哥嫌权力过大。",
+      "specific_advice": "用 I3=O2 临时工作组起步，换 I2=O1 与 I1=O1。",
+      "if_rejected": "退到 I3=O3 不设，换 I1=O2。",
+      "red_flag": "墨西哥要求委员会只报告不执行，说明它在压机构权限。"
+    }
+  ]
+}

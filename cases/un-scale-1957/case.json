@@ -1,0 +1,1495 @@
+{
+  "meta": {
+    "case_id": "un-scale-1957",
+    "title": "1957·联合国会费 30% 上限：新会员份额与支付能力原则",
+    "type": "historical",
+    "case_type_label": "史料局·多边",
+    "timeframe": "1957-09-30 至 1957-10-14",
+    "decision_point": "1957-10-14 联大第十二届第 705 次全会，议程项目 44，对 A/3698 决议草案表决",
+    "max_rounds": 9,
+    "relationships_initial": {
+      "us": {
+        "su": 15,
+        "uk": 45,
+        "fr": 45,
+        "tr": 55,
+        "it": 50
+      },
+      "su": {
+        "us": 15,
+        "uk": 20,
+        "fr": 20,
+        "tr": 30,
+        "it": 45
+      },
+      "uk": {
+        "us": 45,
+        "su": 20,
+        "fr": 60,
+        "tr": 50,
+        "it": 50
+      },
+      "fr": {
+        "us": 45,
+        "su": 20,
+        "uk": 60,
+        "tr": 50,
+        "it": 50
+      },
+      "tr": {
+        "us": 55,
+        "su": 30,
+        "uk": 50,
+        "fr": 50,
+        "it": 55
+      },
+      "it": {
+        "us": 50,
+        "su": 45,
+        "uk": 50,
+        "fr": 50,
+        "tr": 55
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（提案国/最大分摊国）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "su",
+        "label": "苏联",
+        "player_selectable": true
+      },
+      {
+        "party_id": "uk",
+        "label": "英国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "fr",
+        "label": "法国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "tr",
+        "label": "土耳其",
+        "player_selectable": true
+      },
+      {
+        "party_id": "it",
+        "label": "意大利",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "two_thirds_present_voting",
+      "threshold": 0.6667,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "30% 上限的实施节奏",
+        "options": [
+          "立即",
+          "三年",
+          "只作原则"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "新会员份额是否用于降低美国份额",
+        "options": [
+          "全部",
+          "部分",
+          "不用于"
+        ]
+      },
+      {
+        "round": 7,
+        "label": "其他会员国负担保护",
+        "options": [
+          "不增加",
+          "按比例",
+          "只保最低"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "最高分摊上限": 30,
+        "30%上限的实施节奏": "O2",
+        "新会员摊款用于降低美国份额": "O1",
+        "其他会员国负担保护": "O1"
+      },
+      "passed_clauses": [
+        "最高分摊上限",
+        "30%上限的实施节奏",
+        "新会员摊款用于降低美国份额",
+        "其他会员国负担保护"
+      ],
+      "signatories": [
+        "us",
+        "tr"
+      ]
+    }
+  },
+  "background": "1957 年，联合国会员已从 60 增至 82。美国提出把最高分摊率从 33.33% 降到 30%（A/C.5/L.458），并以新会员份额与正常增额逐步实现、保证其他会员国不因本决议增加负担。第五委员会对 (a) 段以 41 票赞成、20 票反对、16 票弃权通过；10 月 14 日联大第 705 次全会以 39-16-13 通过 A/RES/1137 (XII)，主席宣布已获所需 2/3。苏联与意大利在第五委员会弃权，英国、法国反对，土耳其赞成。1972 年法律顾问追溯时称，这是记录中唯一明确认定须 2/3 的比额案。真实联大 82 个会员国简化为 6 席。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "真实联大 1957 年有 82 个会员国，本局 6 席为关键行为体简化；历史票数 39-16-13 只作背景。",
+      "reason": "引擎一桌 6 席；选题卡已按提案国、主要分摊国、苏联集团与两名摇摆席简化。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "按《宪章》第 18 条第 2 款与 A/PV.705 第 8 段使用 two_thirds_present_voting；弃权不计入分母。I1 步长取 0.01（选题卡建议 1），以兼容初始值 33.33。",
+      "reason": "主席宣布该决议已获所需 2/3；1972 年法律顾问把它列为此类先例。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "历史回放按 A/RES/1137 (XII) 收口：上限 30%、逐步实现、新会员份额用于降低最高分摊国、其他会员国不因本决议增加。",
+      "reason": "决议正文以“as soon as practicable”与新增会员份额为实施路径；游戏用 O2 表示三年逐步实现。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "各方目标权重、红线、BATNA 与初始信任为教学设定；苏联、意大利在第五委员会弃权、全会在场投票的实际席位票型与六席模拟不完全一致。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "6 席全员在场时 2/3 门槛为 4 票；若弃权，出席并投票分母相应减少。",
+      "reason": "选题卡要求验证 4/6 与弃权两种票型。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "提案国/最大分摊国",
+      "public": {
+        "institution": "最大分摊国；提案国（A/C.5/L.458）",
+        "position": "主张会员从 60 增至 82，33.33% 过高；要求以 30% 为原则上限，并逐步实现",
+        "position_highlights": [
+          "主张会员从 60 增至 82，33.33% 过高",
+          "要求以 30% 为原则上限，并逐步实现"
+        ],
+        "style": "以 30% 原则上限换新会员份额用于减负，并给中等分摊国不加价保障",
+        "public_constraints": [
+          "会员从 60 增至 82，33.33% 过高",
+          "30% 是原则上限，逐步实现",
+          "用新会员份额与正常增额减负",
+          "给其他会员国不增加负担的保证"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S03",
+            "text": "the maximum contribution ... should not exceed 30 per cent"
+          },
+          {
+            "source_id": "S06",
+            "text": "reduction ... contingent upon the admission of still other members"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 30,
+            "weight": 0.4,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 30,
+            "hard": true,
+            "reason": "30% 是原则上限，超过无法向国内交代"
+          },
+          {
+            "issue_id": "I2",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不能只作原则声明（O3）"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "新会员份额须用于降低最高分摊国"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "其他会员国不因本决议增加份额"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "继续按 33.33% 分摊并推动新会员准入；但国会与舆论要求减负。",
+          "basis": "美国是最大分摊国，掌握提案与会员准入筹码。"
+        },
+        "hidden_task": "以 30% 原则换新会员份额用于减负，并给中等分摊国不加价保障，避免被指赖账。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≤ 30 且 I2 为 O2，I4 为 O1。"
+      }
+    },
+    {
+      "party_id": "su",
+      "name": "苏联",
+      "role_label": "第二大分摊国",
+      "public": {
+        "institution": "第二大分摊国；安理会常任理事国",
+        "position": "在第五委员会对(a)段弃权；反对以新会员份额为美国减负、损害支付能力原则",
+        "position_highlights": [
+          "在第五委员会对(a)段弃权",
+          "反对以新会员份额为美国减负、损害支付能力原则"
+        ],
+        "style": "反对以新会员份额为美国减负，维护支付能力原则",
+        "public_constraints": [
+          "在第五委员会对 (a) 段弃权",
+          "反对以新会员份额为美国减负",
+          "主张支付能力原则",
+          "不愿替美国承担差额"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S03",
+            "text": "反对以新会员份额为美国减负、损害支付能力原则"
+          },
+          {
+            "source_id": "S06",
+            "text": "Abstaining: ... Union of Soviet Socialist Republics ... Italy"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 33.33,
+            "weight": 0.3,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O3",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O3",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 33,
+            "hard": true,
+            "reason": "反对 30% 上限，维持支付能力原则"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "反对以新会员份额为美国减负"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不能只保护最低摊款国或让其他国家不增加"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "在第五委员会弃权并在全会反对；不足以单独否决，但可拉走摇摆票。",
+          "basis": "苏联是第二大分摊国，在支付能力与反殖民议题上有阵营动员能力。"
+        },
+        "hidden_task": "阻止以新会员份额为美国减负，维护支付能力原则。",
+        "priority_ranking": [
+          "I1",
+          "I3",
+          "I4",
+          "I2"
+        ],
+        "win_condition": "I1 ≥ 33 或 I3 为 O3。"
+      }
+    },
+    {
+      "party_id": "uk",
+      "name": "英国",
+      "role_label": "主要分摊国/反对",
+      "public": {
+        "institution": "主要分摊国；安理会常任理事国",
+        "position": "反对 30% 上限，认为会破坏“支付能力”原则、把负担转给中等国家",
+        "position_highlights": [
+          "反对 30% 上限",
+          "认为会破坏“支付能力”原则、把负担转给中等国家"
+        ],
+        "style": "反对 30% 上限，但用不加价条款与逐步实施换可接受性",
+        "public_constraints": [
+          "反对 30% 上限",
+          "认为会破坏支付能力原则、把负担转给中等国家",
+          "不接受自己份额跳升",
+          "要求支付能力重估"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S03",
+            "text": "Against ... France, United Kingdom"
+          },
+          {
+            "source_id": "S03",
+            "text": "反对 30% 上限"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 33.33,
+            "weight": 0.35,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 30,
+            "hard": true,
+            "reason": "30% 是忍耐上限，低于此会破坏支付能力"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "其他会员国不能因本决议增加"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "可以部分使用新会员份额，但不能全部用于美国减负"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "反对 30% 上限；若被 2/3 强行通过，要求不加价保障。",
+          "basis": "英国是主要分摊国，在支付能力原则上有长期立场。"
+        },
+        "hidden_task": "长期阻止或延后 30% 上限，至少把不加价与支付能力重估写进文本。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I3",
+          "I2"
+        ],
+        "win_condition": "I1 ≥ 30 且 I4 为 O1。"
+      }
+    },
+    {
+      "party_id": "fr",
+      "name": "法国",
+      "role_label": "主要分摊国/反对",
+      "public": {
+        "institution": "主要分摊国；安理会常任理事国",
+        "position": "反对 30% 上限；与英国同一理由",
+        "position_highlights": [
+          "反对 30% 上限",
+          "与英国同一理由"
+        ],
+        "style": "与英国共同反对 30% 上限，守住支付能力原则",
+        "public_constraints": [
+          "反对 30% 上限",
+          "与英国同一理由",
+          "不接受自己份额跳升",
+          "要求支付能力重估"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S03",
+            "text": "Against ... France, United Kingdom"
+          },
+          {
+            "source_id": "S03",
+            "text": "与英国同一理由"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 33.33,
+            "weight": 0.35,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 30,
+            "hard": true,
+            "reason": "30% 是忍耐上限，低于此会破坏支付能力"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "其他会员国不能因本决议增加"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "与英国共同反对 30% 上限；若被通过，要求不加价保障。",
+          "basis": "法国是主要分摊国，在支付能力原则上有长期立场。"
+        },
+        "hidden_task": "与英国共同守住支付能力原则和不加价条款，避免 30% 成为长期上限。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I3",
+          "I2"
+        ],
+        "win_condition": "I1 ≥ 30 且 I4 为 O1。"
+      }
+    },
+    {
+      "party_id": "tr",
+      "name": "土耳其",
+      "role_label": "中等分摊国/赞成",
+      "public": {
+        "institution": "中等分摊国；摇摆席",
+        "position": "支持 30% 上限；投赞成票",
+        "position_highlights": [
+          "支持 30% 上限",
+          "投赞成票"
+        ],
+        "style": "支持 30% 上限，但要求自己不因新会员份额被加价",
+        "public_constraints": [
+          "支持 30% 上限",
+          "投赞成票",
+          "中等分摊国，担心自己份额上升",
+          "需要美国给不加价保障"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S03",
+            "text": "In favour ... United States ... Japan ... Turkey"
+          },
+          {
+            "source_id": "S03",
+            "text": "支持 30% 上限"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 30,
+            "weight": 0.35,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 30,
+            "hard": true,
+            "reason": "支持 30% 上限"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "土耳其份额不能因此上升"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "可用部分新会员份额，但不能全由中等国家承担"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "支持 30% 上限；若自身份额上升，可转向弃权。",
+          "basis": "土耳其中等分摊国，是摇摆席，国内需要可见减负成果。"
+        },
+        "hidden_task": "支持 30% 上限并确保自己不因新会员份额被加价。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I2",
+          "I3"
+        ],
+        "win_condition": "I1 ≤ 30 且 I4 为 O1。"
+      }
+    },
+    {
+      "party_id": "it",
+      "name": "意大利",
+      "role_label": "中等分摊国/摇摆",
+      "public": {
+        "institution": "中等分摊国；摇摆席",
+        "position": "在第五委员会对(a)段弃权；担心分摊结构失衡",
+        "position_highlights": [
+          "在第五委员会对(a)段弃权",
+          "担心分摊结构失衡"
+        ],
+        "style": "担心分摊结构失衡，用支持 30% 换不加价保障",
+        "public_constraints": [
+          "在第五委员会对 (a) 段弃权",
+          "担心分摊结构失衡",
+          "中等分摊国，可被“不增加”承诺拉回",
+          "重视支付能力原则"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S06",
+            "text": "Abstaining: ... Union of Soviet Socialist Republics ... Italy"
+          },
+          {
+            "source_id": "S03",
+            "text": "担心分摊结构失衡"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 30,
+            "weight": 0.3,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 31,
+            "hard": true,
+            "reason": "不能接受 33.33% 原样维持而不给减负"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "意大利份额不能因本决议上升"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "可部分使用新会员份额，但不能全部用于减负"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "在第五委员会弃权；若“不增加”承诺落地，可转向赞成。",
+          "basis": "意大利是中等分摊国，担心结构失衡，可被不加价条款拉回。"
+        },
+        "hidden_task": "以支持 30% 换不增加中等分摊国份额的保障。",
+        "priority_ranking": [
+          "I4",
+          "I1",
+          "I3",
+          "I2"
+        ],
+        "win_condition": "I1 ≤ 30 且 I4 为 O1。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "最高分摊上限",
+      "type": "numeric",
+      "unit": "%",
+      "range": {
+        "min": 25,
+        "max": 33.33,
+        "step": 0.01
+      },
+      "initial": 33.33,
+      "description": "美国要 30%；英国/法国反对；苏联集团弃权"
+    },
+    {
+      "issue_id": "I2",
+      "name": "30%上限的实施节奏",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "立即",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "1958年比额起、1959–1961三年内完成",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "只作原则声明",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "美国要“as soon as practicable”；中等分摊国担心立即加价"
+    },
+    {
+      "issue_id": "I3",
+      "name": "新会员摊款用于降低美国份额",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "全部用于降低最高分摊国",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "部分用于",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "不用于",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "1954 年以来新增 22 个会员国；新增份额是减负来源，还是应普遍降低"
+    },
+    {
+      "issue_id": "I4",
+      "name": "其他会员国负担保护",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "不因本决议增加任何会员国份额",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "按比例增加",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "只保护最低摊款国",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "美国减负的差额由谁承担；中等分摊国要“不加价”承诺"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "General Assembly, 12th session, 705th plenary meeting",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/PV.705",
+      "url": "https://docs.un.org/en/A/PV.705",
+      "published_at": "1957-10-14",
+      "confidence": "A",
+      "quote": "“The result of the vote was 39 in favour, 16 against, and 13 abstentions.”",
+      "locator": "第8段（第335页）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Scale of assessments for the apportionment of the expenses of the United Nations",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/RES/1137 (XII)",
+      "url": "https://docs.un.org/en/A/RES/1137(XII)",
+      "published_at": "1957-10-14",
+      "confidence": "A",
+      "quote": "“the maximum contribution of any one Member State ... shall not exceed 30 per cent of the total”",
+      "locator": "执行段第1段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Report of the Fifth Committee (A/3698)",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/3698",
+      "url": "https://docs.un.org/en/A/3698",
+      "published_at": "1957-10-11",
+      "confidence": "A",
+      "quote": "“In favour ... United States ... Japan ... Turkey ...; Against ... France, United Kingdom ...”",
+      "locator": "第4段（美国提案）；第33段（点名票）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Charter of the United Nations, Article 18",
+      "issuer": "United Nations",
+      "doc_no": "",
+      "url": "https://www.un.org/en/about-us/un-charter",
+      "published_at": "1945-06-26",
+      "confidence": "A",
+      "quote": "“Decisions of the General Assembly on important questions shall be made by a two-thirds majority of the members present and voting.”",
+      "locator": "第18条第2款",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Statement of the Legal Counsel ... budgetary questions",
+      "issuer": "UN Juridical Yearbook",
+      "doc_no": "1972, pp.159–162",
+      "url": "https://legal.un.org/unjuridicalyearbook/pdfs/english/by_volume/1972/chpVI.pdf",
+      "published_at": "1972-12-13",
+      "confidence": "A",
+      "quote": "“In only one instance do the records reflect an apparent determination that a two-thirds majority is required ... resolution 1137 (XII)”",
+      "locator": "pp.160–161",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "Fifth Committee, 604th meeting",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/C.5/SR.604",
+      "url": "https://docs.un.org/en/A/C.5/SR.604",
+      "published_at": "1957-10-09",
+      "confidence": "A",
+      "quote": "“In favour: United States of America ... Turkey ...; Against: United Kingdom ... France ...; Abstaining: ... Union of Soviet Socialist Republics ... Italy ...”",
+      "locator": "第1段（记名表决名单）",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "1957 年美国提案把最高分摊上限设为 30%",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "“the maximum contribution ... should not exceed 30 per cent”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "第五委员会对(a)段点名表决 41-20-16",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "“adopted by 41 votes to 20, with 16 abstentions”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "全会以 39-16-13 通过，并宣布达到所需 2/3",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“adopted, having obtained the required two-thirds majority”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "决议要求用新会员份额及正常增额逐步降低最高分摊国份额",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“new Member States ... increase in relative national income”",
+      "applies_to": [
+        "I2",
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "决议规定其他会员国份额不因本决议增加",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“shall not in any case be increased as a consequence of the present resolution”",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "1972 年法律顾问称 1137 (XII) 是唯一明确 2/3 记录",
+      "type": "事实",
+      "source_id": "S05",
+      "quote": "“In only one instance ...”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F07",
+      "text": "美国把 30% 上限视为提高会员数后减轻负担的必要步骤",
+      "type": "事实",
+      "source_id": "S06",
+      "quote": "“reduction ... contingent upon the admission of still other members”",
+      "applies_to": [
+        "I1",
+        "I3"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "1957-09-30/10-09",
+      "event": "第五委员会审议（第 599–604 次会议）",
+      "source_id": "S03"
+    },
+    {
+      "date": "1957-10-09",
+      "event": "第五委员会第 604 次会议记名表决 (a) 段",
+      "source_id": "S06"
+    },
+    {
+      "date": "1957-10-14",
+      "event": "第 705 次全会以 39-16-13 通过 30% 上限",
+      "source_id": "S01"
+    },
+    {
+      "date": "1972-12-13",
+      "event": "法律顾问在 A/PV.2108 追溯 1137 (XII) 的 2/3 先例",
+      "source_id": "S05"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "五委开始审议30%上限",
+      "date": "1957-09-30",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "fr",
+        "tr",
+        "it"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "第五委员会开始审议 1958 年及以后的分摊比额；美国提出把最高分摊率从 33.33% 降到 30%，英国、法国质疑支付能力原则。",
+      "flavor": "五委开闸。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "五委604次会议表决",
+      "date": "1957-10-09",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "fr",
+        "tr",
+        "it"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S06",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "uk": {
+          "trust": -1
+        },
+        "fr": {
+          "trust": -1
+        }
+      },
+      "text": "第五委员会以 41 票赞成、20 票反对、16 票弃权通过对(a)段；美国、土耳其赞成，英国、法国反对，苏联与意大利弃权。",
+      "flavor": "41 比 20，五委先表态。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "五委报告A/3698",
+      "date": "1957-10-11",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "fr",
+        "tr",
+        "it"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "su": {
+          "trust": 1
+        },
+        "uk": {
+          "trust": 1
+        },
+        "fr": {
+          "trust": 1
+        },
+        "tr": {
+          "trust": 1
+        },
+        "it": {
+          "trust": 1
+        }
+      },
+      "text": "第五委员会报告 A/3698 建议大会通过 30% 上限决议草案，并把新会员份额与正常增额用作逐步降低美国份额的来源，报告成为全会表决的直接依据。",
+      "flavor": "报告出炉，等着全会。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "全会39-16-13通过",
+      "date": "1957-10-14",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "fr",
+        "tr",
+        "it"
+      ],
+      "issue_ids": [
+        "I1"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "su": {
+          "trust": -1
+        }
+      },
+      "text": "大会第 705 次全会以 39 票赞成、16 票反对、13 票弃权通过 30% 上限决议；主席宣布已获得所需三分之二多数。",
+      "flavor": "39 比 16，三分之二过线。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "1137号决议",
+      "date": "1957-10-14",
+      "actors": [
+        "us",
+        "su",
+        "uk",
+        "fr",
+        "tr",
+        "it"
+      ],
+      "issue_ids": [
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "su": {
+          "trust": -1
+        },
+        "uk": {
+          "trust": -1
+        },
+        "fr": {
+          "trust": -1
+        },
+        "tr": {
+          "trust": -1
+        },
+        "it": {
+          "trust": -1
+        }
+      },
+      "text": "A/RES/1137 (XII) 把 30% 上限写成原则，并要求用新会员份额与未来增额逐步实现；其他会员国不因本决议被增加份额。",
+      "flavor": "30% 写进决议。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "30% 上限与三年实施",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "==",
+            "value": 30
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "A/RES/1137 (XII) 以 39-16-13 通过，30% 上限逐步实现。",
+      "epilogue": "1957-10-14 联大第 705 次全会以 39 票赞成、16 票反对、13 票弃权通过 30% 上限；决议要求用新会员份额与正常增额逐步降低最高分摊国份额，并保证其他会员国不因本决议增加。主席宣布已获所需 2/3。",
+      "unlock_hint": "30% 上限在 2/3 门槛下通过",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "仅原则声明，无时间表",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "<=",
+            "value": 30
+          },
+          "I2": {
+            "op": "in",
+            "value": [
+              "O3"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "30% 只写入原则声明，没有实施时间表；其他会员国不加价。",
+      "epilogue": "推演结局：美国得到原则性表述，但实施被推给下一届；中等分摊国得到不加价保障。30% 没有成为可执行的年度约束。",
+      "unlock_hint": "原则通过，时间表缺席",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "上限未过，不加价保障先落地",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I1": {
+            "op": ">=",
+            "value": 31
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "30% 上限未通过，但其他会员国不因新会员份额被加价。",
+      "epilogue": "推演结局：英美法在 30% 上僵持，只通过了中等分摊国的不加价保障与部分新会员份额安排；美国减负目标留待下一届。",
+      "unlock_hint": "先保不加价，上限后置",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E04",
+      "title": "会费上限谈判僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "30% 上限与支付能力原则互不相让，表决陷入僵局。",
+      "epilogue": "美国要 30%，英国、法国反对把差额转给中等国家，苏联与意大利弃权；各方都不愿先让，决议草案无法收口。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "美国撤回提案",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美国撤回 30% 提案，维持 33.33%。",
+      "epilogue": "美国撤回提案或表决未能通过，最高分摊率维持 33.33%。苏联与法国把失败归为美国孤立主义，英国担心下一轮重提。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "第十二届会期耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到 1957 年 10 月，30% 上限未能表决。",
+      "epilogue": "第 12 届会期耗尽，分摊比额问题被推回第五委员会。1958 年比额仍未定，各国按旧比额临时摊款。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "30% 上限是美国减负目标，也是英国、法国反对的负担转移焦点；本局初始只有 US、TR 赞成。",
+      "common_mistake": "只喊 30% 却不回答“差额由谁承担”，英国、法国会把议题变成支付能力之争。",
+      "specific_advice": "用 I1=30 换 I4=O1（其他会员国不加价）与 I2=O2（三年逐步实施）。",
+      "if_rejected": "若英法仍反对，就退到 I2=O3（只作原则声明）换 I4=O1，把数字留到下一届。",
+      "red_flag": "美国只要 30% 却拒绝不加价保障，中等分摊国会认为它想把差额推给自己。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "实施节奏决定英国、法国与意大利是被立即加价还是分三年承担；O2 是历史落点。",
+      "common_mistake": "把它写成立即（O1），意大利与土耳其会因国内压力撤回支持。",
+      "specific_advice": "用 I2=O2 换 I1=30，并把时间表与 I4=O1 绑在一起。",
+      "if_rejected": "若英法拒绝时间表，就退到 I2=O3（原则声明）并保留 I4=O1。",
+      "red_flag": "美国要三年完成却拒绝新会员份额的可预期来源，英法会怀疑是空头时间表。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "新会员份额是减负的来源，也是苏联最反对的“把负担转给别人”的机制。",
+      "common_mistake": "把新会员份额全部用于降低美国（O1）却不给其他会员国保障，苏联与意大利会弃权。",
+      "specific_advice": "用 I3=O1 换 I4=O1，并让 I2=O2 的三年时间表吸收冲击。",
+      "if_rejected": "若苏联坚持 O3，就退到 I3=O2（部分用于）换 I4=O1 与 I1=30。",
+      "red_flag": "美国只谈新会员份额却不谈其他会员国份额稳定，说明它想把风险全部外推。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "不加价保障是美国给中等分摊国最便宜的让步，也是英国、法国、意大利可能转向的关键。",
+      "common_mistake": "只给“不增加任何会员国”的原则却不写进决议，土耳其、意大利不会相信。",
+      "specific_advice": "用 I4=O1 换土耳其、意大利支持 I1=30，并换英法接受 O2 的逐步实施。",
+      "if_rejected": "若美国拒绝 O1，就要求 I3=O2 并保留 I2=O3，作为中等国家的替代保障。",
+      "red_flag": "美国一边要求英国接受加价一边说“别人不会增加”，说明它想两头拿。"
+    }
+  ]
+}

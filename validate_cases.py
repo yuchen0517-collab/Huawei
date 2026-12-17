@@ -13,8 +13,8 @@
 - ``events[].effects``：键必须是本局 party_id，拒绝 ``player/agent`` 等别名与未知 id，
   值只允许 interest/image/trust（可带 ``_delta`` 后缀）的数值；
 - ``endings[].condition``：terminal / clauses / indices / signatories_min 必须机器可判定；
-- ``meta.vote_rule``：mode 只允许 two_thirds / 2/3 / unanimity / consensus_minus_one /
-  majority，threshold 在 0..1，veto 必须是本局席位；
+- ``meta.vote_rule``：mode 只允许 two_thirds / 2/3 / two_thirds_present_voting /
+  unanimity / consensus_minus_one / majority，threshold 在 0..1，veto 必须是本局席位；
 - ``index.json`` 与 ``case.json`` 的标题、类型、席位、vote_rule 及各类数量必须一致，
   避免 /cases 案例卡与 /session 建局口径漂移。
 """
@@ -42,7 +42,14 @@ TERMINAL_TYPES = {
 }
 CLAUSE_OPS = {">=", "<=", "==", "in"}
 INDEX_NAMES = {"interest", "image", "trust"}
-VOTE_MODES = {"two_thirds", "2/3", "unanimity", "consensus_minus_one", "majority"}
+VOTE_MODES = {
+    "two_thirds",
+    "2/3",
+    "two_thirds_present_voting",
+    "unanimity",
+    "consensus_minus_one",
+    "majority",
+}
 BRIEFING_MIN, BRIEFING_MAX = 3, 5
 
 # /cases 案例卡（index.json）必须与 case.json 对齐的字段。
@@ -113,6 +120,77 @@ def _check_briefing_sources(
             errors.append(f"{case_id}/{source_id}: 简报精选来源缺少 URL")
         if not source.get("quote"):
             errors.append(f"{case_id}/{source_id}: 简报精选来源缺少 quote")
+
+
+def _check_historical(
+    case_id: str,
+    meta: dict,
+    data: dict,
+    issue_names: list[str],
+    ending_ids: list[str],
+    seat_ids: list[str],
+    errors: list[str],
+) -> None:
+    """自动推演的历史复刻配置：结局、最终条款、签署方与轮次必须自洽。"""
+    historical = meta.get("historical")
+    if historical is None:
+        return
+    if not isinstance(historical, dict):
+        errors.append(f"{case_id}: meta.historical 必须是对象")
+        return
+    ending_id = historical.get("ending_id")
+    if ending_id not in ending_ids:
+        errors.append(f"{case_id}: meta.historical.ending_id {ending_id!r} 不在 endings 中")
+    if historical.get("terminal_type") not in TERMINAL_TYPES:
+        errors.append(
+            f"{case_id}: meta.historical.terminal_type "
+            f"{historical.get('terminal_type')!r} 非法"
+        )
+    issue_by_name = {
+        issue.get("name"): issue
+        for issue in (data.get("issues") or [])
+        if isinstance(issue, dict)
+    }
+    clause_values = historical.get("clause_values")
+    if not isinstance(clause_values, dict):
+        errors.append(f"{case_id}: meta.historical.clause_values 必须是对象")
+    else:
+        for name, value in clause_values.items():
+            issue = issue_by_name.get(name)
+            if name not in issue_names or issue is None:
+                errors.append(f"{case_id}: meta.historical.clause_values 引用未知条款 {name!r}")
+                continue
+            if issue.get("type") == "enumerated":
+                options = [option.get("option_id") for option in issue.get("options") or []]
+                if value not in options:
+                    errors.append(
+                        f"{case_id}: meta.historical.clause_values[{name!r}]={value!r} "
+                        "不是合法 option"
+                    )
+            elif issue.get("type") == "numeric":
+                bounds = issue.get("range") or {}
+                if (
+                    not _is_number(value)
+                    or not _is_number(bounds.get("min"))
+                    or not _is_number(bounds.get("max"))
+                    or not bounds["min"] <= value <= bounds["max"]
+                ):
+                    errors.append(
+                        f"{case_id}: meta.historical.clause_values[{name!r}]={value!r} "
+                        "不在数值范围"
+                    )
+    passed = historical.get("passed_clauses")
+    if not isinstance(passed, list) or any(name not in issue_names for name in passed):
+        errors.append(f"{case_id}: meta.historical.passed_clauses 必须是合法条款名数组")
+    signatories = historical.get("signatories")
+    if not isinstance(signatories, list) or any(pid not in seat_ids for pid in signatories):
+        errors.append(f"{case_id}: meta.historical.signatories 必须是合法席位数组")
+    expected_rounds = len(data.get("timeline") or []) + len(data.get("events") or [])
+    if meta.get("max_rounds") != expected_rounds:
+        errors.append(
+            f"{case_id}: 历史复刻的 max_rounds 应为 timeline + events = "
+            f"{expected_rounds}，实际 {meta.get('max_rounds')!r}"
+        )
 
 
 def _check_effects(
@@ -271,6 +349,19 @@ def check_case(case_id: str, strict: bool) -> list[str]:
         errors.append(f"{case_id}: parties 与 seats 的 party_id 不一致")
     for p in parties:
         pid = p.get("party_id")
+        public = p.get("public") or {}
+        position = public.get("position") or ""
+        highlights = public.get("position_highlights")
+        if not isinstance(highlights, list) or not highlights:
+            errors.append(f"{case_id}/{pid}: 缺少 public.position_highlights")
+        else:
+            for phrase in highlights:
+                if not isinstance(phrase, str) or not phrase.strip():
+                    errors.append(f"{case_id}/{pid}: position_highlights 含空短语")
+                elif phrase not in position:
+                    errors.append(
+                        f"{case_id}/{pid}: position_highlights 短语未命中公开立场（{phrase!r}）"
+                    )
         goals = (p.get("private") or {}).get("goals") or []
         total = sum(float(g.get("weight", 0)) for g in goals)
         if goals and abs(total - 1.0) > 0.001:
@@ -369,6 +460,10 @@ def check_case(case_id: str, strict: bool) -> list[str]:
             _check_ending_condition(case_id, ending_id, cond, party_ids, issue_ids, errors)
         if not e.get("summary"):
             errors.append(f"{case_id}/{ending_id}: 缺少 summary")
+
+    _check_historical(
+        case_id, meta, data, issue_names, ending_ids, seat_ids, errors
+    )
 
     for n in data.get("coach_notes") or []:
         if n.get("issue_id") not in issue_ids:

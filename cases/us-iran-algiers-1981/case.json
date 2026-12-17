@@ -1,0 +1,1004 @@
+{
+  "meta": {
+    "case_id": "us-iran-algiers-1981",
+    "title": "1981·美伊《阿尔及尔协议》：人质、资产与索赔的交换",
+    "type": "historical",
+    "case_type_label": "史料局·双边",
+    "timeframe": "1979-11-04 至 1981-01-20",
+    "decision_point": "1981-01-19 阿尔及利亚政府发布两份宣言；1981-01-20 52 名美国人质离境",
+    "max_rounds": 10,
+    "relationships_initial": {
+      "us": {
+        "ir": 10
+      },
+      "ir": {
+        "us": 10
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（国务院/财政部）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "ir",
+        "label": "伊朗（伊斯兰共和国政府/议会）",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "unanimity",
+      "threshold": 1,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "先谈人质还是先谈资产",
+        "options": [
+          "先人质",
+          "先资产",
+          "同步"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "索赔救济路径",
+        "options": [
+          "仲裁庭",
+          "美国法院",
+          "一揽子和解"
+        ]
+      },
+      {
+        "round": 7,
+        "label": "制裁与不干涉承诺的绑定",
+        "options": [
+          "书面绑定",
+          "分步",
+          "不绑定"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "52名人质释放": "O1",
+        "伊朗资产解冻/托管": 8.9,
+        "索赔仲裁与安全账户": "O1",
+        "制裁与不干涉": "O1"
+      },
+      "passed_clauses": [
+        "52名人质释放",
+        "伊朗资产解冻/托管",
+        "索赔仲裁与安全账户",
+        "制裁与不干涉"
+      ],
+      "signatories": [
+        "us",
+        "ir"
+      ]
+    }
+  },
+  "background": "1979 年 11 月 4 日美国驻德黑兰使馆 52 名人员被扣押，11 月 14 日美国冻结伊朗资产。1980 年 11 月 2 日伊朗伊斯兰议会提出“美国不干涉、归还资产、撤销制裁与索赔、归还前国王家族资产”四点，此后成为谈判前提。阿尔及利亚居中斡旋，1981 年 1 月 19 日发布《总宣言》与《索赔解决宣言》，美伊以“相互依存的承诺”接受；美国同日发布第 12276 号行政令，1 月 20 日 52 人离境。阿尔及利亚是宣言作出方与托管安排中心，但承诺由美伊两国作出，故本局为 us—ir 两席双边。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "阿尔及利亚是斡旋方与托管中心，不是本局签署方；本局为 us—ir 两席双边。",
+      "reason": "宣言前言明确“the following interdependent commitments have been made by the two governments”。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "I2 的 8.9 十亿美元取证券 79.55 亿美元与黄金约 9.397 亿美元之和的近似值。",
+      "reason": "引擎数值条款步长 0.1，历史回放按 8.9 收口。",
+      "affects": [
+        "I2"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "I3 的 O1 同时包含美伊索赔法庭与 10 亿美元安全账户；O3 表示不设仲裁的一揽子和解。",
+      "reason": "选题卡把仲裁庭与安全账户合成一个议题。",
+      "affects": [
+        "I3"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "各方目标权重、红线、BATNA 与初始信任为教学设定；前国王家族资产不单列为 I5。",
+      "reason": "公开来源没有公布谈判授权与内部权重；前国王资产在历史协议中未作为独立条款。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "历史回放按“人质全部离境、资产托管、索赔转仲裁、撤销制裁”收口；执行由美国行政令与阿尔及利亚认证落地。",
+      "reason": "《阿尔及尔协议》是执行中的真实文本，游戏按宣言主干条款模拟。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "美国（国务院/财政部）",
+      "public": {
+        "institution": "政府；Carter 政府/国务院（Warren Christopher 代表）",
+        "position": "要求 52 名人质安全离境；资产解冻以人质离境和托管为条件；把美伊索赔转入仲裁；撤销 1979-11-04 以来的贸易制裁",
+        "position_highlights": [
+          "52 名人质安全离境",
+          "资产解冻以人质离境和托管为条件",
+          "把美伊索赔转入仲裁",
+          "撤销 1979-11-04 以来的贸易制裁"
+        ],
+        "style": "以 52 人全部离境为闸门，用托管与仲裁换可核查的执行",
+        "public_constraints": [
+          "公共立场是不支付赎金",
+          "人质未离境前不能转移托管资产",
+          "必须终止美国法院的扣押与诉讼",
+          "必须把索赔转入有约束力的仲裁"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "in the event that ... the 52 U.S. nationals have safely departed"
+          },
+          {
+            "source_id": "S01",
+            "text": "the following interdependent commitments have been made by the two governments"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "52 人全部离境是协议生效前提"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "必须设索赔法庭与安全账户，结束美国法院诉讼"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "必须撤销 1979-11-04 以来的贸易制裁"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "继续冻结伊朗资产并通过 ICJ 与美国法院施压；52 人仍被扣押，盟友压力上升。",
+          "basis": "美国掌握资产冻结与金融渠道，但人质问题需要伊朗配合。"
+        },
+        "hidden_task": "确保 52 人全部安全离境，资产以托管与认证为条件转移，索赔进入仲裁且不付赎金。",
+        "priority_ranking": [
+          "I1",
+          "I3",
+          "I4",
+          "I2"
+        ],
+        "win_condition": "I1 为 O1、I3 为 O1、I4 为 O1，I2 ≥ 8.0。"
+      }
+    },
+    {
+      "party_id": "ir",
+      "name": "伊朗",
+      "role_label": "伊朗（政府/议会）",
+      "public": {
+        "institution": "政府；伊斯兰共和国（议会/政府）",
+        "position": "以 1980-11-02 议会“四点”为前提：美国不干涉、归还资产、撤销制裁与索赔、归还前国王家族资产",
+        "position_highlights": [
+          "以 1980-11-02 议会“四点”为前提",
+          "美国不干涉、归还资产、撤销制裁与索赔、归还前国王家族资产"
+        ],
+        "style": "以人质为筹码换全部资产与制裁撤销，同时保住不干涉承诺",
+        "public_constraints": [
+          "1980-11-02 议会“四点”是谈判底线",
+          "全部冻结资产须返还",
+          "美国须书面承诺不干涉内政",
+          "不接受在人质离境前资产被无限期扣押"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "the four points stated in the resolution of November 2, 1980"
+          },
+          {
+            "source_id": "S01",
+            "text": "revoke all trade sanctions ... November 4, 1979"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 8.9,
+            "weight": 0.35,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "人质问题必须纳入一揽子，不接受继续扣押（O3）"
+          },
+          {
+            "issue_id": "I2",
+            "op": "min",
+            "value": 8.0,
+            "hard": true,
+            "reason": "冻结资产（证券+黄金）须全部纳入托管并返还"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "可接受仲裁庭，也可接受不设仲裁的一揽子和解"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "美国必须撤销制裁并书面不干涉；部分解除是底线"
+          }
+        ],
+        "batna": {
+          "utility": 35,
+          "description": "继续扣押人质并依靠国内强硬路线；资产仍被冻结，制裁与 ICJ 诉讼持续。",
+          "basis": "伊朗掌握人质与国内动员，但资产冻结与制裁正在消耗经济。"
+        },
+        "hidden_task": "以 52 人全部释放换 8.9 十亿美元资产返还、制裁撤销与 ICJ 诉讼撤回，并取得书面不干涉。",
+        "priority_ranking": [
+          "I2",
+          "I4",
+          "I1",
+          "I3"
+        ],
+        "win_condition": "I1 为 O1、I2 ≥ 8.5、I4 为 O1。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "52名人质释放",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "立即全部释放",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "分批释放",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "继续扣押",
+          "order": 3
+        }
+      ],
+      "initial": "O3",
+      "description": "美国要求全部释放；伊朗要求资产/制裁先行；实际按“人质离境后解冻”安排"
+    },
+    {
+      "issue_id": "I2",
+      "name": "伊朗资产解冻/托管",
+      "type": "numeric",
+      "unit": "十亿美元",
+      "range": {
+        "min": 0,
+        "max": 8.9,
+        "step": 0.1
+      },
+      "initial": 0,
+      "description": "证券面值 79.55 亿美元 + 黄金估值 9.397 亿美元；转入托管、扣除还贷后返还"
+    },
+    {
+      "issue_id": "I3",
+      "name": "索赔仲裁与安全账户",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "设立美伊索赔法庭 + 10 亿美元安全账户",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "美国法院继续",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "一揽子和解、不设仲裁",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "美国要终止美国法院的扣押/诉讼；伊朗要资产与判决可执行；10 亿美元安全账户用于支付对伊裁决"
+    },
+    {
+      "issue_id": "I4",
+      "name": "制裁与不干涉",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "撤销 1979-11-04 以来贸易制裁、撤回 ICJ 诉讼、不干涉内政",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "维持制裁",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "部分解除",
+          "order": 3
+        }
+      ],
+      "initial": "O2",
+      "description": "美国撤销制裁以人质离境为条件；伊朗要书面不干涉承诺"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "Declaration of the Government of the Democratic and Popular Republic of Algeria (Algiers Accords)",
+      "issuer": "Government of Algeria",
+      "doc_no": "Trb. 1981, 155",
+      "url": "https://zoek.officielebekendmakingen.nl/trb-1981-155.pdf",
+      "published_at": "1981-01-19",
+      "confidence": "A",
+      "quote": "“the following interdependent commitments have been made by the two governments”",
+      "locator": "General Declaration 前言、第1–17段；Undertakings 第1–2段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Declaration ... concerning the settlement of claims ...",
+      "issuer": "Government of Algeria",
+      "doc_no": "Trb. 1981, 155",
+      "url": "https://zoek.officielebekendmakingen.nl/trb-1981-155.pdf",
+      "published_at": "1981-01-19",
+      "confidence": "A",
+      "quote": "“An International Arbitral Tribunal ... is hereby established”",
+      "locator": "第II条（仲裁庭）、第III条（组成）、第IV条（终局）",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Executive Order 12276",
+      "issuer": "President of the United States",
+      "doc_no": "EO 12276, 46 FR 7913",
+      "url": "https://ofac.treasury.gov/media/8006/download?inline",
+      "published_at": "1981-01-19",
+      "confidence": "A",
+      "quote": "“certification that the 52 U.S. diplomats and nationals ... safely departed from Iran”",
+      "locator": "第1–2段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Dames & Moore v. Regan, 453 U.S. 654 (1981)",
+      "issuer": "US Supreme Court / Library of Congress",
+      "doc_no": "453 U.S. 654",
+      "url": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep453/usrep453654/usrep453654.pdf",
+      "published_at": "1981-06-24",
+      "confidence": "A",
+      "quote": "“the United States was obligated to terminate all legal proceedings ... through binding arbitration”",
+      "locator": "Syllabus；判决意见",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Algiers Accords (text)",
+      "issuer": "Trans-Lex / University of Cologne",
+      "doc_no": "",
+      "url": "https://trans-lex.org/511520",
+      "published_at": "1981-01-19",
+      "confidence": "B",
+      "quote": "“The United States ... not to intervene, directly or indirectly, politically or militarily, in Iran's internal affairs.”",
+      "locator": "General Declaration 第1段",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "1979-11-04 美国驻德黑兰使馆 52 人被扣押",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“the detention of the 52 United States nationals in Iran”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "1980-11-02 伊朗议会提出“四点”",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“the four points stated in the resolution of November 2, 1980”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "1981-01-19 阿尔及利亚发布两份宣言与美伊 undertakings",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“on the basis of formal adherences received from Iran and the United States”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "伊朗人质安全离境后，托管资产才转移",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“in the event that ... the 52 U.S. nationals have safely departed”",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "设立 10 亿美元安全账户用于支付对伊仲裁裁决",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“security account has reached the level of $1 billion”",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "美国撤销 1979-11-04 至协议之日的贸易制裁",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“revoke all trade sanctions ... November 4, 1979”",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F07",
+      "text": "托管资产包括 79.55 亿美元证券与约 9.397 亿美元黄金",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“securities ... $7.955 billion”；“gold ... $0.9397 billion”",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "1979-11-04",
+      "event": "美国驻德黑兰使馆 52 名人员被扣押",
+      "source_id": "S01"
+    },
+    {
+      "date": "1979-11-14",
+      "event": "美国冻结伊朗资产",
+      "source_id": "S01"
+    },
+    {
+      "date": "1980-11-02",
+      "event": "伊朗议会通过“四点”决议",
+      "source_id": "S01"
+    },
+    {
+      "date": "1981-01-19",
+      "event": "阿尔及利亚发布两份宣言与美伊 undertakings",
+      "source_id": "S01"
+    },
+    {
+      "date": "1981-01-20",
+      "event": "52 名人质安全离境",
+      "source_id": "S03"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "伊朗议会四点",
+      "date": "1980-11-02",
+      "actors": [
+        "ir"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "ir": {
+          "trust": 1
+        },
+        "us": {
+          "interest": -1
+        }
+      },
+      "text": "伊朗伊斯兰议会通过决议，提出美国不干涉、归还资产、撤销制裁与索赔、归还前国王家族资产四点；此后谈判都在此框架内进行，四点在后续两个月成为谈判前提。",
+      "flavor": "德黑兰先划了四条线。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "阿尔及利亚宣布接受",
+      "date": "1981-01-19",
+      "actors": [
+        "us",
+        "ir"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "trust": 2
+        },
+        "ir": {
+          "trust": 2
+        }
+      },
+      "text": "阿尔及利亚政府宣布，在收到美伊双方正式接受后，两国就解决危机作出相互依存的承诺；宣言即时公布，52 名人质问题进入执行阶段。",
+      "flavor": "阿尔及尔把承诺摆上桌面。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "美国发布第12276号行政令",
+      "date": "1981-01-19",
+      "actors": [
+        "us",
+        "ir"
+      ],
+      "issue_ids": [
+        "I2",
+        "I3"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "us": {
+          "image": 1
+        },
+        "ir": {
+          "interest": 1
+        }
+      },
+      "text": "美国总统签署第 12276 号行政命令，授权财政部与美联储落实托管安排；伊朗资产在阿尔及利亚认证人质离境后即可转移，托管与解冻由此进入执行轨道。",
+      "flavor": "行政令先动，资产后走。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "索赔法庭成立",
+      "date": "1981-01-19",
+      "actors": [
+        "us",
+        "ir"
+      ],
+      "issue_ids": [
+        "I3"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "ir": {
+          "interest": 1
+        }
+      },
+      "text": "《索赔解决宣言》设立美伊索赔法庭，受理两国国民的索赔与反索赔；美国法院的相关诉讼转入有约束力的仲裁，这改变了美伊公民索赔的救济路径。",
+      "flavor": "法庭开门，诉讼退场。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "托管与安全账户",
+      "date": "1981-01-19",
+      "actors": [
+        "us",
+        "ir"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "ir": {
+          "trust": 2
+        },
+        "us": {
+          "interest": 1
+        }
+      },
+      "text": "美方将伊朗证券与黄金转入阿尔及利亚央行托管，并设 10 亿美元安全账户；阿尔及利亚认证 52 人安全离境后，托管资产才移交。",
+      "flavor": "钱进托管，人才能走。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "《阿尔及尔协议》一揽子",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I2": {
+            "op": ">=",
+            "value": 8.0
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美伊以相互依存承诺解决人质、资产、索赔与制裁，52 人于 1981-01-20 离境。",
+      "epilogue": "1981-01-19 的《总宣言》与《索赔解决宣言》把 52 人离境、约 89 亿美元资产托管、10 亿美元安全账户、美伊索赔法庭与撤销 1979-11-04 以来贸易制裁绑成一揽子；阿尔及利亚认证离境后资产转移。",
+      "unlock_hint": "人质、资产、仲裁与制裁同时解决",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "人质先走、资产未解冻",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I2": {
+            "op": "<=",
+            "value": 1.0
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          }
+        },
+        "signatories_min": 1,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "52 人获释离境，但资产解冻与制裁撤销未落地。",
+      "epilogue": "人道关口先打开：52 人安全离境，但伊朗资产仍大部分被冻结，制裁与 ICJ 诉讼也只部分处理。双方将在下一轮继续围绕资产与索赔谈判。",
+      "unlock_hint": "先放人，钱与制裁后谈",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "分批释放与部分解冻",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I2": {
+            "op": ">=",
+            "value": 4.0
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1",
+              "O3"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "人质分批释放、资产分批解冻，索赔法庭先行运作。",
+      "epilogue": "双方以分阶段方式执行：人质分批离开，托管资产分批移交，索赔法庭先行受理；但全部解冻结与制裁撤销没有同步完成，执行期限被拉长。",
+      "unlock_hint": "分批执行的一揽子",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E04",
+      "title": "阿尔及尔谈判僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "人质、资产与索赔互不相让，谈判陷入僵局。",
+      "epilogue": "美国坚持人质先离境、伊朗坚持资产与制裁先落地，双方都不愿接受对方的先后顺序；阿尔及利亚的托管方案悬而未决。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "伊朗议会否决",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "伊朗议会拒绝接受宣言文本，谈判破裂。",
+      "epilogue": "伊朗议会在国内强硬派压力下否决文本，美国拒绝在资产与人质未绑定前继续让步。52 人仍被扣押，资产冻结与制裁延续。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "斡旋期限耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到就职与移交期限，宣言未能按时发布。",
+      "epilogue": "1981-01-20 的窗口被耗尽，双方只留下阿尔及利亚的调解记录。人质与资产危机延续到新政府，但协议没有签成。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "52 人全部离境是美国签字的闸门，也是伊朗手里最重的筹码；O1 是历史落点，O2 分批可作过渡。",
+      "common_mistake": "先让伊朗无条件放人却不同步谈资产，伊朗会认为交出了唯一筹码。",
+      "specific_advice": "用 I1=O1 换 I2≥8.0 与 I4=O1，并把资产转移写成“离境后认证即执行”。",
+      "if_rejected": "若伊朗只肯分批，就退到 I1=O2，并要求 I2 分批对应、由阿尔及利亚认证。",
+      "red_flag": "伊朗口头愿意放人却拒绝任何资产返还时间表，说明它想把筹码留到下一轮。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "资产解冻是伊朗“四点”的核心，美国要的是托管与“离境后转移”的可核查顺序。",
+      "common_mistake": "把资产直接交还而无人质离境认证，美国国内会指为“赎金外交”。",
+      "specific_advice": "用 I2=8.9 换 I1=O1 与 I3=O1，并明确 10 亿美元安全账户与托管安排。",
+      "if_rejected": "若美国只肯部分解冻，就要求 I4=O1 与 I3=O1 先落地，再分阶段转移资产。",
+      "red_flag": "美国一边要求人质离境一边拒绝任何资产托管表述，说明它想空手换人。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "索赔转仲裁是美国的硬要求，也是伊朗获得可执行裁决的通道；O1 把仲裁庭与安全账户绑在一起。",
+      "common_mistake": "只谈资产不碰索赔，美国法院的扣押与诉讼会继续卡住执行。",
+      "specific_advice": "用 I3=O1 换伊朗撤回美国法院诉讼并接受仲裁裁决约束。",
+      "if_rejected": "若伊朗坚持不设仲裁（O3），就把 I2 的分批解冻作为替代保障。",
+      "red_flag": "伊朗要求取消全部仲裁却仍要美国法院停止诉讼，说明它只想拿钱不认裁决。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "撤销制裁、撤回 ICJ 诉讼与书面不干涉是伊朗“四点”的其余部分；美国还要维持“不付赎金”的公开叙事。",
+      "common_mistake": "只解除部分制裁（O3）却要求伊朗全部放人，伊朗会认为交换不对等。",
+      "specific_advice": "用 I4=O1 换 I1=O1，并把撤销时点写在人质离境后。",
+      "if_rejected": "若美国拒绝撤销全部制裁，就退到 I4=O3，同时要求 I2 与 I3 先执行。",
+      "red_flag": "美国只谈人质却拒绝任何不干涉措辞，伊朗会把它理解为继续干预。"
+    }
+  ]
+}

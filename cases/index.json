@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-17",
   "cases": [
     {
       "case_id": "sixparty-2005",
@@ -114,6 +114,744 @@
       "issue_count": 5,
       "summary": "2019年，法国通过数字服务税（DST），对全球营收超过7.5亿欧元、法国营收超过2500万欧元的数字企业征收3%的税。美国认为该税歧视美国平台企业，依据301…",
       "order": 3
+    },
+    {
+      "case_id": "un-natural-resources-1962",
+      "title": "1962·联大第1803号决议：自然资源永久主权与补偿标准",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1952-04-16 至 1962-12-14",
+      "decision_point": "1962-12-14 联大表决第1803号决议前夜",
+      "seats": [
+        {
+          "party_id": "cl",
+          "label": "智利（起草国）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "fr",
+          "label": "法国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "gh",
+          "label": "加纳",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 34,
+      "ending_count": 8,
+      "event_count": 9,
+      "issue_count": 5,
+      "summary": "1962年联大第1803号决议：从1952年智利草案到第二委员会六十票赞成，自然资源永久主权、国有化补偿与外资保护在2/3门槛前展开最后磋商。",
+      "order": 4
+    },
+    {
+      "case_id": "us-japan-trade-2019",
+      "title": "2019·美日贸易协定：农产品准入与汽车关税的交换",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "2018-10-16 至 2020-01-01",
+      "decision_point": "2019-10-07 美日贸易协定签署前夜",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（USTR）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "jp",
+          "label": "日本（外务省/经产省/农林水产省）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 12,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "美国用「不加征汽车关税」换日本开放农产品市场；日本用农产品让步换汽车与工业品的确定性。",
+      "order": 5
+    },
+    {
+      "case_id": "us-australia-fta-2004",
+      "title": "2004·美澳自由贸易协定：制造业关税、农业配额与规则让渡",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "2002-11-13 至 2005-01-01",
+      "decision_point": "2004-05-18 美澳自由贸易协定签署前夜",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（USTR）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "au",
+          "label": "澳大利亚（DFAT/贸易部）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 10,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "美国要澳大利亚在知识产权、投资审查上让步，澳大利亚要美国立即取消制造业关税并开放农业（糖、牛肉、乳品）。",
+      "order": 6
+    },
+    {
+      "case_id": "us-mexico-minute-323",
+      "title": "2017·美墨科罗拉多河 323 号纪要：短缺削减、储水与海水淡化",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "2017-01-20 至 2017-09-21",
+      "decision_point": "2017-09-21 美墨 323 号纪要签署前夜",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（IBWC/内政部）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "mx",
+          "label": "墨西哥（CONAGUA/外交部）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 8,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "墨西哥在干旱年份少取水、把节余存在美国水库，换取美国对墨海水淡化项目与供水稳定的承诺。",
+      "order": 7
+    },
+    {
+      "case_id": "un-china-representation-1971",
+      "title": "1971·联大第 2758 号：中国代表权与程序门槛",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1971-09-21 至 1971-10-25",
+      "decision_point": "1971-10-25 联大第 26 届会议第 1976 次全体会议",
+      "seats": [
+        {
+          "party_id": "cn",
+          "label": "中华人民共和国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "jp",
+          "label": "日本",
+          "player_selectable": true
+        },
+        {
+          "party_id": "in",
+          "label": "印度",
+          "player_selectable": true
+        },
+        {
+          "party_id": "mx",
+          "label": "墨西哥",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "majority",
+        "threshold": 0.5001,
+        "veto": []
+      },
+      "source_count": 8,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "美国推「双重代表权」；阿尔巴尼亚等 23 国推「恢复中华人民共和国合法权利、驱逐台湾当局」；双方都在计算 2/3 门槛。",
+      "order": 8
+    },
+    {
+      "case_id": "uniting-for-peace-1950",
+      "title": "1950·联大第 377(V) 号：联合一致共策和平与安理会失灵",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1950-06-25 至 1950-11-03",
+      "decision_point": "1950-11-03 联大第 5 届会议第 302 次全体会议",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "fr",
+          "label": "法国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "in",
+          "label": "印度",
+          "player_selectable": true
+        },
+        {
+          "party_id": "mx",
+          "label": "墨西哥",
+          "player_selectable": true
+        },
+        {
+          "party_id": "au",
+          "label": "澳大利亚",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 9,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 3,
+      "summary": "安理会因苏联缺席/否决而瘫痪时，美国要联大接管「维持和平」的机制；苏联阵营反对把联大变成「战争机器」。",
+      "order": 9
+    },
+    {
+      "case_id": "nile-waters-1959",
+      "title": "1959·尼罗河水权分配协定：份额、阿斯旺高坝蓄水与苏丹项目的交换",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "1958-10 至 1959-11-08（1959-12-12 生效）",
+      "decision_point": "1959-11-08 开罗签署《全面利用尼罗河水协定》（UAR—苏丹）",
+      "seats": [
+        {
+          "party_id": "eg",
+          "label": "阿拉伯联合共和国（UAR，今埃及）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "sd",
+          "label": "苏丹共和国",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 5,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "UAR 要保住 480 亿 m³ 份额与阿斯旺高坝蓄水，苏丹要上调份额、项目与监督；双方以份额、蓄水、项目清单和联委会权限交换。",
+      "order": 10
+    },
+    {
+      "case_id": "itaipu-treaty-1973",
+      "title": "1973·伊泰普条约：电价、共管治理与边界和解的交换",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "1966（伊瓜苏纪要）至 1973-04-26",
+      "decision_point": "1973-04-26 巴西—巴拉圭签署《伊泰普条约》",
+      "seats": [
+        {
+          "party_id": "br",
+          "label": "巴西联邦共和国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "py",
+          "label": "巴拉圭共和国",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 5,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "巴西要电力与调度，巴拉圭要电价、收益与主权；双方以电价、装机节奏、共管治理、边界表述与生态补偿一揽子交换。",
+      "order": 11
+    },
+    {
+      "case_id": "bakassi-greentree-2006",
+      "title": "2006·巴卡西格林特里协定：撤军时限、居民权利与主权移交",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "2002-10-10（ICJ 判决）至 2006-06-12",
+      "decision_point": "2006-06-12 纽约 Greentree 签署《格林特里协定》",
+      "seats": [
+        {
+          "party_id": "ng",
+          "label": "尼日利亚联邦共和国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "cm",
+          "label": "喀麦隆共和国",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "尼日利亚要居民权利与体面撤军，喀麦隆要主权与时间表；双方以撤军时限、居民保障、勘界与监督机制交换。",
+      "order": 12
+    },
+    {
+      "case_id": "un-nauru-trusteeship-1947",
+      "title": "1947·瑙鲁托管协定：管理国安排、报告义务与自决时间表",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1947-09-16 至 1947-11-01",
+      "decision_point": "1947-11-01 联大第 2 届第四委员会（C.4），A/PV.104 表决通过（46-6-1）",
+      "seats": [
+        {
+          "party_id": "au",
+          "label": "澳大利亚",
+          "player_selectable": true
+        },
+        {
+          "party_id": "nz",
+          "label": "新西兰",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "in",
+          "label": "印度",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "澳大利亚等管理国要低成本托管，苏联与印度要自决与监督；六席以托管条款、报告义务、战略安排、自决时间表与磷矿收益交换。",
+      "order": 13
+    },
+    {
+      "case_id": "un-southwest-africa-trusteeship-1947",
+      "title": "1947·西南非洲托管问题：合并、监督与自决的 2/3 表决",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1947-09-16 至 1947-11-01",
+      "decision_point": "1947-11-01 联大第 2 届 C.4，A/PV.105 表决通过（41-10-4）",
+      "seats": [
+        {
+          "party_id": "za",
+          "label": "南非联邦",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "in",
+          "label": "印度",
+          "player_selectable": true
+        },
+        {
+          "party_id": "eg",
+          "label": "埃及",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "南非要合并或维持现状，反殖民阵营要托管、监督与自决；六席以 2/3 表决决定西南非洲去向。",
+      "order": 14
+    },
+    {
+      "case_id": "un-palestine-partition-1947",
+      "title": "1947·联大第 181(II) 号：巴勒斯坦分治与耶路撒冷地位",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1947-09-16 至 1947-11-29",
+      "decision_point": "1947-11-29 联大第 2 届全体会议 A/PV.128 以 33-13-10 通过第 181(II) 号决议",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "fr",
+          "label": "法国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "eg",
+          "label": "埃及",
+          "player_selectable": true
+        },
+        {
+          "party_id": "sa",
+          "label": "沙特阿拉伯",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 7,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "美苏法推动分治，埃及与沙特反对，英国摇摆；六席围绕领土划分、耶路撒冷、经济联盟、保障条款与执行主体凑 2/3。",
+      "order": 15
+    },
+    {
+      "case_id": "ru-ua-gas-transit-2019",
+      "title": "2019·俄乌天然气过境协议：仲裁和解、五年过境与保证量",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "2019-12-19 至 2020-01-01",
+      "decision_point": "2019-12-30 Naftogaz/GTSOU—Gazprom 三份文件签署（此前 12-20 Protocol）",
+      "seats": [
+        {
+          "party_id": "ua",
+          "label": "乌克兰（Naftogaz/GTSOU）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "ru",
+          "label": "俄罗斯（Gazprom/能源部）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "乌克兰要执行 29.18 亿美元仲裁裁决、保住五年过境收入且不买俄气；俄罗斯要一揽子解决 122 亿美元索赔、锁定长期过境并避免新索赔。",
+      "order": 16
+    },
+    {
+      "case_id": "us-iran-algiers-1981",
+      "title": "1981·美伊《阿尔及尔协议》：人质、资产与索赔的交换",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "1979-11-04 至 1981-01-20",
+      "decision_point": "1981-01-19 阿尔及利亚政府发布两份宣言；1981-01-20 52 名美国人质离境",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（国务院/财政部）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "ir",
+          "label": "伊朗（伊斯兰共和国政府/议会）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 5,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "伊朗要美国解冻资产、不干涉内政、撤销制裁与 ICJ 诉讼；美国要 52 名人质安全离境、把对伊索赔转入有约束力的仲裁。",
+      "order": 17
+    },
+    {
+      "case_id": "us-ussr-recognition-1933",
+      "title": "1933·美苏建交与债务换文：承认、反宣传与索赔让与",
+      "type": "historical",
+      "case_type_label": "史料局·双边",
+      "timeframe": "1933-10 至 1933-11-16",
+      "decision_point": "1933-11-16 罗斯福与李维诺夫交换 11 封函件及 1 份备忘录，美国宣布与苏联建交",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（国务院）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联（外交人民委员部）",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "unanimity",
+        "threshold": 1,
+        "veto": []
+      },
+      "source_count": 5,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 5,
+      "summary": "美国要苏联承认旧债/索赔、停止共产国际宣传、保障在苏美国人宗教权利；苏联要美国承认、贸易与信贷，拒绝 7500 万美元最低还款。",
+      "order": 18
+    },
+    {
+      "case_id": "un-budget-2021",
+      "title": "2021·联合国方案预算：总额、发展优先项与特别政治任务",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "2020-05-11 至 2020-12-31",
+      "decision_point": "2020-12-31 联大第七十五届第 48 次全体会议（续会），议程项目 141",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（最大分摊国）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "cn",
+          "label": "中国（第二大会费分摊国）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "de",
+          "label": "德国（欧盟代表）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "jp",
+          "label": "日本",
+          "player_selectable": true
+        },
+        {
+          "party_id": "sa",
+          "label": "沙特阿拉伯",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "美国要压缩预算并反对“以反以色列偏见为代价的妥协”，多数会员国要保住发展、人道与特别政治任务经费。",
+      "order": 19
+    },
+    {
+      "case_id": "un-scale-1972",
+      "title": "1972·联合国会费 25% 上限：分摊比额与重要问题认定",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1972-10 至 1972-12-13",
+      "decision_point": "1972-12-13 联大第二十七届第 2108 次全会，议程项目 77，对 A/8952 决议草案 B（25% 上限）表决",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（提案国/最大分摊国）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "es",
+          "label": "西班牙",
+          "player_selectable": true
+        },
+        {
+          "party_id": "jp",
+          "label": "日本",
+          "player_selectable": true
+        },
+        {
+          "party_id": "pl",
+          "label": "波兰",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "美国要把自己的会费从 31.52% 降到 25%，苏联集团反对“把负担转给中低收入国家”，而法律顾问刚刚裁定这属于必须 2/3 的“预算问题”。",
+      "order": 20
+    },
+    {
+      "case_id": "un-scale-1957",
+      "title": "1957·联合国会费 30% 上限：新会员份额与支付能力原则",
+      "type": "historical",
+      "case_type_label": "史料局·多边",
+      "timeframe": "1957-09-30 至 1957-10-14",
+      "decision_point": "1957-10-14 联大第十二届第 705 次全会，议程项目 44，对 A/3698 决议草案表决",
+      "seats": [
+        {
+          "party_id": "us",
+          "label": "美国（提案国/最大分摊国）",
+          "player_selectable": true
+        },
+        {
+          "party_id": "su",
+          "label": "苏联",
+          "player_selectable": true
+        },
+        {
+          "party_id": "uk",
+          "label": "英国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "fr",
+          "label": "法国",
+          "player_selectable": true
+        },
+        {
+          "party_id": "tr",
+          "label": "土耳其",
+          "player_selectable": true
+        },
+        {
+          "party_id": "it",
+          "label": "意大利",
+          "player_selectable": true
+        }
+      ],
+      "vote_rule": {
+        "mode": "two_thirds_present_voting",
+        "threshold": 0.6667,
+        "veto": []
+      },
+      "source_count": 6,
+      "ending_count": 8,
+      "event_count": 5,
+      "issue_count": 4,
+      "summary": "美国要把自己的会费上限从 33.33% 降到 30%，英国、法国等中等及主要分摊国反对把差额转给自己，苏联集团弃权。",
+      "order": 21
     }
   ]
 }

@@ -1,0 +1,1041 @@
+{
+  "meta": {
+    "case_id": "ru-ua-gas-transit-2019",
+    "title": "2019·俄乌天然气过境协议：仲裁和解、五年过境与保证量",
+    "type": "historical",
+    "case_type_label": "史料局·双边",
+    "timeframe": "2019-12-19 至 2020-01-01",
+    "decision_point": "2019-12-30 Naftogaz/GTSOU—Gazprom 三份文件签署（此前 12-20 Protocol）",
+    "max_rounds": 9,
+    "relationships_initial": {
+      "ua": {
+        "ru": 20
+      },
+      "ru": {
+        "ua": 15
+      }
+    },
+    "seats": [
+      {
+        "party_id": "ua",
+        "label": "乌克兰（Naftogaz/GTSOU）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "ru",
+        "label": "俄罗斯（Gazprom/能源部）",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "unanimity",
+      "threshold": 1,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "先谈仲裁和解还是先谈过境合同",
+        "options": [
+          "先和解",
+          "先过境",
+          "同步"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "长期最低保证量",
+        "options": [
+          "65/40 bcm",
+          "40 bcm 单一",
+          "不设保证量"
+        ]
+      },
+      {
+        "round": 7,
+        "label": "是否纳入直接供气合同",
+        "options": [
+          "只过境",
+          "附供应合同",
+          "短期供应"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S04",
+      "S06"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "过境合同期限": "O3",
+        "最低保证过境量": 40,
+        "仲裁与索赔和解": "O2",
+        "五年过境最低收入": 7.1,
+        "直接供气合同": "O1"
+      },
+      "passed_clauses": [
+        "过境合同期限",
+        "最低保证过境量",
+        "仲裁与索赔和解",
+        "五年过境最低收入",
+        "直接供气合同"
+      ],
+      "signatories": [
+        "ua",
+        "ru"
+      ]
+    }
+  },
+  "background": "2019 年 12 月，俄罗斯经乌克兰向欧洲输气的 2009 年合同将于年底到期。Naftogaz 与 Gazprom 在斯德哥尔摩仲裁中就 29.18 亿美元判决、122 亿美元及 13.3 亿立方米索赔对峙；欧盟委员会促成柏林—明斯克三方会谈。12 月 20 日签署 Protocol 后，Gazprom 于 12 月 27 日支付仲裁款，12 月 30 日 Naftogaz/GTSOU 与 Gazprom 签署互联、五年过境与和解三份文件，自 2020-01-01 生效。本轮为 12-30 签署前的封闭磋商；欧盟是促成方而非合同当事方，故本局为 ua—ru 两席双边。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "欧盟委员会是促成/见证方而非 2019-12-30 合同当事方；本局为 ua—ru 两席双边。",
+      "reason": "选题卡按合同项下权利义务归属 Naftogaz/GTSOU 与 Gazprom 处理，不把欧盟设成第三席。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "I2 用单一数值表示长期最低保证量：历史回放取 2021–2024 年 40 bcm/年，2020 年 65 bcm 写入事件与结局。",
+      "reason": "引擎数值条款只能取一个数；65/40 的年度差异保留在文本与来源中。",
+      "affects": [
+        "I2"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "I4 为五年最低过境收入（十亿美元）；历史回放取 7.1，对应 Naftogaz 公告“超过 71 亿美元”。",
+      "reason": "选题卡给出上限 7.5，历史值按 Naftogaz 公告折为 7.1。",
+      "affects": [
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "各方目标权重、红线、BATNA 与初始信任为教学设定；克里米亚资产等其他索赔不在本局。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "ua",
+      "name": "乌克兰",
+      "role_label": "乌克兰（Naftogaz/GTSOU）",
+      "public": {
+        "institution": "国家；Naftogaz、乌克兰天然气传输系统运营商（GTSOU）",
+        "position": "要执行斯德哥尔摩仲裁裁决、5 年合同、65/40 bcm 保证量；不恢复直接购气；称结果是“可接受的妥协”",
+        "position_highlights": [
+          "执行斯德哥尔摩仲裁裁决",
+          "5 年合同、65/40 bcm 保证量",
+          "不恢复直接购气"
+        ],
+        "style": "以仲裁判决与五年过境收入为锚，先拿到钱，再锁长期合同",
+        "public_constraints": [
+          "必须执行斯德哥尔摩仲裁裁决",
+          "不接受恢复直接购气",
+          "2021–2024 年至少 40 bcm/年过境量",
+          "需要 2020-01-01 前生效以避免断气"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S02",
+            "text": "USD 2.918 billion compensation ... received ... on 27 December 2019"
+          },
+          {
+            "source_id": "S02",
+            "text": "65 bcm/year for 2020 and 40 bcm/year for 2021-2024"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O3",
+            "weight": 0.15,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 65,
+            "weight": 0.25,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": 7.1,
+            "weight": 0.2,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O1",
+            "weight": 0.15,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不接受 2019-12-31 到期不续约（O1）"
+          },
+          {
+            "issue_id": "I2",
+            "op": "min",
+            "value": 40,
+            "hard": true,
+            "reason": "2021–2024 年至少 40 bcm/年，2020 年 65 bcm"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不能放弃判决款；O2/O3 均含支付 29.18 亿美元"
+          },
+          {
+            "issue_id": "I4",
+            "op": "min",
+            "value": 7.0,
+            "hard": true,
+            "reason": "五年保证收入不能低于约 70 亿美元"
+          },
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O1",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "不接受五年直接供应合同（O2）"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "维持悬案索赔并依靠欧洲临时互联安排；2020-01-01 后过境量存在中断风险。",
+          "basis": "乌克兰已获仲裁裁决，但国内财政与欧洲冬季供应都需要新合同落地。"
+        },
+        "hidden_task": "确保 29.18 亿美元先到账，拿到五年合同与 40 bcm/年保证量，并维持不直接购气。",
+        "priority_ranking": [
+          "I3",
+          "I2",
+          "I1",
+          "I4",
+          "I5"
+        ],
+        "win_condition": "I3 为 O2、I2 ≥ 40、I4 ≥ 7.0、I5 为 O1。"
+      }
+    },
+    {
+      "party_id": "ru",
+      "name": "俄罗斯",
+      "role_label": "俄罗斯（Gazprom/能源部）",
+      "public": {
+        "institution": "国家；Gazprom、能源部",
+        "position": "要一揽子和解，支付 29.18 亿美元并撤诉，换五年过境；文件自 2020-01-01 起生效",
+        "position_highlights": [
+          "一揽子和解",
+          "支付 29.18 亿美元并撤诉",
+          "换五年过境"
+        ],
+        "style": "以一揽子和解换五年过境，把钱付了但把索赔风险封口",
+        "public_constraints": [
+          "必须终局解决 Naftogaz 全部未决索赔",
+          "希望锁定 2020 年以后过境通道",
+          "不接受新的价格或索赔风险",
+          "需要文件在 2020-01-01 前生效"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S02",
+            "text": "signed a set of agreements to ensure Russian gas transit over the next five years"
+          },
+          {
+            "source_id": "S05",
+            "text": "documents ... provide for the transit ... after December 31, 2019"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": "O3",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I2",
+            "target": 40,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.3,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": 7.0,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I5",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "必须锁定 2020 年以后过境通道"
+          },
+          {
+            "issue_id": "I2",
+            "op": "min",
+            "value": 40,
+            "hard": true,
+            "reason": "ship-or-pay 最低量不得低于 40 bcm/年"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O2"
+            ],
+            "hard": true,
+            "reason": "必须一揽子和解并互撤索赔（O2）"
+          },
+          {
+            "issue_id": "I5",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "不排斥未来供应合同，但不接受短期供应 O3"
+          }
+        ],
+        "batna": {
+          "utility": 40,
+          "description": "继续以现有通道输气至 2019 年底，面对 122 亿美元索赔与资产冻结；2020 年起过境存在中断风险。",
+          "basis": "Gazprom 已支付判决款，但只解决判决不等于解决全部未决索赔。"
+        },
+        "hidden_task": "支付 29.18 亿美元并互撤索赔，换得五年过境与 40 bcm/年保证量，且不承担新供应义务。",
+        "priority_ranking": [
+          "I3",
+          "I1",
+          "I2",
+          "I5",
+          "I4"
+        ],
+        "win_condition": "I3 为 O2、I1 为 O3、I2 ≥ 40、I5 为 O1。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "过境合同期限",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "到期不续约",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "1 年过渡",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "5 年合同",
+          "order": 3
+        }
+      ],
+      "initial": "O1",
+      "description": "俄罗斯要长期锁定通道；乌克兰要改革窗口与过境收入"
+    },
+    {
+      "issue_id": "I2",
+      "name": "最低保证过境量",
+      "type": "numeric",
+      "unit": "bcm/年",
+      "range": {
+        "min": 0,
+        "max": 65,
+        "step": 5
+      },
+      "initial": 0,
+      "description": "2020 年 65 bcm、2021–2024 年 40 bcm；俄方要保证“ship-or-pay”，乌方要可执行收入"
+    },
+    {
+      "issue_id": "I3",
+      "name": "仲裁与索赔和解",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "维持全部索赔（122 亿 + 13.3 亿立方米）",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "俄方付 29.18 亿美元后全面和解并互撤索赔",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "只付判决款、保留其他索赔",
+          "order": 3
+        }
+      ],
+      "initial": "O1",
+      "description": "乌克兰要执行裁决；俄罗斯要终局性和解、解除资产冻结"
+    },
+    {
+      "issue_id": "I4",
+      "name": "五年过境最低收入",
+      "type": "numeric",
+      "unit": "十亿美元",
+      "range": {
+        "min": 0,
+        "max": 7.5,
+        "step": 0.1
+      },
+      "initial": 0,
+      "description": "2020 年 65 bcm 对应约 21 亿美元；五年保证收入超过 71 亿美元"
+    },
+    {
+      "issue_id": "I5",
+      "name": "直接供气合同",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "不签供应合同（仅过境）",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "签五年供应合同、价格挂钩 NCG",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "短期供应",
+          "order": 3
+        }
+      ],
+      "initial": "O1",
+      "description": "乌克兰不愿恢复直接购气；Gazprom 表示未来有兴趣；本套协议不含供气"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "Statement of Vice-President Maroš Šefčovič on the positive outcome of trilateral gas talks",
+      "issuer": "European Commission",
+      "doc_no": "Statement/19/6841",
+      "url": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/statement_19_6841/STATEMENT_19_6841_EN.pdf",
+      "published_at": "2019-12-20",
+      "confidence": "A",
+      "quote": "“the three parties agreed on a protocol specifying the arrangements for the long-term transit ...”",
+      "locator": "声明正文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Naftogaz, GTSOU and Gazprom signed a set of agreements ...",
+      "issuer": "Naftogaz Ukraine",
+      "doc_no": "",
+      "url": "https://www.naftogaz.com/en/news/naftogaz-gtsou-and-gazprom-signed-a-set-of-agreements-to-ensure-russian-gas-transit-over-the-next-five-years",
+      "published_at": "2019-12-31",
+      "confidence": "A",
+      "quote": "“USD 2.918 billion compensation ... received ... on 27 December 2019”；“65 bcm/year for 2020 and 40 bcm/year for 2021-2024”",
+      "locator": "公告正文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Notes to the consolidated financial statements 2019",
+      "issuer": "Naftogaz Ukraine",
+      "doc_no": "",
+      "url": "https://www.naftogaz.com/short/f2acc65b",
+      "published_at": "2020",
+      "confidence": "A",
+      "quote": "“On 27 December 2019, Gazprom paid the USD 2.9 billion ...”",
+      "locator": "附注“仲裁与和解”段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Protocol of the meetings ... (19–20 December 2019, Berlin and Minsk)",
+      "issuer": "EU/Ukraine/Russia（lb.ua 全文转载）",
+      "doc_no": "",
+      "url": "https://lb.ua/economics/2019/12/21/445502_protokol_vstrechi_predstaviteley.html",
+      "published_at": "2019-12-20",
+      "confidence": "B",
+      "quote": "“including claims of Naftogaz of Ukraine for 12.2 billion US dollars and for 1.33 billion cubic meters”",
+      "locator": "协议第1条",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Gazprom CEO says Russian energy giant signs package deal with Ukraine on gas transit",
+      "issuer": "TASS",
+      "doc_no": "",
+      "url": "https://tass.com/economy/1105085",
+      "published_at": "2019-12-30",
+      "confidence": "B",
+      "quote": "“documents ... provide for the transit ... after December 31, 2019”",
+      "locator": "报道正文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "End of transit via Ukraine – Information from the conclusions of the Commission's assessment",
+      "issuer": "European Commission",
+      "doc_no": "",
+      "url": "https://energy.ec.europa.eu/document/download/e8a46964-f29b-44f8-9410-689f9e34463b_en?filename=241211%20-%20End%20of%20UA%20transit%20-%20draft%20conclusions%20for%20publication%20-%20final_1.pdf",
+      "published_at": "2024-12-11",
+      "confidence": "A",
+      "quote": "“65 bcm in 2020 and 40 bcm per year from 2021 to 2024”",
+      "locator": "Introduction on the Ukraine transit agreement",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "2019-12-20 三方签署过境 Protocol",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“the three parties agreed on a protocol”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "2019-12-27 Gazprom 支付 29.18 亿美元仲裁款",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“USD 2.918 billion ... received ... on 27 December 2019”",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "2019-12-30 签署五年过境合同与和解协议",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“signed a set of agreements ... until 2024 inclusive”",
+      "applies_to": [
+        "I1",
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "2020 年保证过境 65 bcm，2021–2024 年 40 bcm/年",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“65 bcm/year for 2020 and 40 bcm/year for 2021-2024”",
+      "applies_to": [
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "乌克兰放弃 122 亿美元及 13.3 亿立方米索赔",
+      "type": "事实",
+      "source_id": "S04",
+      "quote": "“including claims of Naftogaz of Ukraine for 12.2 billion US dollars and for 1.33 billion cubic meters”",
+      "applies_to": [
+        "I3"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "本套协议不含直接供气合同",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“The issue of gas supply was not subject to the package agreements.”",
+      "applies_to": [
+        "I5"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F07",
+      "text": "五年保证过境收入超过 71 亿美元",
+      "type": "事实",
+      "source_id": "S02",
+      "quote": "“will exceed $7.1 billion over the five-year period”",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2019-12-20",
+      "event": "柏林/明斯克三方会谈签署过境 Protocol",
+      "source_id": "S01"
+    },
+    {
+      "date": "2019-12-27",
+      "event": "Gazprom 按斯德哥尔摩仲裁裁决支付 29.18 亿美元",
+      "source_id": "S02"
+    },
+    {
+      "date": "2019-12-30",
+      "event": "Naftogaz/GTSOU 与 Gazprom 签署互联、五年过境与和解文件",
+      "source_id": "S02"
+    },
+    {
+      "date": "2020-01-01",
+      "event": "新过境合同生效",
+      "source_id": "S02"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "柏林三方会谈开幕",
+      "date": "2019-12-19",
+      "actors": [
+        "ua",
+        "ru"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "ua": {
+          "trust": 1
+        },
+        "ru": {
+          "trust": 1
+        }
+      },
+      "text": "欧盟委员会召集的三方会谈在柏林开幕，乌克兰与俄罗斯能源部长及两家公司代表就过境量、合同期限与仲裁和解展开最后磋商，并确认由欧盟继续居中协调。",
+      "flavor": "最后窗口在柏林打开。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "过境议定书签署",
+      "date": "2019-12-20",
+      "actors": [
+        "ua",
+        "ru"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "ua": {
+          "interest": 2
+        },
+        "ru": {
+          "interest": 2
+        }
+      },
+      "text": "三方签署 Protocol，确认 2020 年 65 bcm、2021–2024 年各 40 bcm 的最低过境量，并把赔偿、撤诉与资产解冻纳入同一政治框架。",
+      "flavor": "一纸议定书，两种解读。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "29.18亿美元到账",
+      "date": "2019-12-27",
+      "actors": [
+        "ua",
+        "ru"
+      ],
+      "issue_ids": [
+        "I3"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "ua": {
+          "trust": 2
+        },
+        "ru": {
+          "trust": 1
+        }
+      },
+      "text": "Gazprom 按斯德哥尔摩仲裁裁决向 Naftogaz 支付 29.18 亿美元（含利息），乌方确认到账；和解包中最关键的一笔补偿先落地。",
+      "flavor": "先把已判的钱付了。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "互联协议签署",
+      "date": "2019-12-30",
+      "actors": [
+        "ua",
+        "ru"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I4"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "ua": {
+          "interest": 1
+        },
+        "ru": {
+          "interest": 1
+        }
+      },
+      "text": "GTSOU 与 Gazprom 签署互联协议，确认技术规则与过境容量安排；Naftogaz 与 Gazprom 另签过境与和解协议，政治框架落成操作文件。",
+      "flavor": "技术附件先落地。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "五年合同签署",
+      "date": "2019-12-30",
+      "actors": [
+        "ua",
+        "ru"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S02",
+      "effects": {
+        "ua": {
+          "interest": 2
+        },
+        "ru": {
+          "interest": 2
+        }
+      },
+      "text": "Naftogaz 与 Gazprom 签署过境与和解协议，GTSOU 与 Gazprom 的互联协议同日生效；五年安排自 2020-01-01 生效，欧盟称其稳定了过境框架。",
+      "flavor": "五年合同生效。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "五年过境协议与仲裁和解",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O3"
+            ]
+          },
+          "I2": {
+            "op": ">=",
+            "value": 40
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I4": {
+            "op": ">=",
+            "value": 7.0
+          },
+          "I5": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "Naftogaz/GTSOU 与 Gazprom 签署五年过境与和解一揽子，2020-01-01 生效。",
+      "epilogue": "2019-12-30 的三份文件把 29.18 亿美元仲裁款、互撤全部未决索赔与五年过境合同绑在一起：2020 年保证过境 65 bcm，2021–2024 年各 40 bcm，五年保证收入超过 71 亿美元；本套协议不含直接供气合同。",
+      "unlock_hint": "仲裁和解、五年合同与 40 bcm/年同时落定",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "一年过渡与仲裁和解",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I4": {
+            "op": ">=",
+            "value": 6.5
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "双方先以一年过渡合同维持过境，五年长期安排留待后续。",
+      "epilogue": "仲裁和解落地，但过境只签一年，欧洲与乌克兰都没有拿到五年收入的确定性；2020 年底仍需重新谈续约与保证量。",
+      "unlock_hint": "先和解、先保供，长期合同后置",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E03",
+      "title": "只结仲裁、不签长期合同",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I1": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 2,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "29.18 亿美元支付与互撤索赔先落地，2020 年过境合同未续。",
+      "epilogue": "双方只完成了仲裁和解与撤诉，长期过境合同没有签成。2020-01-01 之后乌克兰通道能否继续输气取决于临时技术安排，欧盟的供应安全压力上升。",
+      "unlock_hint": "钱到账、合同没签",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E04",
+      "title": "过境协议谈判僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "仲裁和解、合同期限与保证量互不相让，谈判陷入僵局。",
+      "epilogue": "乌克兰坚持 29.18 亿美元到账与五年合同，俄罗斯要求一揽子和解并锁定长期通道；双方都不愿先让，2020-01-01 前未能签署一揽子文件。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "过境中断",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判破裂，2019-12-31 合同到期后过境未能续约。",
+      "epilogue": "一方退出签署程序，2009 年过境合同到期后没有替代安排。乌克兰通道的输气在欧洲冬季面临中断，双方互相指责并把问题推给欧盟。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "年底期限耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到决策点，三份文件未能按时签署。",
+      "epilogue": "12 月 30 日的签署窗口被耗尽，只有 Protocol 的框架留下。2020-01-01 新合同没有生效，过境安排回到临时状态。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 2,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "合同期限是乌克兰要的改革窗口与俄罗斯要的通道锁定之间的正面冲突；O3 五年是历史落点，O2 一年是折中。",
+      "common_mistake": "只谈价格或保证量却不碰合同期限，俄罗斯会担心 2020 年后通道随时中断。",
+      "specific_advice": "把 I2=40 bcm 与 I4=7.0 同 I1=O3 打包，明确五年收入的确定性。",
+      "if_rejected": "若俄方拒绝五年，就退到 I1=O2（一年过渡）换取 I3=O2 的和解先落地。",
+      "red_flag": "俄方一边要五年一边拒绝任何最低保证量，说明它只想锁通道、不想承担 ship-or-pay。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "保证量既是乌克兰的过境收入基础，也是俄罗斯的 ship-or-pay 承诺；2020 年 65 bcm、之后 40 bcm 是历史值。",
+      "common_mistake": "把 2020 年的 65 bcm 当成五年固定量，会超出后续年度的实际管道合同安排。",
+      "specific_advice": "先接受 40 bcm/年的长期底线，再把 2020 年 65 bcm 写入首年执行条款，换取 I3=O2。",
+      "if_rejected": "若俄方只肯给更低保证量，就用 I4 的最低收入或 I1 的过渡期限作交换。",
+      "red_flag": "俄方要求把保证量写成“能力”而非“承诺”，说明它不愿承担照付不议。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "29.18 亿美元是已判决款项，互撤 122 亿美元及 13.3 亿立方米索赔是俄方要的终局性；O2 是唯一的一揽子点。",
+      "common_mistake": "把 29.18 亿美元支付与撤诉拆开，俄罗斯会担心付钱后仍被追索。",
+      "specific_advice": "用 I3=O2 换 I1=O3 与 I2≥40，并确认支付在签署前完成。",
+      "if_rejected": "若对方拒绝互撤全部索赔，就退到 I3=O3（只付判决款、保留其他索赔）并接受 I1=O2。",
+      "red_flag": "对方只愿付判决款却要求乌克兰放弃全部索赔，说明它在用一笔钱买终局性。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "五年最低收入是乌克兰国内最直观的成果；Naftogaz 公告称将超过 71 亿美元，历史回放取 7.1。",
+      "common_mistake": "把收入写成“预计”而不是“保证”，乌克兰国内会认为合同没有约束力。",
+      "specific_advice": "用 I4≥7.0 与 I2≥40 相互印证，再在 I1 上给五年期限。",
+      "if_rejected": "若俄方压低收入，就要求 I1=O3 并把 2020 年过境量写高作为首年补偿。",
+      "red_flag": "俄方接受 ship-or-pay 却拒绝任何最低收入表述，说明合同缺少可执行性。"
+    },
+    {
+      "issue_id": "I5",
+      "leverage": "直接供气是乌克兰最敏感的红线：不想恢复从 Gazprom 直接买气；本套历史协议明确不含供应合同。",
+      "common_mistake": "为了拿低价气而签五年供应合同（O2），会触碰乌克兰国内政治底线。",
+      "specific_advice": "坚持 I5=O1（仅过境），用互联协议与欧盟认证满足技术供气需要。",
+      "if_rejected": "若俄方以供应为筹码，就退到 I5=O3（短期供应）并明确不写长期价格公式。",
+      "red_flag": "俄方把供应合同与过境合同捆绑，说明它想用能源恢复对乌直接杠杆。"
+    }
+  ]
+}

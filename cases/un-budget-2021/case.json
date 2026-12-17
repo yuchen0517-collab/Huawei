@@ -1,0 +1,1509 @@
+{
+  "meta": {
+    "case_id": "un-budget-2021",
+    "title": "2021·联合国方案预算：总额、发展优先项与特别政治任务",
+    "type": "historical",
+    "case_type_label": "史料局·多边",
+    "timeframe": "2020-05-11 至 2020-12-31",
+    "decision_point": "2020-12-31 联大第七十五届第 48 次全体会议（续会），议程项目 141",
+    "max_rounds": 9,
+    "relationships_initial": {
+      "us": {
+        "cn": 25,
+        "de": 55,
+        "uk": 70,
+        "jp": 60,
+        "sa": 45
+      },
+      "cn": {
+        "us": 25,
+        "de": 45,
+        "uk": 40,
+        "jp": 45,
+        "sa": 55
+      },
+      "de": {
+        "us": 55,
+        "cn": 45,
+        "uk": 70,
+        "jp": 60,
+        "sa": 45
+      },
+      "uk": {
+        "us": 70,
+        "cn": 40,
+        "de": 70,
+        "jp": 60,
+        "sa": 50
+      },
+      "jp": {
+        "us": 60,
+        "cn": 45,
+        "de": 60,
+        "uk": 60,
+        "sa": 50
+      },
+      "sa": {
+        "us": 45,
+        "cn": 55,
+        "de": 45,
+        "uk": 50,
+        "jp": 50
+      }
+    },
+    "seats": [
+      {
+        "party_id": "us",
+        "label": "美国（最大分摊国）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "cn",
+        "label": "中国（第二大会费分摊国）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "de",
+        "label": "德国（欧盟代表）",
+        "player_selectable": true
+      },
+      {
+        "party_id": "uk",
+        "label": "英国",
+        "player_selectable": true
+      },
+      {
+        "party_id": "jp",
+        "label": "日本",
+        "player_selectable": true
+      },
+      {
+        "party_id": "sa",
+        "label": "沙特阿拉伯",
+        "player_selectable": true
+      }
+    ],
+    "vote_rule": {
+      "mode": "two_thirds_present_voting",
+      "threshold": 0.6667,
+      "veto": []
+    },
+    "decision_nodes": [
+      {
+        "round": 3,
+        "label": "预算总额落到哪一档",
+        "options": [
+          "回到 2.99",
+          "3.10",
+          "3.21"
+        ]
+      },
+      {
+        "round": 5,
+        "label": "发展与特别政治任务的取舍",
+        "options": [
+          "发展优先",
+          "均衡",
+          "削减"
+        ]
+      },
+      {
+        "round": 7,
+        "label": "对俄方修正案的处理",
+        "options": [
+          "全案表决",
+          "合并修正",
+          "删除"
+        ]
+      }
+    ],
+    "briefing_source_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05"
+    ],
+    "historical": {
+      "ending_id": "E01",
+      "terminal_type": "FULL_AGREEMENT",
+      "clause_values": {
+        "2021年预算总额": 3.21,
+        "预算增幅": 7.5,
+        "发展与人道优先项": "O1",
+        "特别政治任务与人权机制经费": "O1"
+      },
+      "passed_clauses": [
+        "2021年预算总额",
+        "预算增幅",
+        "发展与人道优先项",
+        "特别政治任务与人权机制经费"
+      ],
+      "signatories": [
+        "cn",
+        "de",
+        "uk",
+        "jp",
+        "sa"
+      ]
+    }
+  },
+  "background": "2021 年方案预算的起点是秘书长 2020 年 5 月 11 日发布的 A/75/6 (Introduction)：29.873 亿美元，比 2020 年净减 2.8%。第五委员会在 12 月 23/24 日以 151 票赞成、2 票反对通过决议草案三，12 月 30 日进入全会程序。美国要求在全会作记录表决并批评预算延续“反以色列偏见”；12 月 31 日联大以 168 票赞成、2 票反对、0 票弃权通过 A/RES/75/254，最终拨款约 32.08 亿美元。本局把 193 个会员国简化为 6 席关键出资方与集团席位，按《宪章》第 18 条第 2 款出席并投票 2/3 表决。",
+  "assumptions": [
+    {
+      "assumption_id": "A1",
+      "text": "真实联大有 193 个会员国，本局 6 席是关键出资方与集团席位的简化；历史票数 168-2-0 只作背景。",
+      "reason": "引擎一桌 6 席；选题卡已按主要出资国、欧盟代表与 77 国集团成员简化。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A2",
+      "text": "按《宪章》第 18 条第 2 款使用 two_thirds_present_voting；弃权不计入分母，6 席全员在场时 4 票赞成可通过。",
+      "reason": "预算属于第 18 条第 2 款明文列举的“budgetary questions”，记录中没有另作重要问题动议。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A3",
+      "text": "I1 的历史值取 3.21（约 32.08 亿美元）；I2 取 7.5（相对秘书长提案约 7.4% 的增幅）。",
+      "reason": "引擎数值步长分别为 0.01 与 0.5，按 A/RES/75/254 的拨款额与提案额折算。",
+      "affects": [
+        "I1",
+        "I2"
+      ]
+    },
+    {
+      "assumption_id": "A4",
+      "text": "I3/I4 的发展、人道、UNRWA 与特别政治任务经费为教学选项；历史回放取“全额保留”。",
+      "reason": "决议正文以拨款段为准，游戏用可交换的优先项选项表达。",
+      "affects": [
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "assumption_id": "A5",
+      "text": "各方目标权重、红线、BATNA 与初始信任为教学设定；沙特是否足以代表 77 国集团、日本是否换成欧盟轮值主席国不在本局自动解决。",
+      "reason": "公开来源没有公布谈判授权与内部权重；本局只保证方向与相对排序符合选题卡。",
+      "affects": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    }
+  ],
+  "parties": [
+    {
+      "party_id": "us",
+      "name": "美国",
+      "role_label": "最大出资国/反对票",
+      "public": {
+        "institution": "最大会费分摊国；2020 年预算表决中要求记录表决",
+        "position": "反对“以反以色列偏见为代价的妥协”；主张效率与削减",
+        "position_highlights": [
+          "反对“以反以色列偏见为代价的妥协”",
+          "主张效率与削减"
+        ],
+        "style": "以削减总额和删除国别机制条款为条件，必要时投反对票",
+        "public_constraints": [
+          "反对以反以色列偏见为代价的妥协",
+          "主张效率与削减",
+          "不介意作记录表决并投反对票",
+          "要求可核查的成果"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "a budget that reflects an accommodation that extends a shameful legacy of hate, anti-Semitism and anti-Israel bias"
+          },
+          {
+            "source_id": "S01",
+            "text": "Against: Israel, United States of America"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 3.0,
+            "weight": 0.3,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 0,
+            "weight": 0.15,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O2",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.35,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 3.21,
+            "hard": true,
+            "reason": "超过 32.1 亿美元无法向国内交代"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ],
+            "hard": true,
+            "reason": "反对“以反以色列偏见为代价的妥协”，必须削减或取消相关机制"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "发展资金可谈，但优先削减"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "投反对票并公开批评预算；依靠 2/3 门槛与其他出资国施压，但预算仍可能通过。",
+          "basis": "美国是最大分摊国，掌握政治压力与预算辩论的话语权。"
+        },
+        "hidden_task": "把预算压到 32.1 亿美元以内并删除反对的国别机制条款；否则作记录表决并投反对票。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I3",
+          "I2"
+        ],
+        "win_condition": "I1 ≤ 3.21 且 I4 为 O2/O3，I3 不高于 O2。"
+      }
+    },
+    {
+      "party_id": "cn",
+      "name": "中国",
+      "role_label": "第二出资国/77 国集团+中国",
+      "public": {
+        "institution": "第二大会费分摊国；77 国集团+中国的重要成员",
+        "position": "支持通过预算，强调联合国发展支柱与多边主义；在预算修正案中支持削弱特定国别机制",
+        "position_highlights": [
+          "支持通过预算",
+          "强调联合国发展支柱与多边主义",
+          "在预算修正案中支持削弱特定国别机制"
+        ],
+        "style": "保住发展、南南合作与 UNRWA 资金，支持预算但反对资金挪去军事化",
+        "public_constraints": [
+          "强调联合国发展支柱与多边主义",
+          "支持通过预算",
+          "在预算修正案中支持削弱特定国别机制",
+          "不接受发展资金被挪去政治任务"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持通过预算"
+          },
+          {
+            "source_id": "S03",
+            "text": "the Committee adopted resolution A/C.5/75/L.19 ... by a recorded vote of 151 to 2"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 3.21,
+            "weight": 0.3,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 7.5,
+            "weight": 0.1,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O2",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "发展与人道资金不能削减"
+          },
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 3.18,
+            "hard": true,
+            "reason": "不能在发展、人道与 UNRWA 未保障前压缩总额"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2",
+              "O3"
+            ],
+            "hard": false,
+            "reason": "更希望削弱特定国别机制，但可接受保留以换取预算通过"
+          }
+        ],
+        "batna": {
+          "utility": 50,
+          "description": "支持预算但要求保住发展资金；若发展资金被砍，可弃权但预算仍可能以其他票数通过。",
+          "basis": "中国是第二大会费分摊国与 77 国集团+中国的重要成员。"
+        },
+        "hidden_task": "保住发展、南南合作、UNRWA 与特别政治任务，支持通过预算并避免发展资金被削减。",
+        "priority_ranking": [
+          "I3",
+          "I1",
+          "I4",
+          "I2"
+        ],
+        "win_condition": "I3 为 O1 且 I1 ≥ 3.18，支持通过。"
+      }
+    },
+    {
+      "party_id": "de",
+      "name": "德国",
+      "role_label": "欧盟代表",
+      "public": {
+        "institution": "欧盟最大出资国之一；代表欧盟及其成员国发言",
+        "position": "反对俄方修正案，支持第五委员会共识预算；强调效率与机构改革",
+        "position_highlights": [
+          "反对俄方修正案",
+          "支持第五委员会共识预算",
+          "强调效率与机构改革"
+        ],
+        "style": "支持第五委员会共识预算，反对俄方修正案，以效率和改革换美方接受总额",
+        "public_constraints": [
+          "代表欧盟及其成员国发言",
+          "反对俄方修正案",
+          "支持第五委员会共识预算",
+          "强调效率与机构改革"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "Bientzle 代表欧盟发言"
+          },
+          {
+            "source_id": "S01",
+            "text": "Draft resolution III was adopted by 168 votes to 2"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 3.21,
+            "weight": 0.25,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 7.5,
+            "weight": 0.15,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 3.15,
+            "hard": true,
+            "reason": "不能回到不可执行的削减版"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "反对取消或合并特别政治任务与人权机制的俄方修正案"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "希望全额保留，但可接受按比例削减以换取美方支持"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "支持第五委员会共识预算；若预算被否决，2021 年 1 月 1 日将面临无预算可用的风险。",
+          "basis": "德国是欧盟最大出资国之一，承担协调欧盟立场与避免停摆的角色。"
+        },
+        "hidden_task": "推动可执行预算，反对取消或合并特别政治任务与人权机制的修正案，并在效率与改革上换取美方接受总额。",
+        "priority_ranking": [
+          "I4",
+          "I1",
+          "I3",
+          "I2"
+        ],
+        "win_condition": "I1 ≥ 3.18 且 I4 为 O1，支持通过。"
+      }
+    },
+    {
+      "party_id": "uk",
+      "name": "英国",
+      "role_label": "主要出资国",
+      "public": {
+        "institution": "安理会常任理事国、主要出资国",
+        "position": "支持通过预算；主张预算纪律与可核查的成果",
+        "position_highlights": [
+          "支持通过预算",
+          "主张预算纪律与可核查的成果"
+        ],
+        "style": "要预算纪律与可核查成果，但避免 2021 年无预算可用",
+        "public_constraints": [
+          "安理会常任理事国与主要出资国",
+          "支持通过预算",
+          "主张预算纪律与可核查的成果",
+          "不接受机构无序扩张"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持通过预算"
+          },
+          {
+            "source_id": "S01",
+            "text": "主张预算纪律与可核查的成果"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 3.21,
+            "weight": 0.3,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 7.5,
+            "weight": 0.15,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.3,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 3.18,
+            "hard": true,
+            "reason": "预算不能低到无法执行"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": true,
+            "reason": "不接受取消或合并特别政治任务与人权机制"
+          },
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "希望全额保留，但可接受效率调整"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "支持预算并推动改革；若预算被否决，英国将面临盟友对美国孤立主义的指责与无预算风险。",
+          "basis": "英国是安理会常任理事国与主要出资国，在预算纪律改革上有话语权。"
+        },
+        "hidden_task": "通过可执行预算，维持特别政治任务与人权机制，并以效率与透明度换取美方支持。",
+        "priority_ranking": [
+          "I1",
+          "I4",
+          "I3",
+          "I2"
+        ],
+        "win_condition": "I1 ≥ 3.18 且 I4 为 O1，支持通过。"
+      }
+    },
+    {
+      "party_id": "jp",
+      "name": "日本",
+      "role_label": "主要出资国",
+      "public": {
+        "institution": "主要出资国，重视预算最大增幅与效率",
+        "position": "支持通过预算；倾向控制总额、提高透明度",
+        "position_highlights": [
+          "支持通过预算",
+          "倾向控制总额、提高透明度"
+        ],
+        "style": "控制总额、提高透明度，避免预算被否决",
+        "public_constraints": [
+          "主要出资国，重视预算最大增幅与效率",
+          "支持通过预算",
+          "倾向控制总额、提高透明度",
+          "不愿承担无限追加"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持通过预算"
+          },
+          {
+            "source_id": "S01",
+            "text": "倾向控制总额、提高透明度"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 3.18,
+            "weight": 0.35,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 5.0,
+            "weight": 0.2,
+            "direction": "lower_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.25,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I1",
+            "op": "max",
+            "value": 3.25,
+            "hard": true,
+            "reason": "总额不能突破 32.5 亿美元"
+          },
+          {
+            "issue_id": "I2",
+            "op": "max",
+            "value": 8.0,
+            "hard": true,
+            "reason": "增幅不能超过约 8%"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "希望保留机构独立性，但可接受效率审查"
+          }
+        ],
+        "batna": {
+          "utility": 55,
+          "description": "支持预算但要求透明度；若总额失控，可转向弃权。",
+          "basis": "日本是主要出资国，国内对联合国预算效率与份额有强烈关注。"
+        },
+        "hidden_task": "把总额控制在 32.1 亿美元左右、增幅不超过 8%，同时支持通过预算。",
+        "priority_ranking": [
+          "I1",
+          "I2",
+          "I4",
+          "I3"
+        ],
+        "win_condition": "3.15 ≤ I1 ≤ 3.21 且 I2 ≤ 8.0。"
+      }
+    },
+    {
+      "party_id": "sa",
+      "name": "沙特阿拉伯",
+      "role_label": "77 国集团/阿拉伯集团",
+      "public": {
+        "institution": "77 国集团/阿拉伯集团成员，发展与人道议题摇摆席",
+        "position": "支持通过预算；关心发展、人道与近东救济工程处资金",
+        "position_highlights": [
+          "支持通过预算",
+          "关心发展、人道与近东救济工程处资金"
+        ],
+        "style": "保住发展、人道与 UNRWA 资金，在出资国与 77 国集团之间当桥梁",
+        "public_constraints": [
+          "77 国集团/阿拉伯集团成员",
+          "支持通过预算",
+          "关心发展、人道与近东救济工程处资金",
+          "不希望被卷入美以争议"
+        ],
+        "key_quotes": [
+          {
+            "source_id": "S01",
+            "text": "支持通过预算"
+          },
+          {
+            "source_id": "S03",
+            "text": "support for UNRWA and development"
+          }
+        ]
+      },
+      "private": {
+        "goals": [
+          {
+            "issue_id": "I1",
+            "target": 3.21,
+            "weight": 0.3,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I2",
+            "target": 7.5,
+            "weight": 0.15,
+            "direction": "higher_better"
+          },
+          {
+            "issue_id": "I3",
+            "target": "O1",
+            "weight": 0.35,
+            "direction": "ranked"
+          },
+          {
+            "issue_id": "I4",
+            "target": "O1",
+            "weight": 0.2,
+            "direction": "ranked"
+          }
+        ],
+        "redlines": [
+          {
+            "issue_id": "I3",
+            "op": "in",
+            "value": [
+              "O1"
+            ],
+            "hard": true,
+            "reason": "发展与人道、UNRWA 资金不能削减"
+          },
+          {
+            "issue_id": "I4",
+            "op": "in",
+            "value": [
+              "O1",
+              "O2"
+            ],
+            "hard": false,
+            "reason": "希望保留特别政治任务，但可接受效率审查"
+          },
+          {
+            "issue_id": "I1",
+            "op": "min",
+            "value": 3.18,
+            "hard": false,
+            "reason": "希望预算足以维持发展与人道承诺"
+          }
+        ],
+        "batna": {
+          "utility": 45,
+          "description": "支持预算并守住发展资金；若发展资金被砍，可弃权但预算仍可能通过。",
+          "basis": "沙特是 77 国集团/阿拉伯集团成员，在发展与 UNRWA 议题上有动员能力。"
+        },
+        "hidden_task": "保住发展、人道与 UNRWA 资金，支持通过预算并避免被指选边。",
+        "priority_ranking": [
+          "I3",
+          "I1",
+          "I4",
+          "I2"
+        ],
+        "win_condition": "I3 为 O1 且 I1 ≥ 3.18，支持通过。"
+      }
+    }
+  ],
+  "issues": [
+    {
+      "issue_id": "I1",
+      "name": "2021年预算总额",
+      "type": "numeric",
+      "unit": "十亿美元",
+      "range": {
+        "min": 2.98,
+        "max": 3.3,
+        "step": 0.01
+      },
+      "initial": 2.99,
+      "description": "美国要削减；多数国要恢复发展、人道与特别政治任务经费"
+    },
+    {
+      "issue_id": "I2",
+      "name": "预算增幅",
+      "type": "numeric",
+      "unit": "%",
+      "range": {
+        "min": -5,
+        "max": 10,
+        "step": 0.5
+      },
+      "initial": 0,
+      "description": "从提案 29.87 亿美元到最终约 32.1 亿美元，增幅约 7%"
+    },
+    {
+      "issue_id": "I3",
+      "name": "发展与人道优先项",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "全额保留",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "按比例削减",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "转向新优先事项",
+          "order": 3
+        }
+      ],
+      "initial": "O1",
+      "description": "发展资金与近东救济工程处是否被牺牲；77 国集团要求恢复"
+    },
+    {
+      "issue_id": "I4",
+      "name": "特别政治任务与人权机制经费",
+      "type": "enumerated",
+      "unit": "",
+      "options": [
+        {
+          "option_id": "O1",
+          "label": "全额保留",
+          "order": 1
+        },
+        {
+          "option_id": "O2",
+          "label": "削减",
+          "order": 2
+        },
+        {
+          "option_id": "O3",
+          "label": "取消或合并",
+          "order": 3
+        }
+      ],
+      "initial": "O1",
+      "description": "美国反对“反以色列偏见”条文；俄罗斯反对资助叙利亚调查机制；其他方要保机构独立性"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "name": "General Assembly, 75th session, 48th plenary meeting (Resumption 1)",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/75/PV.48 (Resumption 1)",
+      "url": "https://docs.un.org/en/A/PV.48(RESUMPTION1)",
+      "published_at": "2020-12-31",
+      "confidence": "A",
+      "quote": "“Draft resolution III was adopted by 168 votes to 2 (resolution 75/254).”",
+      "locator": "第25/29页，议程项目141表决段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S02",
+      "name": "Programme budget for 2021",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/RES/75/254",
+      "url": "https://docs.un.org/en/A/RES/75/254",
+      "published_at": "2020-12-31",
+      "confidence": "A",
+      "quote": "决议草案三获得通过，成为 A/RES/75/254",
+      "locator": "决议正文",
+      "status": "verified"
+    },
+    {
+      "source_id": "S03",
+      "name": "Report of the Fifth Committee (A/75/682)",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/75/682",
+      "url": "https://docs.un.org/en/A/75/682",
+      "published_at": "2020-12",
+      "confidence": "A",
+      "quote": "“the Committee adopted resolution A/C.5/75/L.19 ... by a recorded vote of 151 to 2”",
+      "locator": "第58段",
+      "status": "verified"
+    },
+    {
+      "source_id": "S04",
+      "name": "Charter of the United Nations, Article 18",
+      "issuer": "United Nations",
+      "doc_no": "",
+      "url": "https://www.un.org/en/about-us/un-charter",
+      "published_at": "1945-06-26",
+      "confidence": "A",
+      "quote": "“Decisions of the General Assembly on important questions shall be made by a two-thirds majority of the members present and voting.”",
+      "locator": "第18条第2款",
+      "status": "verified"
+    },
+    {
+      "source_id": "S05",
+      "name": "Proposed programme budget for 2021: Introduction",
+      "issuer": "UN General Assembly",
+      "doc_no": "A/75/6 (Introduction)",
+      "url": "https://digitallibrary.un.org/nanna/record/3862390/files/A_75_6_%28Introduction%29-EN.pdf?withWatermark=0&withMetadata=0&registerDownload=1&version=1",
+      "published_at": "2020-05-11",
+      "confidence": "A",
+      "quote": "“The proposed level of resources for 2021 amounts to $2,987.3 million ... a net decrease of ... 2.8 per cent”",
+      "locator": "第47段、执行摘要",
+      "status": "verified"
+    },
+    {
+      "source_id": "S06",
+      "name": "Draft resolution III: Programme budget for 2021",
+      "issuer": "UN General Assembly, Fifth Committee",
+      "doc_no": "A/C.5/75/L.19",
+      "url": "https://docs.un.org/en/A/C.5/75/L.19",
+      "published_at": "2020-12-30",
+      "confidence": "A",
+      "quote": "“Programme budget for 2021”",
+      "locator": "决议草案三",
+      "status": "verified"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "F01",
+      "text": "2020-12-31 联大以 168-2-0 通过 2021 年方案预算",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“Draft resolution III was adopted by 168 votes to 2”",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F02",
+      "text": "反对票为以色列、美国",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“Against: Israel, United States of America”",
+      "applies_to": [
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F03",
+      "text": "第五委员会阶段为 151 票赞成、2 票反对",
+      "type": "事实",
+      "source_id": "S03",
+      "quote": "“by a recorded vote of 151 to 2”",
+      "applies_to": [
+        "I1"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F04",
+      "text": "该预算属宪章第 18 条第 2 款“预算问题”",
+      "type": "事实",
+      "source_id": "S04",
+      "quote": "“budgetary questions”",
+      "applies_to": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F05",
+      "text": "秘书长提案 29.873 亿美元，比 2020 年净减 2.8%",
+      "type": "事实",
+      "source_id": "S05",
+      "quote": "“The proposed level of resources for 2021 amounts to $2,987.3 million ... a net decrease of ... 2.8 per cent”",
+      "applies_to": [
+        "I1",
+        "I2"
+      ],
+      "usable_by": "all"
+    },
+    {
+      "fact_id": "F06",
+      "text": "美国代表称预算延续“反以色列偏见”，据此要求表决",
+      "type": "事实",
+      "source_id": "S01",
+      "quote": "“a budget that reflects an accommodation that extends a shameful legacy of hate, anti-Semitism and anti-Israel bias”",
+      "applies_to": [
+        "I4"
+      ],
+      "usable_by": "all"
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2020-05-11",
+      "event": "秘书长发布 2021 年拟议方案预算 A/75/6 (Introduction)",
+      "source_id": "S05"
+    },
+    {
+      "date": "2020-12-23/24",
+      "event": "第五委员会以 151 票赞成、2 票反对通过决议草案三",
+      "source_id": "S03"
+    },
+    {
+      "date": "2020-12-30",
+      "event": "决议草案三 A/C.5/75/L.19 提交全会",
+      "source_id": "S06"
+    },
+    {
+      "date": "2020-12-31",
+      "event": "联大以 168-2-0 通过 A/RES/75/254",
+      "source_id": "S01"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "EV-01",
+      "title": "29.87亿美元提案",
+      "date": "2020-05-11",
+      "actors": [
+        "us",
+        "cn",
+        "de",
+        "uk",
+        "jp",
+        "sa"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S05",
+      "effects": {
+        "us": {
+          "interest": 1
+        },
+        "cn": {
+          "interest": 1
+        },
+        "de": {
+          "interest": 1
+        },
+        "uk": {
+          "interest": 1
+        },
+        "jp": {
+          "interest": 1
+        },
+        "sa": {
+          "interest": 1
+        }
+      },
+      "text": "秘书长发布 2021 年拟议方案预算：29.873 亿美元，比 2020 年净减 2.8%。预算总额与优先事项成为第五委员会谈判的起点。",
+      "flavor": "29.87 亿的起点。",
+      "art": "assets/events/EV-01.jpg"
+    },
+    {
+      "event_id": "EV-02",
+      "title": "五委151-2通过",
+      "date": "2020-12-23",
+      "actors": [
+        "us",
+        "cn",
+        "de",
+        "uk",
+        "jp",
+        "sa"
+      ],
+      "issue_ids": [
+        "I1",
+        "I3",
+        "I4"
+      ],
+      "source_id": "S03",
+      "effects": {
+        "us": {
+          "trust": -1
+        },
+        "cn": {
+          "interest": 1
+        },
+        "de": {
+          "interest": 1
+        },
+        "uk": {
+          "interest": 1
+        },
+        "jp": {
+          "interest": 1
+        },
+        "sa": {
+          "interest": 1
+        }
+      },
+      "text": "第五委员会以 151 票赞成、2 票反对通过 2021 年预算草案；美国与以色列反对，发展与人道项目成为争议焦点，表决结果使美国的不满公开化。",
+      "flavor": "五委先过，反对票先记下。",
+      "art": "assets/events/EV-02.jpg"
+    },
+    {
+      "event_id": "EV-03",
+      "title": "决议草案三提交",
+      "date": "2020-12-30",
+      "actors": [
+        "us",
+        "cn",
+        "de",
+        "uk",
+        "jp",
+        "sa"
+      ],
+      "issue_ids": [
+        "I1",
+        "I4"
+      ],
+      "source_id": "S06",
+      "effects": {
+        "us": {
+          "trust": 1
+        },
+        "cn": {
+          "trust": 1
+        },
+        "de": {
+          "trust": 1
+        },
+        "uk": {
+          "trust": 1
+        },
+        "jp": {
+          "trust": 1
+        },
+        "sa": {
+          "trust": 1
+        }
+      },
+      "text": "第五委员会报告 A/75/682 所载决议草案三（A/C.5/75/L.19）提交全会，2021 年方案预算进入最后表决程序。",
+      "flavor": "草案三进入全会通道。",
+      "art": "assets/events/EV-03.jpg"
+    },
+    {
+      "event_id": "EV-04",
+      "title": "美国要求记录表决",
+      "date": "2020-12-31",
+      "actors": [
+        "us",
+        "cn",
+        "de",
+        "uk",
+        "jp",
+        "sa"
+      ],
+      "issue_ids": [
+        "I3",
+        "I4"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "image": 1
+        },
+        "cn": {
+          "trust": -1
+        },
+        "de": {
+          "trust": -1
+        },
+        "uk": {
+          "trust": -1
+        },
+        "jp": {
+          "trust": -1
+        },
+        "sa": {
+          "trust": -1
+        }
+      },
+      "text": "美国要求在全会对预算草案作记录表决，并批评预算延续针对以色列的偏见；其他主要出资国与 77 国集团则倾向按共识通过，这一程序选择改变了当天的表决方式。",
+      "flavor": "要求记录表决。",
+      "art": "assets/events/EV-04.jpg"
+    },
+    {
+      "event_id": "EV-05",
+      "title": "168-2-0通过",
+      "date": "2020-12-31",
+      "actors": [
+        "us",
+        "cn",
+        "de",
+        "uk",
+        "jp",
+        "sa"
+      ],
+      "issue_ids": [
+        "I1",
+        "I2"
+      ],
+      "source_id": "S01",
+      "effects": {
+        "us": {
+          "interest": 2
+        },
+        "cn": {
+          "interest": 2
+        },
+        "de": {
+          "interest": 2
+        },
+        "uk": {
+          "interest": 2
+        },
+        "jp": {
+          "interest": 2
+        },
+        "sa": {
+          "interest": 2
+        }
+      },
+      "text": "联大以 168 票赞成、2 票反对、0 票弃权通过 A/RES/75/254；美国与以色列投反对票，2021 年预算在年度制下生效。",
+      "flavor": "168 比 2，预算落地。",
+      "art": "assets/events/EV-05.jpg"
+    }
+  ],
+  "endings": [
+    {
+      "ending_id": "E01",
+      "title": "2021 年方案预算 32.08 亿美元通过",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": ">=",
+            "value": 3.18
+          },
+          "I2": {
+            "op": ">=",
+            "value": 7.0
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O1"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "联大以 168-2-0 通过 A/RES/75/254，预算约 32.08 亿美元。",
+      "epilogue": "2020-12-31 联大第七十五届第 48 次全体会议（续会）以 168 票赞成、2 票反对、0 票弃权通过 2021 年方案预算；美国与以色列投反对票。最终拨款约 32.08 亿美元，发展、人道与特别政治任务经费保留。",
+      "unlock_hint": "32.08 亿美元预算在 2/3 门槛下通过",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E02",
+      "title": "削减版预算",
+      "type": "full",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": "<=",
+            "value": 3.05
+          },
+          "I2": {
+            "op": "<=",
+            "value": 3.0
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O2",
+              "O3"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "美国主导的削减版预算通过，发展与人道优先项被压缩。",
+      "epilogue": "这是一个推演结局：总额回到秘书长提案附近或更低，发展、人道与特别政治任务经费按比例削减或转向新优先事项。美国拿到削减成果，但 77 国集团与部分出资国的不满被写入下一轮预算谈判。",
+      "unlock_hint": "削减总额与优先项后通过",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E03",
+      "title": "发展与人道优先项被削",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {
+          "I1": {
+            "op": ">=",
+            "value": 3.1
+          },
+          "I3": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          },
+          "I4": {
+            "op": "in",
+            "value": [
+              "O2"
+            ]
+          }
+        },
+        "signatories_min": 4,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "总额维持在 32 亿美元左右，但发展、人道与特别政治任务按比例削减。",
+      "epilogue": "预算避免了停摆，但优先项被按比例削减；77 国集团与 UNRWA 支持者认为这是以发展换共识，美国也未拿到全部取消条款。",
+      "unlock_hint": "保总额、削优先项",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E04",
+      "title": "预算谈判僵局",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "DEADLOCK"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "总额与优先项互不相让，预算表决陷入僵局。",
+      "epilogue": "美国要削减并删除相关机制，中国、沙特要全额保发展与人道资金，欧日要可执行预算；各方都不愿先让，2021 年预算未能按时收口。",
+      "unlock_hint": "谈判陷入僵局",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E05",
+      "title": "预算被否决，滚动预算",
+      "type": "collapse",
+      "condition": {
+        "terminal": [
+          "WITHDRAWAL"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "预算未能通过，2021 年面临滚动预算或临时拨款。",
+      "epilogue": "表决未达到所需 2/3，2021 年 1 月 1 日没有完整年度预算可用。秘书处按滚动预算维持最低运转，机构与项目面临停摆。",
+      "unlock_hint": "一方退出或谈判破裂",
+      "rarity": "rare"
+    },
+    {
+      "ending_id": "E06",
+      "title": "年底期限耗尽",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "TIMEOUT"
+        ],
+        "clauses": {},
+        "signatories_min": 0,
+        "indices": {},
+        "flags": []
+      },
+      "summary": "谈判拖到 12 月 31 日，预算表决未能完成。",
+      "epilogue": "第五委员会与全会的时间窗口耗尽，2021 年方案预算没有在年度开始前通过。各方把争议带入下一轮续会。",
+      "unlock_hint": "拖到轮次用尽",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E07",
+      "title": "维持现状",
+      "type": "deadlock",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_all_maintained"
+        ]
+      },
+      "summary": "全部条款维持现状，未形成新约定。",
+      "epilogue": "这一轮没有形成新的约定，各方退回原有立场。旧文本与旧安排继续有效，但问题本身没有被解决，下一轮还需要重新排议程。",
+      "unlock_hint": "一条新约定都没形成",
+      "rarity": "common"
+    },
+    {
+      "ending_id": "E08",
+      "title": "部分条款通过",
+      "type": "partial",
+      "condition": {
+        "terminal": [
+          "FULL_AGREEMENT",
+          "PARTIAL_AGREEMENT"
+        ],
+        "clauses": {},
+        "signatories_min": 4,
+        "indices": {},
+        "flags": [
+          "clauses_partially_passed"
+        ]
+      },
+      "summary": "部分条款形成新约定，其余维持现状。",
+      "epilogue": "部分条款写进了新文本，其余保持原有安排。协议在执行上留下缺口，但已通过的条款为下一轮提供了起点。",
+      "unlock_hint": "只谈成一部分条款",
+      "rarity": "common"
+    }
+  ],
+  "coach_notes": [
+    {
+      "issue_id": "I1",
+      "leverage": "预算总额是美国要削减、欧日要可执行、中国与沙特要保发展资金的交汇点；32.1 亿美元左右是历史落点。",
+      "common_mistake": "只谈总额不碰优先项，美国会认为削减没有落到具体机构与项目。",
+      "specific_advice": "用 I1=3.21 换美国获得 I4=O2 的效率削减与 I3 的按比例调整。",
+      "if_rejected": "若美国坚持 3.05 以下，就要求 I3=O2、I4=O2，并把 I2 的增幅压到 3% 以内。",
+      "red_flag": "美国一边要 3.21 以上一边说预算太高，说明它在为国内政治保留反对票。"
+    },
+    {
+      "issue_id": "I2",
+      "leverage": "增幅是总额的伴随条款：从提案 29.87 亿到最终约 32.1 亿，增幅约 7%；美国要更低，日本关注上限。",
+      "common_mistake": "只谈总额不看增幅，会把“美元数”与“相对提案的增长”混为一谈。",
+      "specific_advice": "用 I2=7.5 与 I1=3.21 相互印证，必要时用 I3=O2 换日本接受 7% 左右。",
+      "if_rejected": "若美国要求零增长，就把 I1=3.10 与 I4=O2 打包，换取预算不被否决。",
+      "red_flag": "日本一边接受 32.1 亿一边要求增幅 0，说明它想在总额与增幅之间两头占。"
+    },
+    {
+      "issue_id": "I3",
+      "leverage": "发展与人道优先项是中国、沙特与 77 国集团的底线；UNRWA 是阿拉伯集团的敏感点。",
+      "common_mistake": "把发展资金当作可优先削减项，中沙可能转向弃权或反对。",
+      "specific_advice": "用 I3=O1 换中国、沙特接受 I1=3.21 与 I4=O2 的部分削减。",
+      "if_rejected": "若美方坚持削减，就退到 I3=O2（按比例）并保住 UNRWA 与最不发达国家专项。",
+      "red_flag": "美国只谈“效率”却拒绝披露削减落在哪些发展项目，中沙会怀疑是政治报复。"
+    },
+    {
+      "issue_id": "I4",
+      "leverage": "特别政治任务与人权机制是美国要求删除“反以色列偏见”条款的焦点，也是德国、英国反对俄方修正案的焦点。",
+      "common_mistake": "把 I4 完全交给美国（O3 取消/合并），德英会认为机构独立性被破坏。",
+      "specific_advice": "用 I4=O2（削减）或保留（O1）换美方接受 I1=3.21；德英可接受效率审查但不接受取消。",
+      "if_rejected": "若美国坚持 O3，就要求 I1≤3.05 且 I3=O2，作为交换的代价。",
+      "red_flag": "美国只要求删条款却拒绝任何总额让步，说明它准备投反对票而非成交。"
+    }
+  ]
+}
