@@ -51,10 +51,10 @@
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
-| S01 | Minute No. 323（美墨边界水会议纪要） | IBWC | Minute 323 | 2017-09-21 | https://www.ibwc.gov/Files/Minutes/Min323.pdf | （PDF，需人工摘录；本环境无法抽取文本） | 正文条款 | A |
-| S02 | Boundary Waters: Minute 323（TIAS 17-927.1） | U.S. Department of State | TIAS 17-927.1 | 2017-09-27 | https://www.state.gov/wp-content/uploads/2019/02/17-927.1-Mexico-Boundary-Waters-Min-323.pdf | （PDF，需人工摘录） | — | A |
-| S03 | Joint Report of the U.S. and Mexican Sections of the IBWC on Minute 323 | IBWC | — | 2017 | https://www.ibwc.gov/wp-content/uploads/2023/04/Min323_joint_report_eng.pdf | （PDF，需人工摘录） | — | A |
-| S04 | Minutes by Project（IBWC 纪要索引） | IBWC | — | — | https://web.archive.org/web/2023/https://www.ibwc.gov/minutes-by-project | （本环境 504，需浏览器打开） | — | A |
+| S01 | Minute No. 323（美墨边界水会议纪要） | IBWC | Minute 323 | 2017-09-21 | https://ibwc.azurewebsites.net/Files/Minutes/Min323.pdf | （PDF，需人工摘录；本环境无法抽取文本） | 正文条款 | A |
+| S02 | Boundary Waters: Minute 323（TIAS 17-927.1） | U.S. Department of State / GPO | TIAS 17-927.1 | 2017-09-27 | https://www.govinfo.gov/content/pkg/GOVPUB-S-PURL-gpo195043/pdf/GOVPUB-S-PURL-gpo195043.pdf | （PDF，需人工摘录） | — | A |
+| S03 | Joint Report of the U.S. and Mexican Sections of the IBWC on Minute 323 | IBWC | — | 2017 | https://ibwc.azurewebsites.net/wp-content/uploads/2023/04/Min323_joint_report_eng.pdf | （PDF，需人工摘录） | — | A |
+| S04 | Minutes Archive（IBWC 纪要索引） | IBWC | — | — | https://ibwc.azurewebsites.net/minutes/ | （本环境 504，需浏览器打开） | — | A |
 | S05 | IBWC press release on Minute 323 | IBWC | — | 2017-09-27 | https://web.archive.org/web/2023id_/https://www.ibwc.gov/Files/Press_Release_092717.pdf | （本环境 404；A 浏览器复核） | — | A |
 | S06 | México y Estados Unidos concluyen acuerdo sobre el Río Colorado | CILA / SRE (México) | — | 2017-09-27 | https://cila.sre.gob.mx/cilanorte/index.php/prensa/140-mexeuacuerdorc | con este acuerdo se da certidumbre a las operaciones hidráulicas de ambos países | 墨西哥专员 Roberto Salmón 发言（CILA 新闻稿） | A |
 
@@ -101,6 +101,7 @@
 
 ## 8. 风险与待确认 / 需协调事项
 
+- **链接更新（2026-12-17）**：S01/S03 改用 `ibwc.azurewebsites.net` 镜像；S02 改用 GPO/govinfo 官方法定副本；S04 改用该镜像 Minutes Archive；S05 仍用 Wayback。CILA 西语副本备用：http://www.cila.gob.mx/actas/323.pdf 。
 - **来源风险（高）**：S01–S05 全为 PDF/IBWC 站点，本环境无法抽文本、部分页面 404/504；**5 条 quote 全部需人工摘录**，否则本卡不能进入完整包阶段。
 - **链接更新（2026-12-16）**：ibwc.gov 原站 504/404；S04/S05 改用 Wayback 快照（已验证 200）；S03 备用快照：https://web.archive.org/web/2023id_/https://www.ibwc.gov/wp-content/uploads/2023/04/Min323_joint_report_eng.pdf 。
 - **事实风险**：Minute 323 的具体削减量、储水容量、海水淡化规模等数字未核实；A 补充原文后应替换 §6 的事实。
