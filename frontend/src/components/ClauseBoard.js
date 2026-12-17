@@ -9,80 +9,145 @@ const STANCES = [
   { value: 'reject', label: '拒绝该条' }
 ];
 
-/**
- * 对方立场：一个格子只画一份东西。
- * 枚举条款没有 num 字段，早先直接拼 `${num}${unit}` 会印出 undefined；
- * 数值条款又和左边那句 theirStance 是同一串文字，于是出现两遍。
- * 现在按 kind 分开：枚举给选项中文，数值给「数字 + 单位」。
- */
-function valueHTML(value) {
-  if (!value || value.kind === 'none') return '<span class="cb-val none">未表态</span>';
-  if (value.kind === 'percent') {
-    return `<span class="cb-val"><i class="cb-val-bar" aria-hidden="true"><u style="width:${value.num}%"></u></i>${value.num}%</span>`;
-  }
-  if (value.kind === 'enum') {
-    return `<span class="cb-val">${escapeHTML(value.label || value.option || '未表态')}</span>`;
-  }
-  const unit = value.unit ? escapeHTML(value.unit) : '';
-  const num = value.num === undefined || value.num === null ? '' : value.num;
-  return `<span class="cb-val">${num}${unit}</span>`;
+function isNumeric(clause) {
+  return clause.type === 'numeric';
 }
 
-/**
- * 我方报价输入：数值条款给数字框（带 range 约束），枚举条款给下拉（显示中文 label）。
- * 值存在 state.offerDrafts[clauseName] 里，提交时直接变成 offer_patch。
- */
-function offerControl(clause, offers) {
-  const draft = offers[clause.id];
+function optionLabel(clause, value) {
+  if (value === undefined || value === null || value === '') return '未表态';
+  if (isNumeric(clause)) {
+    const unit = clause.unit ? escapeHTML(clause.unit) : '';
+    return `${value}${unit}`;
+  }
+  const labels = clause.optionLabels || clause.option_labels || {};
+  return escapeHTML(labels[value] || value);
+}
+
+function valueHTML(clause, value) {
+  if (value === undefined || value === null || value === '') {
+    return '<span class="cb-val none">未表态</span>';
+  }
+  return `<span class="cb-val">${optionLabel(clause, value)}</span>`;
+}
+
+function statusHTML(clause) {
+  const key = clause.flowStatus || clause.status;
+  return `<span class="quote-status ${escapeHTML(key)}">${escapeHTML(CLAUSE_STATUS[key] || key || '')}</span>`;
+}
+
+function rowEditable(clause, mode) {
+  if (mode === 'view') return false;
+  if (clause.flowStatus) return clause.flowStatus === 'pending' || clause.flowStatus === 'negotiating';
+  return clause.status !== 'decided' && clause.status !== 'rejected';
+}
+
+function ourOfferControl(clause, offers, editable) {
+  const draft = (offers || {})[clause.id];
+  const current = draft === undefined || draft === null ? clause.myValue : draft;
   const id = escapeHTML(clause.id);
-  if (clause.type === 'numeric') {
+  const disabled = editable ? '' : ' disabled';
+  if (isNumeric(clause)) {
     const range = clause.range || {};
-    const value = draft === undefined || draft === null || draft === '' ? clause.initial : draft;
+    const value = current === undefined || current === null ? '' : current;
     return `<label class="cb-offer">
       <span class="cb-offer-label">我方报价</span>
-      <input class="cb-input" type="number" inputmode="numeric" data-clause="${id}" data-kind="numeric"
+      <input class="cb-input" type="number" inputmode="numeric" data-clause="${id}" data-kind="numeric" data-role="offer"
         min="${range.min ?? 0}" max="${range.max ?? 100}" step="${range.step || 1}"
-        value="${escapeHTML(String(value ?? ''))}" aria-label="${id}我方报价" />
+        value="${escapeHTML(String(value))}" aria-label="${id}我方报价"${disabled} />
       <span class="cb-unit">${escapeHTML(clause.unit || '')}</span>
     </label>`;
   }
-  const current = draft === undefined || draft === null || draft === '' ? clause.initial : draft;
-  // 枚举也用 GlideSelect（和「我方立场」同一个滑动高亮弹层），不用原生 select：
-  // 原生弹层是系统灰底，深色界面上几乎看不清。
   const choices = (clause.options || []).map(option => ({
     value: option,
-    label: (clause.optionLabels && clause.optionLabels[option]) || option
+    label: (clause.optionLabels || {})[option] || option
   }));
+  if (current === undefined || current === null) choices.unshift({ value: '', label: '未表态' });
   return `<label class="cb-offer">
     <span class="cb-offer-label">我方报价</span>
     ${GlideSelect({
-      value: current,
+      value: current === undefined || current === null ? '' : current,
       options: choices,
       label: `${clause.name}我方报价`,
       clauseId: clause.id,
-      changed: draft !== undefined && draft !== null && draft !== '',
-      role: 'offer'
+      changed: draft !== undefined && draft !== null,
+      role: 'offer',
+      disabled: !editable
     })}
   </label>`;
 }
 
-/**
- * 协议签署板：报价板弹窗内使用。只负责画，草稿、计数、提交中状态全部由 props 传入。
- */
-export function ClauseBoard({ clauses = [], drafts = {}, offers = {}, draftCount = 0, pendingCount = 0 }) {
+function askControl(clause, seat, editable, exchangeDrafts) {
+  if (!editable) {
+    const their = clause.theirValue && typeof clause.theirValue === 'object'
+      ? (clause.theirValue.option ?? clause.theirValue.num)
+      : undefined;
+    const value = clause.positions?.[seat.actor] ?? (seat.actor === 'us' ? their : undefined);
+    return `<div class="cb-opponent mq-cell" data-party="${escapeHTML(seat.actor)}">${valueHTML(clause, value)}</div>`;
+  }
+  const key = `${seat.actor}::${clause.id}`;
+  const hasDraft = Object.prototype.hasOwnProperty.call(exchangeDrafts || {}, key);
+  const current = hasDraft ? exchangeDrafts[key] : clause.positions?.[seat.actor];
+  const id = escapeHTML(clause.id);
+  if (isNumeric(clause)) {
+    const range = clause.range || {};
+    const value = current === undefined || current === null ? '' : current;
+    return `<div class="cb-opponent mq-cell" data-party="${escapeHTML(seat.actor)}">
+      <input class="cb-input cb-ask-input" type="number" inputmode="numeric" data-role="ask"
+        data-party="${escapeHTML(seat.actor)}" data-clause="${id}" data-kind="numeric"
+        min="${range.min ?? 0}" max="${range.max ?? 100}" step="${range.step || 1}"
+        value="${escapeHTML(String(value))}" placeholder="未表态"
+        aria-label="${escapeHTML(seat.name)} ${id}索取值"${hasDraft ? ' data-dirty="1"' : ''} />
+    </div>`;
+  }
+  const choices = [{ value: '', label: '未表态' }].concat((clause.options || []).map(option => ({
+    value: option,
+    label: (clause.optionLabels || {})[option] || option
+  })));
+  return `<div class="cb-opponent mq-cell" data-party="${escapeHTML(seat.actor)}">
+    ${GlideSelect({
+      value: current === undefined || current === null ? '' : current,
+      options: choices,
+      label: `${seat.name}${clause.name}索取值`,
+      clauseId: clause.id,
+      changed: hasDraft,
+      role: 'ask',
+      party: seat.actor
+    })}
+  </div>`;
+}
+
+export function ClauseBoard({
+  clauses = [],
+  drafts = {},
+  offers = {},
+  exchangeDrafts = {},
+  draftCount = 0,
+  pendingCount = 0,
+  mode = 'normal',
+  seats = [],
+  myActor = 'cn'
+}) {
+  const others = (seats || []).filter(seat => seat.actor !== myActor);
+  const seatList = others.length ? others : [{ actor: 'us', name: '对方' }];
+  const seatCount = seatList.length;
   const rows = clauses.map((clause, index) => {
+    const editable = rowEditable(clause, mode);
     const selected = drafts[clause.id] || 'hold';
-    return `<div class="cb-row">
+    const exchange = mode === 'exchange';
+    const otherCells = seatList
+      .map(seat => askControl(clause, seat, exchange && editable, exchangeDrafts))
+      .join('');
+    return `<div class="cb-row${editable ? '' : ' cq-locked'}" style="--cb-seats:${seatCount}">
       <span class="cb-no">${String(index + 1).padStart(2, '0')}</span>
-      <div class="cb-clause"><strong>${escapeHTML(clause.name)}</strong><small>第 ${clause.changedRound} 轮更新</small>${offerControl(clause, offers)}</div>
-      ${GlideSelect({ value: selected, options: STANCES, label: `${clause.name}我方立场`, clauseId: clause.id, changed: selected !== 'hold' })}
-      <div class="cb-opponent">${clause.theirValue ? valueHTML(clause.theirValue) : `<span class="cb-val none">${escapeHTML(clause.theirStance || '未表态')}</span>`}</div>
-      <span class="quote-status ${clause.status}">${CLAUSE_STATUS[clause.status] || clause.status}</span>
+      <div class="cb-clause"><strong>${escapeHTML(clause.name)}</strong><small>第 ${clause.changedRound ?? 1} 轮更新</small>${ourOfferControl(clause, offers, editable && mode !== 'view')}</div>
+      ${GlideSelect({ value: selected, options: STANCES, label: `${clause.name}我方立场`, clauseId: clause.id, changed: selected !== 'hold', role: 'stance', disabled: !editable || mode === 'view' })}
+      ${otherCells}
+      ${statusHTML(clause)}
     </div>`;
   }).join('');
 
-  return `<div class="clause-board">
-    <div class="cb-head"><span>条款</span><span>我方立场</span><span>对方立场</span><span>状态</span></div>
+  return `<div class="clause-board" style="--cb-seats:${seatCount}">
+    <div class="cb-head"><span>条款</span><span>我方立场</span>${seatList.map(seat => `<span class="mq-seat">${escapeHTML(seat.name)}</span>`).join('')}<span>状态</span></div>
     <div class="cb-list">${rows}</div>
     <div class="cb-foot"><span class="cb-foot-stat">已改报价 ${Object.keys(offers || {}).length} 条 · 已修订 ${draftCount} 条 · 未决 ${pendingCount} 条</span></div>
   </div>`;

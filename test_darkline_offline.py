@@ -133,7 +133,7 @@ def player_statement() -> dict:
     return {
         "client_action_id": f"w16-{next(SEQ)}",
         "action_type": "statement",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "我方愿继续对表。"},
         "offer_patch": {},
         "conditions": [],
@@ -739,6 +739,39 @@ def test_offline_full_game_produces_ai_trades_without_unintended_breach():
             expected[entry["observer"]][entry["target"]] += (
                 0 if entry["result"] == "released" else entry["after"] - entry["before"]
             )
+    # 行动卡 12·17：沉默解读（成对信任）与具体承诺违约也会写关系矩阵。
+    # 用同一套派生口径把这两类增减补进 expected，再与复盘投影比对。
+    actors = api.session_actors(rec)
+    history = api.action_history_view(
+        rec.engine.public_state(rec.my_actor),
+        rec.runtime,
+        rec.my_actor,
+        actors=actors,
+        relationships=copy.deepcopy(expected),
+        ended=True,
+    )
+    for event in history:
+        silence = event.get("silence_record")
+        if isinstance(silence, dict):
+            target = event.get("actor")
+            for observer, info in (silence.get("interpretations") or {}).items():
+                delta = int(info.get("trust_delta") or 0)
+                if delta and observer in expected and target in expected[observer]:
+                    expected[observer][target] = max(0, min(100, expected[observer][target] + delta))
+        commitment = event.get("commitment")
+        if (
+            isinstance(commitment, dict)
+            and commitment.get("kind") == "specific"
+            and commitment.get("status") == "broken"
+        ):
+            party = commitment.get("party")
+            for observer in actors:
+                if observer == party:
+                    continue
+                expected[observer][party] = max(
+                    0,
+                    min(100, expected[observer][party] + api.PLEDGE_BREACH_TRUST_DELTA),
+                )
     assert debrief.json()["debrief"]["relationships"] == expected
 
 
@@ -812,6 +845,7 @@ def scripted_clause_offers(monkeypatch):
             "expected_effect": "按脚本对当前条款报价",
             "public_message": "我方就当前条款给出方案。",
         }
+        flat = api.ensure_offer_change(flat, engine, actor)
         api.submit_engine_action(engine, flat)
         return flat, [], False
 
@@ -842,8 +876,14 @@ def drive_i1_to_ballot(session_id: str, player: str = "ru", option: str = "O3") 
         if state["clause"]["clause_phase"] != "negotiating":
             return state
         if state["turn"]["current"] == player:
+            clause_round = int(state.get("clause_round") or 1)
+            offered = option
+            if clause_round % 2 == 0:
+                # 偶数轮换一个合法且不同的声明；最后一轮（第 5 轮）仍报目标 O3，
+                # 因为相对上一轮的立场确实是变化，会真正产生新版本。
+                offered = "O1" if option != "O1" else "O2"
             response = client.post(
-                f"/session/{session_id}/action", json=offer_i1(state, option)
+                f"/session/{session_id}/action", json=offer_i1(state, offered)
             )
         else:
             response = client.post(f"/session/{session_id}/auto_step")

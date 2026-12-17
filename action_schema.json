@@ -3,7 +3,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://diplomat.local/schema/action-v2.json",
     "title": "外交谈判行动 v2",
-    "description": "v2 在 v1 基础上增加 card_payload 并收紧三条规则：①报价类行动必须至少修改一条条款（关闭空 patch 推进版本号的空转漏洞）；②非报价行动不得修改条款；③card_id 为空时不得携带 card_payload。卡牌语义见 card_registry.json，判定见 negotiation_rules.py。",
+    "description": "行动契约 v3（行动卡 12·17）：7 张行动卡、一手一张；新增 silence 与 asks。报价类行动必须至少修改一条条款；非报价行动不得修改条款；card_id 为空时不得携带 card_payload。卡牌语义见 card_registry.json，判定见 negotiation_rules.py。",
     "type": "object",
     "required": [
       "action_id",
@@ -36,12 +36,36 @@
           "final_offer",
           "walk_away",
           "probe",
-          "statement"
+          "statement",
+          "silence"
         ]
       },
       "card_id": {
         "type": ["string", "null"],
-        "description": "策略卡编号；基础行动（报价／接受／拒绝／退出）为 null。"
+        "description": "行动卡编号；只有「宣布退出」(walk_away) 允许为 null。"
+      },
+      "asks": {
+        "type": "array",
+        "description": "条件交换的独立索取数组：{party, clause, option}。不立即改写目标席位立场。",
+        "items": {
+          "type": "object",
+          "required": ["party", "clause", "option"],
+          "additionalProperties": false,
+          "properties": {
+            "party": {
+              "type": "string",
+              "description": "被索取方 party id，必须是本场其他席位。"
+            },
+            "clause": {
+              "type": "string",
+              "description": "待讨论/讨论中的条款名。"
+            },
+            "option": {
+              "type": ["string", "number"],
+              "description": "要求目标席位改到的取值；类型必须与条款一致。"
+            }
+          }
+        }
       },
       "card_payload": {
         "type": "object",
@@ -50,7 +74,7 @@
         "properties": {
           "target": {
             "type": "string",
-            "description": "被探询方 party id。"
+            "description": "被探询方 party id；省略表示对全场试探。"
           },
           "clause": {
             "type": "string",
@@ -175,20 +199,47 @@
             "card_payload": {"maxProperties": 0}
           }
         }
+      },
+      {
+        "$comment": "asks 只允许出现在条件交换上，且至少一条。",
+        "if": {
+          "properties": {
+            "action_type": {"const": "conditional_exchange"}
+          },
+          "required": ["action_type"]
+        },
+        "then": {
+          "required": ["asks"],
+          "properties": {
+            "asks": {"minItems": 1}
+          }
+        },
+        "else": {
+          "properties": {
+            "asks": {"maxItems": 0}
+          }
+        }
       }
     ]
   },
   "example": {
-    "action_id": "us-counter-offer-0001",
+    "action_id": "us-condition-0001",
     "actor": "us",
-    "action_type": "counter_offer",
-    "card_id": null,
+    "action_type": "conditional_exchange",
+    "card_id": "conditional_exchange",
     "offer_patch": {
       "全球算力资源分配": {
         "option": "采用附带可核查机制的全球算力资源分配方案",
-        "note": "美国提出反报价，并以中国接受可核查机制作为推进算力资源分配安排的交换条件。"
+        "note": "美方在算力分配上作出让步。"
       }
     },
+    "asks": [
+      {
+        "party": "cn",
+        "clause": "数据跨境流动",
+        "option": "在联合国框架下建立对称适用的数据跨境通报机制"
+      }
+    ],
     "conditions": [
       "中国接受可核查机制，对全球算力资源分配方案的落实情况进行核查。"
     ],

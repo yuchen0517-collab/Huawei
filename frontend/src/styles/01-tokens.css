@@ -42,6 +42,11 @@
   --purple: #b5a0ce;
   --purple-bg: rgba(159,126,190,.11);
   /* 策略卡六族：卡面、族名、标签、页脚首词都跟着 --fam-* 走（见 07-strategy.css） */
+  /* 行动卡四族（12·17） */
+  --fam-offer: #E8A353;
+  --fam-info: #A98BE0;
+  --fam-promise: #6FA9DE;
+  --fam-posture: #8CBF6B;
   --fam-shaping: #E8A353;
   --fam-clause: #4FB3A6;
   --fam-info: #A98BE0;

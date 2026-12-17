@@ -42,10 +42,10 @@ __all__ = [
 # 枚举条款在同分时的稳定兜底：按选项 id 升序，保证可复现。
 _OPTION_ORDER = ("O1", "O2", "O3", "O4", "O5", "O6")
 
-# 过渡卡优先级：与 api.build_auto_action 同一张表，保证两边行为一致。
+# 过渡卡优先级：行动卡 12·17 的 7 张卡池。战略沉默不占过渡；
+# 表明立场的无版本声明永远可用，作为最后兜底。
 TRANSITION_PREFERENCE = (
-    "public_commitment", "probe_priority", "demand_basis",
-    "verify_capacity", "adjourn", "mediation",
+    "probe", "public_pledge", "constructive_ambiguity", "declare_position",
 )
 
 
@@ -299,23 +299,33 @@ def transition_action(
     }
     availability = {
         str(card.get("id")): bool(card.get("available"))
-        for card in negotiation_rules.available_cards(actor, state, registry)
+        for card in negotiation_rules.available_cards(actor, state, registry, scenario=scenario)
     }
     for card_id in TRANSITION_PREFERENCE:
         if not availability.get(card_id):
             continue
         spec = specs.get(card_id) or {}
         kind = (spec.get("payload") or {}).get("kind")
+        payload = None
         if kind == "probe":
-            payload = {"target": opponent or ""}
-        elif kind == "procedure":
-            payload = {"option": f"{spec.get('name')}：{text}"}
-        else:
-            payload = {"text": text}
+            target = opponent or next(
+                (
+                    str(party.get("id"))
+                    for party in scenario.get("parties") or []
+                    if isinstance(party, Mapping)
+                    and party.get("id")
+                    and str(party.get("id")) != actor
+                ),
+                None,
+            )
+            payload = {"target": target} if target else None
+        action_type = (spec.get("action_types") or ["statement"])[0]
+        if card_id == "declare_position":
+            action_type = "statement"
         return {
-            "action_type": (spec.get("action_types") or ["statement"])[0],
+            "action_type": action_type,
             "card_id": card_id,
-            "card_payload": payload,
+            **({"card_payload": payload} if payload is not None else {}),
         }
     return None
 
@@ -339,14 +349,18 @@ def build_offline_turn(
 
         pending = negotiation_rules.pending_response(state, scenario)
         if pending and pending.get("offeror") == actor:
-            text = auto_speech(scenario, int(getattr(state, "round", 1) or 1))
+            text = auto_speech(scenario, int(getattr(state, "round", 1) or 1), actor)
             turn = transition_action(scenario, state, actor, text, pending.get("responder"))
             if turn is not None:
                 return {
                     "action": {
                         "action_type": turn["action_type"],
                         "card_id": turn["card_id"],
-                        "card_payload": turn["card_payload"],
+                        **(
+                            {"card_payload": turn["card_payload"]}
+                            if turn.get("card_payload") is not None
+                            else {}
+                        ),
                         "offer_patch": {},
                         "conditions": [],
                         "expected_effect": "在对方表态前先作程序性说明。",
@@ -364,11 +378,14 @@ def build_offline_turn(
         return {
             "action": {
                 "action_type": "statement",
+                "card_id": "declare_position",
                 "offer_patch": {},
                 "conditions": [],
                 "expected_effect": "本场景没有可自动推导的条款取值，先作原则性表态。",
             },
-            "public_message": "我方愿在现有议题上继续磋商，具体条款取值有待进一步评估。",
+            "public_message": (
+                "我方愿在现有议题上继续磋商，具体条款取值有待进一步评估。"
+            ),
             "mood": "审慎观望",
             "round_summary": "离线对手未推导出可报的条款取值，本轮仅作表态。",
         }
@@ -378,6 +395,7 @@ def build_offline_turn(
     return {
         "action": {
             "action_type": action_type,
+            "card_id": "declare_position",
             "offer_patch": patch,
             "conditions": [],
             "expected_effect": "以双方红线内可接受的取值缩小分歧。",
@@ -398,13 +416,77 @@ def build_offline_turn(
 ACCEPT_SPEECH = "我方接受当前协议，确认达成完全一致。"
 
 _SPEECH_TEMPLATES = (
-    "我方认为，{first}与{second}是本次磋商的核心，愿在兼顾双方安全关切的前提下寻求可核查的安排。",
-    "我方注意到贵方在{first}上的表态。我方主张双方就剩余分歧逐条对表，避免以单边措施替代协商。",
-    "我方愿在{first}上展现灵活性，前提是贵方在{second}上给出对等安排。",
+    "我方认为，{clause}是本次磋商的关键，愿在兼顾双方安全关切的前提下寻求可核查的安排。",
+    "我方注意到贵方在{clause}上的表态，愿继续就这一条对表，避免以单边措施替代协商。",
+    "我方愿在{clause}上展现灵活性，前提是贵方给出对等安排。",
 )
 
 
-def auto_speech(scenario: Mapping[str, Any], round_no: int = 1) -> str:
+def _fact_usable_by(fact: Mapping[str, Any], actor: str) -> bool:
+    usable = fact.get("usable_by")
+    if usable in (None, "", "all"):
+        return True
+    if isinstance(usable, str):
+        return usable == actor
+    if isinstance(usable, (list, tuple)):
+        return actor in usable
+    return False
+
+
+def fact_citation(
+    scenario: Mapping[str, Any],
+    actor: str = "",
+    clause_name: str = "",
+) -> str:
+    """从公开事实中挑一条可引用的史料，返回「事实文本（来源）」。
+
+    离线席位不再只说「我方关切」：每一手优先引用本方可用、且与本条款
+    相关的事实；没有时回落到集体事实。没有带来源的公开事实则返回空串，
+    不凭空编造。
+    """
+    facts = [
+        fact for fact in (scenario.get("public_facts") or [])
+        if isinstance(fact, Mapping)
+    ]
+    if not facts:
+        return ""
+    issue_id = ""
+    for clause in scenario.get("clauses") or []:
+        if not isinstance(clause, Mapping):
+            continue
+        if clause.get("name") == clause_name:
+            issue_id = str(clause.get("issue_id") or "")
+            break
+
+    def rank(fact: Mapping[str, Any]) -> tuple[int, int] | None:
+        if actor and not _fact_usable_by(fact, actor):
+            return None
+        applies = issue_id and issue_id in (fact.get("applies_to") or [])
+        specific = fact.get("usable_by") not in ("", "all", None)
+        return (0 if applies else 1, 0 if specific else 1)
+
+    candidates = []
+    for fact in facts:
+        if not actor and fact.get("usable_by") not in ("all", None):
+            continue
+        score = rank(fact)
+        if score is not None:
+            candidates.append((score, fact))
+    if not candidates:
+        return ""
+    candidates.sort(key=lambda item: (item[0], str(item[1].get("fact_id") or "")))
+    fact = candidates[0][1]
+    text = str(fact.get("text") or "").strip()
+    source_obj = fact.get("source") or {}
+    source_name = str(source_obj.get("name") or "").strip()
+    source_id = source_obj.get("source_id") or fact.get("source_id")
+    if not text or not (source_name or source_id):
+        return ""
+    source = f"{source_id} · {source_name}" if source_id and source_name else (source_name or str(source_id))
+    return f"{text}（{source}）"
+
+
+def auto_speech(scenario: Mapping[str, Any], round_no: int = 1, actor: str = "") -> str:
     """我方自动行动时的公开表达：按场景条款名生成，不再念写死的 AI 治理台词。"""
     names = [
         str(clause.get("name"))
@@ -413,7 +495,7 @@ def auto_speech(scenario: Mapping[str, Any], round_no: int = 1) -> str:
     ]
     if not names:
         return "我方愿在本次议题上继续磋商。"
-    first = names[(max(int(round_no), 1) - 1) % len(names)]
-    second = names[max(int(round_no), 1) % len(names)] if len(names) > 1 else first
+    # 逐条款谈判：一次只说一条，不把两条条款并列进同一句发言。
+    clause = names[(max(int(round_no), 1) - 1) % len(names)]
     template = _SPEECH_TEMPLATES[(max(int(round_no), 1) - 1) % len(_SPEECH_TEMPLATES)]
-    return template.format(first=first, second=second)
+    return template.format(clause=clause)

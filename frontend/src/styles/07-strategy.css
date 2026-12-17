@@ -967,3 +967,373 @@
   height: 0;
   display: none;
 }
+
+/* ================================================================
+   行动卡 12·17：7 张卡、4 组、一手一张、无行动点
+   ================================================================ */
+
+.strategy-card[data-family="offer"], .card-detail[data-family="offer"] {
+  --fam: var(--fam-offer);
+}
+
+.strategy-card[data-family="promise"], .card-detail[data-family="promise"] {
+  --fam: var(--fam-promise);
+}
+
+.strategy-card[data-family="posture"], .card-detail[data-family="posture"] {
+  --fam: var(--fam-posture);
+}
+
+/* 卡牌一屏直接显示：不叠牌、不隐藏，7 张卡按 2 列网格排布 */
+.strategy-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.strategy-card {
+  height: 96px;
+  min-height: 96px;
+  margin-top: 0;
+}
+
+.sc-col .strategy-card + .strategy-card,
+.sc-col .strategy-card:last-child {
+  margin-top: 0;
+  height: 96px;
+}
+
+.card-mode {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--fam) 45%, transparent);
+  border-radius: 999px;
+  color: var(--fam);
+  font-size: 8.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.hand-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.speak-target-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.speak-target {
+  max-width: 110px;
+  padding: 3px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--panel-solid);
+  color: var(--text);
+  font: inherit;
+  font-size: 10.5px;
+}
+
+.hand-footer {
+  min-height: 58px;
+}
+
+/* ================================================================
+   行动卡 12·17 · 单列叠牌（7 张 / 4 族 / 悬停展开）
+   ----------------------------------------------------------------
+   卡面语言取自 卡牌UI/样品/叠牌组件.html：
+     · 报价 / 信息 / 承诺 / 姿态 四族；
+     · 单列自上而下，折叠高 100（露出 70、被压 30），悬停 / 聚焦展开到 136；
+     · 一手一张卡，不再显示行动点钻石；
+     · 冷却中 ◷ 带斜纹且仍可悬停读规则，已用尽 ✕ 不抬起。
+   ================================================================ */
+
+:root {
+  --fam-offer: #E8A353;
+  --fam-info: #A98BE0;
+  --fam-promise: #6FA9DE;
+  --fam-posture: #8CBF6B;
+  --card-w: 146px;
+}
+
+.strategy-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  justify-items: center;
+}
+
+.sc-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.strategy-card {
+  --fam: var(--gold);
+  --sc-peek: 70px;
+  --sc-overlap: 30px;
+  --sc-open: 136px;
+  width: var(--card-w);
+  height: calc(var(--sc-peek) + var(--sc-overlap));
+  min-height: 0;
+  margin-top: 0;
+}
+
+.sc-col .strategy-card + .strategy-card {
+  margin-top: calc(var(--sc-overlap) * -1);
+  height: calc(var(--sc-peek) + var(--sc-overlap));
+}
+
+.sc-col .strategy-card:last-child {
+  height: var(--sc-peek);
+}
+
+.sc-col .strategy-card:hover,
+.sc-col .strategy-card:focus-visible {
+  height: var(--sc-open);
+  z-index: 10;
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--fam) 80%, transparent);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--fam) 40%, var(--card)) 0%,
+    color-mix(in srgb, var(--fam) 14%, var(--bg-soft)) 70%);
+  box-shadow: 0 20px 34px -18px color-mix(in srgb, var(--fam) 70%, #000);
+}
+
+.sc-col .strategy-card:last-child:hover,
+.sc-col .strategy-card:last-child:focus-visible {
+  height: var(--sc-open);
+}
+
+.strategy-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--fam) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.strategy-card.selected {
+  border-color: color-mix(in srgb, var(--fam) 92%, transparent);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--fam) 46%, var(--card)) 0%,
+    color-mix(in srgb, var(--fam) 16%, var(--bg-soft)) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 55%, transparent);
+}
+
+.strategy-card.selected:hover,
+.strategy-card.selected:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fam) 55%, transparent),
+              0 20px 34px -18px color-mix(in srgb, var(--fam) 70%, #000);
+}
+
+.card-top {
+  height: 20px;
+}
+
+.card-fam {
+  font-size: 9.5px;
+  letter-spacing: .05em;
+}
+
+.card-top .spacer {
+  flex: 1;
+}
+
+.card-mode {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--fam) 45%, transparent);
+  border-radius: 999px;
+  color: var(--fam);
+  font-size: 8.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.card-check {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fam);
+  color: var(--bg);
+}
+
+.card-check svg {
+  width: 9px;
+  height: 9px;
+}
+
+.card-state {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--fam) 42%, transparent);
+  background: color-mix(in srgb, var(--fam) 9%, transparent);
+  color: color-mix(in srgb, var(--fam) 88%, #fff);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.card-name {
+  margin: 6px 0 0;
+  flex: none;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .04em;
+  text-align: center;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  overflow: hidden;
+}
+
+.card-tag {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--fam) 45%, transparent);
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: .02em;
+  color: var(--fam);
+  white-space: nowrap;
+}
+
+.card-tag.is-dim {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.card-acts {
+  margin-top: 8px;
+  flex: none;
+  font-size: 8.5px;
+  letter-spacing: .02em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-acts.is-locked {
+  color: var(--muted);
+}
+
+.strategy-card[data-family="offer"],
+.card-detail[data-family="offer"] {
+  --fam: var(--fam-offer);
+}
+
+.strategy-card[data-family="info"],
+.card-detail[data-family="info"] {
+  --fam: var(--fam-info);
+}
+
+.strategy-card[data-family="promise"],
+.card-detail[data-family="promise"] {
+  --fam: var(--fam-promise);
+}
+
+.strategy-card[data-family="posture"],
+.card-detail[data-family="posture"] {
+  --fam: var(--fam-posture);
+}
+
+.strategy-card[data-state="cooldown"],
+.strategy-card[data-state="used"] {
+  cursor: not-allowed;
+}
+
+.strategy-card[data-state="cooldown"] .card-fam,
+.strategy-card[data-state="cooldown"] .card-name,
+.strategy-card[data-state="cooldown"] .card-tags,
+.strategy-card[data-state="cooldown"] .card-acts {
+  opacity: .45;
+}
+
+.strategy-card[data-state="used"] .card-fam,
+.strategy-card[data-state="used"] .card-name,
+.strategy-card[data-state="used"] .card-tags,
+.strategy-card[data-state="used"] .card-acts {
+  opacity: .35;
+}
+
+/* 斜纹只给冷却，已用尽不加 */
+.strategy-card[data-state="cooldown"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(0,0,0,.22) 0 7px, transparent 7px 15px);
+}
+
+/* 已用尽卡不抬起：撤销 hover / focus 的展开与上浮 */
+.sc-col .strategy-card[data-state="used"]:hover,
+.sc-col .strategy-card[data-state="used"]:focus-visible {
+  height: calc(var(--sc-peek) + var(--sc-overlap));
+  transform: none;
+  z-index: auto;
+  box-shadow: none;
+  border-color: color-mix(in srgb, var(--fam) 45%, transparent);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--fam) 30%, var(--card)) 0%,
+    color-mix(in srgb, var(--fam) 10%, var(--bg-soft)) 70%);
+}
+
+.sc-col .strategy-card[data-state="used"]:last-child:hover,
+.sc-col .strategy-card[data-state="used"]:last-child:focus-visible {
+  height: var(--sc-peek);
+}
+
+.strategy-card[data-state="used"] .card-state {
+  border-color: var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+
+/* 底部：当前行动卡 + 结束本轮（不再显示行动点） */
+.hand-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.hand-footer {
+  min-height: 58px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strategy-card {
+    transition: none;
+  }
+}

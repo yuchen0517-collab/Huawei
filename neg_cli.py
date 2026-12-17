@@ -64,7 +64,7 @@ MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 # v2.0：模型每轮只输出一个结构化行动 + 一段公开发言，不再输出指数与评分
 VALID_ACTION_TYPES = [
     "offer", "counter_offer", "conditional_exchange", "accept", "reject",
-    "final_offer", "walk_away", "probe", "statement",
+    "final_offer", "walk_away", "probe", "statement", "silence",
 ]
 OFFER_ACTION_TYPES = {"offer", "counter_offer", "conditional_exchange", "final_offer"}
 ACTION_LABELS = {
@@ -77,6 +77,7 @@ ACTION_LABELS = {
     "walk_away": "退出谈判",
     "probe": "试探",
     "statement": "立场声明",
+    "silence": "战略沉默",
 }
 
 INDEX_KEYS = ["interest", "image", "trust"]
@@ -356,12 +357,16 @@ def find_unresolved_placeholders(text: str) -> list[str]:
 # ============================ 模型调用 ============================
 
 def build_user_message(round_no: int, indexes: dict, user_message: str,
-                       clauses: list[dict] | None = None) -> str:
+                       clauses: list[dict] | None = None,
+                       current_clause: dict | None = None) -> str:
     """按 prompt §6.2 的每轮输入格式构造 user 消息。
 
     `clauses` 是当前条款板（名称 / 类型 / 范围或选项 / 当前取值）。缺省时不带该字段，
     保持旧格式兼容；接真实模型时必须带，否则对手不知道合法取值（曾把数值写成
     "800TFLOPS(FP16)" 整串而被引擎判 VALUE_OUT_OF_RANGE）。
+
+    `current_clause` 是逐条款谈判的本轮焦点（序号 / 名称 / 只谈这一条的指令）。
+    模型此前会把整张条款板一次性讲完，因此这个字段每轮都要带。
     """
     payload = {
         "round": round_no,
@@ -370,6 +375,8 @@ def build_user_message(round_no: int, indexes: dict, user_message: str,
     }
     if clauses:
         payload["clauses"] = clauses
+    if current_clause:
+        payload["current_clause"] = current_clause
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
@@ -594,11 +601,16 @@ def validate_action(obj: dict) -> tuple[dict, list[str]]:
                          f"实际带了 {len(offer_patch)} 个议题")
 
     message = data.get("public_message")
-    if not isinstance(message, str) or not message.strip():
+    if action_type == "silence":
+        if not isinstance(message, str):
+            raise ValueError("public_message 必须是字符串（战略沉默须为空串）")
+        if message.strip():
+            raise ValueError("action_type=silence 时 public_message 必须为空串")
+    elif not isinstance(message, str) or not message.strip():
         raise ValueError("public_message 必须是非空字符串")
 
     n = len(message.strip())
-    if n < SHORT_SPEECH:
+    if action_type != "silence" and n < SHORT_SPEECH:
         warns.append(f"发言仅 {n} 字，基本没有实质内容")
 
     # ---- 隐藏任务泄露检测 ----
@@ -826,8 +838,7 @@ OFFLINE_RESPONSES = [
     {
         "action": {
             "action_type": "statement",
-            "card_id": "public_commitment",
-            "card_payload": {"text": "我方承诺专家组职能限于风险通报，并按贡献度确定算力配额。"},
+            "card_id": "declare_position",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "把专家组职能限定在风险通报，并把配额分配拉回市场原则。",
@@ -1078,8 +1089,7 @@ def main() -> int:
                 obj = {
                     "action": {
                         "action_type": "statement",
-                        "card_id": "public_commitment",
-                        "card_payload": {"text": prose},
+                        "card_id": "declare_position",
                         "offer_patch": {},
                         "conditions": [],
                         "expected_effect": "",

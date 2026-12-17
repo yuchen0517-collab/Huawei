@@ -8,6 +8,7 @@
 import { topic, parties } from './negotiation.js';
 import { strategyCatalog } from './cardRegistry.js';
 import { cardAvailabilityFromServer } from './cardState.js';
+import { totalRoundsOf } from './rounds.js';
 import {
   myActionSummary,
   opponentActionSummary,
@@ -81,11 +82,34 @@ function clauseValue(clause, value) {
 }
 
 export function clausesFromServer(server) {
-  const myOffers = server?.my_offer?.offers || {};
-  const theirOffers = server?.opponent_offer?.offers || {};
+  const meta = server?.scenario || null;
+  const mine = myActor(meta);
+  const other = opponentActor(meta);
+  const offerMap = {};
+  if (server?.offers && typeof server.offers === 'object') {
+    Object.entries(server.offers).forEach(([actor, offer]) => {
+      offerMap[actor] = offer?.offers || {};
+    });
+  }
+  offerMap[mine] = server?.my_offer?.offers || offerMap[mine] || {};
+  if (other) offerMap[other] = server?.opponent_offer?.offers || offerMap[other] || {};
+  const flowStates = {};
+  (server?.clause?.states || []).forEach(state => {
+    if (state?.name) flowStates[state.name] = state.status;
+  });
   return (server?.clauses || []).map(clause => {
-    const mine = optionOf(myOffers[clause.name]);
-    const theirs = optionOf(theirOffers[clause.name]);
+    const myValue = optionOf(offerMap[mine]?.[clause.name]);
+    const theirValueRaw = optionOf(offerMap[other]?.[clause.name]);
+    const positions = {};
+    Object.entries(offerMap).forEach(([actor, offers]) => {
+      const value = optionOf(offers?.[clause.name]);
+      if (value !== undefined && value !== null && value !== '') positions[actor] = value;
+    });
+    const flowStatus = flowStates[clause.name] || '';
+    let status = clauseStatus(clause, myValue, theirValueRaw);
+    if (flowStatus === 'passed') status = 'decided';
+    else if (flowStatus === 'not_passed') status = 'rejected';
+    else if (flowStatus === 'pending' || flowStatus === 'negotiating') status = 'pending';
     return {
       id: clause.name,
       name: clause.name,
@@ -95,15 +119,52 @@ export function clausesFromServer(server) {
       options: clause.options || [],
       optionLabels: clause.option_labels || {},
       initial: clause.initial,
-      ourStance: labelOf(clause, mine),
-      theirStance: labelOf(clause, theirs),
-      theirValue: clauseValue(clause, theirs),
-      confidence: mine !== undefined && theirs !== undefined ? 82 : mine !== undefined || theirs !== undefined ? 66 : 50,
-      status: clauseStatus(clause, mine, theirs),
+      ourStance: labelOf(clause, myValue),
+      theirStance: labelOf(clause, theirValueRaw),
+      theirValue: clauseValue(clause, theirValueRaw),
+      myValue,
+      positions,
+      flowStatus,
+      confidence: myValue !== undefined && theirValueRaw !== undefined ? 82 : myValue !== undefined || theirValueRaw !== undefined ? 66 : 50,
+      status,
       changedRound: server?.round || 1,
       changedVersion: server?.version || 0
     };
   });
+}
+
+export function seatsFromServer(server) {
+  const meta = server?.scenario || null;
+  const mine = myActor(meta);
+  return (meta?.parties || []).map(party => ({
+    actor: party.actor,
+    name: party.name,
+    role: party.role,
+    self: party.actor === mine
+  }));
+}
+
+function cardLedgersFromServer(server, viewer) {
+  const history = server?.action_history || [];
+  const openAsks = [];
+  const probeRecords = [];
+  const commitments = [];
+  const silenceRecords = [];
+  history.forEach(item => {
+    (item.asks || []).forEach(ask => {
+      if (ask && ask.status === 'open') openAsks.push({ ...ask, source_action: item.action_id });
+    });
+    if (item.probe_record) probeRecords.push({ ...item.probe_record, action_id: item.action_id });
+    if (item.commitment) commitments.push({ ...item.commitment, action_id: item.action_id });
+    if (item.silence_record) silenceRecords.push({ ...item.silence_record, action_id: item.action_id });
+  });
+  return {
+    openAsks,
+    incomingAsks: openAsks.filter(ask => ask.target === viewer),
+    probeRecords,
+    commitments,
+    silenceRecords
+  };
 }
 
 /**
@@ -124,7 +185,9 @@ export function speechesFromServer(server, actor = 'cn') {
           cardId: item.card_id,
           cards: strategyCatalog,
           patch: item.offer_patch,
-          clauses
+          clauses,
+          probe: item.probe_record,
+          silence: item.silence_record
         });
         return {
           id: item.action_id,
@@ -141,7 +204,9 @@ export function speechesFromServer(server, actor = 'cn') {
         cardId: item.card_id,
         cards: strategyCatalog,
         patch: item.offer_patch,
-        clauses
+        clauses,
+        probe: item.probe_record,
+        silence: item.silence_record
       });
       const items = quoteItems(item.offer_patch, clauses);
       const tokens = quoteTokens(items);
@@ -192,6 +257,7 @@ export function eventsFromServer(server) {
       title: event.title || '突发事件',
       text: event.text || '',
       flavor: event.flavor || '',
+      art: event.art || '',
       round: Number(event.round) || 1,
       noEffect: Boolean(event.no_effect),
       impacts: (event.impacts || []).map(impact => ({
@@ -206,13 +272,17 @@ export function eventsFromServer(server) {
 
 /** 会场里也留一条系统消息：卡关掉之后，事件仍在发言流里可回看。 */
 export function eventSpeechesFromServer(server) {
-  return (server?.events || []).map(event => ({
-    id: `event-${event.id}-${event.round}`,
-    system: true,
-    label: '突发事件',
-    text: `⚡ 突发：${event.title || '突发事件'} · ${event.text || ''}`,
-    round: Number(event.round) || 1
-  }));
+  return (server?.events || []).map(event => {
+    const text = `⚡ 突发：${event.title || '突发事件'} · ${event.text || ''}`;
+    return {
+      id: `event-${event.id}-${event.round}`,
+      system: true,
+      label: '',
+      text,
+      html: highlightQuotes(text, keyInfoTokens(text, server?.clauses || [])),
+      round: Number(event.round) || 1
+    };
+  });
 }
 
 /** 把事件系统消息按轮次插进发言流；同一轮里排在双方行动之后。 */
@@ -240,15 +310,33 @@ export function toUiState(server) {
   applyScenarioMeta(meta);
   const mine = myActor(meta);
   const other = opponentActor(meta);
+  // 逐条款局：整局上限 = 条款数 × 每条款上限（5 只是上限，可提前冻结）。
+  // scenario.max_rounds 是案例包原值（六方 8），不能直接当分母。
+  const totalRounds = totalRoundsOf(server);
+  if (totalRounds) topic.maxRounds = totalRounds;
+  const history = server?.action_history || [];
+  const lastAction = history[history.length - 1] || null;
+  const partyCount = (meta?.parties || []).length;
+  const finalResponse = Boolean(
+    partyCount <= 2
+    && lastAction
+    && lastAction.action_type === 'final_offer'
+    && lastAction.actor !== mine
+  );
+  const ledgers = cardLedgersFromServer(server, mine);
   return {
     server,
     serverScenario: meta,
     round: Number(server.round) || 1,
-    maxRounds: Number(meta?.max_rounds) || topic.maxRounds,
+    maxRounds: totalRounds || topic.maxRounds,
     version: Number(server.version) || 0,
     actionPoints: Number(server.action_points) || 5,
     actionPointsLeft: Number(server.action_points_left ?? server.action_points) || 0,
     clauses: clausesFromServer(server),
+    seats: seatsFromServer(server),
+    myActor: mine,
+    finalResponse,
+    ...ledgers,
     metrics: metricsFromServer(server, mine),
     opponentMetrics: metricsFromServer(server, other),
     // 后端按真实行动账本算的卡牌可用性（冷却 / 本局用尽）。前端不再自己

@@ -12,10 +12,10 @@ const TITLES = {
 function primaryButton(error, busyLabel) {
   switch (error.error) {
     case 'INVALID_ACTION':
-      return '<button class="eb-btn primary" data-action="locate-selection">定位到策略卡</button>';
+      return '<button class="eb-btn primary" data-action="locate-selection">定位到行动卡</button>';
     case 'MODEL_UNAVAILABLE':
       return `<button class="eb-btn primary" data-action="retry-turn">重试</button>
-        <button class="eb-btn" data-action="fallback-turn">使用规则引擎基础行动</button>`;
+        <button class="eb-btn" data-action="fallback-turn">改用默认行动卡</button>`;
     case 'ROUND_LOCKED':
       return '<button class="eb-btn primary" data-action="show-tree">查看谈判记录</button>';
     case 'VERSION_CONFLICT':

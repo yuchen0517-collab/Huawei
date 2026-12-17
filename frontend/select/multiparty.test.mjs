@@ -258,7 +258,7 @@ test('行动组装：定向到不存在或自己会被拦下', () => {
   }
 });
 
-test('行动组装：报价卡 / 反报价卡 / 最后报价选对 action_type', () => {
+test('行动组装：报价卡 / 还价卡 / 最后报价选对 action_type', () => {
   const patchDraft = { 弃核范围与时限: 'O3' };
   const dirty = new Set(['弃核范围与时限']);
   const anchor = buildActionBody({
@@ -271,7 +271,7 @@ test('行动组装：报价卡 / 反报价卡 / 最后报价选对 action_type',
   const counter = buildActionBody({
     state: stateOf(), viewer: 'kp', card: cards.counter, drafts: patchDraft, dirty
   });
-  assert.equal(counter.body.action_type, 'counter_offer');
+  assert.equal(counter.body.action_type, 'offer');
   assert.equal(counter.body.card_payload, undefined);
 
   const final = buildActionBody({
@@ -310,8 +310,9 @@ test('行动组装：试探 / 程序 / 承诺卡各自带对载荷', () => {
   const probeAll = buildActionBody({
     state: stateOf(), viewer: 'kp', card: cards.probe, targetPartyId: null
   });
-  assert.equal(probeAll.ok, false);
-  assert.equal(probeAll.code, 'NEED_TARGET');
+  assert.equal(probeAll.ok, true);
+  assert.deepEqual(probeAll.body.card_payload, { clause: '核查与履约' });
+  assert.equal(probeAll.body.target_party_id, null);
 
   const procedure = buildActionBody({
     state: stateOf(), viewer: 'kp', card: cards.procedure, statement: '建议休会十分钟。'
@@ -387,6 +388,10 @@ test('投票展示：阈值只用服务端给的 tally，不硬编码 4/6', () =
   assert.match(voteRuleText({ mode: 'two_thirds' }, { threshold: 4, total: 6 }), /4 \/ 6 票通过/);
   assert.match(voteRuleText({ mode: 'unanimity' }, { threshold: 6, total: 6 }), /一致同意 · 6 \/ 6/);
   assert.match(voteRuleText({ mode: 'two_thirds' }, null), /阈值以服务端判定为准/);
+  assert.match(
+    voteRuleText({ mode: 'two_thirds_present_voting' }, { yes: 3, no: 1, threshold: 3, total: 6 }),
+    /出席并投票.*当前通过线 3 \/ 4 席/,
+  );
 
   const state = stateOf({
     votes: { cn: 'yes', us: 'no' },

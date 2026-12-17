@@ -27,6 +27,7 @@ function selectableSeats(item) {
 }
 
 function renderCases() {
+  $('caseCount').textContent = `Cases · ${state.cases.length}`;
   $('topicList').innerHTML = state.cases.map(item => {
     const selected = state.selectedCase?.case_id === item.case_id;
     const seats = item.seats?.length || 0;

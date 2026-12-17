@@ -115,7 +115,7 @@ export function buildReportSummary(state) {
       { label: '被拒条款', value: total ? `${rejected}/${total}` : null }
     ],
     learning: [
-      { label: '已用行动点', value: actions.length ? `${usedPoints} 点` : null },
+      { label: '已用行动卡', value: actions.length ? `${actions.length} 张` : null },
       { label: '我方拒绝次数', value: actions.length ? rejectCount : null }
     ]
   };

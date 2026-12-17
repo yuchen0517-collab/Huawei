@@ -133,6 +133,10 @@ class RulesEngine:
                 "expected_effect": action["expected_effect"],
                 "public_message": action["public_message"],
                 "version": version,
+                # 行动卡 12·17：公开账本保留卡牌载荷与索取，供试探记录、
+                # 条件交换的 asks 账本和前端展示回溯。
+                "card_payload": deepcopy(action.get("card_payload")),
+                "asks": deepcopy(action.get("asks") or []),
                 # 12/10 阶段二（冻结单 §4）：公开定向发言对象；None = 对全场。
                 # 只进公开行动账本，不参与条款、红线、投票或终止判定。
                 "target_party_id": action.get("target_party_id"),

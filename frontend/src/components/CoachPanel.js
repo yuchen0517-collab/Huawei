@@ -54,7 +54,7 @@ function hintMarkup(item, cards) {
     ['从→到', hint.from === undefined || hint.to === undefined ? '' : `${hint.from} → ${hint.to}`]
   ].filter(row => row[1]);
   const cost = hint.cost && typeof hint.cost === 'object'
-    ? [hint.cost.ap == null ? '' : `${hint.cost.ap} 行动点`, hint.cost.concession || ''].filter(Boolean).join(' · ')
+    ? [hint.cost.concession || ''].filter(Boolean).join(' · ')
     : '';
   const fallback = hint.fallback && typeof hint.fallback === 'object' && hint.fallback.to !== undefined
     ? `备选 ${hint.fallback.to}`
@@ -69,7 +69,7 @@ function hintMarkup(item, cards) {
 
 function itemMarkup(item, cards) {
   const kind = KIND_CLASS[item.kind] || 'stage';
-  const showCost = item.ap_cost != null && !parseApplyHint(item.apply_hint);
+  const showCost = false;
   return `<article class="coach-item">
     <div class="coach-item-head"><em class="coach-kind ${kind}">${KIND_LABEL[kind] || KIND_LABEL.stage}</em><strong>${escapeHTML(item.title)}</strong></div>
     <p>${escapeHTML(item.text)}</p>
@@ -120,7 +120,7 @@ export function CoachPanel({ coach, status = 'idle', collapsed = true, version =
       body = `<p class="coach-empty">${escapeHTML((coach && coach.fail_reason) || '生成失败')}</p>
         <button class="coach-retry" data-action="retry-coach">重试一次</button>`;
     } else {
-      body = '<p class="coach-empty">本轮提交成功后异步生成<span>不占用行动点、不改变报价</span></p>';
+      body = '<p class="coach-empty">本轮提交成功后异步生成<span>不影响下一轮行动卡选择与报价</span></p>';
     }
   }
 

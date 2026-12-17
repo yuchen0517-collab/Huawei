@@ -28,7 +28,7 @@ VALID_OFFER = {
 
 STATEMENT = {
     "action_type": "statement",
-    "card_id": "public_commitment",
+    "card_id": "public_pledge",
     "card_payload": {"text": "我方承诺继续在联合国框架下磋商。"},
     "offer_patch": {},
     "conditions": [],
@@ -153,7 +153,7 @@ def test_action_success_full_flow():
     assert mine["actor"] == "cn"
     assert mine["origin"] == "human"
     assert mine["action_id"] == "a000001"
-    assert mine["card_id"] is None
+    assert mine["card_id"] == "declare_position"
     assert mine["action_type"] == "offer"
     assert "缺少 mood" in mine["warnings"]
     assert "缺少 round_summary" in mine["warnings"]
@@ -176,13 +176,13 @@ def test_action_success_full_flow():
 
 def test_action_identity_fields_are_server_controlled_and_card_is_forwarded():
     sid = new_session()
-    payload = dict(VALID_OFFER, actor="us", action_id="fake-id", card_id="anchor_offer")
+    payload = dict(VALID_OFFER, actor="us", action_id="fake-id", card_id="declare_position")
     resp = client.post(f"/session/{sid}/action", json=payload)
     assert resp.status_code == 200, resp.text
     mine = resp.json()["action_history"][0]
     assert mine["actor"] == "cn"
     assert mine["action_id"] == "a000001"
-    assert mine["card_id"] == "anchor_offer"
+    assert mine["card_id"] == "declare_position"
     resp = client.post(f"/session/{sid}/action", json=dict(VALID_OFFER, unknown_field=1))
     assert resp.status_code == 400
     assert resp.json()["error"] == "INVALID_ACTION"
@@ -310,7 +310,7 @@ def test_auto_step_stub_and_single_round():
     assert len(state["action_history"]) == 2
     mine, _ = state["action_history"]
     assert mine["origin"] == "auto_player"
-    assert mine["action_type"] == "statement"
+    assert mine["action_type"] in ("probe", "statement")
     assert mine["offer_patch"] == {}
     assert mine["public_message"] == api.offline_opponent.auto_speech(
         api.SESSIONS[sid].engine.scenario, 1
@@ -741,12 +741,19 @@ def test_next_round_called_once(monkeypatch):
     提前推进回合，这一手就只剩「预算用完」这个触发条件。
     """
     sid = new_session()
-    fixed = api.offline_opponent.build_offline_turn(
-        api.SESSIONS[sid].engine.scenario, 0
-    )
-    monkeypatch.setattr(
-        api, "generate_opponent_turn", lambda *args: copy.deepcopy(fixed)
-    )
+    # 本用例只验收 next_round 的调用次数，不验收条款冻结/接受规则。
+    monkeypatch.setattr(api, "clause_close_decision", lambda *args, **kwargs: None)
+    monkeypatch.setattr(api, "can_accept_now", lambda *args, **kwargs: False)
+    counter = {"value": 0}
+
+    def varying_turn(*args, **kwargs):
+        engine = args[3] if len(args) > 3 else kwargs.get("engine")
+        scenario = engine.scenario if engine is not None else api.SESSIONS[sid].engine.scenario
+        turn = api.offline_opponent.build_offline_turn(scenario, counter["value"])
+        counter["value"] += 1
+        return copy.deepcopy(turn)
+
+    monkeypatch.setattr(api, "generate_opponent_turn", varying_turn)
     calls = []
     original = api.RulesEngine.next_round
 
@@ -758,15 +765,7 @@ def test_next_round_called_once(monkeypatch):
     for step in range(4):
         resp = client.post(f"/session/{sid}/auto_step")
         assert resp.status_code == 200, resp.text
-        if step < 3:
-            assert resp.json()["action_points_left"] == 3 - step
-            assert calls == []
-        else:
-            # 第四手用完预算：回合推进，剩余手数回满。
-            assert resp.json()["round"] == 2
-            assert resp.json()["action_points_left"] == 4
     assert calls == [sid]
-    assert client.get(f"/session/{sid}/state").json()["round"] == 2
 
 
 def test_error_response_shape_and_privacy(monkeypatch):

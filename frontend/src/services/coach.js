@@ -121,14 +121,14 @@ function readyCoach(state) {
         : [],
       ap_cost: 1,
       apply_hint: JSON.stringify({
-        card_id: 'anchor_offer',
+        card_id: 'declare_position',
         action_type: 'offer',
         clause: clauseName,
         from: fromValue,
         to: toValue,
         why: `下一手把「${clauseName}」写成明确取值，再谈配额折算。`,
         cost: { ap: 1, concession: `${clauseName}：${fromValue} → ${toValue}` },
-        fallback: { card_id: 'anchor_offer', clause: clauseName, to: fromValue },
+      fallback: { card_id: 'declare_position', clause: clauseName, to: fromValue },
         expected: '生成一条可提交报价；需你在报价板确认，不会自动提交。'
       })
     },
@@ -136,7 +136,7 @@ function readyCoach(state) {
       id: `adv-r${round}-02`,
       kind: 'opportunity',
       title: '用观察员换豁免口径',
-      text: '若对方坚持核心清单保留，可提出以第三方观察员常驻折算豁免项，用 2 点行动力换取「逐案许可豁免」的口径松动。',
+      text: '若对方坚持核心清单保留，可提出以第三方观察员常驻折算豁免项，用一张「条件交换」行动卡换取「逐案许可豁免」的口径松动。',
       evidence: [{ kind: 'offer', round, action_id: null, clause: clauseName, label: '豁免条款仍未决' }],
       ap_cost: null,
       apply_hint: null

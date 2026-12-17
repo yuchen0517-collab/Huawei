@@ -2,7 +2,7 @@
 // 对接既有任务（第 5 天）：统一错误格式 { error, detail }，六个错误码，前端只展示不解释。
 
 export const ERROR_CATALOG = {
-  INVALID_ACTION: '所选策略超出可用行动点，或与已锁定条款冲突。请调整选择后重新提交。',
+  INVALID_ACTION: '所选行动卡与当前条款/轮次冲突。请调整选择后重新提交。',
   SESSION_BUSY: '上一轮仍在处理，本次提交被拒绝。已选卡牌完整保留，3 秒后自动重试。',
   MODEL_UNAVAILABLE: '谈判 Agent 本轮未返回结果。系统不会伪造对方行动或收益数据。',
   ROUND_LOCKED: '谈判已进入协议审计阶段，本轮不再接受新的策略出牌。',

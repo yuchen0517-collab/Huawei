@@ -2,10 +2,6 @@ import { createInitialClauses } from './clauses.js';
 import { createInitialEvents } from './events.js';
 
 export const BASE_ACTIONS = [
-  { id: 'accept', label: '接受', hint: '接受对方最新条款' },
-  { id: 'reject', label: '拒绝', hint: '拒绝对方最新提案，继续谈判' },
-  { id: 'hold', label: '维持现立场', hint: '不调整条款，保持当前立场' },
-  { id: 'final', label: '最后报价', hint: '每场限用一次，占一轮但不消耗行动点' },
   { id: 'exit', label: '宣布退出', hint: '主动退出本场谈判' }
 ];
 
@@ -53,10 +49,12 @@ export function createInitialNegotiation() {
     version: 1, // 内部状态序号：每次提交成功 +1，仅供过期检测与教练判定，不在界面展示
     clauses: createInitialClauses(),
     clausesVersion: 1,
-    actionPoints: 5,
+    actionPoints: 1,
     selectedIds: [],
     baseAction: { kind: 'none', atRound: 0, atVersion: 0 },
     stanceDrafts: {},
+    exchangeDrafts: {},
+    exchangeBaseline: null,
     finalOfferUsed: false,
     endReason: null,
     stagnantRounds: 0,
@@ -84,6 +82,8 @@ export function createInitialNegotiation() {
     coach: null, // 教练建议（后端 snake_case 原样存放）
     coachStatus: 'idle', // 'idle' | 'pending' | 'ready' | 'failed'
     coachCollapsed: true, // 手册要求：默认折叠，不抢焦点
-    offerDrafts: {} // 报价板手填的条款取值：clauseName -> number | optionId
+    offerDrafts: {}, // 报价板手填的条款取值：clauseName -> number | optionId
+    finalResponseChoice: null, // 'accept' | 'reject'：双边最终方案回应
+    speakTarget: null // 多边试探的发言对象（party id）
   };
 }

@@ -41,8 +41,10 @@ def test_case_session_merges_common_and_case_event_pools():
 
     assert by_id["G-01"]["scope"] == "common"
     assert by_id["G-01"]["no_effect"] is True
+    assert by_id["G-01"]["art"] == "G-01.jpg"
     assert by_id["EV-01"]["scope"] == "case"
     assert by_id["EV-01"]["source_id"]
+    assert by_id["EV-01"]["art"] == "assets/events/EV-01.jpg"
     assert set(scenario["case_sources"]["S01"]) <= {
         "source_id", "name", "issuer", "published_at", "confidence", "url", "quote", "locator",
     }
@@ -74,6 +76,7 @@ def test_common_event_is_logged_without_changing_indices():
     assert event["no_effect"] is True
     assert event["impacts"] == []
     assert event["source"] is None
+    assert event["art"] == "/common-assets/G-01.jpg"
 
 
 def test_case_event_projection_includes_public_source():
@@ -92,3 +95,13 @@ def test_case_event_projection_includes_public_source():
     assert event["source"]["url"]
     assert event["source"]["quote"]
     assert "private" not in event["source"]
+    assert event["art"] == "/cases/sixparty-2005/assets/events/EV-02.jpg"
+
+
+def test_case_event_asset_is_served_and_traversal_is_rejected():
+    ok = client.get("/cases/sixparty-2005/assets/events/EV-01.jpg")
+    assert ok.status_code == 200
+    assert ok.headers["content-type"].startswith("image/jpeg")
+
+    blocked = client.get("/cases/sixparty-2005/assets/../case.json")
+    assert blocked.status_code == 404

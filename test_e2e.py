@@ -28,11 +28,21 @@ EXIT_O2 = "O2"  # 双方协商延长履约期
 
 
 def make_action(action_id, actor, action_type, patch=None, message=""):
+    card_map = {
+        "offer": "declare_position",
+        "counter_offer": "declare_position",
+        "accept": "declare_position",
+        "reject": "declare_position",
+        "final_offer": "final_plan",
+        "statement": "declare_position",
+        "probe": "probe",
+        "silence": "strategic_silence",
+    }
     return {
         "action_id": action_id,
         "actor": actor,
         "action_type": action_type,
-        "card_id": None,
+        "card_id": card_map.get(action_type),
         "offer_patch": {
             name: {"option": option, "note": "e2e 离线验证"}
             for name, option in (patch or {}).items()

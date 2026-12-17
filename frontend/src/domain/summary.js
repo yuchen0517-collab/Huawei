@@ -18,21 +18,20 @@ const ACTION_ATTITUDE = {
   offer: '提出新方案',
   counter_offer: '还价',
   conditional_exchange: '提出条件交换',
-  final_offer: '给出最终报价',
-  accept: '接受对方方案',
-  reject: '拒绝对方方案',
+  final_offer: '给出最终方案',
+  accept: '接受整份方案',
+  reject: '拒绝整份方案',
   walk_away: '宣布退出谈判',
-  probe: '要求对方提供依据',
-  statement: '作出程序性表态'
+  probe: '一次提出三项试探',
+  statement: '公开发表声明',
+  silence: '保持战略沉默'
 };
 
 const FAMILY_ATTITUDE = {
-  shaping: '提出新的交换方案',
-  clause_control: '要求把承诺写成协议条款',
   info: '先核实对方说法',
-  procedure: '调整谈判程序',
-  stance: '公开表明立场',
-  closing: '摊牌给出最终方案'
+  promise: '作出承诺',
+  posture: '保持沉默',
+  offer: '提出新的交换方案'
 };
 
 function escapeHTML(value) {
@@ -114,7 +113,21 @@ export function highlightQuotes(text, tokens = []) {
 }
 
 /** 谈判里的「重点信息」：数字/单位、关键术语、双方议题名。 */
-const KEY_TERMS = ['VEU', 'BIS', '事前许可', '逐案许可', '第三方核查', '终端用途', '出口许可', '军民融合'];
+const KEY_TERMS = [
+  // 芯片 / 关键矿产
+  'VEU', 'BIS', '事前许可', '逐案许可', '第三方核查', '终端用途', '出口许可', '军民融合',
+  // 六方会谈
+  '六方会谈', '半岛核问题', '核问题', '核计划', '弃核', '无核化', '安全保障', '安全保证',
+  '能源援助', '经济援助', '共同文件', '共同声明', '轻水反应堆', '核查', '冻结', '工作组',
+  '汇业银行', '制裁', '和平利用核能', '和平共处',
+  // 美法数字服务税
+  '数字服务税', '数字税', 'DST', 'OECD', '支柱一', '支柱二', '市场国征税权',
+  '关税', '追溯', '过渡协议', '过渡安排', '超大型平台', '金额A', '全球最低税',
+  // 自然资源永久主权
+  '自然资源永久主权', '永久主权', '自决权', '经济自决', '政治自决', '经济独立', '资源主权',
+  '国有化', '征收', '补偿', '适当补偿', '国际法', '投资保护', '外资协议', '争端解决',
+  '重要问题', '2/3', '第二委员会', '联大', '宪章',
+];
 const NUMBER_TOKEN = /\d+(?:\.\d+)?(?:\s*(?:TFLOPS(?:\(FP16\))?|FLOPS|nm|%|亿美元|亿|万|个月|年|天|项|类|条|轮|号|[A-Za-z]+))?/g;
 
 export function keyInfoTokens(text = '', clauses = []) {
@@ -146,13 +159,14 @@ export function quoteSentence(items = [], limit = 3) {
  * 否则「对方接受对方方案」这种句子会在谈判树里穿帮。
  */
 export function attitudeOf(actionType, family, side = 'cn') {
-  const them = side === 'cn' ? '对方' : '我方';
-  if (actionType === 'probe') return `要求${them}拿出依据`;
-  if (actionType === 'accept') return `接受${them}方案`;
-  if (actionType === 'reject') return `拒绝${them}方案`;
+  const them = side === 'cn' ? '对方' : side === 'us' ? '我方' : '他方';
+  if (actionType === 'probe') return `向${them}一次提出三项试探`;
+  if (actionType === 'accept') return `接受${them}整份方案`;
+  if (actionType === 'reject') return `拒绝${them}整份方案`;
+  if (actionType === 'silence') return '保持战略沉默';
   if (family && FAMILY_ATTITUDE[family]) {
-    if (actionType === 'statement' && family === 'procedure') return '调整谈判程序';
-    if (actionType === 'statement' && family === 'stance') return '公开表明立场';
+    if (actionType === 'statement' && family === 'promise') return '公开作出承诺';
+    if (actionType === 'statement' && family === 'posture') return '保持战略沉默';
     if (actionType === 'statement' && family === 'info') return `要求${them}说明情况`;
     if (actionType === 'final_offer') return '摊牌给出最终方案';
     if (OFFER_TYPES.has(actionType)) return FAMILY_ATTITUDE[family];
@@ -162,8 +176,9 @@ export function attitudeOf(actionType, family, side = 'cn') {
 
 function fallbackQuote(actionType, side = 'cn') {
   const mine = side === 'cn';
-  if (actionType === 'accept') return mine ? '按对方现行报价成交' : '接受我方现行报价';
-  if (actionType === 'reject') return mine ? '维持我方上一版报价' : '维持其上一版报价';
+  const third = side !== 'cn' && side !== 'us';
+  if (actionType === 'accept') return mine ? '按对方现行报价成交' : third ? '接受现行报价' : '接受我方现行报价';
+  if (actionType === 'reject') return mine ? '维持我方上一版报价' : third ? '维持此前报价' : '维持其上一版报价';
   if (actionType === 'walk_away') return '不再提出新报价';
   return '本轮不调整条款取值';
 }
@@ -174,25 +189,49 @@ function cardOf(cards, cardId) {
 }
 
 /** 我方一手：行动卡 + 态度 + 报价（约 100 字） */
-export function myActionSummary({ actionType = 'statement', cardId, family, cards, patch, clauses } = {}) {
+export function myActionSummary({ actionType = 'statement', cardId, family, cards, patch, clauses, probe, silence } = {}) {
   const card = cardOf(cards, cardId);
   const cardName = card?.name || '';
   const attitude = attitudeOf(actionType, family || card?.family, 'cn');
   const items = quoteItems(patch, clauses);
   const quote = quoteSentence(items) || fallbackQuote(actionType, 'cn');
-  const text = cardName
+  let text = cardName
     ? `我方使用「${cardName}」行动卡，态度是${attitude}；报价：${quote}。`
     : `我方${attitude}；报价：${quote}。`;
+  if (probe) {
+    const unanswered = (probe.unanswered || []).length;
+    text += `试探记录：${unanswered ? `未回答 ${unanswered} 项（${(probe.unanswered || []).join('、')}）` : '三项问题均已回答'}。`;
+  }
+  if (silence) text += `连续沉默 ${silence.consecutive || 1} 次。`;
   return { text, html: highlightQuotes(text, quoteTokens(items)), attitude, cardName, quote, items };
 }
 
-/** 对方一手：态度 + 报价（不搬运整段模型发言） */
-export function opponentActionSummary({ actionType = 'statement', cardId, cards, patch, clauses } = {}) {
+/**
+ * 对方一手：态度 + 报价（不搬运整段模型发言）。
+ * subject 默认「对方」用于双边口吻；谈判树按席位分行时传空串，由席位标题署名。
+ * side=other 用于多边局里既非我方、也不是唯一对手的其他席位。
+ */
+export function opponentActionSummary({
+  actionType = 'statement',
+  cardId,
+  cards,
+  patch,
+  clauses,
+  probe,
+  silence,
+  subject = '对方',
+  side = 'us'
+} = {}) {
   const card = cardOf(cards, cardId);
-  const attitude = attitudeOf(actionType, card?.family, 'us');
+  const attitude = attitudeOf(actionType, card?.family, side);
   const items = quoteItems(patch, clauses);
-  const quote = quoteSentence(items) || fallbackQuote(actionType, 'us');
-  const text = `对方${attitude}；报价：${quote}。`;
+  const quote = quoteSentence(items) || fallbackQuote(actionType, side);
+  let text = `${subject}${attitude}；报价：${quote}。`;
+  if (probe) {
+    const unanswered = (probe.unanswered || []).length;
+    text += `试探记录：${unanswered ? `未回答 ${unanswered} 项（${(probe.unanswered || []).join('、')}）` : '三项问题均已回答'}。`;
+  }
+  if (silence) text += `连续沉默 ${silence.consecutive || 1} 次。`;
   const tokens = [...quoteTokens(items), ...keyInfoTokens(text)];
   return { text, html: highlightQuotes(text, tokens), attitude, quote, items };
 }
@@ -236,18 +275,36 @@ export function composeTurnText({ strategies = [], baseKind = 'none', clauses = 
   }
 }
 
-/** 按轮次分组；同一轮双方各自的行动放在同一组里。 */
+/**
+ * 按轮次分组；同一轮各方行动放在同一组里。
+ * mine / theirs 保留双边调用口径，members 记录每个席位的全部行动（多边局不能把
+ * 所有非我方席位揉成一个「对方」）。
+ */
 export function groupHistoryByRound(history = [], myActor = 'cn') {
   const groups = new Map();
   (history || []).forEach(item => {
     if (!item || item.round === undefined || item.round === null) return;
     const round = Number(item.round);
     if (!Number.isFinite(round)) return;
-    if (!groups.has(round)) groups.set(round, { round, mine: [], theirs: [] });
+    if (!groups.has(round)) groups.set(round, { round, mine: [], theirs: [], members: [] });
     const group = groups.get(round);
     (item.actor === myActor ? group.mine : group.theirs).push(item);
+    let member = group.members.find(entry => entry.actor === item.actor);
+    if (!member) {
+      member = { actor: item.actor, items: [] };
+      group.members.push(member);
+    }
+    member.items.push(item);
   });
-  return [...groups.values()].sort((a, b) => a.round - b.round);
+  return [...groups.values()]
+    .map(group => {
+      // 每轮先我方、后其他席位；其他席位保持首次发言顺序。
+      const mine = group.members.find(entry => entry.actor === myActor);
+      return mine
+        ? { ...group, members: [mine, ...group.members.filter(entry => entry !== mine)] }
+        : group;
+    })
+    .sort((a, b) => a.round - b.round);
 }
 
 /**

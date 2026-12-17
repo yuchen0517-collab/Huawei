@@ -267,6 +267,10 @@ def resolve_labels(
     action: dict, base_plan: Dict[str, dict], new_plan: Dict[str, dict], scenario: dict
 ) -> Tuple[List[dict], str]:
     """路径1 优先；没有 effect_labels 时走路径2 兜底。"""
+    # 战略沉默不发言、不改条款：不走发言标签结算，也不改三指数。
+    # 沉默解读由上层按确定性规则单独写入成对信任与形象指数。
+    if action.get("action_type") == "silence":
+        return [], "silence"
     raw = action.get("effect_labels")
     if raw:
         labels = []

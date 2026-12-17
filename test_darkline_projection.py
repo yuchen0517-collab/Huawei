@@ -128,7 +128,7 @@ def _statement() -> dict:
     return {
         "client_action_id": f"w12-{next(_STEP_SEQ)}",
         "action_type": "statement",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "我方愿继续对表。"},
         "offer_patch": {},
         "conditions": [],
@@ -248,6 +248,7 @@ def drive_to_terminal(session_id: str, player: str = "cn", max_steps: int = 400)
     names = clause_flow.clause_names(scenario)
     bridge = offline_opponent.bridge_plan(scenario, len(scenario["clauses"]))
     state = state_of(session_id, player)
+    toggle = {"n": 0}
     for _ in range(max_steps):
         if state["status"] != "active":
             return state
@@ -258,12 +259,44 @@ def drive_to_terminal(session_id: str, player: str = "cn", max_steps: int = 400)
             if turn is not None and turn != player:
                 response = client.post(f"/session/{session_id}/auto_step")
             else:
+                value = bridge[name]["option"]
+                if toggle["n"] % 2 == 1:
+                    clause_def = next(
+                        (clause for clause in scenario.get("clauses") or [] if clause.get("name") == name),
+                        {},
+                    )
+                    if clause_def.get("type") == "numeric":
+                        low, high = clause_def.get("range") or [0, 0]
+                        step = clause_def.get("step") or 1
+                        for candidate in (value + step, value - step):
+                            if (
+                                low <= candidate <= high
+                                and not api.is_redline_violation(clause_def, candidate, player)
+                            ):
+                                value = candidate
+                                break
+                    else:
+                        ids = [
+                            option.get("id")
+                            for option in clause_def.get("options") or []
+                            if isinstance(option, dict) and option.get("id") is not None
+                        ]
+                        if value in ids:
+                            index = ids.index(value)
+                            ordered = ids[index + 1 :] + ids[: index + 1]
+                            for candidate in ordered:
+                                if candidate != value and not api.is_redline_violation(
+                                    clause_def, candidate, player
+                                ):
+                                    value = candidate
+                                    break
+                toggle["n"] += 1
                 response = client.post(f"/session/{session_id}/action", json={
                     "client_action_id": f"w13-offer-{next(_STEP_SEQ)}",
                     "base_version": state["version"],
                     "action_type": "offer",
                     "card_id": None,
-                    "offer_patch": {name: {"option": bridge[name]["option"], "note": "对表"}},
+                    "offer_patch": {name: {"option": value, "note": "对表"}},
                     "conditions": [],
                     "expected_effect": "推进共同文本",
                     "public_message": "我方就当前条款给出方案。",
@@ -445,6 +478,47 @@ def test_links_ignore_legacy_and_unknown_records():
     assert api.side_talk_links(SIX, [legacy, unknown], 1) == []
     assert api.side_talk_links(SIX, [], 1) == []
     assert api.side_talk_links(SIX, None, 1) == []
+
+
+def test_history_keeps_all_global_rounds_while_links_only_show_current():
+    """暗线历史页要回看整局：换轮后关系图清空，历史不能跟着丢旧轮。"""
+    created = create_case()
+    sid = created["session_id"]
+    slip = propose_one(sid)
+    assert talk(sid, {"action": "reject", "slip_id": slip["id"]}, viewer="kp").status_code == 200
+    advanced = advance_round(sid)
+    assert advanced["global_round"] == 2
+    # 第 2 轮重新发起一张：历史里第 1 轮那张必须还在。
+    fresh = propose_one(sid)
+    assert fresh["global_round_created"] == 2
+
+    for viewer in ("us", "kr", "jp", "ru"):
+        payload = state_of(sid, viewer)
+        assert payload["side_talk_links"] == [
+            {"a": "cn", "b": "kp", "state": "negotiating"}
+        ], viewer
+        assert payload["side_talk_history"] == [
+            {"a": "cn", "b": "kp", "round": 1, "state": "closed"},
+            {"a": "cn", "b": "kp", "round": 2, "state": "negotiating"},
+        ], viewer
+        # 历史条目仍然只有「谁 / 哪轮 / 什么状态」：没有交易单 id 与正文。
+        for entry in payload["side_talk_history"]:
+            assert set(entry) == {"a", "b", "round", "state"}
+        serialized = json.dumps(payload["side_talk_history"], ensure_ascii=False)
+        assert fresh["id"] not in serialized
+
+
+def test_history_projection_ignores_legacy_and_unknown_records():
+    legacy = {"participants": ["cn", "kp"], "text": "旧自由文本暗线"}
+    unknown = {
+        "proposer": "cn",
+        "counterparty": "kp",
+        "status": "whatever",
+        "global_round_created": 1,
+    }
+    assert api.side_talk_history(SIX, [legacy, unknown]) == []
+    assert api.side_talk_history(SIX, []) == []
+    assert api.side_talk_history(SIX, None) == []
 
 
 # ---------------------------------------------------------------------------

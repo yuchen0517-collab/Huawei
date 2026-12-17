@@ -621,7 +621,7 @@ def _statement() -> dict:
     return {
         "client_action_id": f"w8-{next(_STEP_SEQ)}",
         "action_type": "statement",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "我方愿继续对表。"},
         "offer_patch": {},
         "conditions": [],

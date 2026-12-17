@@ -188,6 +188,7 @@ def _common_event_cards() -> list[dict]:
                 "actors": list(entry.get("actors") or []),
                 "issue_ids": list(entry.get("issue_ids") or []),
                 "source_id": entry.get("source_id"),
+                "art": str(entry.get("art") or ""),
                 "effects": {},
                 "no_effect": True,
             })
@@ -259,10 +260,50 @@ def _case_event_cards(scenario: dict | None) -> list[dict]:
                 "actors": list(entry.get("actors") or []),
                 "issue_ids": list(entry.get("issue_ids") or []),
                 "source_id": entry.get("source_id"),
+                "art": str(entry.get("art") or ""),
                 "effects": effects,
             }
         )
     return cards
+
+
+def _history_event_cards(scenario: dict | None) -> list[dict]:
+    """历史复刻专用的时间线卡；不进入随机事件池，只供 ``events_view`` 展示。"""
+    scenario = scenario if isinstance(scenario, dict) else {}
+    raw = scenario.get("history_events")
+    if not isinstance(raw, list):
+        return []
+    cards: list[dict] = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        event_id = entry.get("event_id") or entry.get("id")
+        title = entry.get("title")
+        if not isinstance(event_id, str) or not event_id:
+            continue
+        if not isinstance(title, str) or not title:
+            continue
+        cards.append({
+            "id": event_id,
+            "kind": str(entry.get("kind") or "timeline"),
+            "scope": "case",
+            "title": title,
+            "text": str(entry.get("text") or ""),
+            "flavor": str(entry.get("flavor") or ""),
+            "date": entry.get("date"),
+            "actors": list(entry.get("actors") or []),
+            "issue_ids": list(entry.get("issue_ids") or []),
+            "source_id": entry.get("source_id"),
+            "art": str(entry.get("art") or ""),
+            "effects": {},
+            "no_effect": True,
+        })
+    return cards
+
+
+def history_cards(scenario: dict | None) -> list[dict]:
+    """历史复刻脚本要用到的卡（时间线卡 + 案例事件卡），不依赖随机池。"""
+    return _history_event_cards(scenario) + _case_event_cards(scenario)
 
 
 def load_pool(scenario: dict | None = None) -> list[dict]:
@@ -354,6 +395,36 @@ def copy_public_source(source: dict | None) -> dict | None:
     return {key: source[key] for key in allowed if key in source}
 
 
+def event_art_url(spec: dict | None, scenario: dict | None = None) -> str:
+    """把案例包里的相对插画路径投影成前端可访问的 API 路径。
+
+    案例事件：``assets/events/EV-01.jpg`` → ``/cases/<case_id>/assets/events/EV-01.jpg``；
+    通用事件：``G-01.jpg`` → ``/common-assets/G-01.jpg``。
+    已经是绝对 URL / 绝对路径的保持原样，旧场景（无 art）返回空串。
+    """
+    spec = spec if isinstance(spec, dict) else {}
+    raw = spec.get("art")
+    if not isinstance(raw, str) or not raw.strip():
+        return ""
+    art = raw.strip()
+    if art.startswith(("http://", "https://", "/", "data:", "blob:")):
+        return art
+    scenario = scenario if isinstance(scenario, dict) else {}
+    scope = spec.get("scope")
+    if scope == "case":
+        case_id = scenario.get("case_id")
+        if not case_id:
+            scenario_id = str(scenario.get("scenario_id") or "")
+            if scenario_id.startswith("case-"):
+                case_id = scenario_id[len("case-"):]
+        if isinstance(case_id, str) and case_id:
+            return f"/cases/{case_id}/{art.lstrip('/')}"
+        return art
+    if scope == "common":
+        return f"/common-assets/{art.lstrip('/')}"
+    return art
+
+
 def events_view(
     public_events: list[dict] | None,
     scenario: dict | None = None,
@@ -398,6 +469,8 @@ def events_view(
         row[index] = row.get(index, 0) + delta
 
     pool = {card["id"]: card for card in load_pool(scenario)}
+    for card in _history_event_cards(scenario):
+        pool.setdefault(card["id"], card)
     public_sources = (scenario or {}).get("case_sources") or {}
     labels = _party_labels(scenario, my_actor, parties)
     cards: list[dict] = []
@@ -433,6 +506,7 @@ def events_view(
                 "no_effect": bool(spec.get("no_effect")) or not impacts,
                 "source_id": source_id,
                 "source": copy_public_source(public_sources.get(source_id)),
+                "art": event_art_url(spec, scenario),
             }
         )
     return cards

@@ -14,8 +14,28 @@ import { EVENT_KINDS } from './cards/index.js';
  * 弹窗标题栏仍由 ModalController 正常渲染（标题「本轮报价板」+ 关闭按钮）。
  * 条款数值按 kind 渲染，不再统一标成「估计值 / 可信度」。
  */
-export function ReportContent({ clauses = [], drafts = {}, offers = {}, draftCount = 0, pendingCount = 0 }) {
-  return `<div class="quote-board"><div id="reportBoard">${ClauseBoard({ clauses, drafts, offers, draftCount, pendingCount })}</div></div>`;
+export function ReportContent({
+  clauses = [],
+  drafts = {},
+  offers = {},
+  exchangeDrafts = {},
+  draftCount = 0,
+  pendingCount = 0,
+  mode = 'normal',
+  seats = [],
+  myActor = 'cn',
+  echoHtml = '',
+  incomingAsks = []
+}) {
+  const asksHtml = (incomingAsks || []).length
+    ? `<div class="quote-asks"><span>待兑现索取</span>${incomingAsks.map(ask => `<b>${escapeHTML(ask.source_party)} 要求「${escapeHTML(ask.clause)}」改为 ${escapeHTML(String(ask.option))}</b>`).join('')}<small>通过后续真实立场变更表达接受，不另设接受按钮。</small></div>`
+    : '';
+  const echo = mode === 'exchange'
+    ? `<div class="quote-board-hint exchange-echo" id="exchangeEcho" role="status" aria-live="polite"><p class="exchange-echo-rule">条件交换：改我方立场/报价记为让步，改其他席位立场记为索取（至少各一条才能提交）。</p>${echoHtml}</div>`
+    : '';
+  return `<div class="quote-board">${echo}${asksHtml}<div id="reportBoard">${ClauseBoard({
+    clauses, drafts, offers, exchangeDrafts, draftCount, pendingCount, mode, seats, myActor
+  })}</div></div>`;
 }
 
 /**
@@ -65,43 +85,56 @@ function treeNode(item) {
   </article>`;
 }
 
-/** 一个轮次一张卡：双方发言收在同一个节点里，每方一段，不再一边一个节点。 */
-function treeRoundNode({ round, mine, theirs }, names, myActor, clauses) {
+/**
+ * 一个轮次一张卡：按席位分行，每个席位自己的每一手各占一段。
+ * 多边局里非我方席位一律归到「对方」是双边口径的遗留，会把所有国家揉成
+ * 同一个头像和同一个名字；这里必须逐席位渲染。
+ */
+function treeRoundNode({ round, mine, theirs, members }, names, myActor, clauses) {
   const cards = strategyCatalog;
-  const mineHtml = mine.map(item => myActionSummary({
-    actionType: item.action_type,
-    cardId: item.card_id,
-    cards,
-    patch: item.offer_patch,
-    clauses
-  }).html).join(' ');
-  const theirsHtml = theirs.map(item => opponentActionSummary({
-    actionType: item.action_type,
-    cardId: item.card_id,
-    cards,
-    patch: item.offer_patch,
-    clauses
-  }).html).join(' ');
-
-  const row = (partyId, who, label, html) => {
-    if (!html) return '';
-    return `<div class="tree-node-row tree-round-row node-${partyId}">
-      <span class="tree-avatar">${flagSVG(partyId)}</span>
-      <div class="tree-node-body">
-        <div class="tree-node-head"><strong>${escapeHTML(who)}</strong><em class="tree-badge public">${label}</em></div>
-        <p>${html}</p>
-      </div>
-    </div>`;
-  };
-  const opponentActor = theirs[0]?.actor || Object.keys(names).find(actor => actor !== myActor) || 'us';
-  const rows = [
-    mine.length ? row(myActor, names[myActor] || '我方', '我方', mineHtml) : '',
-    theirs.length ? row(opponentActor, names[opponentActor] || '对方', '对方', theirsHtml) : ''
-  ].filter(Boolean);
+  const entries = members && members.length
+    ? members
+    : [
+        { actor: myActor, items: mine },
+        { actor: theirs[0]?.actor || 'us', items: theirs }
+      ];
+  const bilateral = Object.keys(names || {}).length === 2;
+  const rows = entries
+    .filter(entry => entry && entry.items && entry.items.length)
+    .map(entry => {
+      const isMine = entry.actor === myActor;
+      const html = entry.items.map(item => (isMine
+        ? myActionSummary({
+            actionType: item.action_type,
+            cardId: item.card_id,
+            cards,
+            patch: item.offer_patch,
+            clauses
+          })
+        : opponentActionSummary({
+            actionType: item.action_type,
+            cardId: item.card_id,
+            cards,
+            patch: item.offer_patch,
+            clauses,
+            subject: '',
+            side: 'other'
+          })).html).map(actionHtml => `<p class="tree-action">${actionHtml}</p>`).join('');
+      const label = isMine ? '我方' : (bilateral ? '对方' : '');
+      const badge = label ? `<em class="tree-badge public">${label}</em>` : '';
+      const who = names[entry.actor] || (isMine ? '我方' : entry.actor);
+      return `<div class="tree-node-row tree-round-row node-${escapeHTML(entry.actor)}${isMine ? ' is-self' : ''}">
+        <span class="tree-avatar">${flagSVG(entry.actor)}</span>
+        <div class="tree-node-body">
+          <div class="tree-node-head"><strong>${escapeHTML(who)}</strong>${badge}</div>
+          ${html}
+        </div>
+      </div>`;
+    }).join('');
   const hands = mine.length + theirs.length;
   return `<article class="tree-node-card tree-round-node">
     <div class="tree-round-head"><span>第 ${formatRound(round)} 轮</span><em>${hands} 手</em></div>
-    ${rows.join('')}
+    ${rows}
     <button class="round-jump" type="button" data-action="jump-round" data-round="${round}" aria-label="回到第 ${formatRound(round)} 轮">第 ${formatRound(round)} 轮</button>
   </article>`;
 }
@@ -113,7 +146,7 @@ export function TreeContent({ state, topic }) {
   (state.serverScenario?.parties || []).forEach(party => { names[party.actor] = party.name; });
   const myActor = (state.serverScenario?.parties || []).find(party => party.role === '我方')?.actor || 'cn';
   const clauses = state.server?.clauses || state.clauses || [];
-  const currentRound = Math.min(state.round, topic.maxRounds);
+  const currentRound = Math.min(state.round, state.maxRounds);
 
   let flow = '';
   if (history.length) {
@@ -134,7 +167,7 @@ export function TreeContent({ state, topic }) {
   const current = state.ended ? '' : `<article class="tree-node-card node-current">
     <div class="tree-node-row"><span class="tree-avatar tree-avatar-current" aria-hidden="true">◆</span>
       <div class="tree-node-body"><div class="tree-node-head"><strong>当前决策点</strong><em class="tree-badge current">决策中</em></div>
-        <p>选择策略卡并结束本轮，推进当前未决议题。</p><small>第 ${formatRound(currentRound)} 轮</small></div></div>
+        <p>选择一张行动卡并结束本轮，推进当前未决议题。</p><small>第 ${formatRound(currentRound)} 轮</small></div></div>
   </article>`;
   const nodeCount = history.length
     ? groupHistoryByRound(history, myActor).length + (state.ended ? 0 : 1)

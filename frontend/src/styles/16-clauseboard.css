@@ -228,3 +228,188 @@
   font-size: 12px;
 }
 .cb-offer .glide-select__menu { min-width: 200px; }
+
+/* ================================================================
+   行动卡 12·17：多席位报价板、交换模式与实时回显
+   ================================================================ */
+
+.clause-board {
+  --cb-seats: 1;
+}
+
+.cb-head, .cb-row {
+  grid-template-columns:
+    22px
+    minmax(128px, 1.15fr)
+    134px
+    repeat(var(--cb-seats, 1), minmax(84px, 1fr))
+    68px;
+}
+
+.quote-board .cb-head,
+.quote-board .cb-row {
+  grid-template-columns:
+    20px
+    minmax(140px, 1.15fr)
+    134px
+    repeat(var(--cb-seats, 1), minmax(92px, 1fr))
+    68px;
+}
+
+.cb-head .mq-seat {
+  color: var(--text-soft);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-row.cq-locked .cb-offer .glide-select,
+.cb-row.cq-locked .cb-offer .cb-input,
+.cb-row.cq-locked > .glide-select,
+.cb-row.cq-locked .cb-ask-input {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.cb-ask-input {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 3px 5px;
+  text-align: center;
+}
+
+.cb-opponent .glide-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.cb-opponent .glide-select__trigger {
+  width: 100%;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.cb-foot-stat {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.exchange-echo-rule {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.exchange-echo-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.exchange-echo-head b {
+  font-weight: 500;
+}
+
+.exchange-echo-head span {
+  color: var(--gold-bright);
+}
+
+.exchange-echo-list {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 11.5px;
+}
+
+.exchange-echo-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.exchange-echo-list b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.exchange-echo-tag {
+  flex: none;
+  display: inline-block;
+  min-width: 36px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.exchange-echo-tag.give {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.exchange-echo-tag.ask {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.exchange-echo-empty {
+  color: var(--muted);
+}
+
+.exchange-echo-warning {
+  margin: 6px 0 0 !important;
+  color: var(--red);
+  font-size: 11px;
+}
+
+.quote-asks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border: 1px dashed var(--amber);
+  background: var(--amber-bg);
+  color: var(--text-soft);
+  font-size: 11.5px;
+}
+
+.quote-asks span {
+  color: var(--amber);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.quote-asks b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.quote-asks small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media (max-width:560px) {
+  .cb-head, .cb-row,
+  .quote-board .cb-head,
+  .quote-board .cb-row {
+    grid-template-columns:
+      18px
+      minmax(104px, 1.1fr)
+      118px
+      repeat(var(--cb-seats, 1), minmax(76px, 1fr))
+      58px;
+    gap: 7px;
+  }
+}

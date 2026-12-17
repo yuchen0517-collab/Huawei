@@ -235,12 +235,14 @@
 /* 系统提示（开场「会务 · 会场已就位，请双方开始谈判。」等）整体比普通发言大一号
    正文 15px 略大于普通发言的 14px，抬头「系统提示 / 会务」跟着各放大一号 */
 .system-speech .speech-body>p {
-  border-style: dashed;
-  background: transparent;
-  color: var(--text-soft);
+  border-style: solid;
+  border-color: var(--gold);
+  background: var(--card);
+  color: var(--text);
   font-size: 15px;
   line-height: 1.7;
   padding: 10px 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
 }
 
 .system-speech .speech-meta strong {

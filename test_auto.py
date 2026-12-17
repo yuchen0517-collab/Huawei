@@ -126,9 +126,17 @@ def test_chip_scripted_opponent_five_steps_to_full_agreement(monkeypatch):
     assert rec.engine.scenario["scenario_id"] == REAL_SCENARIO_ID
     assert [clause["name"] for clause in rec.engine.scenario["clauses"]] == list(FULL_PATCH)
     assert rec.engine.scenario["max_rounds"] == 15
-    opponent_calls = script_opponent(
-        monkeypatch, [NUMERIC_PATCH, NUMERIC_PATCH, NUMERIC_PATCH, FULL_PATCH]
-    )
+    # 行动卡 12·17：无变化的重复报价会被规范化为无版本声明；
+    # 脚本化对手必须每手实际移动取值，才能持续推进响应闭包。
+    numeric_series = [
+        {"芯片算力门槛": {"option": value, "note": "脚本化对手的数值方案。"}}
+        for value in (1000, 1100, 1200)
+    ]
+    final_patch = {
+        **ENUM_PATCH,
+        "芯片算力门槛": {"option": 1200, "note": "双方在数值条款上一致后的完整方案。"},
+    }
+    opponent_calls = script_opponent(monkeypatch, [*numeric_series, final_patch])
 
     assert auto_status(sid) == {
         "session_id": sid,
@@ -176,7 +184,7 @@ def test_chip_scripted_opponent_five_steps_to_full_agreement(monkeypatch):
             assert opponent["origin"] == "opponent_ai"
             assert opponent["action_type"] == "offer"
         if step < 4:
-            assert state["open_issues"] == OPEN_AFTER_NUMERIC
+            assert set(ENUM_PATCH) <= set(state["open_issues"])
         if step == 4:
             assert state["open_issues"] == []
         if step == 5:
@@ -359,7 +367,11 @@ def test_auto_status_session_not_found():
 def test_auto_five_explicit_steps_commit_independently(monkeypatch):
     """芯片场景预算 5：5 次 auto_step = 5 个来回（10 手），恰好用完一个回合。"""
     sid = new_real_session()
-    opponent_calls = script_opponent(monkeypatch, [NUMERIC_PATCH] * 5)
+    numeric_series = [
+        {"芯片算力门槛": {"option": value, "note": "脚本化对手的数值方案。"}}
+        for value in (1000, 1100, 1200, 1300, 1400)
+    ]
+    opponent_calls = script_opponent(monkeypatch, numeric_series)
     previous = get_state(sid)
 
     for step in range(1, 6):

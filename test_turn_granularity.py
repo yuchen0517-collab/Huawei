@@ -28,7 +28,7 @@ CHIP_SCENARIO_ID = "scn-chip-controls-0001"
 # ai_governance：3 个条款 → 预算 4
 OFFER_AI = {
     "action_type": "offer",
-    "card_id": "anchor_offer",
+    "card_id": "declare_position",
     "offer_patch": {
         "全球算力资源分配": {
             "option": "以既有联盟实践为蓝本设立高风险 AI 出口管制的可核查机制",
@@ -41,7 +41,7 @@ OFFER_AI = {
 }
 PROBE = {
     "action_type": "probe",
-    "card_id": "probe_priority",
+    "card_id": "probe",
     "card_payload": {"target": "us"},
     "offer_patch": {},
     "conditions": [],
@@ -130,7 +130,38 @@ def latest_opponent_clauses(sid: str) -> dict:
 
 def counter_against_latest(sid: str) -> dict:
     action = copy.deepcopy(COUNTER)
-    action["offer_patch"] = latest_opponent_clauses(sid)
+    latest = latest_opponent_clauses(sid)
+    state = get_state(sid)
+    clause_defs = {clause["name"]: clause for clause in state.get("clauses", [])}
+    my_offers = (state.get("my_offer") or {}).get("offers") or {}
+    patch = {}
+    for name, entry in latest.items():
+        clause = clause_defs.get(name)
+        value = entry.get("option") if isinstance(entry, dict) else entry
+        mine = my_offers.get(name)
+        my_value = mine.get("option") if isinstance(mine, dict) else mine
+        if clause and clause.get("type") == "numeric":
+            low = clause["range"]["min"]
+            high = clause["range"]["max"]
+            step = clause["range"]["step"] or 1
+            candidate = value + step
+            if candidate > high:
+                candidate = value - step
+            if candidate == my_value:
+                candidate = value - step if value + step > high else value + step
+            candidate = max(low, min(high, candidate))
+            patch[name] = {"option": candidate, "note": "对等回应"}
+        else:
+            options = (clause or {}).get("options") or []
+            if value in options:
+                index = options.index(value)
+                candidate = options[(index + 1) % len(options)]
+                if candidate == my_value and len(options) > 1:
+                    candidate = options[(index + 2) % len(options)]
+                patch[name] = {"option": candidate, "note": "对等回应"}
+            else:
+                patch[name] = copy.deepcopy(entry)
+    action["offer_patch"] = patch
     return action
 
 
@@ -171,7 +202,7 @@ def opponent_probe(target: str):
         return {
             "action": {
                 "action_type": "probe",
-                "card_id": "probe_priority",
+                "card_id": "probe",
                 "card_payload": {"target": target},
                 "offer_patch": {},
                 "conditions": [],
@@ -345,13 +376,14 @@ def test_terminal_before_opponent_action_only_bumps_version_by_one():
 # 6) 预算 5 的场景：5 手才换回合
 # ---------------------------------------------------------------------------
 def test_budget_five_requires_five_hands_to_change_round(monkeypatch):
+    numeric_series = [
+        {"芯片算力门槛": {"option": value, "note": "脚本化对手方案"}}
+        for value in (1000, 1100, 1200, 1300)
+    ]
     script_opponent(
         monkeypatch,
         [
-            opponent_offer(NUMERIC_PATCH),
-            opponent_offer(NUMERIC_PATCH),
-            opponent_offer(NUMERIC_PATCH),
-            opponent_offer(NUMERIC_PATCH),
+            *[opponent_offer(patch) for patch in numeric_series],
             opponent_probe("cn"),
         ],
     )
@@ -361,7 +393,7 @@ def test_budget_five_requires_five_hands_to_change_round(monkeypatch):
 
     first = {
         "action_type": "offer",
-        "card_id": "anchor_offer",
+        "card_id": "declare_position",
         "offer_patch": copy.deepcopy(NUMERIC_PATCH),
         "conditions": [],
         "expected_effect": "锚定数值条款。",
@@ -384,8 +416,7 @@ def test_budget_five_requires_five_hands_to_change_round(monkeypatch):
 
     fifth = {
         "action_type": "statement",
-        "card_id": "mediation",
-        "card_payload": {"option": "请求主席团调解。"},
+        "card_id": "declare_position",
         "offer_patch": {},
         "conditions": [],
         "expected_effect": "",
@@ -446,7 +477,13 @@ def test_timeout_keeps_round_and_both_point_fields(monkeypatch):
 # 9) 5 次 auto_step = 5 个来回（10 手），current_round 与实际轮次一致
 # ---------------------------------------------------------------------------
 def test_five_auto_steps_are_five_exchanges(monkeypatch):
-    script_opponent(monkeypatch, [opponent_offer(NUMERIC_PATCH)] * 5)
+    script_opponent(
+        monkeypatch,
+        [
+            opponent_offer({"芯片算力门槛": {"option": value, "note": "脚本化对手方案"}})
+            for value in (1000, 1100, 1200, 1300, 1400)
+        ],
+    )
     sid = new_chip_session()
     previous = get_state(sid)
     history = 0
@@ -470,23 +507,19 @@ def test_five_auto_steps_are_five_exchanges(monkeypatch):
 # ---------------------------------------------------------------------------
 def test_available_cards_cooldown_reason_stable_within_round():
     sid = new_ai_session()
-    resp = post_action(sid, OFFER_AI)
+    resp = post_action(sid, PROBE)
     assert resp.status_code == 200, resp.text
 
-    def anchor_reason():
+    def probe_reason():
         cards = {item["id"]: item for item in get_state(sid)["available_cards"]}
-        return cards["anchor_offer"]["reason"], cards["anchor_offer"]["available"]
+        return cards["probe"]["reason"], cards["probe"]["available"]
 
-    reason_after_first = anchor_reason()
-    assert reason_after_first == ("冷却至第 3 回合", False)
+    reason_after_first = probe_reason()
+    assert reason_after_first == ("冷却至第 4 回合", False)
 
     resp = post_action(sid, counter_against_latest(sid))
     assert resp.status_code == 200, resp.text
-    assert anchor_reason() == reason_after_first
-
-    resp = post_action(sid, PROBE)
-    assert resp.status_code == 200, resp.text
-    assert anchor_reason() == reason_after_first
+    assert probe_reason() == reason_after_first
 
 
 # ---------------------------------------------------------------------------
@@ -497,7 +530,7 @@ def test_round_ends_when_accept_is_already_possible(monkeypatch):
     sid = new_chip_session()
     first = {
         "action_type": "offer",
-        "card_id": "anchor_offer",
+        "card_id": "declare_position",
         "offer_patch": copy.deepcopy(FULL_PATCH),
         "conditions": [],
         "expected_effect": "一次性给出完整方案。",

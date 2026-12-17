@@ -12,10 +12,28 @@ agents.json 的 50 / 70 / 65，与本场景在 `index_rules.initial` 里声明�
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Optional
 
 FACT_TYPE_ORDER = ("背景", "立场", "行动", "数据", "事件")
-MAX_FACTS = 12
+# 案例包可以带较多史料事实（例如 1962 联大资源主权案）；保留上一档上限会截断
+# 各方在辩论时真正可引用的依据。默认场景若没有 public_facts，不受影响。
+MAX_FACTS = 48
+
+#: 事实 / 教学假设正文里偶尔会夹带来源编号（如 S05、S-BIS22）。这些编号对
+#: 模型只意味着「可以照抄进发言」，因此在 prompt 里统一改写成自然语言。
+_SOURCE_ID_TOKEN = r"S(?:-[A-Z]{2,6})?\d{1,4}"
+_SOURCE_ID_LIST_RE = re.compile(
+    _SOURCE_ID_TOKEN
+    + r"(?:\s*[、,，/]\s*"
+    + _SOURCE_ID_TOKEN
+    + r")*"
+)
+
+
+def _plain_source_refs(text: Any) -> str:
+    """把正文里的「S05」「S05、S13」换成「相关来源」，不改变事实含义。"""
+    return _SOURCE_ID_LIST_RE.sub("相关来源", str(text or ""))
 
 
 def _party(scenario: dict, party_id: str) -> Optional[dict]:
@@ -59,7 +77,11 @@ def _format_target(clause: dict, value: Any) -> str:
 
 
 def clause_rules_section(scenario: dict) -> str:
-    """逐条款写清合法取值：数值填数字+范围步长，枚举填 option_id。"""
+    """逐条款写清合法取值：数值填数字+范围步长，枚举填 option_id。
+
+    这里列的是全场景的取值表，用于核对字段格式；本轮实际只提交
+    ``current_clause`` 指向的那一条（见 :func:`current_clause_context`）。
+    """
     lines = ["## 条款取值规则（提交行动时必须遵守）"]
     for clause in scenario.get("clauses") or []:
         name = clause.get("name")
@@ -83,7 +105,37 @@ def clause_rules_section(scenario: dict) -> str:
             piece = "填 option_id，只能是 " + " / ".join(option_ids)
         lines.append(f"- 「{name}」：{piece}")
     lines.append('数值型写成 {"option": 1200}；枚举型写成 {"option": "O2"}。')
+    lines.append("本手只填写当前条款；下表的其余条款只用于核对名称与合法取值范围。")
     return "\n".join(lines)
+
+
+def current_clause_context(scenario: dict, clause_index: int) -> dict:
+    """逐条款谈判时，每轮 user 消息里的「当前条款」焦点。
+
+    12/15：模型此前看到整份议题总表和整张条款板，会在一条发言里把五条
+    条款全部讲完。逐条款模式下必须把「本手只谈哪一条」变成每轮输入的一部分，
+    而不是只在系统提示词里笼统地写「围绕议题」。
+
+    返回的 ``instruction`` 同时约束发言与动作，避免模型在
+    ``public_message`` 里总结全部议题、或把来源编号写成（S05）。
+    """
+    names = _clause_names(scenario)
+    if not names:
+        return {}
+    index = max(0, min(int(clause_index), len(names) - 1))
+    name = names[index]
+    return {
+        "index": index + 1,
+        "total": len(names),
+        "name": name,
+        "instruction": (
+            f"本回合只谈判第 {index + 1}/{len(names)} 条「{name}」。"
+            "public_message 只围绕这一条：不要点出其他条款的名称，"
+            "不要逐条总结全部议题，不要预告后续条款，也不要谈整体方案。"
+            "offer_patch 只写这一条。引用事实时只陈述事实内容，"
+            "不要输出任何来源编号、来源名或括号引用。"
+        ),
+    }
 
 
 def _interest_lines(scenario: dict, side: str) -> str:
@@ -196,20 +248,23 @@ def facts_section(scenario: dict) -> str:
         if fact.get("type") in FACT_TYPE_ORDER
         else len(FACT_TYPE_ORDER)
     )
-    lines = ["## 可引用的事实（唯一依据，不得编造）"]
+    lines = ["## 可引用的事实（唯一依据，不得编造；只陈述内容，不显示引用）"]
     for fact in facts[:MAX_FACTS]:
-        source = (fact.get("source") or {}).get("name") or "未标注来源"
         label = fact.get("type") or "事实"
-        lines.append(f"- 【{label}】{fact.get('text', '')}（来源：{source}）")
+        # 不把 source_id / 来源名塞进事实行：模型会照着抄成（S05）。出处仍保留在
+        # 场景与简报接口里，玩家需要时可查；谈判对话框里只陈述事实。
+        lines.append(f"- 【{label}】{_plain_source_refs(fact.get('text', ''))}")
     if assumptions:
         lines += ["", "## 教学假设（不是事实，不得当作现实依据）"]
-        lines += [f"- {item}" for item in assumptions]
+        lines += [f"- {_plain_source_refs(item)}" for item in assumptions]
     lines += [
         "",
         "### 引用规则",
         "1. 数字、机构名与条款必须与上文一致，不得四舍五入或自行编造。",
         "2. 标注为「教学假设」的内容只能作为推演前提，不得说成既成事实。",
         "3. 没有依据的事改用定性表述（「我方关切」「有待评估」），不要给具体数字。",
+        "4. 事实只用于支撑论点，发言中只写事实内容，不要输出任何来源编号、"
+        "来源名、'来源：'/'依据：'字样或括号引用；没有对应事实时，不得编造日期、票数或引文。",
     ]
     return "\n".join(lines)
 
@@ -313,7 +368,12 @@ def build_scenario_prompt(md: str, scenario: dict, side: str) -> str:
     rules = clause_rules_section(scenario)
     block = "\n\n".join(
         part
-        for part in (multiparty_section(scenario, side), rules, facts_section(scenario))
+        for part in (
+            multiparty_section(scenario, side),
+            rules,
+            cards_section(),
+            facts_section(scenario),
+        )
         if part
     )
     if block:
@@ -323,3 +383,39 @@ def build_scenario_prompt(md: str, scenario: dict, side: str) -> str:
         else:
             text = text.rstrip() + "\n\n" + block
     return text
+
+
+def cards_section() -> str:
+    """行动卡 12·17：把 7 张卡池及口径写进 System Prompt。
+
+    与在线/离线共用同一份 card_registry.json；这里只做可读投影，不发明规则。
+    """
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().with_name("card_registry.json")
+    try:
+        registry = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    cards = registry.get("cards") or []
+    if not cards:
+        return ""
+    lines = [
+        "## 行动卡（一手一张，除宣布退出外必须携带）",
+        "可用行动卡如下（card_id：卡名｜可执行 action_type｜冷却/每局次数｜口径）：",
+    ]
+    for card in cards:
+        actions = "/".join(card.get("action_types") or [])
+        cooldown = card.get("cooldown") or 0
+        uses = card.get("uses_per_game")
+        limit = f"每局{uses}次" if uses else "不限次"
+        lines.append(
+            f"- {card.get('id')}：{card.get('name')}｜{actions}｜冷却{cooldown}/{limit}｜{card.get('desc')}"
+        )
+    lines.append(
+        "口径：表明立场无变更时用 statement 且 offer_patch={}；条件交换必须同时给出 offer_patch（我方让步）"
+        "与 asks（[{party,clause,option}] 索取）；战略沉默用 silence，public_message 必须为空串，"
+        "不产生新版本，不占过渡次数，但双边最终方案回应阶段不可用。"
+    )
+    return "\n".join(lines)

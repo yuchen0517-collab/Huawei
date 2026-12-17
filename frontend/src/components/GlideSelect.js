@@ -13,7 +13,7 @@ import { escapeHTML, icon } from './ui.js';
 
 let uid = 0;
 
-export function GlideSelect({ value, options = [], label = '', clauseId = '', changed = false, role = '' }) {
+export function GlideSelect({ value, options = [], label = '', clauseId = '', changed = false, role = '', party = '', disabled = false }) {
   const id = `glide-${++uid}`;
   const selected = options.find(option => option.value === value) || options[0];
   if (!selected) return '';
@@ -26,8 +26,8 @@ export function GlideSelect({ value, options = [], label = '', clauseId = '', ch
       </div>`;
   }).join('');
 
-  return `<div class="glide-select" id="${id}" data-clause-id="${escapeHTML(clauseId)}" data-value="${escapeHTML(selected.value)}"${role ? ` data-role="${escapeHTML(role)}"` : ''}${changed ? ' data-changed' : ''}>
-    <button type="button" class="glide-select__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu" aria-label="${escapeHTML(label)}">
+  return `<div class="glide-select" id="${id}" data-clause-id="${escapeHTML(clauseId)}" data-value="${escapeHTML(selected.value)}"${role ? ` data-role="${escapeHTML(role)}"` : ''}${party ? ` data-party="${escapeHTML(party)}"` : ''}${changed ? ' data-changed' : ''}${disabled ? ' data-disabled="1"' : ''}>
+    <button type="button" class="glide-select__trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu" aria-label="${escapeHTML(label)}"${disabled ? ' disabled' : ''}>
       <span class="glide-select__label">${escapeHTML(selected.label)}</span>
       <span class="glide-select__chevron" aria-hidden="true">${icon('down')}</span>
     </button>

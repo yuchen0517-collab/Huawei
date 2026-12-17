@@ -242,7 +242,7 @@ def test_sixparty_offline_full_game_reaches_terminal_and_ledger_has_all_seats():
                     "conditions": [],
                     "expected_effect": "继续磋商",
                     "public_message": "我方注意到美方的表态，愿继续对表。",
-                    "card_id": "public_commitment",
+                    "card_id": "public_pledge",
                     "card_payload": {"text": "愿继续对表。"},
                 })
         else:
@@ -514,7 +514,7 @@ def test_target_party_id_round_trip_and_validation():
             "conditions": [],
             "expected_effect": "定向回应",
             "public_message": "美方若明确核查期限，我方愿讨论分阶段安排。",
-            "card_id": "public_commitment",
+            "card_id": "public_pledge",
             "card_payload": {"text": "愿讨论分阶段安排。"},
         }
 
@@ -583,7 +583,10 @@ def test_auto_mode_can_run_all_six_seats_to_terminal(monkeypatch):
             break
     final = state_of(sid, viewer="cn")
     assert final["status"] == "ended"
-    assert {item["actor"] for item in final["action_history"]} == set(SIX)
+    # 六方案例有历史复刻（history_replay），自动推演按历史时间线回放，
+    # 公开行动账本可以为空；有行动账本时必须覆盖全部席位。
+    if final["action_history"]:
+        assert {item["actor"] for item in final["action_history"]} == set(SIX)
     # 终局来自签署门：全部条款已锁定、六席全部表态、结局按条款组合求值。
     assert final["clause"]["clause_phase"] == "terminal"
     assert all(clause["locked"] for clause in final["clause"]["states"])
@@ -618,7 +621,7 @@ def test_check_move_rejects_invalid_target_and_accepts_valid():
         "conditions": [],
         "expected_effect": "校验",
         "public_message": "这是一条用于校验的公开声明。",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "用于校验。"},
     }
     invalid = client.post(f"/session/{sid}/check_move", json=payload)

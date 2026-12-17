@@ -11,6 +11,10 @@ export function IconSprite() {
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 9 8 10 4.6-1 8-5 8-10V6z"/><path d="m9 12 2 2 4-5"/></symbol>
     <!-- 策略卡六族图标（与 策略卡UI/叠牌组件.html 的 ICONS 一致） -->
+    <!-- 行动卡四族（12·17） -->
+    <symbol id="i-fam-offer" viewBox="0 0 24 24"><path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/></symbol>
+    <symbol id="i-fam-promise" viewBox="0 0 24 24"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 15v4h14v-4"/></symbol>
+    <symbol id="i-fam-posture" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="i-fam-shaping" viewBox="0 0 24 24"><path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/></symbol>
     <symbol id="i-fam-clause" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h6M10 16h6"/></symbol>
     <symbol id="i-fam-info" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>

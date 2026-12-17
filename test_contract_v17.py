@@ -43,7 +43,7 @@ OFFER = {
 }
 STATEMENT = {
     "action_type": "statement",
-    "card_id": "public_commitment",
+    "card_id": "public_pledge",
     "card_payload": {"text": "我方承诺继续在多方框架下磋商。"},
     "offer_patch": {},
     "conditions": [],
@@ -130,11 +130,11 @@ def coach_pieces(sid: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 任务 1：39 键投影（旧 21 键语义不动，12/08 追加多边会话 10 键，
+# 任务 1：40 键投影（旧 21 键语义不动，12/08 追加多边会话 10 键，
 # 12/11 双边补成对信任 4 键，12/11 阶段七补逐条款双时间轴 3 键，
-# 12/12 阶段十补暗线场下关系图 1 键）
+# 12/12 阶段十补暗线场下关系图 1 键，12/17 补暗线历史 1 键）
 # ---------------------------------------------------------------------------
-def test_projection_has_thirty_nine_fields_and_no_more():
+def test_projection_has_forty_fields_and_no_more():
     sid = new_session()
     state = get_state(sid)
     expected = {
@@ -157,9 +157,11 @@ def test_projection_has_thirty_nine_fields_and_no_more():
         "global_round", "clause_round", "clause",
         # 12/12 阶段十（W12）暗线场下关系图（所有 viewer 相同，只有 a/b/state）。
         "side_talk_links",
+        # 12/17 暗线历史（所有 viewer 相同，只有 a/b/round/state）。
+        "side_talk_history",
     }
     assert expected == set(api.PUBLIC_STATE_KEYS)
-    assert len(expected) == 39
+    assert len(expected) == 40
     assert set(state) == expected
     assert state["version"] == 0
     assert state["speaker_score"] is None

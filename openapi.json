@@ -46,6 +46,91 @@
         }
       }
     },
+    "/cases/{case_id}/assets/{asset_path}": {
+      "get": {
+        "summary": "Case Asset",
+        "description": "案例包内的插画等静态资源（事件卡 ``art`` 指向这里）。",
+        "operationId": "case_asset_cases__case_id__assets__asset_path__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "asset_path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/common-assets/{asset_path}": {
+      "get": {
+        "summary": "Common Asset",
+        "description": "案例通用事件池的插画（``cases/events_common_assets``）。",
+        "operationId": "common_asset_common_assets__asset_path__get",
+        "parameters": [
+          {
+            "name": "asset_path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cases/{case_id}/briefing": {
       "get": {
         "summary": "Case Briefing",
@@ -136,6 +221,42 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tts": {
+      "get": {
+        "summary": "Tts Status",
+        "description": "AI 语音合成状态探针。",
+        "operationId": "tts_status_tts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Tts Status Tts Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Tts Synthesize",
+        "description": "AI 语音合成代理（骨架）。\n\nendpoint、鉴权方式、音色 ID 与音频编码以火山引擎官方文档为准；当前只保证\n「未配置时明确降级」，前端收到非 2xx 会静默改用系统音色。",
+        "operationId": "tts_synthesize_tts_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }
@@ -1487,42 +1608,6 @@
           }
         }
       }
-    },
-    "/tts": {
-      "get": {
-        "summary": "Tts Status",
-        "description": "AI 语音合成状态探针。",
-        "operationId": "tts_status_tts_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "type": "object",
-                  "title": "Response Tts Status Tts Get"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Tts Synthesize",
-        "description": "AI 语音合成代理（骨架）。\n\nendpoint、鉴权方式、音色 ID 与音频编码以火山引擎官方文档为准；当前只保证\n「未配置时明确降级」，前端收到非 2xx 会静默改用系统音色。",
-        "operationId": "tts_synthesize_tts_post",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -1744,6 +1829,11 @@
           "quote_board": {
             "type": "boolean",
             "title": "Quote Board"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "default": "none"
           },
           "available": {
             "type": "boolean",
@@ -2847,6 +2937,11 @@
             "title": "Pool",
             "default": "legacy"
           },
+          "art": {
+            "type": "string",
+            "title": "Art",
+            "default": ""
+          },
           "source_id": {
             "anyOf": [
               {
@@ -3118,6 +3213,40 @@
           "label"
         ],
         "title": "SeatProjection"
+      },
+      "SideTalkHistoryProjection": {
+        "properties": {
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "negotiating",
+              "closed"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "round",
+          "state"
+        ],
+        "title": "SideTalkHistoryProjection",
+        "description": "「暗线历史」回看用的全轮次接触记录：只有「哪一对、哪一轮、什么状态」。\n\n与 :class:`SideTalkLinkProjection` 同一份零内容口径（不含交易单 id / 条款 /\n义务 / 结果），区别只在轮次：``side_talk_links`` 是谈判桌上的场下关系图，\n按 PRD §9.1 只亮当前 ``global_round``；``side_talk_history`` 是历史页，\n要能看到整局谈判里每一轮出现过的场下接触，旧的轮次不能随换轮消失。"
       },
       "SideTalkLinkProjection": {
         "properties": {
@@ -3832,6 +3961,14 @@
             "type": "array",
             "title": "Side Talk Links",
             "description": "场下关系图：当前全局轮里哪些席位对在接触（不含任何交易内容）"
+          },
+          "side_talk_history": {
+            "items": {
+              "$ref": "#/components/schemas/SideTalkHistoryProjection"
+            },
+            "type": "array",
+            "title": "Side Talk History",
+            "description": "暗线历史：整局每一轮的场下接触（只有双方、轮次与状态，不含交易内容）"
           },
           "ai_mode": {
             "type": "string",

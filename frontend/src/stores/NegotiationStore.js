@@ -69,11 +69,11 @@ export class NegotiationStore {
   }
 
   get usedActionPoints() {
-    return this.selectedStrategies.reduce((total, strategy) => total + strategy.cost, 0);
+    return 0;
   }
 
   get canEndTurn() {
-    return (this.state.selectedIds.length > 0 || this.state.baseAction.kind !== 'none' || Object.keys(this.state.stanceDrafts || {}).length > 0)
+    return (this.state.selectedIds.length === 1 || this.state.baseAction.kind === 'exit')
       && !this.state.ended
       && !this.state.roundLocked
       && this.state.phase !== 'loading'
@@ -82,11 +82,7 @@ export class NegotiationStore {
 
   /** 接受：存在待确认/已决条款，且对方在最新一轮里更新过条款。 */
   get canAccept() {
-    const state = this.state;
-    if (state.ended || state.roundLocked || state.phase === 'loading') return false;
-    if (!(state.version > 1)) return false;
-    return (state.clauses || []).some(clause =>
-      clause.changedVersion === state.version && (clause.status === 'pending' || clause.status === 'decided'));
+    return false;
   }
 
   /** 只读派生：基础行动条的可用性、原因与选中态。组件不做业务判断。 */
@@ -104,11 +100,7 @@ export class NegotiationStore {
     const accept = this.canAccept;
     const awaiting = state.responseWindow.open;
     return [
-      { id: 'accept', label: '接受', hint: '接受对方最新条款', disabled: locked || !accept, reason: '当前没有可接受的条款', used: selected === 'accept', primary: awaiting },
-      { id: 'reject', label: '拒绝', hint: '拒绝对方最新提案，继续谈判', disabled: locked, reason: lockedReason, used: selected === 'reject', primary: awaiting },
-      { id: 'hold', label: '维持现立场', hint: '不调整条款，保持当前立场', disabled: locked, reason: lockedReason, used: selected === 'hold' },
-      { id: 'final', label: '最后报价', hint: '每场限用一次，占一轮但不消耗行动点', disabled: locked || state.finalOfferUsed, reason: state.finalOfferUsed ? '本场已使用最后报价' : lockedReason, used: selected === 'final' || state.finalOfferUsed },
-      { id: 'exit', label: '宣布退出', hint: '主动退出本场谈判', disabled: locked, reason: lockedReason, used: selected === 'exit' }
+      { id: 'exit', label: '宣布退出', hint: '主动退出本场谈判（免费基础行动）', disabled: locked, reason: lockedReason, used: selected === 'exit' }
     ];
   }
 
@@ -126,14 +118,18 @@ export class NegotiationStore {
     });
     if (!availability.available) return { ok: false, reason: 'unavailable' };
     if (this.state.selectedIds.includes(id)) {
-      this.state.selectedIds = this.state.selectedIds.filter(selectedId => selectedId !== id);
-      return { ok: true, selected: false, clearedBaseAction: false };
+      this.state.selectedIds = [];
+      this.clearDrafts();
+      return { ok: true, selected: false, clearedBaseAction: false, clearedDrafts: true };
     }
-    if (this.usedActionPoints + strategy.cost > this.state.actionPoints) return { ok: false, reason: 'points' };
     const clearedBaseAction = this.state.baseAction.kind !== 'none';
     if (clearedBaseAction) this.state.baseAction = { kind: 'none', atRound: 0, atVersion: 0 };
-    this.state.selectedIds = [...this.state.selectedIds, id];
-    return { ok: true, selected: true, clearedBaseAction };
+    // 一手一张：选择另一张会清空上一张卡尚未提交的编辑态，避免跨模式污染。
+    const clearedDrafts = this.hasDrafts();
+    this.clearDrafts();
+    this.state.selectedIds = [id];
+    if (strategy.mode === 'exchange') this.captureExchangeBaseline();
+    return { ok: true, selected: true, clearedBaseAction, clearedDrafts };
   }
 
   /** 基础行动与选卡互斥：成功选中基础行动时清空卡牌草稿。 */
@@ -143,10 +139,9 @@ export class NegotiationStore {
     if (state.roundLocked) return { ok: false, reason: 'locked' };
     if (state.phase === 'loading') return { ok: false, reason: 'loading' };
     if (!BASE_ACTION_LABELS[kind]) return { ok: false, reason: 'unknown' };
-    if (kind === 'final' && state.finalOfferUsed) return { ok: false, reason: 'used' };
-    if (kind === 'accept' && !this.canAccept) return { ok: false, reason: 'accept' };
     const clearedCards = state.selectedIds.length > 0;
     state.selectedIds = [];
+    this.clearDrafts();
     state.baseAction = { kind, atRound: state.round, atVersion: state.version };
     return { ok: true, clearedCards };
   }
@@ -189,6 +184,73 @@ export class NegotiationStore {
     this.state.offerDrafts = {};
   }
 
+  /** 条件交换：对其他席位的索取草稿，key = `${party}::${clause}`。 */
+  setExchangeDraft(party, clause, value) {
+    if (!party || !clause) return;
+    const key = `${party}::${clause}`;
+    const next = { ...(this.state.exchangeDrafts || {}) };
+    if (value === undefined || value === null || value === '') delete next[key];
+    else next[key] = value;
+    this.state.exchangeDrafts = next;
+  }
+
+  clearExchangeDrafts() {
+    this.state.exchangeDrafts = {};
+  }
+
+  setSpeakTarget(actor) {
+    this.state.speakTarget = actor || null;
+  }
+
+  hasDrafts() {
+    const state = this.state;
+    return Object.keys(state.offerDrafts || {}).length > 0
+      || Object.keys(state.stanceDrafts || {}).length > 0
+      || Object.keys(state.exchangeDrafts || {}).length > 0;
+  }
+
+  clearDrafts() {
+    this.state.offerDrafts = {};
+    this.state.stanceDrafts = {};
+    this.state.exchangeDrafts = {};
+    this.state.exchangeBaseline = null;
+    this.state.finalResponseChoice = null;
+  }
+
+  /** 进入条件交换模式时捕获基线：我方当前立场 + 其他席位当前立场。 */
+  captureExchangeBaseline() {
+    const server = this.state.server;
+    const meta = this.state.serverScenario || {};
+    const mine = (meta.parties || []).find(party => party.role === '我方')?.actor || 'cn';
+    const offers = {};
+    if (server) {
+      if (server.offers && typeof server.offers === 'object') {
+        Object.entries(server.offers).forEach(([actor, offer]) => {
+          offers[actor] = offer?.offers || {};
+        });
+      }
+      if (server.my_offer) offers[mine] = server.my_offer.offers || {};
+      if (server.opponent_offer) {
+        const other = (meta.parties || []).find(party => party.actor !== mine)?.actor || 'us';
+        offers[other] = server.opponent_offer.offers || {};
+      }
+    }
+    const raw = (name, actor) => {
+      const entry = offers[actor]?.[name];
+      return entry && typeof entry === 'object' ? entry.option : entry;
+    };
+    const others = {};
+    Object.keys(offers).filter(actor => actor !== mine).forEach(actor => {
+      others[actor] = {};
+      Object.keys(offers[actor] || {}).forEach(name => {
+        others[actor][name] = raw(name, actor);
+      });
+    });
+    const ours = {};
+    Object.keys(offers[mine] || {}).forEach(name => { ours[name] = raw(name, mine); });
+    this.state.exchangeBaseline = { ours, others, actor: mine };
+  }
+
   /** 第一段：只算「要提交什么」，不改任何状态。提交失败时草稿（已选卡牌）自然保留。 */
   prepareTurn() {
     if (!this.canEndTurn) return null;
@@ -217,7 +279,7 @@ export class NegotiationStore {
       offerDrafts: { ...(this.state.offerDrafts || {}) },
       names: selected.map(strategy => strategy.name),
       label: hasStrategies ? selected.map(strategy => strategy.name).join('、') : revisions.length > 0 ? `协议修订 ${revisions.length} 条` : baseLabel,
-      used: this.usedActionPoints,
+      used: 0,
       // 公开发言 = 行动卡 + 态度 + 报价（与谈判树 / 复盘同一份口径）。
       text
     };
@@ -238,8 +300,8 @@ export class NegotiationStore {
     state.log.push({
       round: payload.round,
       text: hasStrategies
-        ? `我方使用${payload.label}，消耗 ${payload.used} 点行动点。`
-        : `我方采取基础行动「${payload.label}」，不消耗行动点。`
+        ? `我方使用行动卡「${payload.label}」，一手一张卡。`
+        : `我方采取基础行动「${payload.label}」。`
     });
     state.speeches.push({
       round: payload.round,
@@ -289,6 +351,7 @@ export class NegotiationStore {
     if (baseKind !== 'none') this.closeResponseWindow();
     state.baseAction = { kind: 'none', atRound: 0, atVersion: 0 };
     state.selectedIds = [];
+    this.clearDrafts();
     state.round += 1;
     state.version = version;
     state.stagnantRounds = state.clausesVersion > clausesVersionBefore ? 0 : state.stagnantRounds + 1;
@@ -477,8 +540,7 @@ if (patches.length > 0) {
     this.state.error = null;
     this.state.baseAction = { kind: 'none', atRound: 0, atVersion: 0 };
     this.state.selectedIds = [];
-    this.state.stanceDrafts = {};
-    this.state.offerDrafts = {};
+    this.clearDrafts();
     return this.state;
   }
 

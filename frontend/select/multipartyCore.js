@@ -32,10 +32,11 @@ export const ACTION_TYPE_LABELS = {
   conditional_exchange: '条件交换',
   accept: '接受',
   reject: '拒绝',
-  final_offer: '最后报价',
+  final_offer: '最终方案',
   walk_away: '退出谈判',
   probe: '试探',
-  statement: '发言'
+  statement: '声明',
+  silence: '战略沉默'
 };
 
 export const VOTE_LABELS = { yes: '赞成', no: '反对', abstain: '弃权' };
@@ -326,9 +327,10 @@ function defaultMessage(seats, targetId, actionType) {
 function cardPayload(card, { statement, targetId, seats, viewer, openIssues }) {
   const kind = card?.payload?.kind;
   if (kind === 'probe') {
-    const target = normalizeTarget(targetId)
-      || (seats.map(seat => seat.party_id).find(party => party !== viewer) || '');
-    const payload = { target };
+    const target = normalizeTarget(targetId);
+    // 全场试探：不指名任何席位，服务端按 target=null 记账。
+    const payload = {};
+    if (target) payload.target = target;
     const clause = (openIssues || [])[0];
     if (clause) payload.clause = clause;
     return payload;
@@ -363,7 +365,8 @@ export function buildActionBody({
   kind = 'card',
   drafts = {},
   dirty = new Set(),
-  statement = ''
+  statement = '',
+  asks = []
 }) {
   const seats = state?.seats || [];
   const clauses = state?.clauses || [];
@@ -407,7 +410,7 @@ export function buildActionBody({
     return {
       ok: false,
       code: 'NEED_CARD',
-      detail: '请先选一张策略卡，或在报价板填写至少一条我方报价。'
+      detail: '请先选一张行动卡，或在报价板填写至少一条我方报价。'
     };
   }
   if (card.available === false) {
@@ -417,8 +420,12 @@ export function buildActionBody({
   const types = Array.isArray(card.action_types) ? card.action_types : [];
   const payloadKind = card.payload?.kind || (card.quote_board ? 'offer_patch' : 'statement');
 
-  if (payloadKind === 'offer_patch') {
+  if (payloadKind === 'offer_patch' || payloadKind === 'quote_board' || payloadKind === 'offer_patch_asks') {
     if (!Object.keys(patch).length) {
+      if (payloadKind === 'quote_board' && types.includes('statement')) {
+        // 表明立场：无实际变化 → 合法公开声明，不产生新版本。
+        return finish({ action_type: 'statement', card_id: card.id, offer_patch: {} });
+      }
       return { ok: false, code: 'NEED_QUOTE', detail: '这张卡要求改条款：请在报价板填写我方报价。' };
     }
     if (card.target_clause && !patch[card.target_clause]) {
@@ -432,19 +439,36 @@ export function buildActionBody({
     const hasCounterpart = Boolean(latestOtherOffer(state, seats, viewer));
     let actionType = 'offer';
     if (types.includes('final_offer')) actionType = 'final_offer';
-    else if (types.includes('counter_offer') && hasCounterpart) actionType = 'counter_offer';
     else if (types.includes('offer')) actionType = 'offer';
     else if (types.length) actionType = types[0];
+    if (card.id === 'conditional_exchange' && actionType === 'conditional_exchange') {
+      if (!Array.isArray(asks) || !asks.length) {
+        return {
+          ok: false,
+          code: 'NEED_ASKS',
+          detail: '条件交换至少需要一条让步和一条索取：请在报价板填写对其他席位的索取。'
+        };
+      }
+      return finish({ action_type: 'conditional_exchange', card_id: card.id, offer_patch: patch, asks });
+    }
     return finish({ action_type: actionType, card_id: card.id, offer_patch: patch });
   }
 
   const actionType = types.includes('probe') ? 'probe' : (types[0] || 'statement');
-  if (payloadKind === 'probe' && !target) {
-    return {
-      ok: false,
-      code: 'NEED_TARGET',
-      detail: `「${card.name}」是试探卡，需要先在底部席位条选择一个发言对象。`
-    };
+  if (card.id === 'strategic_silence' || actionType === 'silence') {
+    return finish({
+      action_type: 'silence',
+      card_id: card.id,
+      offer_patch: {},
+      public_message: ''
+    });
+  }
+  if (payloadKind === 'generated' || payloadKind === 'none') {
+    return finish({
+      action_type: actionType,
+      card_id: card.id,
+      offer_patch: {}
+    });
   }
   return finish({
     action_type: actionType,
@@ -554,13 +578,22 @@ export function voteLabel(vote) {
 
 /** 服务端 vote_rule 的人话；阈值只用 vote_tally.threshold，不在前端算。 */
 export function voteRuleText(voteRule = {}, tally = null) {
+  const modeKey = voteRule?.mode;
   const mode = {
     two_thirds: '2/3 多数',
     '2/3': '2/3 多数',
+    two_thirds_present_voting: '2/3（出席并投票）',
     unanimity: '一致同意',
     consensus_minus_one: '除一方外全体',
     majority: '简单多数'
-  }[voteRule?.mode] || voteRule?.mode || '未提供';
+  }[modeKey] || modeKey || '未提供';
+  if (modeKey === 'two_thirds_present_voting') {
+    if (tally && Number.isFinite(Number(tally.threshold))) {
+      const present = Number(tally.yes || 0) + Number(tally.no || 0);
+      return `表决规则：${mode} · 弃权不计入分母 · 当前通过线 ${tally.threshold} / ${present} 席`;
+    }
+    return `表决规则：${mode} · 弃权不计入分母`;
+  }
   if (tally && Number.isFinite(Number(tally.threshold)) && Number.isFinite(Number(tally.total))) {
     return `表决规则：${mode} · ${tally.threshold} / ${tally.total} 票通过`;
   }

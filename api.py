@@ -22,7 +22,7 @@ import session_store
 from fastapi import Body, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from starlette.concurrency import run_in_threadpool
@@ -60,6 +60,7 @@ from engine.validator import redline_violations, soft_redline_violations
 from engine.validator import validate_action as validate_engine_action
 
 import clause_flow
+import card_ledger
 import darkline_contract
 import darkline_rules
 import neg_events
@@ -165,13 +166,71 @@ def case_endings(case_data: dict) -> list[dict]:
     return endings
 
 
+def case_public_facts(case_data: dict) -> list[dict]:
+    """把案例包的 ``facts[]`` 投影成 prompt 可引用的公开事实。
+
+    ``facts`` 是内容包的主字段，但旧版场景只认带 ``source`` 对象的
+    ``public_facts``；此前案例包没有写后一个字段，导致六方会谈等案例的
+    AI prompt 虽然有“可引用的事实”小节，实际一条事实都没有。这里把
+    ``facts[].source_id`` 补成 ``source``，让各方在谈判时能带着出处说话。
+    """
+    explicit = case_data.get("public_facts")
+    if isinstance(explicit, list) and explicit:
+        return copy.deepcopy(explicit)
+    sources = {
+        source.get("source_id"): source
+        for source in case_data.get("sources") or []
+        if isinstance(source, dict) and isinstance(source.get("source_id"), str)
+    }
+    out: list[dict] = []
+    for fact in case_data.get("facts") or []:
+        if not isinstance(fact, dict):
+            continue
+        item = copy.deepcopy(fact)
+        source = sources.get(item.get("source_id"))
+        if source:
+            item["source"] = {
+                key: copy.deepcopy(source[key])
+                for key in ("source_id", "name", "url", "published_at", "confidence")
+                if key in source
+            }
+        out.append(item)
+    return out
+
+
 def apply_case_metadata(scenario: dict, case_data: dict, actors: list[str]) -> dict:
-    """把案例级元数据挂到引擎场景上（结局表、投票规则、事件与公开来源）。"""
+    """把案例级元数据挂到引擎场景上（结局表、投票规则、事件、公开事实与来源）。"""
     meta = case_data.get("meta") or {}
     scenario["case_id"] = meta.get("case_id")
     scenario["vote_rule"] = copy.deepcopy(meta.get("vote_rule") or {})
     scenario["endings"] = case_endings(case_data)
     scenario["case_events"] = copy.deepcopy(case_data.get("events") or [])
+    # 自动推演的历史复刻：meta.historical 给出「历史真结局 + 历史最终条款」，
+    # timeline 单独作为历史时间线卡展示。没有 historical 的案例（如 chip-2025
+    # 「史料局·推演」）不启用，自动推演继续走原来的 AI 对 AI 路径。
+    historical = meta.get("historical")
+    if isinstance(historical, dict) and isinstance(historical.get("ending_id"), str):
+        scenario["history_replay"] = copy.deepcopy(historical)
+        timeline = [
+            entry for entry in (case_data.get("timeline") or [])
+            if isinstance(entry, dict)
+        ]
+        scenario["history_timeline"] = copy.deepcopy(timeline)
+        scenario["history_events"] = [
+            {
+                "event_id": f"T{index + 1:02d}",
+                "kind": "timeline",
+                "title": f"历史时间线 · {entry.get('date') or ''}".rstrip(" ·"),
+                "text": str(entry.get("event") or ""),
+                "date": entry.get("date"),
+                "actors": [],
+                "issue_ids": [],
+                "source_id": entry.get("source_id"),
+                "effects": {},
+            }
+            for index, entry in enumerate(timeline)
+        ]
+    scenario["public_facts"] = case_public_facts(case_data)
     public_source_fields = (
         "source_id", "name", "issuer", "published_at", "confidence",
         "url", "quote", "locator",
@@ -243,7 +302,7 @@ def scenario_from_case(
             for party in selected
         ],
         "issues": copy.deepcopy(case_data.get("issues") or []),
-        "public_facts": copy.deepcopy(case_data.get("public_facts") or []),
+        "public_facts": case_public_facts(case_data),
         "private_state_by_party": private_state,
         "max_rounds": meta.get("max_rounds") or 10,
         "terminal_rules": copy.deepcopy(case_data.get("terminal_rules") or {
@@ -416,7 +475,132 @@ MY_ACTOR = "cn"
 IDENTITY_FIELDS = ("action_id", "actor", "card_id")
 TRANSPORT_FIELDS = ("client_action_id", "base_version")
 ACTION_FIELDS = ("action_type", "offer_patch", "conditions", "expected_effect")
-OPTIONAL_ACTION_FIELDS = ("effect_labels", "card_payload", "target_party_id")
+OPTIONAL_ACTION_FIELDS = ("effect_labels", "card_payload", "target_party_id", "asks")
+
+# 行动卡 12·17：旧客户端/测试夹具可能不传 card_id。服务层在这里补一张
+# 与 action_type 对应的默认行动卡，再由 negotiation_rules 做严格校验。
+# 新界面不会走这条兼容分支（它总是显式提交 card_id）。
+_DEFAULT_CARD_FOR_ACTION = {
+    "offer": "declare_position",
+    "counter_offer": "declare_position",
+    "statement": "declare_position",
+    "accept": "declare_position",
+    "reject": "declare_position",
+    "conditional_exchange": "declare_position",
+    "final_offer": "final_plan",
+    "probe": "probe",
+    "silence": "strategic_silence",
+}
+
+
+def ensure_action_card(flat: dict) -> dict:
+    """给缺省的 action_type 补上默认行动卡；walk_away 保持无卡。"""
+    if not isinstance(flat, dict):
+        return flat
+    action_type = flat.get("action_type")
+    if flat.get("card_id") or action_type == "walk_away":
+        return flat
+    card_id = _DEFAULT_CARD_FOR_ACTION.get(action_type)
+    if not card_id:
+        return flat
+    flat["card_id"] = card_id
+    # 旧承诺/程序卡把自由文本塞在 card_payload；新 7 卡里 generated 类卡
+    # 不接受客户端载荷，补卡时顺手去掉，避免旧夹具被 CARD_PAYLOAD_FORBIDDEN 卡住。
+    if action_type != "probe":
+        flat.pop("card_payload", None)
+    if action_type != "conditional_exchange":
+        flat.pop("asks", None)
+    return flat
+
+
+def ensure_offer_change(flat: dict, engine: RulesEngine, actor: str) -> dict:
+    """离线/自动席位：若报价 patch 相对自身当前立场没有变化，挪动一条条款。
+
+    行动卡 12·17 起「无变化的重复报价」不再产生版本。自动席位的桥接方案在
+    已经对齐后可能重复同一组取值；这里给它换一个合法且不触自身红线的取值，
+    保证响应闭包不会因为重复旧立场而卡住。只在 AI/离线生成路径调用。
+    """
+    if not isinstance(flat, dict):
+        return flat
+    if flat.get("action_type") not in ("offer", "counter_offer"):
+        return flat
+    if flat.get("card_id") not in (None, "declare_position"):
+        return flat
+    patch = flat.get("offer_patch") or {}
+    if not isinstance(patch, dict) or not patch:
+        return flat
+    all_positions = negotiation_rules._latest_offer_clauses(engine.state)
+    current = all_positions.get(actor, {})
+    changed = any(
+        current.get(name) != (entry.get("option") if isinstance(entry, dict) else entry)
+        for name, entry in patch.items()
+    )
+    if changed:
+        return flat
+    clauses = {
+        clause.get("name"): clause
+        for clause in engine.scenario.get("clauses") or []
+        if isinstance(clause, dict) and clause.get("name")
+    }
+    for name in list(patch.keys()) or list(clauses.keys()):
+        clause = clauses.get(name)
+        if clause is None:
+            continue
+        old = current.get(name)
+        # 优先靠拢其他席位的最新立场：真正的谈判推进，避免两边在桥接值附近来回振荡。
+        for other in sorted(all_positions):
+            if other == actor:
+                continue
+            candidate = all_positions.get(other, {}).get(name)
+            if candidate is None or candidate == old:
+                continue
+            try:
+                if is_redline_violation(clause, candidate, actor):
+                    continue
+            except Exception:
+                pass
+            if not negotiation_rules._option_type_ok(clause, candidate):
+                continue
+            fixed = copy.deepcopy(flat)
+            fixed["offer_patch"] = {
+                name: {"option": candidate, "note": "离线策略：向对方最新立场靠拢"}
+            }
+            return fixed
+        alternatives: list = []
+        if clause.get("type") == "numeric":
+            low, high = clause.get("range") or [0, 100]
+            step = clause.get("step") or 1
+            base = old if isinstance(old, (int, float)) else clause.get("initial", low)
+            if not isinstance(base, (int, float)):
+                base = low
+            for direction in (1, -1):
+                candidate = base + direction * step
+                if low <= candidate <= high:
+                    alternatives.append(candidate)
+        else:
+            ids = [
+                option.get("id")
+                for option in clause.get("options") or []
+                if isinstance(option, dict) and option.get("id") is not None
+            ]
+            if old in ids:
+                start = ids.index(old)
+                ordered = ids[start + 1 :] + ids[:start]
+            else:
+                ordered = ids
+            alternatives.extend(option for option in ordered if option != old)
+        for option in alternatives:
+            try:
+                if is_redline_violation(clause, option, actor):
+                    continue
+            except Exception:
+                pass
+            fixed = copy.deepcopy(flat)
+            fixed["offer_patch"] = {
+                name: {"option": option, "note": "离线策略：避免无变化的重复报价"}
+            }
+            return fixed
+    return flat
 
 
 def pick_action_fields(source: dict) -> dict:
@@ -456,6 +640,9 @@ PUBLIC_STATE_KEYS = (
     # 12/12 阶段十（W12）：场下关系图。所有 viewer 完全相同，只含 a / b / state
     # 三个键；交易内容一个字节都不进这里（否则第三方能直接归因违约）。
     "side_talk_links",
+    # 12/17：暗线历史页的全轮次接触记录（只有 a / b / round / state，零内容）。
+    # 与 side_talk_links 分开：关系图只亮当前轮，历史不能随换轮清空。
+    "side_talk_history",
 )
 # 12/10 阶段二：只有多边会话追加的投影键。双边 12/11 起也下发成对信任
 # （在 PUBLIC_STATE_KEYS 里），这里只剩多边特有的 4 键。
@@ -822,6 +1009,7 @@ class AvailableCard(BaseModel):
     name: str
     family: str
     quote_board: bool
+    mode: str = "none"
     available: bool
     # 前端置灰用的结构化状态：ready / cooldown / used。
     state: Literal["ready", "cooldown", "used"] = "ready"
@@ -892,6 +1080,7 @@ class NegotiationEvent(BaseModel):
     impacts: list[EventImpact] = Field(default_factory=list)
     no_effect: bool = False
     pool: Literal["common", "case", "legacy"] = "legacy"
+    art: str = ""
     source_id: str | None = None
     source: EventSource | None = None
 
@@ -1002,6 +1191,22 @@ class SideTalkLinkProjection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     a: str
     b: str
+    state: Literal["negotiating", "closed"]
+
+
+class SideTalkHistoryProjection(BaseModel):
+    """「暗线历史」回看用的全轮次接触记录：只有「哪一对、哪一轮、什么状态」。
+
+    与 :class:`SideTalkLinkProjection` 同一份零内容口径（不含交易单 id / 条款 /
+    义务 / 结果），区别只在轮次：``side_talk_links`` 是谈判桌上的场下关系图，
+    按 PRD §9.1 只亮当前 ``global_round``；``side_talk_history`` 是历史页，
+    要能看到整局谈判里每一轮出现过的场下接触，旧的轮次不能随换轮消失。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+    a: str
+    b: str
+    round: int
     state: Literal["negotiating", "closed"]
 
 
@@ -1129,6 +1334,12 @@ class StateProjection(BaseModel):
     side_talk_links: list[SideTalkLinkProjection] = Field(
         default_factory=list,
         description="场下关系图：当前全局轮里哪些席位对在接触（不含任何交易内容）",
+    )
+    # 12/17 暗线历史修复：历史页要回看整局每一轮的场下接触，关系图的
+    # side_talk_links 只含当前轮，不能拿来当历史用。
+    side_talk_history: list[SideTalkHistoryProjection] = Field(
+        default_factory=list,
+        description="暗线历史：整局每一轮的场下接触（只有双方、轮次与状态，不含交易内容）",
     )
     ai_mode: Literal["online", "offline", "auto"]
     # 12/10 阶段二：仅多边会话出现的追加键（见 MULTIPARTY_STATE_KEYS）。
@@ -2300,7 +2511,12 @@ _MISSING = object()
 
 
 def action_history_view(
-    public: dict, runtime: RuntimeMetadata, player_actor: str = MY_ACTOR
+    public: dict,
+    runtime: RuntimeMetadata,
+    player_actor: str = MY_ACTOR,
+    actors: list | None = None,
+    relationships: dict | None = None,
+    ended: bool | None = None,
 ) -> list[dict]:
     """公开行动账本：与 project_engine_state 使用同一套 origin/warnings 口径。"""
     action_meta = {action_id: (origin, warnings) for action_id, origin, warnings in runtime.action_meta}
@@ -2309,6 +2525,12 @@ def action_history_view(
         if event.get("type") != "action":
             continue
         record = copy.deepcopy(event)
+        # 旧会话里模型可能已经把（S05）写进了行动记录；展示时一并洗掉，
+        # 否则刷新旧局仍会在对话框里看到来源编号。
+        if isinstance(record.get("public_message"), str):
+            record["public_message"] = strip_source_citations(
+                record["public_message"]
+            )
         # 冻结单 §4：target_party_id 键恒定存在，缺省写 null（不是空串、不省略）。
         record.setdefault("target_party_id", None)
         default_origin = "human" if record.get("actor") == player_actor else "opponent_ai"
@@ -2316,7 +2538,12 @@ def action_history_view(
         record["origin"] = origin
         record["warnings"] = list(warnings)
         history.append(record)
-    return history
+    return card_ledger.enrich_history(
+        history,
+        actors=actors,
+        relationships=relationships,
+        ended=bool(public.get("status") == "ended" if ended is None else ended),
+    )
 
 
 def _score_int(value: float) -> int:
@@ -2604,7 +2831,12 @@ def speaker_score_for(
     if public is None:
         public = engine.public_state(rec.my_actor)
     if history is None:
-        history = action_history_view(public, rec.runtime)
+        history = action_history_view(
+            public,
+            rec.runtime,
+            actors=session_actors(rec),
+            relationships=rec.relationships,
+        )
     return strategy(rec, engine, public, history)
 
 
@@ -2663,10 +2895,8 @@ def coach_evidence_ok(
 # 阶段五：小报价单的卡牌优先序。只挑「报价板 + 无角色条款」的卡，
 # 否则 apply_hint 会指向一张必须写指定条款的卡，把玩家引到写不出的报价上。
 COACH_HINT_CARD_ORDER = (
-    "anchor_offer",
-    "conditional_concession",
-    "issue_split",
-    "issue_bundle",
+    "declare_position",
+    "final_plan",
 )
 COACH_HINT_EXPECTED = "生成一条可提交报价；需你在报价板确认，不会自动提交。"
 
@@ -2896,7 +3126,7 @@ def _coach_card_ok(card: dict) -> bool:
     if card.get("available") is False:
         return False
     payload = card.get("payload") or {}
-    if payload.get("kind") != "offer_patch" or payload.get("clause_role"):
+    if payload.get("kind") not in ("quote_board", "offer_patch") or payload.get("clause_role"):
         return False
     types = card.get("action_types")
     return not types or "offer" in types
@@ -3464,10 +3694,15 @@ def index_history_view(public: dict, viewer: str) -> list[dict]:
     return rows
 
 
-def vote_threshold(actor_count: int, vote_rule: dict | None) -> int:
+def vote_threshold(
+    actor_count: int,
+    vote_rule: dict | None,
+    present_voting: int | None = None,
+) -> int:
     """按投票规则算「通过」所需的最少 yes 票数。
 
     - two_thirds / 2/3：整数判定 ceil(2N/3)，六方 4；
+    - two_thirds_present_voting：出席并投票者（不含弃权）的 2/3；
     - unanimity：N；consensus_minus_one：N-1（至少 1）；
     - majority：ceil(threshold*N)，threshold 缺省 1/2；
     - 其它：按 threshold 浮点比例上取整，缺省 2/3。
@@ -3476,6 +3711,9 @@ def vote_threshold(actor_count: int, vote_rule: dict | None) -> int:
         return 0
     rule = vote_rule or {}
     mode = rule.get("mode") or "two_thirds"
+    if mode == "two_thirds_present_voting":
+        voting = actor_count if present_voting is None else max(0, int(present_voting))
+        return (2 * voting + 2) // 3 if voting else 0
     if mode in ("two_thirds", "2/3"):
         return (2 * actor_count + 2) // 3
     if mode == "unanimity":
@@ -3500,13 +3738,19 @@ def tally_vote(votes: dict, actors: list, vote_rule: dict | None) -> dict:
         if value in counts:
             counts[value] += 1
     cast = counts["yes"] + counts["no"] + counts["abstain"]
-    threshold = vote_threshold(len(party_list), vote_rule)
+    present = counts["yes"] + counts["no"]
+    threshold = vote_threshold(len(party_list), vote_rule, present_voting=present)
+    mode = (vote_rule or {}).get("mode") or "two_thirds"
+    if mode == "two_thirds_present_voting":
+        passed = present > 0 and counts["yes"] >= threshold
+    else:
+        passed = len(party_list) > 0 and counts["yes"] >= threshold
     return {
         **counts,
         "cast": cast,
         "total": len(party_list),
         "threshold": threshold,
-        "passed": len(party_list) > 0 and counts["yes"] >= threshold,
+        "passed": passed,
         "remaining": len(party_list) - cast,
     }
 
@@ -5145,6 +5389,50 @@ def side_talk_links(
     return [links[pair] for pair in sorted(links)]
 
 
+def side_talk_history(actors: list[str], side_talks: Any) -> list[dict]:
+    """暗线历史页的全轮次投影：``[{a, b, round, state}]``，与 viewer 无关。
+
+    和 :func:`side_talk_links` 同源、同口径——只回答「哪一对、哪一轮、什么状态」，
+    不含交易单 id / 条款 / 义务 / 结果，任何席位拿到的都逐字节相同。唯一的区别是
+    **不按当前轮过滤**：关系图只亮当前 ``global_round``，历史页则要回看整局。
+
+    - 没有 ``global_round_created`` 的旧自由文本记录 / 未落账记录不进历史
+      （与 ``side_talk_links`` / 复盘账本同口径：没有轮次锚点，放进来会串轮）。
+    - 同一对席位在同一轮有多张单时合并成一条，``negotiating`` 优先——历史页
+      显示的是「这一轮这对席位有过接触」，不是逐张交易单的原文（原文只在
+      参与者的 ``side_talks`` 与终局复盘的 ``side_talk_ledger``）。
+    - 按 ``round`` 升序、再按席位顺序排；前端插入列表时自然变成最新一轮在上。
+    """
+    order = {actor: index for index, actor in enumerate(actors)}
+    priority = {"negotiating": 1, "closed": 0}
+    entries: dict[tuple[int, int, int], dict] = {}
+    for slip in side_talks if isinstance(side_talks, list) else []:
+        if not isinstance(slip, dict):
+            continue
+        created = slip.get("global_round_created")
+        if isinstance(created, bool) or not isinstance(created, int) or created < 1:
+            continue
+        participants = darkline_contract.slip_participants(slip)
+        if len(participants) != 2 or participants[0] == participants[1]:
+            continue
+        if participants[0] not in order or participants[1] not in order:
+            continue
+        state = side_talk_link_state(slip)
+        if state is None:
+            continue
+        low, high = sorted((order[participants[0]], order[participants[1]]))
+        key = (created, low, high)
+        current = entries.get(key)
+        if current is None or priority[state] > priority[current["state"]]:
+            entries[key] = {
+                "a": actors[low],
+                "b": actors[high],
+                "round": created,
+                "state": state,
+            }
+    return [entries[key] for key in sorted(entries)]
+
+
 # ---------------------------------------------------------------------------
 # 阶段十（W13）：复盘账本与三统计 —— 终局后一次性公开，不再按 viewer 裁剪
 #
@@ -5541,7 +5829,108 @@ def settle_side_talks(
         actors=session_actors(rec),
         global_round=global_round,
     )
+    settled = settle_card_effects(rec, engine, settled)
     settled["judgments"] = judgments
+    return settled
+
+
+# 行动卡 12·17：承诺违约与沉默解读的成对信任/形象调整幅度（可由评分配置替换）。
+PLEDGE_BREACH_TRUST_DELTA = -8
+
+
+def settle_card_effects(
+    rec: SessionRecord,
+    engine: RulesEngine,
+    settled: dict,
+) -> dict:
+    """行动卡账本结算：沉默解读改「成对信任 + 形象」，具体承诺违约降成对信任。
+
+    只在 settle_side_talks 的写事务里调用；用 rec.flags 里的
+    `card:silence:<action_id>` / `card:commitment:<action_id>` 标记做幂等，
+    重复投影/重试不会二次扣分。只写成对信任与形象指数，不改利益指数，
+    也不把成对信任混进三指数里的 trust。
+    """
+    relationships = settled["relationships"]
+    changes = settled["relationship_changes"]
+    actors = session_actors(rec)
+    flags = list(rec.flags or [])
+    terminal = engine.state.status == "ended"
+    public = engine.public_state(rec.my_actor)
+    history = action_history_view(
+        public,
+        rec.runtime,
+        rec.my_actor,
+        actors=actors,
+        relationships=relationships,
+        ended=terminal,
+    )
+
+    for event in history:
+        action_id = str(event.get("action_id") or "")
+        if not action_id:
+            continue
+        silence_marker = f"card:silence:{action_id}"
+        record = event.get("silence_record")
+        if record and silence_marker not in flags:
+            flags.append(silence_marker)
+            interpretations = record.get("interpretations") or {}
+            target = event.get("actor")
+            round_no = int(event.get("round") or 1)
+            image_delta = 0
+            labels = []
+            for observer, info in interpretations.items():
+                if not isinstance(info, dict):
+                    continue
+                delta = int(info.get("trust_delta") or 0)
+                labels.append(f"{observer}→{target}：{info.get('label', '')}")
+                if delta:
+                    trust_change(
+                        relationships,
+                        changes,
+                        actors,
+                        observer,
+                        target,
+                        delta,
+                        global_round=round_no,
+                    )
+                image_delta = min(image_delta, int(info.get("image_delta") or 0))
+            if image_delta and target in engine.state.indices:
+                engine.state.apply_index_changes(
+                    [(target, "image", image_delta)],
+                    reason="战略沉默解读：" + "；".join(labels),
+                    source=action_id,
+                    round_no=round_no,
+                )
+
+        commitment_marker = f"card:commitment:{action_id}"
+        commitment = event.get("commitment")
+        if (
+            terminal
+            and commitment
+            and commitment.get("kind") == "specific"
+            and commitment.get("status") == "broken"
+            and commitment_marker not in flags
+        ):
+            flags.append(commitment_marker)
+            party = commitment.get("party")
+            round_no = int(engine.state.round or 1)
+            for observer in actors:
+                if observer == party:
+                    continue
+                trust_change(
+                    relationships,
+                    changes,
+                    actors,
+                    observer,
+                    party,
+                    PLEDGE_BREACH_TRUST_DELTA,
+                    global_round=round_no,
+                )
+
+    if flags != list(rec.flags or []):
+        rec.flags = flags
+    settled["relationships"] = relationships
+    settled["relationship_changes"] = changes
     return settled
 
 
@@ -6763,7 +7152,13 @@ def project_engine_state(
     )
     multipart = is_multipart(rec)
     public = engine.public_state(viewer_actor)
-    history = action_history_view(public, runtime, rec.my_actor)
+    history = action_history_view(
+        public,
+        runtime,
+        rec.my_actor,
+        actors=actors,
+        relationships=relationships if relationships is not None else rec.relationships,
+    )
     # 同一次遍历里得到 version：已提交行动数，不另建计数器、不落库。
     version = len(history)
     # 12/12：双时间轴。global_round 就是引擎的整局轮次（一轮 = 全体有效席位
@@ -6781,7 +7176,9 @@ def project_engine_state(
     open_issues = copy.deepcopy(public["open_issues"])
     registry = negotiation_rules.load_registry()
     card_specs = {card["id"]: card for card in registry.get("cards", [])}
-    available_cards = negotiation_rules.available_cards(viewer_actor, engine.state, registry)
+    available_cards = negotiation_rules.available_cards(
+        viewer_actor, engine.state, registry, scenario=engine.scenario
+    )
     for card in available_cards:
         spec = card_specs.get(card["id"]) or {}
         payload_spec = spec.get("payload") or {}
@@ -6789,6 +7186,7 @@ def project_engine_state(
         card["target_clause"] = role_clause(engine.scenario, role) if role else None
         # 阶段四行动区契约：卡牌能出哪些 action_type、载荷字段怎么填，全部以注册表为准。
         card["action_types"] = list(spec.get("action_types") or [])
+        card["mode"] = spec.get("mode") or "none"
         if payload_spec:
             card["payload"] = {
                 "kind": payload_spec.get("kind") or "",
@@ -6903,6 +7301,11 @@ def project_engine_state(
             actors,
             rec.side_talks if side_talks is None else side_talks,
             global_round,
+        ),
+        # 12/17：暗线历史页的全轮次接触记录。与关系图分开——关系图只亮当前轮，
+        # 历史页要能回看整局每一轮的「谁和谁」，内容仍然一个字节都不给。
+        "side_talk_history": side_talk_history(
+            actors, rec.side_talks if side_talks is None else side_talks
         ),
         "ai_mode": rec.ai_mode,
     }
@@ -7517,6 +7920,7 @@ def _normalize_check_payload(payload: dict, viewer: str, action_id: str) -> dict
     flat["action_id"] = action_id
     flat["actor"] = viewer
     flat.setdefault("card_id", None)
+    ensure_action_card(flat)
     return flat
 
 
@@ -7608,6 +8012,7 @@ def check_move(rec: SessionRecord, payload: dict) -> dict:
     candidate.state.action_points = len(session_actors(rec))
     action_id = make_action_id(int(getattr(runtime, "action_seq", 0) or 0) + 900000)
     flat = _normalize_check_payload(payload, viewer, action_id)
+    flat = negotiation_rules.normalize_noop_offer(flat, candidate.state)
     errors: list = []
     warnings: list = []
     # 12/11 阶段七（W3）：冻结期禁行动。/check_move 是 /action 的只读预演，
@@ -7720,6 +8125,8 @@ def adapt_client_action(
     flat["action_id"] = action_id
     flat["actor"] = actor or rec.my_actor
     flat.setdefault("card_id", None)
+    ensure_action_card(flat)
+    flat = negotiation_rules.normalize_noop_offer(flat, rec.engine.state)
     check_flat_schema(flat)
     wrapped = {
         "action": pick_action_fields(flat),
@@ -7842,15 +8249,15 @@ def build_auto_action(
     if accepting:
         text = offline_opponent.ACCEPT_SPEECH
         action_type = "accept"
-        card_id = None
+        card_id = "declare_position"
     elif countering:
         # 先解决挂起版本，对方下一手才能合法产生新版本。
-        text = offline_opponent.auto_speech(engine.scenario, engine.state.round)
+        text = offline_opponent.auto_speech(engine.scenario, engine.state.round, actor)
         action_type = "counter_offer"
-        card_id = None
+        card_id = "declare_position"
         offer_patch = copy.deepcopy(engine.state.offers[-1].clauses)
     else:
-        text = offline_opponent.auto_speech(engine.scenario, engine.state.round)
+        text = offline_opponent.auto_speech(engine.scenario, engine.state.round, actor)
         # 过渡卡的选择与载荷构造和离线对手共用一份实现，避免两边挑卡口径漂移。
         turn = offline_opponent.transition_action(
             engine.scenario, engine.state, actor, text, pending.get("responder") if pending else None
@@ -7862,7 +8269,7 @@ def build_auto_action(
             )
         action_type = turn["action_type"]
         card_id = turn["card_id"]
-        card_payload = turn["card_payload"]
+        card_payload = turn.get("card_payload")
     flat = {
         "action_id": action_id,
         "actor": actor,
@@ -7875,6 +8282,7 @@ def build_auto_action(
     }
     if card_payload is not None:
         flat["card_payload"] = card_payload
+    flat = ensure_offer_change(flat, engine, actor)
     check_flat_schema(flat, opponent=True)
     wrapped = {
         "action": pick_action_fields(flat),
@@ -7969,7 +8377,9 @@ def normalize_opponent_turn(
         "offer_patch": checked_action["offer_patch"],
         "conditions": checked_action["conditions"],
         "expected_effect": checked_action["expected_effect"],
-        "public_message": checked["public_message"].strip(),
+        "public_message": strip_source_citations(
+            checked["public_message"].strip()
+        ),
     }
     for key in OPTIONAL_ACTION_FIELDS:
         if checked_action.get(key) is not None:
@@ -7977,27 +8387,26 @@ def normalize_opponent_turn(
     # neg.validate_action 只认模型输出契约、会丢掉 target；从原始 action 补回。
     if action.get("target_party_id") is not None:
         opp_flat["target_party_id"] = action["target_party_id"]
+    # 进历史记录的模型输出也同步清掉（S05）这类引用标记，避免下一轮模仿。
+    if isinstance(checked.get("public_message"), str):
+        checked["public_message"] = strip_source_citations(
+            checked["public_message"]
+        )
     return opp_flat, list(warns), checked
 
 
 def repair_opponent_action(
     flat: dict, engine: RulesEngine, actor: str
 ) -> dict:
-    """把对手模型给的行动补成引擎可接受的形状。
+    """把对手模型给的行动补成 7 张行动卡下可接受的形状。
 
-    背景：模型 Prompt 的行动契约里没有 card_id（卡牌是前端概念），所以模型
-    说「我方先核实」「本代表发表声明」时会给出 action_type=probe/statement
-    但不带卡。`negotiation_rules` 会判 `EMPTY_TURN`（probe 必须挂靠一张策略
-    卡），而这一手是跟玩家已经合法的行动一起提交的，整轮都会回滚——玩家
-    看到的就是「我选了核查履约能力，却提示 probe 必须挂靠一张策略卡」。
-
-    这里只补结构性缺陷，不改模型表达的内容：
-      · probe / statement 没有卡 → 按 TRANSITION_PREFERENCE 挂一张；
-      · 卡在冷却 / 用尽 / 行动类型不匹配 → 换一张当前可用的同类卡；
-      · 卡对了但载荷缺 target / option / text → 用公开信息和对手席位补齐；
-      · 报价 / 接受 / 拒绝 / 退出本身都是 card_free 的基础行动，模型若给了
-        一张不匹配或已冷却的卡（如 anchor_offer + counter_offer），丢掉卡、
-        保留条款，按基础行动提交，不能因此回滚整轮。
+    模型 Prompt 现在会列出 7 张行动卡，但模型仍可能漏填 card_id、选错卡或
+    给出与卡不匹配的载荷。这里只补结构性缺陷，不改模型表达的条款意图：
+      · 缺卡 → 按 action_type 补默认卡（declare_position / final_plan / probe / strategic_silence）；
+      · 条件交换缺 asks → 降级为普通报价（declare_position + offer）；
+      · statement 带了 patch → 视为报价（offer），避免 PATCH_NOT_ALLOWED；
+      · 卡在冷却/用尽 → 换成当前可用的同类卡或降级语义；
+      · 战略沉默在双边最终方案回应阶段不可用 → 降级为无版本声明。
     """
     action_type = flat.get("action_type")
     registry = negotiation_rules.load_registry()
@@ -8008,7 +8417,9 @@ def repair_opponent_action(
     }
     rows = {
         str(row.get("id")): row
-        for row in negotiation_rules.available_cards(actor, engine.state, registry)
+        for row in negotiation_rules.available_cards(
+            actor, engine.state, registry, scenario=engine.scenario
+        )
     }
     party_ids = [
         str(party.get("id"))
@@ -8021,6 +8432,13 @@ def repair_opponent_action(
     message = str(flat.get("public_message") or "").strip()
     payload_in = flat.get("card_payload")
     payload_in = payload_in if isinstance(payload_in, dict) else {}
+    asks_in = flat.get("asks")
+    patch = copy.deepcopy(flat.get("offer_patch") or {})
+    noop_offer = (
+        action_type in ("offer", "counter_offer")
+        and bool(patch)
+        and not negotiation_rules._ours_changed(engine.state, actor, patch)
+    )
 
     def usable(card_id: str, action: str) -> bool:
         spec = specs.get(card_id)
@@ -8029,72 +8447,102 @@ def repair_opponent_action(
             return False
         return action in (spec.get("action_types") or [])
 
-    # 非过渡行动（offer / counter_offer / accept / reject / walk_away）本身
-    # 就是 card_free 的合法基础行动。模型如果从历史里学会了 card_id、又给了
-    # 一张不匹配或已冷却的卡（例如 anchor_offer + counter_offer），最简单且
-    # 不改变其条款意图的修复是——丢掉卡，按基础行动提交。
-    if action_type not in ("probe", "statement"):
-        current = flat.get("card_id")
-        if isinstance(current, str) and current and not usable(current, action_type):
-            fixed = copy.deepcopy(flat)
-            fixed["card_id"] = None
-            fixed.pop("card_payload", None)
-            fixed["offer_patch"] = copy.deepcopy(flat.get("offer_patch") or {})
-            return fixed
-        return flat
+    desired_type = action_type
+    current_card = flat.get("card_id")
 
-    def payload_for(spec: dict) -> dict:
-        kind = (spec.get("payload") or {}).get("kind")
-        name = str(spec.get("name") or spec.get("id") or "")
-        if kind == "probe":
-            payload: dict = {"target": target or "cn"}
-            clause = payload_in.get("clause")
-            if isinstance(clause, str) and clause.strip():
-                payload["clause"] = clause.strip()[:120]
-            return payload
-        if kind == "procedure":
-            option = payload_in.get("option") or (
-                f"{name}：{message[:40]}" if message else name
-            )
-            return {"option": str(option)[:200]}
-        if kind == "commitment":
-            text = payload_in.get("text") or message or f"{name}：我方就当前议题作出公开承诺。"
-            payload = {"text": str(text)[:300]}
-            condition = payload_in.get("condition")
-            if isinstance(condition, str) and condition.strip():
-                payload["condition"] = condition.strip()[:200]
-            return payload
-        return {}
-
-    def rebuilt(card_id: str, next_type: str | None = None) -> dict:
-        spec = specs[card_id]
+    if action_type == "walk_away":
         fixed = copy.deepcopy(flat)
-        fixed["action_type"] = next_type or action_type
-        fixed["card_id"] = card_id
+        fixed["card_id"] = None
         fixed["offer_patch"] = {}
-        fixed["card_payload"] = payload_for(spec)
+        fixed.pop("card_payload", None)
+        fixed.pop("asks", None)
         return fixed
 
-    # 1) 模型自己带了可用且类型匹配的卡：只修载荷。
-    current = flat.get("card_id")
-    if isinstance(current, str) and usable(current, action_type):
-        return rebuilt(current)
+    # 结构性归一：先让「行动类型 ↔ 条款 patch」自洽。
+    if action_type == "statement" and patch:
+        desired_type = "offer"
+    elif action_type in ("offer", "counter_offer") and not patch:
+        desired_type = "statement"
+    elif action_type == "final_offer" and not patch:
+        desired_type = "statement"
+    elif action_type == "conditional_exchange" and not (isinstance(asks_in, list) and asks_in):
+        desired_type = "offer" if patch else "statement"
+    elif action_type == "conditional_exchange" and not patch:
+        desired_type = "statement"
 
-    # 2) 换一张同类型的可用过渡卡。
-    for card_id in offline_opponent.TRANSITION_PREFERENCE:
-        if usable(card_id, action_type):
-            return rebuilt(card_id)
+    # 战略沉默在双边最终方案回应阶段不可用：保留「不发言」的语义，降级为声明。
+    if action_type == "silence" and not usable("strategic_silence", "silence"):
+        desired_type = "statement"
+        current_card = "declare_position"
 
-    # 3) 同类卡全在冷却 / 用尽：保留表态语义，改用另一类过渡卡的行动类型。
-    for card_id in offline_opponent.TRANSITION_PREFERENCE:
-        spec = specs.get(card_id)
-        row = rows.get(card_id)
-        if spec and row and row.get("available"):
-            fallback_type = (spec.get("action_types") or ["statement"])[0]
-            return rebuilt(card_id, fallback_type)
+    # 双方已经没有未决条款、再报同一组取值不会产生变化：直接接受，避免来回振荡。
+    if noop_offer and not engine.state.open_issues and can_accept_now(engine, actor):
+        desired_type = "accept"
+        patch = {}
+        current_card = "declare_position"
 
-    # 4) 一张过渡卡都不可用：原样交回引擎，让上层走重试 / 报错。
-    return flat
+    if desired_type in ("accept", "reject") and current_card not in ("declare_position",):
+        current_card = "declare_position"
+
+    # 选择最终卡牌：模型自己选的卡只要可用且行动类型匹配就优先保留。
+    card_id = current_card if isinstance(current_card, str) and usable(current_card, desired_type) else None
+    if card_id is None:
+        if desired_type in ("offer", "counter_offer", "statement", "accept", "reject"):
+            card_id = "declare_position"
+        elif desired_type == "final_offer":
+            card_id = "final_plan"
+        elif desired_type == "conditional_exchange":
+            card_id = "conditional_exchange"
+        elif desired_type == "probe":
+            card_id = "probe"
+        elif desired_type == "silence":
+            card_id = "strategic_silence"
+    if not card_id or not usable(card_id, desired_type):
+        # 逐级降级，保证最终交回引擎的一定是一张可用卡。
+        if desired_type in ("conditional_exchange", "final_offer", "probe", "silence"):
+            desired_type = "offer" if patch else "statement"
+            card_id = "declare_position"
+        if not usable(card_id or "", desired_type):
+            for fallback in offline_opponent.TRANSITION_PREFERENCE:
+                if usable(fallback, desired_type):
+                    card_id = fallback
+                    break
+    if not card_id:
+        return flat
+
+    spec = specs[card_id]
+    kind = (spec.get("payload") or {}).get("kind")
+    fixed = copy.deepcopy(flat)
+    fixed["action_type"] = desired_type
+    fixed["card_id"] = card_id
+    fixed.pop("asks", None)
+    if kind in ("quote_board", "offer_patch", "offer_patch_asks"):
+        if desired_type in ("statement", "accept", "reject"):
+            fixed["offer_patch"] = {}
+        else:
+            fixed["offer_patch"] = patch
+        fixed.pop("card_payload", None)
+        if card_id == "conditional_exchange":
+            fixed["asks"] = copy.deepcopy(asks_in if isinstance(asks_in, list) else [])
+    elif kind == "probe":
+        fixed["offer_patch"] = {}
+        payload: dict = {}
+        if isinstance(payload_in.get("target"), str) and payload_in.get("target"):
+            payload["target"] = payload_in["target"]
+        elif target:
+            payload["target"] = target
+        clause = payload_in.get("clause")
+        if isinstance(clause, str) and clause.strip():
+            payload["clause"] = clause.strip()[:120]
+        fixed["card_payload"] = payload
+    else:
+        fixed["offer_patch"] = {}
+        fixed.pop("card_payload", None)
+    if card_id == "strategic_silence":
+        fixed["public_message"] = ""
+        fixed["conditions"] = []
+        fixed["expected_effect"] = ""
+    return ensure_offer_change(fixed, engine, actor)
 
 
 def sync_opponent_checked(checked: dict, fixed: dict) -> None:
@@ -8102,7 +8550,7 @@ def sync_opponent_checked(checked: dict, fixed: dict) -> None:
 
     只同步 action_type / offer_patch 这类模型自己也会输出的字段；card_id 与
     card_payload 是前端/规则层概念，Prompt 契约里没有，写回历史会让模型在
-    下一轮模仿输出 card_id，反而制造「anchor_offer + counter_offer」这类
+    下一轮模仿输出 card_id，反而制造「declare_position + counter_offer」这类
     卡牌与行动类型不匹配的脏数据。
     """
     action = checked.get("action") if isinstance(checked, dict) else None
@@ -8144,23 +8592,31 @@ def engine_action_error(
 def submit_engine_action(engine: RulesEngine, flat: dict) -> list:
     # 身份收口走 C 侧 submit_for（强制 actor=viewer，丢弃客户端自带 actor），
     # 与 adapt_client_action 的 flat["actor"] = rec.my_actor 同一口径。
-    ok, code, engine_detail, events = submit_for(engine, flat["actor"], copy.deepcopy(flat))
+    fixed = negotiation_rules.normalize_noop_offer(flat, engine.state)
+    ok, code, engine_detail, events = submit_for(engine, fixed["actor"], copy.deepcopy(fixed))
     if ok:
         return events
     raise engine_action_error(code, engine, engine_detail)
 
 
-def build_clause_board(engine: RulesEngine, viewer: str) -> list[dict]:
+def build_clause_board(
+    engine: RulesEngine, viewer: str, only: str | None = None
+) -> list[dict]:
     """给对手模型看的条款板：合法取值范围 / 选项 + 当前取值。
 
     此前每轮 user 消息只有 round / indexes / 用户发言，模型不知道数值条款的范围，
     曾把展示字符串「800TFLOPS(FP16)」写进 option，被引擎判 VALUE_OUT_OF_RANGE。
     注意这里读的是引擎场景（`engine.scenario`），不是 `public_state`——
     引擎的公开状态里没有条款定义，条款投影是 API 层另外拼的。
+
+    ``only`` 只保留当前正在谈的条款：逐条款模式下让模型从输入层面就看不到
+    其他条款的取值，而不是只在提示词里口头要求「别谈别的」。
     """
     plan = engine_effective_plan(engine.state, engine.scenario)
     board: list[dict] = []
     for clause in engine.scenario.get("clauses") or []:
+        if only is not None and clause.get("name") != only:
+            continue
         item: dict = {"name": clause.get("name"), "type": clause.get("type")}
         if clause.get("unit"):
             item["unit"] = clause["unit"]
@@ -8180,6 +8636,31 @@ def build_clause_board(engine: RulesEngine, viewer: str) -> list[dict]:
             item["current"] = current
         board.append(item)
     return board
+
+
+_SOURCE_ID = r"(?:S(?:-[A-Z]{2,6})?\d{1,4}|[A-Z]{2,5}-\d{1,4})"
+_SOURCE_CITATION_RE = re.compile(
+    r"[（(]\s*(?:(?:来源|依据|出处)\s*[:：]\s*)?"
+    + _SOURCE_ID
+    + r"(?:\s*[、,，/]\s*"
+    + _SOURCE_ID
+    + r")*[^（）()]{0,160}[）)]"
+)
+
+
+def strip_source_citations(text: str) -> str:
+    """去掉对话框里误生成的来源引用标记，例如「（S05）」「（来源：S01 · xxx）」。
+
+    12/15 试玩反馈：对手 Agent 把事实附录里的 source_id 抄进了公开发言，
+    对话框里出现「（S05）」这类内部编号。正常情况 Prompt 已不再提供来源编号，
+    这里再兜一层，避免模型偶尔复述旧格式时把编号漏到玩家界面。
+    """
+    if not isinstance(text, str) or not text:
+        return text
+    cleaned = _SOURCE_CITATION_RE.sub("", text)
+    cleaned = re.sub(r"[ \t]+([。；，、])", r"\1", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
 
 
 def opponent_repair_hint(error: ApiError, board: list[dict]) -> str:
@@ -8443,7 +8924,13 @@ def run_turn(
         candidate_seq = runtime.action_seq + 1
         candidate_cursor = runtime.offline_cursor
         # 条款板要在我方行动提交之后取，这样对手看到的是最新局面。
-        clause_board = build_clause_board(candidate, rec.my_actor)
+        # 逐条款谈判下只给当前条款，模型才不会在一条发言里把全部条款都谈完。
+        current_clause = prompt_context.current_clause_context(
+            candidate.scenario, rec.current_clause_index
+        )
+        clause_board = build_clause_board(
+            candidate, rec.my_actor, only=current_clause.get("name")
+        )
         user_message = my_flat["public_message"]
         target_party = my_flat.get("target_party_id")
         if target_party == rec.opponent_actor:
@@ -8453,6 +8940,7 @@ def run_turn(
             rec.initial_indexes,
             user_message,
             clause_board,
+            current_clause=current_clause or None,
         )
         candidate_messages = list(runtime.messages) + [
             {"role": "user", "content": user_msg}
@@ -8688,6 +9176,8 @@ def _public_turn_brief(engine: RulesEngine, actor: str) -> str:
     text = "本回合公开发言（按固定顺序）：\n" + "\n".join(lines)
     if last is not None and last.get("target_party_id") == actor:
         text += f"\n上一条发言明确指向你（{actor}），请优先回应。"
+    elif last is not None and last.get("card_id") == "probe" and not last.get("target_party_id"):
+        text += "\n上一条是对全场的试探，请在本回合就议题优先级、主张依据、履约能力择项回应。"
     text += f"\n现在轮到你（{actor}）发言。定向发言只改变称呼对象，不插队、不额外触发回应。"
     return text
 
@@ -8708,12 +9198,19 @@ def _ai_messages_for(
             if isinstance(value, (int, float)) and not isinstance(value, bool)
             else 50
         )
-    board = build_clause_board(engine, actor)
+    # 逐条款谈判：本手只把当前条款放进 user 消息，并显式告诉模型焦点在哪一条。
+    # 此前 clauses 是整个条款板、Prompt 又要求「围绕上述议题」，模型会在第一手
+    # 把五条条款一次性总结完（12/15 试玩反馈）。
+    current_clause = prompt_context.current_clause_context(
+        scenario, rec.current_clause_index
+    )
+    board = build_clause_board(engine, actor, only=current_clause.get("name"))
     user = neg.build_user_message(
         int(engine.state.round),
         clean_indexes,
         _public_turn_brief(engine, actor),
         board,
+        current_clause=current_clause or None,
     )
     system = ai_prompt_for(rec, actor, scenario)
     # W16：只给**本方**的未结义务（不含对方的私牌、信任分与任何推断）。
@@ -8823,7 +9320,7 @@ def _submit_ai_offline(
             flat = {
                 "action_id": action_id,
                 "actor": actor,
-                "card_id": None,
+                "card_id": "declare_position",
                 "action_type": "counter_offer"
                 if _latest_offer_for(engine, actor) is not None
                 else "offer",
@@ -8834,6 +9331,7 @@ def _submit_ai_offline(
                     "我方按此前场下沟通就相关条款正式表态，并愿在此基础上继续对表。"
                 ),
             }
+            flat = ensure_offer_change(flat, engine, actor)
             try:
                 check_flat_schema(flat, opponent=True)
                 submit_engine_action(engine, flat)
@@ -8857,7 +9355,7 @@ def _submit_ai_offline(
         flat = {
             "action_id": action_id,
             "actor": actor,
-            "card_id": None,
+            "card_id": "declare_position",
             "action_type": "counter_offer"
             if _latest_offer_for(engine, actor) is not None
             else "offer",
@@ -8866,6 +9364,7 @@ def _submit_ai_offline(
             "expected_effect": "在玩家方案基础上收口分歧",
             "public_message": "我方在各方最新方案基础上提出对表版本，愿就剩余分歧继续磋商。",
         }
+        flat = ensure_offer_change(flat, engine, actor)
         try:
             check_flat_schema(flat, opponent=True)
             submit_engine_action(engine, flat)
@@ -8915,7 +9414,12 @@ def _submit_ai_online(
     try:
         submit_engine_action(engine, flat)
     except ApiError as first_error:
-        board = build_clause_board(engine, actor)
+        current_clause = prompt_context.current_clause_context(
+            engine.scenario, rec.current_clause_index
+        )
+        board = build_clause_board(
+            engine, actor, only=current_clause.get("name")
+        )
         repair_messages = list(messages) + [
             {"role": "user", "content": opponent_repair_hint(first_error, board)}
         ]
@@ -9366,6 +9870,11 @@ def auto_sign_turn(rec: SessionRecord) -> dict:
 
 
 def auto_step_dispatch(rec: SessionRecord) -> dict:
+    # 自动推演 = 历史复刻：有 meta.historical 的案例按 timeline + events 逐条回放，
+    # 最后落到历史真结局。没有 historical 的案例（如 chip-2025 推演局）保留原
+    # AI 对 AI 路径。接管本席后 play_mode 仍是 auto，但分支由 auto_status 控制。
+    if rec.play_mode == "auto" and history_replay_plan(rec.engine.scenario) is not None:
+        return history_auto_step(rec)
     # 冻结 / 签署期没有回合可推：改为替 AI 席位投票 / 表态（W5）。
     if rec.clauses:
         with rec.state_lock:
@@ -9380,6 +9889,301 @@ def auto_step_dispatch(rec: SessionRecord) -> dict:
     if is_multipart(rec):
         return run_seat_turn(rec, auto=True)
     return run_turn(rec, auto=True)
+
+
+# ---------------------------------------------------------------------------
+# 自动推演 · 历史复刻（复刻局）
+#
+# 自动推演不再让 AI 自由谈判：有 meta.historical 的案例按「历史时间线 + 事件卡」
+# 一条一拍地展示史实，最后用 meta.historical 的条款取值与历史结局收口。
+# 轮次由历史条目数决定（不是场景原来的 max_rounds=8），因此六方 / 美法 / 联大
+# 三个案例分别走 16 / 16 / 17 拍。没有历史真结局的案例不启用这条路径。
+# ---------------------------------------------------------------------------
+def history_replay_plan(scenario: dict | None) -> dict | None:
+    """把案例的历史材料排成自动推演脚本；没有历史结局时返回 None。"""
+    scenario = scenario if isinstance(scenario, dict) else {}
+    spec = scenario.get("history_replay")
+    if not isinstance(spec, dict):
+        return None
+    ending_id = spec.get("ending_id")
+    terminal_type = spec.get("terminal_type")
+    if not isinstance(ending_id, str) or not ending_id:
+        return None
+    if terminal_type not in TERMINAL_TYPES:
+        return None
+    beats: list[dict] = []
+    order = 0
+    for index, entry in enumerate(scenario.get("history_timeline") or []):
+        if not isinstance(entry, dict):
+            continue
+        date = str(entry.get("date") or "")
+        beats.append({
+            "id": f"T{index + 1:02d}",
+            "kind": "timeline",
+            "date": date,
+            "title": f"历史时间线 · {date}".rstrip(" ·"),
+            "_order": order,
+        })
+        order += 1
+    for entry in scenario.get("case_events") or []:
+        if not isinstance(entry, dict):
+            continue
+        event_id = entry.get("event_id") or entry.get("id")
+        if not isinstance(event_id, str) or not event_id:
+            continue
+        beats.append({
+            "id": event_id,
+            "kind": "event",
+            "date": str(entry.get("date") or ""),
+            "title": str(entry.get("title") or event_id),
+            "_order": order,
+        })
+        order += 1
+    if not beats:
+        return None
+    beats.sort(key=lambda item: (item["date"], item["_order"]))
+    for index, beat in enumerate(beats):
+        beat["round"] = index + 1
+        beat.pop("_order", None)
+    return {
+        "ending_id": ending_id,
+        "terminal_type": terminal_type,
+        "clause_values": dict(spec.get("clause_values") or {}),
+        "passed_clauses": {
+            item for item in (spec.get("passed_clauses") or []) if isinstance(item, str)
+        },
+        "signatories": [
+            item for item in (spec.get("signatories") or []) if isinstance(item, str)
+        ],
+        "beats": beats,
+    }
+
+
+def _history_apply_beat(
+    candidate: RulesEngine,
+    beat: dict,
+    actors: list[str],
+    my_actor: str,
+    opponent_actor: str,
+) -> None:
+    """结算一拍历史条目：把对应事件卡的指数变化写进公开事件（可被事件卡投影读到）。"""
+    cards = {card["id"]: card for card in neg_events.history_cards(candidate.scenario)}
+    card = cards.get(beat["id"]) or {}
+    try:
+        changes = (
+            neg_events.resolve_effects(card, actors, my_actor, opponent_actor)
+            if card else []
+        )
+    except neg_events.EffectConfigError:
+        changes = []
+    if not changes:
+        marker = my_actor if my_actor in actors else (actors[0] if actors else my_actor)
+        changes = [(marker, "interest", 0)]
+    candidate.state.apply_index_changes(
+        changes,
+        reason=neg_events.SOURCE_PREFIX + beat["id"],
+        source="event",
+        round_no=int(candidate.state.round),
+    )
+
+
+def _history_finalize_clauses(
+    scenario: dict,
+    plan: dict,
+    actors: list[str],
+    round_no: int,
+) -> tuple[list[dict], list[dict]]:
+    """按历史最终条款组出已锁定条款：通过的条款投 yes，其余按现状维持。"""
+    names = clause_flow.clause_names(scenario)
+    clause_ids = clause_flow.clause_ids(scenario)
+    version_map = clause_flow.proposal_versions(scenario, [])
+    clause_defs = [
+        clause for clause in (scenario.get("clauses") or [])
+        if isinstance(clause, dict) and isinstance(clause.get("name"), str)
+    ]
+    states = clause_flow.initialize(scenario)
+    events: list[dict] = []
+    for index, name in enumerate(names):
+        target = plan["clause_values"].get(name)
+        if target is None and index < len(clause_defs):
+            target = clause_defs[index].get("initial")
+        clause_id = clause_ids[index] if index < len(clause_ids) else name
+        version = int(version_map.get(clause_id, 0))
+        states, opened = clause_flow.freeze_and_open(
+            states,
+            scenario,
+            index,
+            draft_value=target,
+            proposal_version=version,
+            global_round=round_no,
+            clause_round=1,
+            reason="cap",
+        )
+        events.extend(opened)
+        passed = name in plan["passed_clauses"]
+        vote = "yes" if passed else "no"
+        for actor in actors:
+            states = clause_flow.cast_vote(states, index, actor, vote)
+        result = tally_vote(
+            {actor: vote for actor in actors}, actors, scenario.get("vote_rule")
+        )
+        states, settled = clause_flow.settle_ballot(
+            states, scenario, index, result=result, global_round=round_no
+        )
+        events.append(settled)
+    return states, events
+
+
+def history_auto_step(rec: SessionRecord) -> dict:
+    if not rec.mutation_lock.acquire(blocking=False):
+        raise ApiError(
+            409, "SESSION_BUSY",
+            "本会话有另一轮正在处理，请稍后重试；本次未推进。",
+            extra={"retry_after": 1},
+        )
+    try:
+        with rec.state_lock:
+            engine = rec.engine
+            runtime = rec.runtime
+            ledger = copy.deepcopy(rec.idempotency_ledger)
+            clauses_now = copy.deepcopy(rec.clauses)
+            clause_phase = rec.clause_phase
+            clause_round = rec.clause_round
+            clause_index = rec.current_clause_index
+            motion = copy.deepcopy(rec.clause_motion)
+            side_talks = copy.deepcopy(rec.side_talks)
+            relationships = copy.deepcopy(rec.relationships)
+            rel_changes = copy.deepcopy(rec.relationship_changes)
+            hands = rec.my_hands_in_round
+            signatures = copy.deepcopy(rec.signatures)
+            flags = copy.deepcopy(rec.flags)
+        check_auto_gate(rec, engine)
+        plan = history_replay_plan(engine.scenario)
+        if plan is None:
+            raise ApiError(409, "AUTO_STATUS_ERROR", AUTO_STATUS_ERROR_DETAIL)
+        candidate = restore_engine(engine)
+        actors = session_actors(rec)
+        total = len(plan["beats"])
+        round_no = max(1, min(int(candidate.state.round or 1), total))
+        beat = plan["beats"][round_no - 1]
+        _history_apply_beat(
+            candidate, beat, actors, rec.my_actor, rec.opponent_actor
+        )
+        final_status: AutoStatus = "paused"
+        final_terminal: str | None = None
+        final_error: AutoError | None = None
+        if round_no >= total:
+            states, clause_events = _history_finalize_clauses(
+                candidate.scenario, plan, actors, round_no
+            )
+            candidate.state.public_events.extend(clause_events)
+            protocol = clause_flow.final_protocol(states, candidate.scenario)
+            offers = [
+                Offer(
+                    action_id=f"history-offer-{index}",
+                    actor=actor,
+                    version=index,
+                    clauses=copy.deepcopy(protocol["clauses"]),
+                    created_round=round_no,
+                    kind="offer",
+                )
+                for index, actor in enumerate(actors, start=1)
+            ]
+            candidate.state.offers = offers
+            candidate.state.current_version = len(offers)
+            candidate.state.agreement = Offer(
+                action_id="history-replay-agreement",
+                actor="moderator",
+                version=len(offers),
+                clauses=copy.deepcopy(protocol["clauses"]),
+                created_round=round_no,
+                kind="agreement",
+                conditions=[],
+            )
+            candidate.state.open_issues = []
+            candidate.state.action_points = len(actors)
+            signers = [
+                item for item in plan["signatories"] if item in actors
+            ] or list(actors)
+            signatures = {item: len(offers) for item in signers}
+            candidate.state.signatures = copy.deepcopy(signatures)
+            candidate.state.votes = {}
+            rec.signatures = copy.deepcopy(signatures)
+            candidate.finish(plan["terminal_type"])
+            finalize_ending(rec, candidate, clauses=states, side_talks=side_talks)
+            rec.ending_id = plan["ending_id"]
+            flags = copy.deepcopy(candidate.state.flags)
+            clauses_now = states
+            clause_phase = "terminal"
+            clause_round = clause_flow.MAX_ROUNDS_PER_CLAUSE
+            clause_index = max(0, len(states) - 1)
+            final_status = "done"
+            final_terminal = (
+                candidate.state.terminal.get("type")
+                if isinstance(candidate.state.terminal, dict)
+                else plan["terminal_type"]
+            )
+        else:
+            candidate.state.round = round_no + 1
+            candidate.state.action_points = len(actors)
+        state = project_engine_state(
+            rec,
+            candidate,
+            runtime,
+            hands,
+            clauses=clauses_now,
+            clause_phase=clause_phase,
+            clause_round=clause_round,
+            current_clause_index=clause_index,
+            side_talks=side_talks,
+            relationships=relationships,
+            relationship_changes=rel_changes,
+        )
+        json.dumps(state, ensure_ascii=False)
+        try:
+            persist_session(
+                rec,
+                candidate,
+                runtime,
+                ledger,
+                final_status,
+                final_terminal,
+                final_error,
+                hands,
+                clauses=clauses_now,
+                clause_phase=clause_phase,
+                clause_round=clause_round,
+                current_clause_index=clause_index,
+                clause_motion=motion,
+                clause_motion_set=True,
+                side_talks=side_talks,
+                relationships=relationships,
+                relationship_changes=rel_changes,
+            )
+        except session_store.SessionStoreCommitUnknown:
+            raise internal_api_error()
+        except Exception:
+            raise internal_api_error()
+        with rec.state_lock:
+            rec.engine = candidate
+            rec.idempotency_ledger = ledger
+            rec.auto_status = final_status
+            rec.auto_terminal_type = final_terminal
+            rec.auto_last_error = final_error
+            rec.my_hands_in_round = hands
+            rec.clauses = clauses_now
+            rec.clause_phase = clause_phase
+            rec.clause_round = clause_round
+            rec.current_clause_index = clause_index
+            rec.clause_motion = motion
+            rec.side_talks = side_talks
+            rec.relationships = relationships
+            rec.relationship_changes = rel_changes
+            rec.signatures = signatures
+            rec.flags = flags
+        return state
+    finally:
+        rec.mutation_lock.release()
 
 
 class CreateSessionRequest(BaseModel):
@@ -9604,6 +10408,35 @@ def list_cases() -> dict:
         raise ApiError(500, "CASES_CORRUPT", f"案例库索引无法读取：{exc}")
 
 
+def _asset_file(root: Path, asset_path: str) -> Path:
+    """把 URL 里的相对资源路径安全地解析到指定根目录下。"""
+    base = root.resolve()
+    target = (base / asset_path).resolve()
+    try:
+        target.relative_to(base)
+    except ValueError:
+        raise ApiError(404, "ASSET_NOT_FOUND", "资源不存在。")
+    if not target.is_file():
+        raise ApiError(404, "ASSET_NOT_FOUND", "资源不存在。")
+    return target
+
+
+@app.get("/cases/{case_id}/assets/{asset_path:path}")
+def case_asset(case_id: str, asset_path: str):
+    """案例包内的插画等静态资源（事件卡 ``art`` 指向这里）。"""
+    if not re.fullmatch(r"[a-z0-9-]+", case_id):
+        raise ApiError(400, "INVALID_CASE_ID", "case_id 只能包含小写字母、数字和连字符。")
+    target = _asset_file(CASES_DIR / case_id / "assets", asset_path)
+    return FileResponse(target)
+
+
+@app.get("/common-assets/{asset_path:path}")
+def common_asset(asset_path: str):
+    """案例通用事件池的插画（``cases/events_common_assets``）。"""
+    target = _asset_file(CASES_DIR / "events_common_assets", asset_path)
+    return FileResponse(target)
+
+
 @app.get("/cases/{case_id}/briefing")
 def case_briefing(case_id: str, viewer: str = Query("", description="查看者 party_id；为空则只返回公开档案")) -> dict:
     """谈判前简报投影：背景 + 时间线 + 各方公开档案 + 本人机密页。
@@ -9632,7 +10465,13 @@ def case_briefing(case_id: str, viewer: str = Query("", description="查看者 p
         parties.append(entry)
     return {
         "case_id": data.get("meta", {}).get("case_id"),
-        "meta": data.get("meta") or {},
+        # 自动推演的复刻脚本（历史真结局 + 最终条款）只留给服务端；谈判前简报
+        # 不下发，避免手动局提前拿到「答案」。
+        "meta": {
+            key: value
+            for key, value in (data.get("meta") or {}).items()
+            if key != "historical"
+        },
         "background": data.get("background") or "",
         "timeline": data.get("timeline") or [],
         "sources": briefing_sources(data),

@@ -113,7 +113,7 @@ export const REPLAY = {
     },
     "available_cards": [
       {
-        "id": "anchor_offer",
+        "id": "declare_position",
         "name": "锚定报价",
         "family": "shaping",
         "quote_board": true,
@@ -123,7 +123,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "conditional_concession",
+        "id": "conditional_exchange",
         "name": "条件让步",
         "family": "shaping",
         "quote_board": true,
@@ -133,7 +133,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "issue_bundle",
+        "id": "conditional_exchange",
         "name": "议题捆绑",
         "family": "shaping",
         "quote_board": true,
@@ -143,7 +143,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "issue_split",
+        "id": "declare_position",
         "name": "分拆议题",
         "family": "shaping",
         "quote_board": true,
@@ -153,7 +153,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "effective_condition",
+        "id": "declare_position",
         "name": "附加生效条件",
         "family": "clause_control",
         "quote_board": true,
@@ -163,7 +163,7 @@ export const REPLAY = {
         "target_clause": "第三国再出口限制"
       },
       {
-        "id": "performance_node",
+        "id": "declare_position",
         "name": "设置履约节点",
         "family": "clause_control",
         "quote_board": true,
@@ -173,7 +173,7 @@ export const REPLAY = {
         "target_clause": "关键矿产出口安排"
       },
       {
-        "id": "exit_clause",
+        "id": "declare_position",
         "name": "加入退出条款",
         "family": "clause_control",
         "quote_board": true,
@@ -183,7 +183,7 @@ export const REPLAY = {
         "target_clause": "协议退出与救济安排"
       },
       {
-        "id": "final_offer",
+        "id": "final_plan",
         "name": "最后报价",
         "family": "closing",
         "quote_board": true,
@@ -193,7 +193,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "probe_priority",
+        "id": "probe",
         "name": "探询优先级",
         "family": "info",
         "quote_board": false,
@@ -203,7 +203,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "demand_basis",
+        "id": "probe",
         "name": "要求依据",
         "family": "info",
         "quote_board": false,
@@ -213,7 +213,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "verify_capacity",
+        "id": "probe",
         "name": "核查履约能力",
         "family": "info",
         "quote_board": false,
@@ -223,7 +223,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "adjourn",
+        "id": "public_pledge",
         "name": "暂时休会",
         "family": "procedure",
         "quote_board": false,
@@ -233,7 +233,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "mediation",
+        "id": "public_pledge",
         "name": "请求调解",
         "family": "procedure",
         "quote_board": false,
@@ -243,7 +243,7 @@ export const REPLAY = {
         "target_clause": null
       },
       {
-        "id": "public_commitment",
+        "id": "public_pledge",
         "name": "公开承诺",
         "family": "stance",
         "quote_board": false,
@@ -316,7 +316,7 @@ export const REPLAY = {
     {
       "label": "锚定报价：先把四项条款一起摆上桌",
       "cards": [
-        "anchor_offer"
+        "declare_position"
       ],
       "offers": {
         "芯片算力门槛": 900,
@@ -375,7 +375,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0001",
             "type": "action",
-            "card_id": "anchor_offer",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 900,
@@ -536,7 +536,7 @@ export const REPLAY = {
         },
         "available_cards": [
           {
-            "id": "anchor_offer",
+            "id": "declare_position",
             "name": "锚定报价",
             "family": "shaping",
             "quote_board": true,
@@ -546,7 +546,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "conditional_concession",
+            "id": "conditional_exchange",
             "name": "条件让步",
             "family": "shaping",
             "quote_board": true,
@@ -556,7 +556,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_bundle",
+            "id": "conditional_exchange",
             "name": "议题捆绑",
             "family": "shaping",
             "quote_board": true,
@@ -566,7 +566,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_split",
+            "id": "declare_position",
             "name": "分拆议题",
             "family": "shaping",
             "quote_board": true,
@@ -576,7 +576,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "effective_condition",
+            "id": "declare_position",
             "name": "附加生效条件",
             "family": "clause_control",
             "quote_board": true,
@@ -586,7 +586,7 @@ export const REPLAY = {
             "target_clause": "第三国再出口限制"
           },
           {
-            "id": "performance_node",
+            "id": "declare_position",
             "name": "设置履约节点",
             "family": "clause_control",
             "quote_board": true,
@@ -596,7 +596,7 @@ export const REPLAY = {
             "target_clause": "关键矿产出口安排"
           },
           {
-            "id": "exit_clause",
+            "id": "declare_position",
             "name": "加入退出条款",
             "family": "clause_control",
             "quote_board": true,
@@ -606,7 +606,7 @@ export const REPLAY = {
             "target_clause": "协议退出与救济安排"
           },
           {
-            "id": "final_offer",
+            "id": "final_plan",
             "name": "最后报价",
             "family": "closing",
             "quote_board": true,
@@ -616,7 +616,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "probe_priority",
+            "id": "probe",
             "name": "探询优先级",
             "family": "info",
             "quote_board": false,
@@ -626,7 +626,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "demand_basis",
+            "id": "probe",
             "name": "要求依据",
             "family": "info",
             "quote_board": false,
@@ -636,7 +636,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "verify_capacity",
+            "id": "probe",
             "name": "核查履约能力",
             "family": "info",
             "quote_board": false,
@@ -646,7 +646,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "adjourn",
+            "id": "public_pledge",
             "name": "暂时休会",
             "family": "procedure",
             "quote_board": false,
@@ -656,7 +656,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "mediation",
+            "id": "public_pledge",
             "name": "请求调解",
             "family": "procedure",
             "quote_board": false,
@@ -666,7 +666,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "public_commitment",
+            "id": "public_pledge",
             "name": "公开承诺",
             "family": "stance",
             "quote_board": false,
@@ -790,7 +790,7 @@ export const REPLAY = {
     {
       "label": "条件让步：芯片门槛上调换取矿产安排",
       "cards": [
-        "conditional_concession"
+        "conditional_exchange"
       ],
       "offers": {
         "芯片算力门槛": 1000,
@@ -852,7 +852,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0001",
             "type": "action",
-            "card_id": "anchor_offer",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 900,
@@ -909,7 +909,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0014",
             "type": "action",
-            "card_id": "conditional_concession",
+            "card_id": "conditional_exchange",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1000,
@@ -1096,7 +1096,7 @@ export const REPLAY = {
         },
         "available_cards": [
           {
-            "id": "anchor_offer",
+            "id": "declare_position",
             "name": "锚定报价",
             "family": "shaping",
             "quote_board": true,
@@ -1106,7 +1106,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "conditional_concession",
+            "id": "conditional_exchange",
             "name": "条件让步",
             "family": "shaping",
             "quote_board": true,
@@ -1116,7 +1116,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_bundle",
+            "id": "conditional_exchange",
             "name": "议题捆绑",
             "family": "shaping",
             "quote_board": true,
@@ -1126,7 +1126,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_split",
+            "id": "declare_position",
             "name": "分拆议题",
             "family": "shaping",
             "quote_board": true,
@@ -1136,7 +1136,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "effective_condition",
+            "id": "declare_position",
             "name": "附加生效条件",
             "family": "clause_control",
             "quote_board": true,
@@ -1146,7 +1146,7 @@ export const REPLAY = {
             "target_clause": "第三国再出口限制"
           },
           {
-            "id": "performance_node",
+            "id": "declare_position",
             "name": "设置履约节点",
             "family": "clause_control",
             "quote_board": true,
@@ -1156,7 +1156,7 @@ export const REPLAY = {
             "target_clause": "关键矿产出口安排"
           },
           {
-            "id": "exit_clause",
+            "id": "declare_position",
             "name": "加入退出条款",
             "family": "clause_control",
             "quote_board": true,
@@ -1166,7 +1166,7 @@ export const REPLAY = {
             "target_clause": "协议退出与救济安排"
           },
           {
-            "id": "final_offer",
+            "id": "final_plan",
             "name": "最后报价",
             "family": "closing",
             "quote_board": true,
@@ -1176,7 +1176,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "probe_priority",
+            "id": "probe",
             "name": "探询优先级",
             "family": "info",
             "quote_board": false,
@@ -1186,7 +1186,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "demand_basis",
+            "id": "probe",
             "name": "要求依据",
             "family": "info",
             "quote_board": false,
@@ -1196,7 +1196,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "verify_capacity",
+            "id": "probe",
             "name": "核查履约能力",
             "family": "info",
             "quote_board": false,
@@ -1206,7 +1206,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "adjourn",
+            "id": "public_pledge",
             "name": "暂时休会",
             "family": "procedure",
             "quote_board": false,
@@ -1216,7 +1216,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "mediation",
+            "id": "public_pledge",
             "name": "请求调解",
             "family": "procedure",
             "quote_board": false,
@@ -1226,7 +1226,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "public_commitment",
+            "id": "public_pledge",
             "name": "公开承诺",
             "family": "stance",
             "quote_board": false,
@@ -1350,7 +1350,7 @@ export const REPLAY = {
     {
       "label": "探询优先级：先问清对方的优先项，不急着改版",
       "cards": [
-        "probe_priority"
+        "probe"
       ],
       "offers": {},
       "base": null,
@@ -1408,7 +1408,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0001",
             "type": "action",
-            "card_id": "anchor_offer",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 900,
@@ -1465,7 +1465,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0014",
             "type": "action",
-            "card_id": "conditional_concession",
+            "card_id": "conditional_exchange",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1000,
@@ -1522,7 +1522,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0023",
             "type": "action",
-            "card_id": "probe_priority",
+            "card_id": "probe",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "",
@@ -1538,7 +1538,7 @@ export const REPLAY = {
             "warnings": [],
             "event_id": "evt-0024",
             "type": "action",
-            "card_id": "public_commitment",
+            "card_id": "public_pledge",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "在对方表态前先作程序性说明。",
@@ -1687,7 +1687,7 @@ export const REPLAY = {
         },
         "available_cards": [
           {
-            "id": "anchor_offer",
+            "id": "declare_position",
             "name": "锚定报价",
             "family": "shaping",
             "quote_board": true,
@@ -1697,7 +1697,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "conditional_concession",
+            "id": "conditional_exchange",
             "name": "条件让步",
             "family": "shaping",
             "quote_board": true,
@@ -1707,7 +1707,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_bundle",
+            "id": "conditional_exchange",
             "name": "议题捆绑",
             "family": "shaping",
             "quote_board": true,
@@ -1717,7 +1717,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_split",
+            "id": "declare_position",
             "name": "分拆议题",
             "family": "shaping",
             "quote_board": true,
@@ -1727,7 +1727,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "effective_condition",
+            "id": "declare_position",
             "name": "附加生效条件",
             "family": "clause_control",
             "quote_board": true,
@@ -1737,7 +1737,7 @@ export const REPLAY = {
             "target_clause": "第三国再出口限制"
           },
           {
-            "id": "performance_node",
+            "id": "declare_position",
             "name": "设置履约节点",
             "family": "clause_control",
             "quote_board": true,
@@ -1747,7 +1747,7 @@ export const REPLAY = {
             "target_clause": "关键矿产出口安排"
           },
           {
-            "id": "exit_clause",
+            "id": "declare_position",
             "name": "加入退出条款",
             "family": "clause_control",
             "quote_board": true,
@@ -1757,7 +1757,7 @@ export const REPLAY = {
             "target_clause": "协议退出与救济安排"
           },
           {
-            "id": "final_offer",
+            "id": "final_plan",
             "name": "最后报价",
             "family": "closing",
             "quote_board": true,
@@ -1767,7 +1767,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "probe_priority",
+            "id": "probe",
             "name": "探询优先级",
             "family": "info",
             "quote_board": false,
@@ -1777,7 +1777,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "demand_basis",
+            "id": "probe",
             "name": "要求依据",
             "family": "info",
             "quote_board": false,
@@ -1787,7 +1787,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "verify_capacity",
+            "id": "probe",
             "name": "核查履约能力",
             "family": "info",
             "quote_board": false,
@@ -1797,7 +1797,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "adjourn",
+            "id": "public_pledge",
             "name": "暂时休会",
             "family": "procedure",
             "quote_board": false,
@@ -1807,7 +1807,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "mediation",
+            "id": "public_pledge",
             "name": "请求调解",
             "family": "procedure",
             "quote_board": false,
@@ -1817,7 +1817,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "public_commitment",
+            "id": "public_pledge",
             "name": "公开承诺",
             "family": "stance",
             "quote_board": false,
@@ -1977,7 +1977,7 @@ export const REPLAY = {
     {
       "label": "分拆议题：把门槛与转口限制拆开谈",
       "cards": [
-        "issue_split"
+        "declare_position"
       ],
       "offers": {
         "芯片算力门槛": 1100,
@@ -2047,7 +2047,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0001",
             "type": "action",
-            "card_id": "anchor_offer",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 900,
@@ -2104,7 +2104,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0014",
             "type": "action",
-            "card_id": "conditional_concession",
+            "card_id": "conditional_exchange",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1000,
@@ -2161,7 +2161,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0023",
             "type": "action",
-            "card_id": "probe_priority",
+            "card_id": "probe",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "",
@@ -2177,7 +2177,7 @@ export const REPLAY = {
             "warnings": [],
             "event_id": "evt-0024",
             "type": "action",
-            "card_id": "public_commitment",
+            "card_id": "public_pledge",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "在对方表态前先作程序性说明。",
@@ -2196,7 +2196,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0031",
             "type": "action",
-            "card_id": "issue_split",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1100,
@@ -2443,7 +2443,7 @@ export const REPLAY = {
         },
         "available_cards": [
           {
-            "id": "anchor_offer",
+            "id": "declare_position",
             "name": "锚定报价",
             "family": "shaping",
             "quote_board": true,
@@ -2453,7 +2453,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "conditional_concession",
+            "id": "conditional_exchange",
             "name": "条件让步",
             "family": "shaping",
             "quote_board": true,
@@ -2463,7 +2463,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_bundle",
+            "id": "conditional_exchange",
             "name": "议题捆绑",
             "family": "shaping",
             "quote_board": true,
@@ -2473,7 +2473,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_split",
+            "id": "declare_position",
             "name": "分拆议题",
             "family": "shaping",
             "quote_board": true,
@@ -2483,7 +2483,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "effective_condition",
+            "id": "declare_position",
             "name": "附加生效条件",
             "family": "clause_control",
             "quote_board": true,
@@ -2493,7 +2493,7 @@ export const REPLAY = {
             "target_clause": "第三国再出口限制"
           },
           {
-            "id": "performance_node",
+            "id": "declare_position",
             "name": "设置履约节点",
             "family": "clause_control",
             "quote_board": true,
@@ -2503,7 +2503,7 @@ export const REPLAY = {
             "target_clause": "关键矿产出口安排"
           },
           {
-            "id": "exit_clause",
+            "id": "declare_position",
             "name": "加入退出条款",
             "family": "clause_control",
             "quote_board": true,
@@ -2513,7 +2513,7 @@ export const REPLAY = {
             "target_clause": "协议退出与救济安排"
           },
           {
-            "id": "final_offer",
+            "id": "final_plan",
             "name": "最后报价",
             "family": "closing",
             "quote_board": true,
@@ -2523,7 +2523,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "probe_priority",
+            "id": "probe",
             "name": "探询优先级",
             "family": "info",
             "quote_board": false,
@@ -2533,7 +2533,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "demand_basis",
+            "id": "probe",
             "name": "要求依据",
             "family": "info",
             "quote_board": false,
@@ -2543,7 +2543,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "verify_capacity",
+            "id": "probe",
             "name": "核查履约能力",
             "family": "info",
             "quote_board": false,
@@ -2553,7 +2553,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "adjourn",
+            "id": "public_pledge",
             "name": "暂时休会",
             "family": "procedure",
             "quote_board": false,
@@ -2563,7 +2563,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "mediation",
+            "id": "public_pledge",
             "name": "请求调解",
             "family": "procedure",
             "quote_board": false,
@@ -2573,7 +2573,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "public_commitment",
+            "id": "public_pledge",
             "name": "公开承诺",
             "family": "stance",
             "quote_board": false,
@@ -2733,7 +2733,7 @@ export const REPLAY = {
     {
       "label": "加入退出条款：按对方最新取值逐条对齐",
       "cards": [
-        "exit_clause"
+        "declare_position"
       ],
       "offers": {
         "芯片算力门槛": 1200,
@@ -2802,7 +2802,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0001",
             "type": "action",
-            "card_id": "anchor_offer",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 900,
@@ -2859,7 +2859,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0014",
             "type": "action",
-            "card_id": "conditional_concession",
+            "card_id": "conditional_exchange",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1000,
@@ -2916,7 +2916,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0023",
             "type": "action",
-            "card_id": "probe_priority",
+            "card_id": "probe",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "",
@@ -2932,7 +2932,7 @@ export const REPLAY = {
             "warnings": [],
             "event_id": "evt-0024",
             "type": "action",
-            "card_id": "public_commitment",
+            "card_id": "public_pledge",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "在对方表态前先作程序性说明。",
@@ -2951,7 +2951,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0031",
             "type": "action",
-            "card_id": "issue_split",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1100,
@@ -3016,7 +3016,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0039",
             "type": "action",
-            "card_id": "exit_clause",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1200,
@@ -3267,7 +3267,7 @@ export const REPLAY = {
         },
         "available_cards": [
           {
-            "id": "anchor_offer",
+            "id": "declare_position",
             "name": "锚定报价",
             "family": "shaping",
             "quote_board": true,
@@ -3277,7 +3277,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "conditional_concession",
+            "id": "conditional_exchange",
             "name": "条件让步",
             "family": "shaping",
             "quote_board": true,
@@ -3287,7 +3287,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_bundle",
+            "id": "conditional_exchange",
             "name": "议题捆绑",
             "family": "shaping",
             "quote_board": true,
@@ -3297,7 +3297,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_split",
+            "id": "declare_position",
             "name": "分拆议题",
             "family": "shaping",
             "quote_board": true,
@@ -3307,7 +3307,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "effective_condition",
+            "id": "declare_position",
             "name": "附加生效条件",
             "family": "clause_control",
             "quote_board": true,
@@ -3317,7 +3317,7 @@ export const REPLAY = {
             "target_clause": "第三国再出口限制"
           },
           {
-            "id": "performance_node",
+            "id": "declare_position",
             "name": "设置履约节点",
             "family": "clause_control",
             "quote_board": true,
@@ -3327,7 +3327,7 @@ export const REPLAY = {
             "target_clause": "关键矿产出口安排"
           },
           {
-            "id": "exit_clause",
+            "id": "declare_position",
             "name": "加入退出条款",
             "family": "clause_control",
             "quote_board": true,
@@ -3337,7 +3337,7 @@ export const REPLAY = {
             "target_clause": "协议退出与救济安排"
           },
           {
-            "id": "final_offer",
+            "id": "final_plan",
             "name": "最后报价",
             "family": "closing",
             "quote_board": true,
@@ -3347,7 +3347,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "probe_priority",
+            "id": "probe",
             "name": "探询优先级",
             "family": "info",
             "quote_board": false,
@@ -3357,7 +3357,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "demand_basis",
+            "id": "probe",
             "name": "要求依据",
             "family": "info",
             "quote_board": false,
@@ -3367,7 +3367,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "verify_capacity",
+            "id": "probe",
             "name": "核查履约能力",
             "family": "info",
             "quote_board": false,
@@ -3377,7 +3377,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "adjourn",
+            "id": "public_pledge",
             "name": "暂时休会",
             "family": "procedure",
             "quote_board": false,
@@ -3387,7 +3387,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "mediation",
+            "id": "public_pledge",
             "name": "请求调解",
             "family": "procedure",
             "quote_board": false,
@@ -3397,7 +3397,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "public_commitment",
+            "id": "public_pledge",
             "name": "公开承诺",
             "family": "stance",
             "quote_board": false,
@@ -3619,7 +3619,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0001",
             "type": "action",
-            "card_id": "anchor_offer",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 900,
@@ -3676,7 +3676,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0014",
             "type": "action",
-            "card_id": "conditional_concession",
+            "card_id": "conditional_exchange",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1000,
@@ -3733,7 +3733,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0023",
             "type": "action",
-            "card_id": "probe_priority",
+            "card_id": "probe",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "",
@@ -3749,7 +3749,7 @@ export const REPLAY = {
             "warnings": [],
             "event_id": "evt-0024",
             "type": "action",
-            "card_id": "public_commitment",
+            "card_id": "public_pledge",
             "offer_patch": {},
             "conditions": [],
             "expected_effect": "在对方表态前先作程序性说明。",
@@ -3768,7 +3768,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0031",
             "type": "action",
-            "card_id": "issue_split",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1100,
@@ -3833,7 +3833,7 @@ export const REPLAY = {
             ],
             "event_id": "evt-0039",
             "type": "action",
-            "card_id": "exit_clause",
+            "card_id": "declare_position",
             "offer_patch": {
               "芯片算力门槛": {
                 "option": 1200,
@@ -4103,7 +4103,7 @@ export const REPLAY = {
         },
         "available_cards": [
           {
-            "id": "anchor_offer",
+            "id": "declare_position",
             "name": "锚定报价",
             "family": "shaping",
             "quote_board": true,
@@ -4113,7 +4113,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "conditional_concession",
+            "id": "conditional_exchange",
             "name": "条件让步",
             "family": "shaping",
             "quote_board": true,
@@ -4123,7 +4123,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_bundle",
+            "id": "conditional_exchange",
             "name": "议题捆绑",
             "family": "shaping",
             "quote_board": true,
@@ -4133,7 +4133,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "issue_split",
+            "id": "declare_position",
             "name": "分拆议题",
             "family": "shaping",
             "quote_board": true,
@@ -4143,7 +4143,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "effective_condition",
+            "id": "declare_position",
             "name": "附加生效条件",
             "family": "clause_control",
             "quote_board": true,
@@ -4153,7 +4153,7 @@ export const REPLAY = {
             "target_clause": "第三国再出口限制"
           },
           {
-            "id": "performance_node",
+            "id": "declare_position",
             "name": "设置履约节点",
             "family": "clause_control",
             "quote_board": true,
@@ -4163,7 +4163,7 @@ export const REPLAY = {
             "target_clause": "关键矿产出口安排"
           },
           {
-            "id": "exit_clause",
+            "id": "declare_position",
             "name": "加入退出条款",
             "family": "clause_control",
             "quote_board": true,
@@ -4173,7 +4173,7 @@ export const REPLAY = {
             "target_clause": "协议退出与救济安排"
           },
           {
-            "id": "final_offer",
+            "id": "final_plan",
             "name": "最后报价",
             "family": "closing",
             "quote_board": true,
@@ -4183,7 +4183,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "probe_priority",
+            "id": "probe",
             "name": "探询优先级",
             "family": "info",
             "quote_board": false,
@@ -4193,7 +4193,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "demand_basis",
+            "id": "probe",
             "name": "要求依据",
             "family": "info",
             "quote_board": false,
@@ -4203,7 +4203,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "verify_capacity",
+            "id": "probe",
             "name": "核查履约能力",
             "family": "info",
             "quote_board": false,
@@ -4213,7 +4213,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "adjourn",
+            "id": "public_pledge",
             "name": "暂时休会",
             "family": "procedure",
             "quote_board": false,
@@ -4223,7 +4223,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "mediation",
+            "id": "public_pledge",
             "name": "请求调解",
             "family": "procedure",
             "quote_board": false,
@@ -4233,7 +4233,7 @@ export const REPLAY = {
             "target_clause": null
           },
           {
-            "id": "public_commitment",
+            "id": "public_pledge",
             "name": "公开承诺",
             "family": "stance",
             "quote_board": false,
@@ -4624,7 +4624,7 @@ export const REPLAY = {
           "action_id": "a000001",
           "actor": "cn",
           "action_type": "offer",
-          "card_id": "anchor_offer",
+          "card_id": "declare_position",
           "offer_patch": {
             "芯片算力门槛": {
               "option": 900,
@@ -4820,7 +4820,7 @@ export const REPLAY = {
           "action_id": "a000003",
           "actor": "cn",
           "action_type": "counter_offer",
-          "card_id": "conditional_concession",
+          "card_id": "conditional_exchange",
           "offer_patch": {
             "芯片算力门槛": {
               "option": 1000,
@@ -4960,7 +4960,7 @@ export const REPLAY = {
           "action_id": "a000005",
           "actor": "cn",
           "action_type": "probe",
-          "card_id": "probe_priority",
+          "card_id": "probe",
           "offer_patch": {},
           "conditions": [],
           "expected_effect": "",
@@ -4974,7 +4974,7 @@ export const REPLAY = {
           "action_id": "a000006",
           "actor": "us",
           "action_type": "statement",
-          "card_id": "public_commitment",
+          "card_id": "public_pledge",
           "offer_patch": {},
           "conditions": [],
           "expected_effect": "在对方表态前先作程序性说明。",
@@ -5064,7 +5064,7 @@ export const REPLAY = {
           "action_id": "a000007",
           "actor": "cn",
           "action_type": "offer",
-          "card_id": "issue_split",
+          "card_id": "declare_position",
           "offer_patch": {
             "芯片算力门槛": {
               "option": 1100,
@@ -5198,7 +5198,7 @@ export const REPLAY = {
           "action_id": "a000009",
           "actor": "cn",
           "action_type": "offer",
-          "card_id": "exit_clause",
+          "card_id": "declare_position",
           "offer_patch": {
             "芯片算力门槛": {
               "option": 1200,
@@ -5393,7 +5393,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "moderate",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5442,7 +5442,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "slight",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5476,7 +5476,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "moderate",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5520,7 +5520,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "slight",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5615,7 +5615,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "slight",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5659,7 +5659,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "slight",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5708,7 +5708,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "slight",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",
@@ -5757,7 +5757,7 @@ export const REPLAY = {
               "target": "image"
             },
             {
-              "label": "conditional_concession",
+              "label": "conditional_exchange",
               "magnitude": "slight",
               "clause": null,
               "reason": "由 action_type 与条款变动幅度推导",

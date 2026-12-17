@@ -220,7 +220,7 @@ def run_offline_full_game(player="kp"):
                     "conditions": [],
                     "expected_effect": "继续磋商",
                     "public_message": "我方注意到美方的表态，愿继续对表。",
-                    "card_id": "public_commitment",
+                    "card_id": "public_pledge",
                     "card_payload": {"text": "愿继续对表。"},
                 })
         else:
@@ -262,7 +262,7 @@ def test_targeted_speech_keeps_turn_order_and_triggers_no_extra_reply():
         "conditions": [],
         "expected_effect": "定向请俄方说明立场",
         "public_message": "俄方请先说明对安全保障形式的立场。",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "请先说明立场。"},
     })
     assert response.status_code == 200, response.text
@@ -412,7 +412,7 @@ def test_targeted_public_speech_is_not_side_talk_and_darkline_stays_participant_
         "conditions": [],
         "expected_effect": "公开定向",
         "public_message": "美方若明确核查期限，我方愿讨论分阶段安排。",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "愿讨论分阶段安排。"},
     })
     assert response.status_code == 200, response.text

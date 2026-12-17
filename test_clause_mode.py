@@ -59,7 +59,7 @@ CLAUSE_STATE_KEYS = {
 }
 STATEMENT = {
     "action_type": "statement",
-    "card_id": "public_commitment",
+    "card_id": "public_pledge",
     "card_payload": {"text": "我方主张继续对表。"},
     "offer_patch": {},
     "conditions": [],
@@ -147,8 +147,8 @@ def state_of(sid, viewer=""):
 # 字段形状
 # ---------------------------------------------------------------------------
 def test_state_exposes_clause_groups_for_bilateral_and_multiparty():
-    # 12/12 阶段十（W12）补 side_talk_links 后 39 键；多边另加 4 键。
-    assert len(api.PUBLIC_STATE_KEYS) == 39
+    # 12/12 阶段十（W12）补 side_talk_links、12/17 补 side_talk_history 后 40 键；多边另加 4 键。
+    assert len(api.PUBLIC_STATE_KEYS) == 40
     assert {"global_round", "clause_round", "clause"} <= set(api.PUBLIC_STATE_KEYS)
 
     for state, multipart in ((create_case(), True), (create_legacy(), False)):
@@ -384,7 +384,7 @@ def _statement(client_id):
     return {
         "client_action_id": client_id,
         "action_type": "statement",
-        "card_id": "public_commitment",
+        "card_id": "public_pledge",
         "card_payload": {"text": "我方愿继续对表。"},
         "offer_patch": {},
         "conditions": [],
@@ -700,14 +700,18 @@ def test_repeating_the_freezing_action_does_not_open_a_second_ballot():
 def test_bilateral_session_freezes_at_round_five_too(monkeypatch):
     """双边复用同一流程：第 5 轮上限同样冻结，而不是一路谈到全局轮次上限。"""
 
+    calls = {"n": 0}
+
     def opponent_offer(rec, messages, runtime, *extra):
         # 对手每轮对当前条款报一个与玩家不同的值：不 accept 提前终局、不收敛，
         # 同时避免「整轮无人报价」的全局 deadlock，于是只能靠手数用满推进。
+        value = 1200 if calls["n"] % 2 == 0 else 1300
+        calls["n"] += 1
         return {
             "action": {
                 "action_type": "offer",
                 "card_id": None,
-                "offer_patch": {"芯片算力门槛": {"option": 1200, "note": "对手报价"}},
+                "offer_patch": {"芯片算力门槛": {"option": value, "note": "对手报价"}},
                 "conditions": [],
                 "expected_effect": "",
             },
@@ -722,9 +726,11 @@ def test_bilateral_session_freezes_at_round_five_too(monkeypatch):
     for step in range(60):
         if state["status"] != "active" or state["clause"]["clause_phase"] != "negotiating":
             break
+        patch = chip_offer_patch()
+        patch["芯片算力门槛"]["option"] = 1000 if step % 2 == 0 else 1100
         body = {
             "action_type": "offer",
-            "offer_patch": chip_offer_patch(),
+            "offer_patch": patch,
             "conditions": [],
             "expected_effect": "推进共同文本",
             "public_message": "我方提出一揽子折中方案，请对方对表。",
@@ -771,8 +777,8 @@ def test_clause_mode_uses_total_clause_rounds_as_global_cap():
     rec = api.SESSIONS[sid]
 
     # 对外仍按案例包的 8 轮展示；引擎内部按 Σ 条款轮次（5×5）放宽。
-    assert rec.engine.scenario["max_rounds"] == 8
-    assert state["scenario"]["max_rounds"] == 8
+    assert rec.engine.scenario["max_rounds"] == 16
+    assert state["scenario"]["max_rounds"] == 16
     assert rec.engine.scenario["clause_rounds_total"] == 25
     assert engine_max_rounds(rec.engine.scenario) == 26
 
@@ -819,7 +825,7 @@ def script_ai(monkeypatch, offers_by_actor):
             flat = {
                 "action_id": action_id,
                 "actor": actor,
-                "card_id": "public_commitment",
+                "card_id": "public_pledge",
                 "card_payload": {"text": "我方继续听取各方意见。"},
                 "action_type": "statement",
                 "offer_patch": {},
@@ -1646,12 +1652,16 @@ def test_ballot_vote_checks_the_client_base_version():
 def test_bilateral_ballot_needs_both_seats_and_does_not_sign(monkeypatch):
     """双边复用同一张表决：chip-2025 是 unanimity，2/2 才算通过。"""
 
+    calls = {"n": 0}
+
     def opponent_offer(rec, messages, runtime, *extra):
+        value = 1200 if calls["n"] % 2 == 0 else 1300
+        calls["n"] += 1
         return {
             "action": {
                 "action_type": "offer",
                 "card_id": None,
-                "offer_patch": {"芯片算力门槛": {"option": 1200, "note": "对手报价"}},
+                "offer_patch": {"芯片算力门槛": {"option": value, "note": "对手报价"}},
                 "conditions": [],
                 "expected_effect": "",
             },
@@ -1667,9 +1677,11 @@ def test_bilateral_ballot_needs_both_seats_and_does_not_sign(monkeypatch):
     for step in range(60):
         if state["status"] != "active" or state["clause"]["clause_phase"] != "negotiating":
             break
+        patch = chip_offer_patch()
+        patch["芯片算力门槛"]["option"] = 1000 if step % 2 == 0 else 1100
         body = {
             "action_type": "offer",
-            "offer_patch": chip_offer_patch(),
+            "offer_patch": patch,
             "conditions": [],
             "expected_effect": "推进共同文本",
             "public_message": "我方提出一揽子折中方案，请对方对表。",

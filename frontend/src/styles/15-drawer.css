@@ -77,6 +77,14 @@
   border-top: 1px dashed var(--line);
 }
 
+.tree-round-row.is-self .tree-avatar {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.tree-round-row .tree-action + .tree-action {
+  margin-top: 4px;
+}
+
 .tree-round-row.node-cn .tree-avatar {
   border-color: color-mix(in srgb, var(--gold) 55%, transparent);
 }

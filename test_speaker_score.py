@@ -203,7 +203,7 @@ def test_terminal_action_lock_precedes_card_validation():
     sid = new_ai_session()
     assert client.post(f"/session/{sid}/action", json=AI_FULL_OFFER).status_code == 200
     # 不写死步数：离线对手的收敛轮数会随场景条款数变化，推进到终局即可。
-    for _ in range(8):
+    for _ in range(40):
         if get_state(sid)["status"] == "ended":
             break
         assert client.post(f"/session/{sid}/auto_step").status_code == 200
@@ -234,7 +234,15 @@ def test_terminal_action_lock_precedes_card_validation():
 
 def test_terminal_debrief_learning_performance_and_round_lock(monkeypatch):
     sid = new_chip_session()
-    script_opponent(monkeypatch, [NUMERIC_PATCH, NUMERIC_PATCH, NUMERIC_PATCH, FULL_PATCH])
+    numeric_series = [
+        {"芯片算力门槛": {"option": value, "note": "脚本化对手方案"}}
+        for value in (1000, 1100, 1200)
+    ]
+    final_patch = {
+        **FULL_PATCH,
+        "芯片算力门槛": {"option": 1200, "note": "对表后的完整方案"},
+    }
+    script_opponent(monkeypatch, [*numeric_series, final_patch])
     for _ in range(5):
         resp = client.post(f"/session/{sid}/auto_step")
         assert resp.status_code == 200, resp.text

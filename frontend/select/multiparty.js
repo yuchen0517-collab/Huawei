@@ -91,12 +91,10 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
 })[character]);
 
 const FAMILY_LABELS = {
-  shaping: '报价塑造',
-  clause_control: '条款控制',
-  closing: '终局',
-  info: '信息试探',
-  procedure: '进程控制',
-  stance: '立场表态'
+  offer: '报价',
+  info: '信息',
+  promise: '承诺',
+  posture: '姿态'
 };
 const INDEX_LABELS = { interest: '利益', image: '形象', trust: '信任' };
 const PHASE_LABELS = {
@@ -781,7 +779,7 @@ function paintTurnBanner() {
       return;
     }
     title.textContent = state.turn ? '轮到你发言' : '双边谈判';
-    note.textContent = `第 ${state.round} 轮 · 本次发言：${targetPhrase(seats(), app.target)} · 剩余行动点 ${state.action_points_left ?? 0}/${state.action_points ?? 1}`;
+    note.textContent = `第 ${state.round} 轮 · 本次发言：${targetPhrase(seats(), app.target)} · 一手一张行动卡`;
     if (action) action.hidden = true;
     return;
   }
@@ -807,7 +805,7 @@ function paintTurnBanner() {
   }
   title.textContent = status.text;
   note.textContent = status.step
-    ? `${status.step} · AI 按固定顺序串行推进，你可以先选好策略卡与发言对象`
+    ? `${status.step} · AI 按固定顺序串行推进，你可以先选好行动卡与发言对象`
     : 'AI 按发言顺序串行推进';
   if (action) {
     action.hidden = runMode === 'auto' && app.driver.takenOver;
@@ -1185,8 +1183,8 @@ function paintActionArea() {
       ? `「${card.name}」必须写入「${card.target_clause}」条款；选中时已替你填入一个可改的报价。`
       : `「${card.name}」可执行 ${(card.action_types || []).map(type => ACTION_TYPE_LABELS[type] || type).join(' / ')}。报价在左侧报价板填写。`;
     else hint.textContent = flow.present && flow.current?.name
-      ? `本轮谈「${flow.current.name}」：选一张策略卡，或直接填写左侧报价后提交；谈满 ${flow.maxRounds} 轮或全员收敛即进入表决。`
-      : '选一张策略卡，或直接填写左侧报价后提交；公开声明会一起写入行动历史。';
+      ? `本轮谈「${flow.current.name}」：选一张行动卡，或直接填写左侧报价后提交；谈满 ${flow.maxRounds} 轮或全员收敛即进入表决。`
+      : '选一张行动卡，或直接填写左侧报价后提交；公开声明会一起写入行动历史。';
   }
 
   const input = $('speechInput');
@@ -1235,7 +1233,7 @@ function paintSideTalkEntry() {
     button.textContent = waiting ? `场下接触 · 待回应 ${waiting}` : '场下接触';
     button.classList.toggle('is-waiting', waiting > 0);
     button.title = enabled
-      ? '与另一席位私下交换行动承诺（不占行动点、不进公开日志）'
+      ? '与另一席位私下交换行动承诺（不占行动卡、不进公开日志）'
       : '本局不启用场下接触：双边局没有旁人，纯自动推演局没有场下';
   }
   if (hint) hint.hidden = !enabled;
@@ -1352,7 +1350,7 @@ function coachEmptyHTML(view) {
     return '<p class="coach-empty">服务端未下发教练建议<span>只有本人席位视角才返回 coach_advice；本页不自行生成</span></p>';
   }
   if (view.status === 'pending') {
-    return '<p class="coach-empty"><span><i class="coach-breath" aria-hidden="true"></i>本轮提交后异步生成</span><span>不占行动点、不改报价</span></p>';
+      return '<p class="coach-empty"><span><i class="coach-breath" aria-hidden="true"></i>本轮提交后异步生成</span><span>不占行动卡、不改报价</span></p>';
   }
   if (view.status === 'failed') {
     return `<p class="coach-empty">${esc(view.meta)}<span>生成失败不影响谈判；可点「刷新建议」重试</span></p>`;
@@ -1386,7 +1384,7 @@ function coachItemHTML(item, index) {
     <header class="coach-item-head">
       <em class="coach-kind ${esc(item.kind)}">${esc(item.kindLabel)}</em>
       <strong>${esc(item.title)}</strong>
-      ${item.apCost == null ? '' : `<span class="coach-ap">${esc(String(item.apCost))} 行动点</span>`}
+      ${''}
       <button type="button" class="speech-tts coach-speech" data-action="speak-row" data-kind="coach" data-index="${index}" title="朗读这条建议" aria-label="朗读教练建议：${esc(item.title)}">🔊</button>
     </header>
     <p class="coach-text">${esc(item.text)}</p>

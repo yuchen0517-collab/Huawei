@@ -36,6 +36,7 @@ import { fetchCoach, sanitizeCoach, setCoachMode, getCoachMode, coachRequestCoun
 import { ENDGAME_COPY } from './domain/endgame.js';
 import { initGradientWaves } from './background/gradientWaves.js';
 import { cardRules } from './domain/cardRegistry.js';
+import { buildExchangeEcho, exchangeEchoHTML } from './domain/exchange.js';
 import {
   configure as configureApi,
   DEFAULT_BASE,
@@ -59,7 +60,6 @@ let waves = null;
 
 $('#app').innerHTML = NegotiationApp({
   state: store.state,
-  usedActionPoints: store.usedActionPoints,
   canEndTurn: store.canEndTurn,
   baseActions: store.baseActions
 });
@@ -309,38 +309,93 @@ function updateHandFooter(anim = null) {
   if (!host) return;
   const state = store.state;
   host.innerHTML = HandFooterContent({
-    used: store.usedActionPoints,
-    total: state.actionPoints,
     canEndTurn: store.canEndTurn,
     anim,
     phase: state.phase,
-    draftCount: state.selectedIds.length
+    selectedCard: strategyCatalog.find(card => card.id === state.selectedIds[0]) || null,
+    seats: state.seats || [],
+    myActor: state.myActor || 'cn',
+    speakTarget: state.speakTarget || null
   });
 }
 
 /** 报价板弹窗开着且停在签署板上时，把条款表重画一遍（状态/计数随时同步）。 */
-function refreshReportBoard() {
-  const host = $('#modalContent')?.querySelector('#reportBoard');
-  if (!host) return;
-  const hadFocus = host.contains(document.activeElement);
-  const summary = store.clausesSummary;
-  host.innerHTML = ClauseBoard({
+let reportState = { open: false, mode: 'view', card: null };
+
+function selectedCard() {
+  return strategyCatalog.find(card => card.id === store.state.selectedIds[0]) || null;
+}
+
+function currentReportMode() {
+  const card = selectedCard();
+  if (store.state.finalResponse) {
+    return card && card.id === 'declare_position' ? 'final_response' : 'view';
+  }
+  if (card && card.quoteBoard) return card.mode;
+  return 'view';
+}
+
+function exchangeEcho() {
+  return buildExchangeEcho({
     clauses: store.state.clauses,
-    drafts: store.state.stanceDrafts,
-    offers: store.state.offerDrafts,
-    draftCount: Object.keys(store.state.stanceDrafts || {}).length,
-    pendingCount: summary.pending + summary.open
+    seats: store.state.seats || [],
+    myActor: store.state.myActor || 'cn',
+    baseline: store.state.exchangeBaseline,
+    offerDrafts: store.state.offerDrafts,
+    stanceDrafts: store.state.stanceDrafts,
+    exchangeDrafts: store.state.exchangeDrafts
   });
-  // 重画会把焦点丢到 body：交回弹窗自己的关闭按钮，Esc/Tab 仍可用
+}
+
+function reportContentHTML(mode) {
+  const state = store.state;
+  const card = selectedCard();
+  const echo = mode === 'exchange' ? exchangeEcho() : null;
+  const title = card?.name || '报价板';
+  const hint = mode === 'view'
+    ? `当前未选择报价类行动卡：只能查看当前${title}。先在左侧选择「表明立场 / 条件交换 / 最终方案」，再由报价球打开对应的编辑面。`
+    : mode === 'exchange'
+      ? '条件交换：点击「待讨论」或「讨论中」的条款行编辑；改我方立场或报价记为让步，改其他席位立场记为索取（至少各一条才能提交）。'
+      : `本轮行动卡：${card?.name || ''} · 填好报价后提交`;
+  return `<p class="quote-board-hint">${escapeHTML(hint)}</p>${ReportContent({
+    clauses: state.clauses,
+    drafts: state.stanceDrafts,
+    offers: state.offerDrafts,
+    exchangeDrafts: state.exchangeDrafts,
+    draftCount: Object.keys(state.stanceDrafts || {}).length,
+    pendingCount: store.clausesSummary.pending + store.clausesSummary.open + (store.clausesSummary.negotiating || 0),
+    mode: mode === 'exchange' ? 'exchange' : mode === 'view' ? 'view' : 'normal',
+    seats: state.seats || [],
+    myActor: state.myActor || 'cn',
+    echoHtml: echo ? exchangeEchoHTML(echo, state.seats || []) : '',
+    incomingAsks: state.incomingAsks || []
+  })}`;
+}
+
+function refreshReportBoard() {
+  const host = $('#modalContent');
+  if (!host) return;
+  if (!reportState.open) return;
+  const mode = currentReportMode();
+  reportState.mode = mode;
+  if (mode === 'final_response' || mode === 'view') return;
+  const hadFocus = host.contains(document.activeElement);
+  host.innerHTML = reportContentHTML(mode);
   if (hadFocus) $('#modalOverlay [data-action="close-modal"]')?.focus({ preventScroll: true });
 }
 
-/** 签署选择器改了就只更新计数与提交按钮，不重画表格，焦点留在原地。 */
 function updateDraftFoot() {
   const stat = $('#modalContent .cb-foot-stat');
-  if (!stat) return;
   const summary = store.clausesSummary;
-  stat.textContent = `已改报价 ${Object.keys(store.state.offerDrafts || {}).length} 条 · 已修订 ${Object.keys(store.state.stanceDrafts || {}).length} 条 · 未决 ${summary.pending + summary.open} 条`;
+  if (stat) {
+    stat.textContent = `已改报价 ${Object.keys(store.state.offerDrafts || {}).length} 条 · 已修订 ${Object.keys(store.state.stanceDrafts || {}).length} 条 · 未决 ${summary.pending + summary.open + (summary.negotiating || 0)} 条`;
+  }
+  if (reportState.open && reportState.mode === 'exchange') {
+    const host = $('#exchangeEcho');
+    if (host) {
+      host.innerHTML = `<p class="exchange-echo-rule">条件交换：改我方立场/报价记为让步，改其他席位立场记为索取（至少各一条才能提交）。</p>${exchangeEchoHTML(exchangeEcho(), store.state.seats || [])}`;
+    }
+  }
 }
 
 /** 立场一变就把报价框同步过来：接受 = 填对方值，拒绝 = 清空。 */
@@ -384,16 +439,15 @@ function renderStrategy(anim = null) {
 function placeDetail(detail, card) {
   const deck = $('#strategyCards');
   if (!deck) return;
-  const deckBox = deck.getBoundingClientRect();
   const box = card.getBoundingClientRect();
   const width = detail.offsetWidth;
   const height = detail.offsetHeight;
   const gap = 14;
-  // 贴在整片卡区的右侧（不是单张卡的右侧），这样不会盖住另一摞
-  const flip = window.innerWidth - deckBox.right < width + gap + 8;
+  // 贴着当前这张卡的右侧；右边放不下时才翻到左侧
+  const flip = window.innerWidth - box.right < width + gap + 8;
   const left = flip
-    ? Math.max(8, deckBox.left - width - gap)
-    : Math.min(deckBox.right + gap, window.innerWidth - width - 8);
+    ? Math.max(8, box.left - width - gap)
+    : Math.min(box.right + gap, window.innerWidth - width - 8);
   const top = Math.min(Math.max(box.top - 6, 8), Math.max(8, window.innerHeight - height - 8));
   detail.classList.toggle('is-left', flip);
   detail.style.left = `${left}px`;
@@ -539,63 +593,83 @@ function appendSpeech(speech) {
 
 function openReport() {
   closePanelFocus(false);
-  const summary = store.clausesSummary;
-  const selectedNames = store.state.selectedIds
-    .map(id => strategyCatalog.find(item => item.id === id)?.name)
-    .filter(Boolean);
-  const baseLabel = (store.baseActions || []).find(item => item.used)?.label;
-  const hint = selectedNames.length
-    ? `本轮出牌：${selectedNames.join('、')} · 填好报价后点「提交本轮」`
-    : baseLabel
-      ? `本轮基础行动：${baseLabel} · 填好报价后点「提交本轮」`
-      : '还没选策略卡或基础行动：先在左侧选一张卡，再回报价板提交';
+  const mode = currentReportMode();
+  const card = selectedCard();
+  reportState = { open: true, mode, card };
+  if (mode === 'final_response') {
+    const accept = async button => {
+      await runModalSubmit(button, { finalChoice: 'accept' });
+    };
+    modal.open({
+      title: '最终方案回应',
+      kicker: 'FINAL OFFER',
+      content: `<p class="quote-board-hint">对方已提交最终方案。双边规则下只能整份接受或拒绝，不能再修改条款或使用战略沉默。</p>`,
+      primary: '接受整份',
+      onPrimary: accept,
+      secondary: '拒绝整份',
+      onSecondary: async () => {
+        reportState.open = false;
+        const result = await submitTurn({ fromRevision: true, finalChoice: 'reject' });
+        if (result !== 'needs-input' && result !== 'busy' && $('#modalOverlay').classList.contains('open')) modal.close();
+      }
+    });
+    return;
+  }
+  if (mode === 'view') {
+    modal.open({
+      title: '当前报价板',
+      kicker: 'QUOTE BOARD',
+      content: reportContentHTML('view'),
+      primary: '返回会场',
+      onPrimary: () => { reportState.open = false; modal.close(); }
+    });
+    return;
+  }
+  const labels = {
+    position: '提交表明立场',
+    exchange: '提交条件交换',
+    final: '提交最终方案'
+  };
+  const primary = labels[mode] || '提交本轮';
   modal.open({
-    title: '本轮报价板',
-    content: `<p class="quote-board-hint">${escapeHTML(hint)}</p>${ReportContent({
-      clauses: store.state.clauses,
-      drafts: store.state.stanceDrafts,
-      offers: store.state.offerDrafts,
-      draftCount: Object.keys(store.state.stanceDrafts || {}).length,
-      pendingCount: summary.pending + summary.open
-    })}`,
-    primary: '提交本轮',
-    primaryHtml: FxSubmitButton({ label: '提交本轮' }),
+    title: `报价板 · ${card?.name || ''}`,
+    content: reportContentHTML(mode),
+    primary,
+    primaryHtml: FxSubmitButton({ label: primary }),
     primaryClass: 'fx-submit',
-    secondary: '达成协议',
-    onPrimary: async button => {
-      if (!button || button.disabled || button.classList.contains('ld') || button.classList.contains('ok')) return;
-      // 点击 → 折叠成圆、文字淡出、转圈；成功后切对勾再关弹窗。
-      button.classList.add('ld');
-      button.setAttribute('aria-busy', 'true');
-      button.disabled = true;
-      const result = await submitTurn({ fromRevision: true });
-
-      if (result === 'ok' && !store.state.ended) {
-        button.classList.remove('ld');
-        button.classList.add('ok');
-        button.setAttribute('aria-busy', 'false');
-        await new Promise(resolve => setTimeout(resolve, 800));
-        if (button.isConnected) modal.close();
-        return;
-      }
-      if (result === 'ok' && store.state.ended) {
-        // submitTurn 已打开终局弹窗，这一页的按钮已经不在 DOM 里了。
-        return;
-      }
-
-      button.classList.remove('ld', 'ok');
-      button.removeAttribute('aria-busy');
-      button.disabled = false;
-      // 需要补报价 / 补角色条款时留在报价板；其余情况关掉弹窗，
-      // 让成功提示或错误横幅回到可见区域，避免“点完没反应”的错觉。
-      if (result === 'needs-input' || result === 'busy') {
-        refreshReportBoard();
-        return;
-      }
-      modal.close();
-    },
-    onSecondary: () => { modal.close(); toast.show('演示版：协议已达成'); }
+    secondary: '关闭',
+    onPrimary: button => runModalSubmit(button, {}),
+    onSecondary: () => { reportState.open = false; modal.close(); }
   });
+}
+
+async function runModalSubmit(button, options = {}) {
+  if (!button || button.disabled || button.classList.contains('ld') || button.classList.contains('ok')) return;
+  button.classList.add('ld');
+  button.setAttribute('aria-busy', 'true');
+  button.disabled = true;
+  const result = await submitTurn({ fromRevision: true, ...options });
+  if (result === 'ok' && !store.state.ended) {
+    button.classList.remove('ld');
+    button.classList.add('ok');
+    button.setAttribute('aria-busy', 'false');
+    await new Promise(resolve => setTimeout(resolve, 800));
+    if (button.isConnected) {
+      reportState.open = false;
+      modal.close();
+    }
+    return;
+  }
+  if (result === 'ok' && store.state.ended) return;
+  button.classList.remove('ld', 'ok');
+  button.removeAttribute('aria-busy');
+  button.disabled = false;
+  if (result === 'needs-input' || result === 'busy') {
+    refreshReportBoard();
+    return;
+  }
+  reportState.open = false;
+  modal.close();
 }
 
 function openTree() {
@@ -771,6 +845,16 @@ function pickBaseAction(kind) {
   renderStrategy();
 }
 
+/** 报价类卡由报价球/报价板提交；非报价卡直接提交。 */
+function handleEndTurn() {
+  const card = selectedCard();
+  if (card && card.quoteBoard) {
+    openReport();
+    return;
+  }
+  submitTurn();
+}
+
 function requestExit() {
   modal.open({
     title: '确认退出谈判？',
@@ -793,31 +877,20 @@ function confirmExit() {
 }
 
 function toggleStrategy(button) {
-  const before = store.state.actionPoints - store.usedActionPoints;
   const result = store.toggleStrategy(button.dataset.strategyId);
   if (!result.ok) {
     const messages = {
       ended: '本场谈判已结束，请重新谈判后再出牌。',
-      points: '行动点不足，请取消一张卡牌或选择低消耗策略。',
-      unavailable: '这张卡还在冷却或本局已用完，换一张试试。',
-      unknown: '未找到该策略，请刷新页面后重试。'
+      unavailable: '这张行动卡当前不可用（冷却、次数或条款条件不满足）。',
+      unknown: '未找到该行动卡，请刷新页面后重试。',
+      loading: '本轮提交中，请稍候。'
     };
     toast.show(messages[result.reason]);
-    if (result.reason === 'points') {
-      const points = $('#handFooter .action-points');
-      if (points) {
-        points.classList.remove('shake');
-        void points.offsetWidth;
-        points.classList.add('shake');
-        points.addEventListener('animationend', () => points.classList.remove('shake'), { once: true });
-      }
-    }
     return;
   }
-  const after = store.state.actionPoints - store.usedActionPoints;
-  const anim = after === before ? null : { kind: after < before ? 'spend' : 'restore', from: before, to: after };
-  renderStrategy(anim);
-  if (result.clearedBaseAction) toast.show('已切换为策略卡，基础行动已清除');
+  renderStrategy();
+  if (result.clearedBaseAction) toast.show('已切换为行动卡，基础行动已清除');
+  if (result.clearedDrafts) toast.show('已切换行动卡，上一张卡尚未提交的编辑已清空');
 }
 
 // 提交意图的指纹：选卡一变，action_id 就作废重生成（幂等规则）
@@ -825,7 +898,18 @@ function selectionSignature() {
   const drafts = Object.keys(store.state.stanceDrafts || {}).sort()
     .map(id => `${id}:${store.state.stanceDrafts[id]}`)
     .join(',');
-  return [store.state.selectedIds.slice().sort().join('|'), store.state.baseAction.kind, drafts].join('#');
+  const offers = Object.keys(store.state.offerDrafts || {}).sort()
+    .map(id => `${id}:${store.state.offerDrafts[id]}`).join(',');
+  const asks = Object.keys(store.state.exchangeDrafts || {}).sort()
+    .map(id => `${id}:${store.state.exchangeDrafts[id]}`).join(',');
+  return [
+    store.state.selectedIds.slice().sort().join('|'),
+    store.state.baseAction.kind,
+    store.state.finalResponseChoice || '',
+    drafts,
+    offers,
+    asks
+  ].join('#');
 }
 
 function stopBusyCountdown() {
@@ -850,6 +934,7 @@ function startBusyCountdown(seconds) {
 
 async function submitTurn(options = {}) {
   if (submitting) return 'busy';
+  if (options.finalChoice) store.state.finalResponseChoice = options.finalChoice;
   // http 模式：起手式建好的会话说了算，本地不再跑对手脚本。
   if (httpMode()) return submitServerTurn(options);
 
@@ -870,7 +955,7 @@ async function submitTurn(options = {}) {
     }
     toast.show(store.state.baseAction.kind !== 'none'
       ? '本轮提交条件尚未满足，请稍候。'
-      : '请先选择策略卡或基础行动，或等待本轮提交完成。');
+      : '请先选择一张行动卡，或等待本轮提交完成。');
     return 'blocked';
   }
 
@@ -948,7 +1033,7 @@ async function submitTurn(options = {}) {
 
   toast.show(payload.revisions && payload.revisions.length > 0
     ? '本轮修订已提交'
-    : `第 ${turn.round} 轮策略已提交`);
+    : `第 ${turn.round} 轮行动卡已提交`);
 
   clearTimeout(replyTimer);
   replyTimer = setTimeout(() => {
@@ -968,7 +1053,7 @@ const actions = {
   'confirm-exit': () => confirmExit(),
   'use-transition': () => useResponseTransition(),
   'stance-change': () => {},
-  'end-turn': () => submitTurn(),
+  'end-turn': () => handleEndTurn(),
   'toggle-coach': () => { store.toggleCoach(); renderCoach(); },
   'retry-coach': () => requestCoach(),
   'retry-turn': () => submitTurn(),
@@ -1035,7 +1120,7 @@ const actions = {
   'collapse-strategy': () => collapsePanel(),
   'reopen-strategy': () => reopenPanel(),
 
-  'close-modal': () => modal.close()
+  'close-modal': () => { reportState.open = false; modal.close(); }
 };
 
 // 报价板的下拉是自定义组件：委托一次即可，重画条款表不用重新绑定
@@ -1054,12 +1139,20 @@ document.addEventListener('input', event => {
   const offer = event.target.closest ? event.target.closest('.cb-input') : null;
   if (!offer) return;
   const raw = String(offer.value || '').trim();
-  if (raw === '') {
-    store.setOfferDraft(offer.dataset.clause, '');
+  let value = '';
+  if (raw !== '') {
+    if (offer.dataset.kind === 'numeric' || offer.dataset.role === 'offer') {
+      value = Number(raw);
+      if (!Number.isFinite(value)) return;
+    } else {
+      value = raw;
+    }
+  }
+  if (offer.dataset.role === 'ask') {
+    store.setExchangeDraft(offer.dataset.party, offer.dataset.clause, value);
   } else {
-    const value = Number(raw);
-    if (!Number.isFinite(value)) return;
     store.setOfferDraft(offer.dataset.clause, value);
+    if (value !== '') store.setStanceDraft(offer.dataset.clause, 'modify');
   }
   offer.dataset.dirty = '1';
   updateDraftFoot();
@@ -1070,10 +1163,23 @@ document.addEventListener('change', event => {
   const offer = event.target.closest ? event.target.closest('.cb-input, .cb-select') : null;
   if (offer) {
     const name = offer.dataset.clause;
-    const value = offer.dataset.kind === 'numeric' ? Number(offer.value) : offer.value;
-    store.setOfferDraft(name, value);
+    const value = offer.dataset.kind === 'numeric' || offer.dataset.role === 'offer'
+      ? (offer.value === '' ? '' : Number(offer.value))
+      : offer.value;
+    if (offer.dataset.role === 'ask') {
+      store.setExchangeDraft(offer.dataset.party, name, value);
+    } else {
+      store.setOfferDraft(name, value);
+      if (value !== '') store.setStanceDraft(name, 'modify');
+    }
     offer.dataset.dirty = '1';
     updateDraftFoot();
+    return;
+  }
+  const speak = event.target.closest ? event.target.closest('.speak-target') : null;
+  if (speak) {
+    store.setSpeakTarget(speak.value);
+    renderStrategy();
     return;
   }
   const glide = event.target.closest ? event.target.closest('.glide-select') : null;
@@ -1082,7 +1188,14 @@ document.addEventListener('change', event => {
     // 报价下拉（data-role="offer"）改的是报价草稿，不是立场
     if (glide.dataset.role === 'offer') {
       store.setOfferDraft(glide.dataset.clauseId, value);
+      if (value !== '') store.setStanceDraft(glide.dataset.clauseId, 'modify');
       glide.toggleAttribute('data-changed', true);
+      updateDraftFoot();
+      return;
+    }
+    if (glide.dataset.role === 'ask') {
+      store.setExchangeDraft(glide.dataset.party, glide.dataset.clauseId, value === '' ? '' : value);
+      glide.toggleAttribute('data-changed', value !== '');
       updateDraftFoot();
       return;
     }
@@ -1104,11 +1217,18 @@ document.addEventListener('change', event => {
 });
 
 $('#modalOverlay').addEventListener('click', event => {
-  if (event.target === modal.root) modal.close();
+  if (event.target === modal.root) {
+    reportState.open = false;
+    modal.close();
+  }
 });
 
 document.addEventListener('keydown', event => {
-  if ($('#modalOverlay').classList.contains('open')) { modal.handleKeyboard(event); return; }
+  if ($('#modalOverlay').classList.contains('open')) {
+    if (event.key === 'Escape') reportState.open = false;
+    modal.handleKeyboard(event);
+    return;
+  }
   const drawer = $('#treeDrawer');
   if (drawer && drawer.classList.contains('open')) {
     if (event.key === 'Escape') { event.preventDefault(); closeTree(); }
@@ -1244,7 +1364,7 @@ function buildReportFromDebrief(payload) {
       topic: topic.title || meta.title || '',
       modeLabel: runMode === 'auto' ? '自动推演' : '参与谈判',
       rounds: store.state.round,
-      total: meta.max_rounds,
+      total: store.state.maxRounds,
       resultLabel: detail.terminal?.label || '',
       youName: mine.name || '',
       rivalNames: other.name || ''
@@ -1322,10 +1442,10 @@ function finishSession() {
   });
 }
 
-async function submitServerTurn() {
+async function submitServerTurn(options = {}) {
   const payload = store.prepareTurn();
   if (!payload) {
-    toast.show('请先选择策略卡、基础行动，或在报价板上改一条条款。');
+    toast.show('请先选择一张行动卡，再提交本轮。');
     return 'blocked';
   }
   submitting = true;
@@ -1342,7 +1462,10 @@ async function submitServerTurn() {
     text: payload.text,
     cardRules,
     offerDrafts: payload.offerDrafts,
-    stanceDrafts: store.state.stanceDrafts
+    stanceDrafts: store.state.stanceDrafts,
+    exchangeDrafts: store.state.exchangeDrafts,
+    targetParty: store.state.speakTarget || undefined,
+    finalChoice: options.finalChoice || store.state.finalResponseChoice || undefined
   });
 
   if (body.__error) {
@@ -1352,13 +1475,18 @@ async function submitServerTurn() {
     renderStrategy();
     renderError();
     if (body.__error === 'NEED_QUOTE') {
-      toast.show('这张卡要报价：先在报价板填「我方报价」，再结束本轮');
+      toast.show(`${body.cardName || '这张卡'}要报价：先在报价板修改条款，再提交`);
       actions['show-report']();
-    } else if (body.__error === 'NEED_CLAUSE') {
-      toast.show(`${body.cardName}必须给「${body.clause}」条款报价，已在报价板标出`);
+    } else if (body.__error === 'NEED_GIVE') {
+      toast.show('条件交换还需要至少一条我方让步');
       actions['show-report']();
-    } else if (body.__error === 'NEED_COUNTER') {
-      toast.show(`${body.cardName}是反报价，对方还没有报价，先用「报价」`);
+    } else if (body.__error === 'NEED_ASK') {
+      toast.show('条件交换还需要至少向一方提出索取');
+      actions['show-report']();
+    } else if (body.__error === 'CARD_REQUIRED') {
+      toast.show('除宣布退出外，请先选择一张行动卡');
+    } else {
+      toast.show('当前行动卡无法提交，请检查选择后重试');
     }
     return 'needs-input';
   }
@@ -1471,29 +1599,33 @@ function setDemoBadge(text) {
 }
 
 /** 把这一手的选卡与报价摆到界面上，和录制时完全一致。 */
+const LEGACY_DEMO_BASE = {
+  accept: 'declare_position',
+  reject: 'declare_position',
+  hold: 'declare_position',
+  final: 'final_plan'
+};
+
 function demoApplyFrame(frame) {
   store.clearError();
   store.clearOfferDrafts();
   store.clearStanceDrafts();
+  store.clearExchangeDrafts();
   store.state.selectedIds = [];
   store.state.baseAction = { kind: 'none', atRound: 0, atVersion: 0 };
   if (frame.base) {
-    const picked = store.chooseBaseAction(frame.base);
-    // 本地判定（如「接受」要求有对方更新的条款）比录制时更严时，直接摆上基础行动：
-    // 回放的意义是复现引擎结算过的那一手，不是重新做一遍前端校验。
-    if (!picked.ok) {
+    if (frame.base === 'exit') {
+      store.state.baseAction = { kind: 'exit', atRound: store.state.round, atVersion: store.state.version };
+    } else if (LEGACY_DEMO_BASE[frame.base]) {
+      store.state.selectedIds = [LEGACY_DEMO_BASE[frame.base]];
+      if (frame.base === 'accept' || frame.base === 'reject') store.state.finalResponseChoice = frame.base;
+    } else {
       store.state.baseAction = { kind: frame.base, atRound: store.state.round, atVersion: store.state.version };
     }
-  } else {
-    (frame.cards || []).forEach(id => {
-      const picked = store.toggleStrategy(id);
-      // 录制时可用、回放时被本地冷却判定挡住：仍然选上，保证画面和录制裁剪一致
-      if (!picked.ok && !store.state.selectedIds.includes(id)) {
-        store.state.selectedIds = [...store.state.selectedIds, id];
-      }
-    });
-    Object.entries(frame.offers || {}).forEach(([name, value]) => store.setOfferDraft(name, value));
   }
+  const ids = (frame.cards || []).filter(Boolean);
+  if (ids.length) store.state.selectedIds = [ids[0]];
+  Object.entries(frame.offers || {}).forEach(([name, value]) => store.setOfferDraft(name, value));
   renderStrategy();
   renderError();
 }

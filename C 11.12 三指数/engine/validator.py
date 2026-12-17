@@ -20,12 +20,13 @@ ACTION_TYPES = (
     "walk_away",
     "probe",
     "statement",
+    "silence",
 )
 OFFER_ACTIONS = frozenset(
     {"offer", "counter_offer", "conditional_exchange", "final_offer"}
 )
 NON_OFFER_ACTIONS = frozenset(
-    {"accept", "reject", "walk_away", "probe", "statement"}
+    {"accept", "reject", "walk_away", "probe", "statement", "silence"}
 )
 MAGNITUDES = ("slight", "moderate", "major")
 LABELS = (
@@ -57,6 +58,9 @@ REQUIRED_FIELDS = (
 ALLOWED_FIELDS = frozenset(REQUIRED_FIELDS) | {
     "effect_labels",
     "card_payload",
+    # 行动卡 12·17：条件交换的独立索取数组。结构校验在 negotiation_rules，
+    # 引擎只负责允许该字段进入公开事件账本。
+    "asks",
     # 12/10 冻结单 §3：定向发言对象（party_id 或 null=全场）。规则层只做
     # 类型 / 参与方 / 非本人校验，不参与条款、红线或结算。
     "target_party_id",
@@ -66,7 +70,7 @@ EFFECT_FIELDS = frozenset({"label", "magnitude", "clause", "reason"})
 
 ERRORS = {
     "SCHEMA_VIOLATION": "行动结构不符合 schema。",
-    "UNKNOWN_ACTION_TYPE": "action_type 不在允许的 9 个枚举值内。",
+    "UNKNOWN_ACTION_TYPE": "action_type 不在允许的 10 个枚举值内。",
     "PATCH_NOT_ALLOWED": "非报价类行动不得携带非空 offer_patch。",
     "PHASE_CLOSED": "谈判已结束，不能再提交行动。",
     "DUPLICATE_ACTION": "action_id 已生效过。",
@@ -203,6 +207,35 @@ def validate_schema(action) -> Tuple[bool, str, str]:
             "PATCH_NOT_ALLOWED",
             f"{action_type} 是非报价类行动，offer_patch 必须为空对象。",
         )
+
+    asks = action.get("asks")
+    if asks is not None:
+        if not isinstance(asks, list):
+            return fail("SCHEMA_VIOLATION", "asks 必须是数组。")
+        for position, item in enumerate(asks):
+            if not isinstance(item, dict):
+                return fail("SCHEMA_VIOLATION", f"asks[{position}] 必须是对象。")
+            missing_ask = [
+                name for name in ("party", "clause", "option") if name not in item
+            ]
+            if missing_ask:
+                return fail(
+                    "SCHEMA_VIOLATION",
+                    f"asks[{position}] 缺少 {', '.join(missing_ask)}。",
+                )
+            extra_ask = [name for name in item if name not in ("party", "clause", "option")]
+            if extra_ask:
+                return fail(
+                    "SCHEMA_VIOLATION",
+                    f"asks[{position}] 出现未允许字段：{', '.join(extra_ask)}。",
+                )
+            if not isinstance(item["party"], str) or not isinstance(item["clause"], str):
+                return fail("SCHEMA_VIOLATION", f"asks[{position}] 的 party/clause 必须是字符串。")
+            if not isinstance(item["option"], str) and not is_number(item["option"]):
+                return fail(
+                    "SCHEMA_VIOLATION",
+                    f"asks[{position}].option 必须是字符串或数字。",
+                )
 
     labels = action.get("effect_labels")
     if labels is not None:

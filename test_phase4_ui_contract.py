@@ -54,23 +54,24 @@ def test_available_cards_expose_action_types_and_payload_contract():
         assert card["payload"]["required"] == list(spec["payload"].get("required") or [])
         assert card["payload"]["optional"] == list(spec["payload"].get("optional") or [])
 
-    probe = cards["verify_capacity"]
+    probe = cards["probe"]
     assert probe["action_types"] == ["probe"]
     assert probe["payload"] == {
-        "kind": "probe", "required": ["target"], "optional": ["clause"], "clause_role": None,
+        "kind": "probe", "required": [], "optional": ["target", "clause"], "clause_role": None,
     }
-    offering = cards["anchor_offer"]
-    assert offering["action_types"] == ["offer"]
-    assert offering["payload"]["kind"] == "offer_patch"
-    commitment = cards["public_commitment"]
+    offering = cards["declare_position"]
+    assert "offer" in offering["action_types"]
+    assert "statement" in offering["action_types"]
+    assert offering["payload"]["kind"] == "quote_board"
+    commitment = cards["public_pledge"]
     assert commitment["action_types"] == ["statement"]
-    assert commitment["payload"]["kind"] == "commitment"
+    assert commitment["payload"]["kind"] == "generated"
 
 
 def test_ui_shaped_probe_action_is_accepted_by_formal_action_endpoint():
     """按前端契约组装 probe：action_type + card_payload.target，正式端点直接收。"""
     state = create("cn")
-    probe = cards_of(state)["verify_capacity"]
+    probe = cards_of(state)["probe"]
     payload = {
         "client_action_id": "phase4-probe-1",
         "base_version": state["version"],
@@ -86,7 +87,7 @@ def test_ui_shaped_probe_action_is_accepted_by_formal_action_endpoint():
     response = client.post(f"/session/{state['session_id']}/action", json=payload)
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["action_history"][-1]["card_id"] == "verify_capacity"
+    assert body["action_history"][-1]["card_id"] == "probe"
     assert body["action_history"][-1]["action_type"] == "probe"
     assert body["action_history"][-1]["target_party_id"] == "us"
     # 定向发言不改变回合归属：下一席仍是 us（cn 已经出过一手）。
@@ -97,13 +98,12 @@ def test_ui_shaped_probe_action_is_accepted_by_formal_action_endpoint():
 def test_ui_shaped_statement_action_requires_no_offer_patch():
     """承诺卡：statement + card_payload.text，offer_patch 必须为空对象。"""
     state = create("cn")
-    commitment = cards_of(state)["public_commitment"]
+    commitment = cards_of(state)["public_pledge"]
     payload = {
         "client_action_id": "phase4-commitment-1",
         "base_version": state["version"],
         "action_type": commitment["action_types"][0],
         "card_id": commitment["id"],
-        "card_payload": {"text": "我方愿在现有文本基础上继续磋商。"},
         "offer_patch": {},
         "conditions": [],
         "expected_effect": "",
@@ -125,12 +125,9 @@ def test_bilateral_projection_also_carries_card_contract():
     state = response.json()
     assert set(state) == set(api.PUBLIC_STATE_KEYS)
     cards = cards_of(state)
-    assert cards["final_offer"]["action_types"] == ["final_offer"]
-    assert cards["final_offer"]["payload"]["kind"] == "offer_patch"
-    # 角色条款在芯片场景有定义：target_clause 必须给出可读条款名。
-    role_cards = [card for card in state["available_cards"] if card["payload"]["clause_role"]]
-    assert role_cards
-    assert all(card["target_clause"] for card in role_cards)
+    assert cards["final_plan"]["action_types"] == ["final_offer"]
+    assert cards["final_plan"]["payload"]["kind"] == "offer_patch"
+    assert cards["strategic_silence"]["action_types"] == ["silence"]
 
 
 def test_available_card_openapi_schema_has_new_fields():

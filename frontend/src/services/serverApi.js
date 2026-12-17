@@ -110,126 +110,233 @@ export function getDebrief() {
 // 行动构造
 // ---------------------------------------------------------------------------
 
-const OFFER_TYPES = new Set(['offer', 'counter_offer', 'conditional_exchange', 'final_offer']);
-
-const BASE_TO_ACTION = {
-  accept: 'accept',
-  reject: 'reject',
-  exit: 'walk_away',
-  final: 'final_offer',
-  hold: 'statement'
-};
-
 function optionOf(entry) {
   if (entry && typeof entry === 'object') return entry.option;
   return entry;
 }
 
-function numberOr(value, fallback) {
-  const num = Number(value);
-  return Number.isFinite(num) ? num : fallback;
+function myActorOf(serverState) {
+  const meta = serverState?.scenario || {};
+  return (meta.parties || []).find(party => party.role === '我方')?.actor || 'cn';
 }
 
-/** 数值条款：取双方当前值的中间点，并保证至少挪动一格（否则引擎判「没有改动」）。 */
-function proposeNumeric(clause, mine, theirs) {
-  const low = numberOr(clause.range?.min, 0);
-  const high = numberOr(clause.range?.max, 100);
-  const step = numberOr(clause.range?.step, 1) || 1;
-  const current = numberOr(mine, numberOr(clause.initial, low));
-  const anchor = Number.isFinite(Number(theirs)) ? Number(theirs) : (low + high) / 2;
-  let next = Math.round(((current + anchor) / 2) / step) * step;
-  next = Math.min(high, Math.max(low, next));
-  if (next === current) {
-    next = Math.min(high, current + (anchor >= current ? step : -step));
-    if (next === current) next = Math.max(low, current - step);
+function offerMap(serverState) {
+  const map = {};
+  (serverState?.offers && typeof serverState.offers === 'object' ? Object.entries(serverState.offers) : [])
+    .forEach(([actor, offer]) => { map[actor] = offer?.offers || {}; });
+  const mine = myActorOf(serverState);
+  if (serverState?.my_offer) map[mine] = serverState.my_offer.offers || {};
+  if (serverState?.opponent_offer) {
+    const other = (serverState.scenario?.parties || []).find(party => party.actor !== mine)?.actor || 'us';
+    map[other] = serverState.opponent_offer.offers || {};
   }
-  return next;
+  return map;
 }
 
-/** 枚举条款：先跟随对方最新选项；没有锚点时取中间档，仍相同就顺移一档。 */
-function proposeEnum(clause, mine, theirs) {
-  const options = clause.options || [];
-  if (!options.length) return null;
-  const current = typeof mine === 'string' && options.includes(mine) ? mine : options[0];
-  const anchor = typeof theirs === 'string' && options.includes(theirs) ? theirs : null;
-  if (anchor && anchor !== current) return anchor;
-  const index = options.indexOf(current);
-  return options[Math.min(options.length - 1, index + 1)] || options[0];
+function sameValue(a, b) {
+  if (a === b) return true;
+  if (a === undefined || a === null || b === undefined || b === null) return false;
+  return String(a) === String(b);
 }
 
-/** 报价板手填值 → offer_patch。没有手填就返回空对象（由调用方判 NEED_QUOTE）。
- *  立场为「拒绝该条」的条款直接退出本次报价。 */
-export function buildOfferPatch(serverState, offerDrafts, stanceDrafts) {
+function normalizedOption(clause, raw) {
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  if (!clause) return raw;
+  if (clause.type === 'numeric') {
+    const num = Number(raw);
+    return Number.isFinite(num) ? num : undefined;
+  }
+  return String(raw);
+}
+
+function clauseByName(serverState) {
+  const map = {};
+  (serverState?.clauses || []).forEach(clause => { map[clause.name] = clause; });
+  return map;
+}
+
+/**
+ * 报价板 → offer_patch。
+ * 普通模式按四态：维持/接受/修改/拒绝；只有「提出修改」或接受后的实际变化进入 patch。
+ * 交换模式只记录我方实际变化的条款（让步）。
+ */
+export function buildOfferPatch(serverState, offerDrafts, stanceDrafts, { mode = 'normal' } = {}) {
   const patch = {};
-  const byName = {};
-  (serverState?.clauses || []).forEach(clause => { byName[clause.name] = clause; });
-  Object.keys(offerDrafts || {}).forEach(name => {
-    if (stanceDrafts && stanceDrafts[name] === 'reject') return;
-    const raw = offerDrafts[name];
-    if (raw === undefined || raw === null || raw === '') return;
+  const byName = clauseByName(serverState);
+  const mine = myActorOf(serverState);
+  const offers = offerMap(serverState);
+  const myOffers = offers[mine] || {};
+  const otherActors = Object.keys(offers).filter(actor => actor !== mine);
+  const names = new Set([
+    ...Object.keys(offerDrafts || {}),
+    ...Object.keys(stanceDrafts || {})
+  ]);
+  names.forEach(name => {
     const clause = byName[name];
-    const numeric = clause ? clause.type === 'numeric' : !Number.isNaN(Number(raw));
-    const option = numeric ? Number(raw) : String(raw);
-    if (numeric && !Number.isFinite(option)) return;
-    patch[name] = { option, note: '报价板手填' };
+    const current = optionOf(myOffers[name]);
+    const hasDraft = Object.prototype.hasOwnProperty.call(offerDrafts || {}, name);
+    const stance = stanceDrafts?.[name] || (hasDraft ? 'modify' : 'hold');
+    let desired;
+    if (mode === 'exchange') {
+      if (!hasDraft) return;
+      desired = normalizedOption(clause, offerDrafts[name]);
+      if (desired === undefined || sameValue(desired, current)) return;
+      patch[name] = { option: desired, note: '条件交换：我方让步' };
+      return;
+    }
+    if (stance === 'reject') return;
+    if (stance === 'accept') {
+      const otherValue = otherActors
+        .map(actor => optionOf(offers[actor]?.[name]))
+        .find(value => value !== undefined && value !== null);
+      desired = hasDraft ? normalizedOption(clause, offerDrafts[name]) : normalizedOption(clause, otherValue);
+    } else if (stance === 'modify') {
+      if (!hasDraft) return;
+      desired = normalizedOption(clause, offerDrafts[name]);
+    } else {
+      return;
+    }
+    if (desired === undefined || sameValue(desired, current)) return;
+    patch[name] = { option: desired, note: stance === 'accept' ? '接受对方版本' : '报价板手填' };
   });
   return patch;
 }
 
-/**
- * 把界面上的「基础行动 / 选中的策略卡」翻译成一笔合法行动。
- * 卡片走 card_registry.json 的 action_types 与 payload.kind，和离线对手同一套口径。
- */
-export function buildActionBody({ serverState, baseKind, cardIds, text, cardRules, offerDrafts, stanceDrafts }) {
-  const registry = cardRules?.cards || [];
-  const firstCard = (cardIds || []).map(id => registry.find(card => card.id === id)).find(Boolean);
-  const publicMessage = (text && String(text).trim()) || '我方就当前条款提出推进意见，请贵方记录并回应。';
-  const patch = buildOfferPatch(serverState, offerDrafts, stanceDrafts);
+/** 条件交换的独立索取数组：只收实际变化、按 (席位, 条款) 去重。 */
+export function buildAsks(serverState, exchangeDrafts = {}) {
+  const byName = clauseByName(serverState);
+  const offers = offerMap(serverState);
+  const mine = myActorOf(serverState);
+  const seen = new Set();
+  const asks = [];
+  Object.entries(exchangeDrafts || {}).forEach(([key, raw]) => {
+    const [party, clauseName] = key.split('::');
+    if (!party || party === mine || !clauseName || seen.has(key)) return;
+    const clause = byName[clauseName];
+    const option = normalizedOption(clause, raw);
+    if (option === undefined) return;
+    const current = optionOf(offers[party]?.[clauseName]);
+    if (sameValue(current, option)) return;
+    seen.add(key);
+    asks.push({ party, clause: clauseName, option });
+  });
+  return asks;
+}
 
-  const finish = body => ({
+const DEFAULT_MESSAGES = {
+  declare_position: '我方就当前条款表明立场，请贵方记录并回应。',
+  conditional_exchange: '我方提出条件交换：我方在相关条款上作出让步，并向贵方提出对应索取。',
+  final_plan: '我方提出最终方案，请贵方考虑接受整份或拒绝整份。',
+  probe: '我方就议题优先级、主张依据、履约能力三项提出试探，请贵方择项回应。',
+  public_pledge: '我方就当前讨论条款作出公开承诺，以我方现有公开立场为准。',
+  constructive_ambiguity: '我方认为现有方向上仍有建设性空间，愿继续保持灵活。',
+  strategic_silence: ''
+};
+
+/**
+ * 把界面上的行动卡翻译成一笔合法行动（行动卡 12·17）。
+ * 一手一张卡；除「宣布退出」外不允许无卡提交。
+ */
+export function buildActionBody({
+  serverState,
+  baseKind = 'none',
+  cardIds,
+  text,
+  cardRules,
+  offerDrafts,
+  stanceDrafts,
+  exchangeDrafts,
+  targetParty,
+  finalChoice
+}) {
+  const registry = cardRules?.cards || [];
+  const card = (cardIds || [])
+    .slice(0, 1)
+    .map(id => registry.find(item => item.id === id))
+    .find(Boolean);
+  const publicMessage = (text && String(text).trim()) || '';
+
+  const finish = (body, fallbackMessage) => ({
     conditions: [],
     expected_effect: '',
-    public_message: publicMessage,
-    card_id: body.card_id ?? null,
+    public_message: body.public_message !== undefined
+      ? body.public_message
+      : (publicMessage || fallbackMessage || ''),
     ...body
   });
 
-  if (!firstCard) {
-    const actionType = BASE_TO_ACTION[baseKind] || 'statement';
-    if (OFFER_TYPES.has(actionType)) {
-      if (!Object.keys(patch).length) return { __error: 'NEED_QUOTE', action_type: actionType };
-      return finish({ action_type: actionType, offer_patch: patch });
-    }
-    return finish({ action_type: actionType, offer_patch: {} });
+  if (baseKind === 'exit') {
+    return finish({
+      action_type: 'walk_away',
+      card_id: null,
+      offer_patch: {},
+      public_message: publicMessage || '我方宣布退出本轮谈判。'
+    });
   }
 
-  const actionType = (firstCard.action_types || ['statement'])[0];
-  const payloadKind = (firstCard.payload || {}).kind;
-  if (OFFER_TYPES.has(actionType)) {
-    // 反报价要有对方的报价可反，否则引擎判 EMPTY_TURN
-    if (actionType === 'counter_offer' && !Object.keys(serverState.opponent_offer?.offers || {}).length) {
-      return { __error: 'NEED_COUNTER', cardName: firstCard.name };
-    }
-    // 条款控制类卡牌必须写到指定角色条款（附加生效条件 / 履约节点 / 退出条款）
-    const role = (firstCard.payload || {}).clause_role;
-    const roleClause = role ? (serverState.scenario?.clause_roles || {})[role] : null;
-    if (roleClause && !patch[roleClause]) {
-      return { __error: 'NEED_CLAUSE', clause: roleClause, cardName: firstCard.name };
-    }
-    // 报价类卡必须带条款改动：后端判 EMPTY_TURN，不再替玩家编一个中点报价
-    if (!Object.keys(patch).length) return { __error: 'NEED_QUOTE', action_type: actionType };
-    // card_id 必须一起提交：冷却 / 本局次数 / 角色条款都在服务端按 card_id
-    // 查注册表。漏掉它，报价卡的冷却与「本局 1 次」永远不会生效。
-    return finish({ action_type: actionType, offer_patch: patch, card_id: firstCard.id });
+  // 双边最终方案回应：整份接受/拒绝，不编辑条款。
+  if (finalChoice === 'accept' || finalChoice === 'reject') {
+    return finish({
+      action_type: finalChoice,
+      card_id: 'declare_position',
+      offer_patch: {},
+      public_message: finalChoice === 'accept'
+        ? '我方接受对方整份最终方案。'
+        : '我方拒绝对方整份最终方案。'
+    });
   }
-  let cardPayload = null;
-  if (payloadKind === 'probe') cardPayload = { target: serverState.scenario?.opponent_party || 'P2' };
-  else if (payloadKind === 'procedure') cardPayload = { option: `${firstCard.name}：${publicMessage}` };
-  else cardPayload = { text: publicMessage };
-  return finish({
-    action_type: actionType,
-    offer_patch: {},
-    card_id: firstCard.id,
-    card_payload: cardPayload
-  });
+
+  if (!card) return { __error: 'CARD_REQUIRED' };
+
+  const fallback = DEFAULT_MESSAGES[card.id] || '我方就当前议题作出行动。';
+  const build = body => finish({ card_id: card.id, ...body }, fallback);
+
+  if (card.id === 'declare_position') {
+    const patch = buildOfferPatch(serverState, offerDrafts, stanceDrafts, { mode: 'normal' });
+    if (Object.keys(patch).length) {
+      return build({ action_type: 'offer', offer_patch: patch });
+    }
+    // 没有实际变化 → 公开声明；合法行动，不能按空转拒绝。
+    return build({ action_type: 'statement', offer_patch: {} });
+  }
+
+  if (card.id === 'conditional_exchange') {
+    const patch = buildOfferPatch(serverState, offerDrafts, stanceDrafts, { mode: 'exchange' });
+    const asks = buildAsks(serverState, exchangeDrafts);
+    if (!Object.keys(patch).length) return { __error: 'NEED_GIVE', cardName: card.name };
+    if (!asks.length) return { __error: 'NEED_ASK', cardName: card.name };
+    return build({ action_type: 'conditional_exchange', offer_patch: patch, asks });
+  }
+
+  if (card.id === 'final_plan') {
+    const patch = buildOfferPatch(serverState, offerDrafts, stanceDrafts, { mode: 'normal' });
+    if (!Object.keys(patch).length) return { __error: 'NEED_QUOTE', cardName: card.name };
+    return build({ action_type: 'final_offer', offer_patch: patch });
+  }
+
+  if (card.id === 'probe') {
+    const parties = serverState?.scenario?.parties || [];
+    const mine = myActorOf(serverState);
+    const others = parties.map(party => party.actor).filter(actor => actor && actor !== mine);
+    const explicit = targetParty && targetParty !== 'all' && others.includes(targetParty)
+      ? targetParty
+      : '';
+    // 双边没有对象选择器，默认对唯一对手；多边选「全场」则不写 target。
+    const target = explicit || (others.length === 1 ? others[0] : '');
+    return build({
+      action_type: 'probe',
+      offer_patch: {},
+      ...(target ? { card_payload: { target } } : {})
+    });
+  }
+
+  if (card.id === 'public_pledge' || card.id === 'constructive_ambiguity') {
+    return build({ action_type: 'statement', offer_patch: {} });
+  }
+
+  if (card.id === 'strategic_silence') {
+    return build({ action_type: 'silence', offer_patch: {}, public_message: '' }, '');
+  }
+
+  return { __error: 'UNKNOWN_CARD', cardName: card.name };
 }

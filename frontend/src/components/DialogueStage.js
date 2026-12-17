@@ -9,7 +9,7 @@ import { formatDiff } from '../domain/clauses.js';
  */
 export function Speech({ party = 'us', round, label, text = '', html = null, badge = '', clauseDiff = null, quote = '', system = false }) {
   if (system) {
-    return `<article class="speech system-speech"><div class="speech-body"><div class="speech-meta"><strong>系统提示</strong><span>${escapeHTML(label || '')}</span></div><p>${escapeHTML(text)}</p></div></article>`;
+    return `<article class="speech system-speech"><div class="speech-body"><div class="speech-meta"><strong>系统提示</strong>${label ? `<span>${escapeHTML(label)}</span>` : ''}</div><p>${html ?? escapeHTML(text)}</p></div></article>`;
   }
   const delegation = parties[party];
   const self = Boolean(delegation.self);

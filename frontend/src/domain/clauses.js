@@ -1,6 +1,10 @@
 export const CLAUSE_STATUS = {
-  open: '未决',
-  pending: '待确认',
+  open: '待讨论',
+  pending: '待讨论',
+  negotiating: '讨论中',
+  voting: '表决中',
+  passed: '通过',
+  not_passed: '未通过',
   decided: '已决',
   rejected: '已拒绝'
 };
@@ -70,9 +74,10 @@ export function createInitialClauses() {
 }
 
 export function clausesSummary(clauses) {
-  const summary = { decided: 0, pending: 0, open: 0, rejected: 0, total: 0 };
+  const summary = { decided: 0, pending: 0, open: 0, rejected: 0, negotiating: 0, voting: 0, passed: 0, not_passed: 0, total: 0 };
   (clauses || []).forEach(clause => {
-    if (Object.prototype.hasOwnProperty.call(summary, clause.status)) summary[clause.status] += 1;
+    const key = clause.flowStatus || clause.status;
+    if (Object.prototype.hasOwnProperty.call(summary, key)) summary[key] += 1;
     summary.total += 1;
   });
   return summary;

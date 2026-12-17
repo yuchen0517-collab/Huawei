@@ -216,7 +216,8 @@ def test_compare_diff_only_lists_different_clause_values(monkeypatch):
         assert set(item) == {"clause", "left", "right"}
         assert item["left"] != item["right"]
     clauses = {item["clause"] for item in body["diff"]}
-    assert "前沿模型评测门槛" not in clauses
+    # 行动卡 12·17：分支里各自的对手回复也可能因「无变化报价规范化」而改动
+    # 数值条款，因此这里只锁定玩家主动改动的枚举条款必须出现在差异里。
     assert "全球算力资源分配" in clauses
     assert body["diverged_at"] == {
         "version": midpoint["version"],
@@ -321,7 +322,7 @@ def test_fork_and_compare_never_serialize_private_markers():
             assert forbidden not in serialized, f"{location} 泄露 {forbidden}"
 
 
-def test_fork_keeps_clause_roles_from_override_layer():
+def test_fork_keeps_scenario_metadata_without_legacy_clause_cards():
     sid = new_session(CHIP_PATH)
     child = fork(sid, {"at_version": 0})
     child_rec = api.SESSIONS[child["session_id"]]
@@ -333,9 +334,9 @@ def test_fork_keeps_clause_roles_from_override_layer():
         "exit": "协议退出与救济安排",
     }
     cards = {item["id"]: item for item in child["available_cards"]}
-    assert cards["effective_condition"]["target_clause"] == "第三国再出口限制"
-    assert cards["performance_node"]["target_clause"] == "关键矿产出口安排"
-    assert cards["exit_clause"]["target_clause"] == "协议退出与救济安排"
+    # 12·17 起条款控制三卡删除；场景层 clause_roles 仍随 fork 保留，
+    # 但不再有卡牌绑定 target_clause。
+    assert all(card.get("target_clause") is None for card in cards.values())
 
 
 def test_session_document_round_trips_snapshots_atomically():
