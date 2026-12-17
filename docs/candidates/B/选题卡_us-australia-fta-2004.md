@@ -19,7 +19,7 @@
 | party_id | 名称 | 机构/角色 | player_selectable | 公开立场摘要 | 公开来源 |
 |---|---|---|---|---|---|
 | us | 美国 | USTR（贸易代表办公室） | 是 | 立即取消制造业关税，但糖与部分乳品不开放；要求澳方强化知识产权与投资审查协同 | S01、S02 |
-| au | 澳大利亚 | 外交贸易部（DFAT）/ 贸易部 | 是 | 争取农产品（糖、牛肉、乳品）进入美国市场，同时接受投资审查与知识产权条款 | S01、S03 |
+| au | 澳大利亚 | 外交贸易部（DFAT）/ 贸易部 | 是 | 争取农产品（糖、牛肉、乳品）进入美国市场，同时接受投资审查与知识产权条款 | S01、S03、S06 |
 
 ## 2. 议题（5 个）
 
@@ -49,7 +49,7 @@
 - `vote_rule` 建议：`{"mode":"unanimity","threshold":1,"veto":[]}`
 - 多边 2/3 证据卡：不适用（双边）。
 
-## 5. 来源（5 条，A 级 5）
+## 5. 来源（6 条，A 级 6）
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
@@ -58,6 +58,7 @@
 | S03 | Landmark U.S.-Australia Free Trade Agreement Goes Into Effect Today | USTR | — | 2005-01-01 | https://ustr.gov/archive/Document_Library/Press_Releases/2005/January/Lmark_US-Australia_Free_Trade_Agreement_Goes_Into_Effect_Today_text.html | the United States - Australia Free Trade Agreement (FTA) entered into force today | 第 1 段 | A |
 | S04 | Australia Free Trade Agreement（页面） | USTR | — | — | https://ustr.gov/trade-agreements/free-trade-agreements/australian-fta | Australia Free Trade Agreement | 页面标题 | A |
 | S05 | U.S.-Australia Free Trade Agreement: Brief Summary of the Agreement | USTR | — | 2004-02 | https://web.archive.org/web/2016/https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/US-Australia_Free_Trade_Agreement_Brief_Summary_of_the_Agreement_text.html | the agreement uses tariff-rate quotas (TRQ) to respond to these concerns while increasing trade | 农业/Beef 段（Wayback 快照） | A |
+| S06 | Free Trade Agreements — United States | Australian Border Force (Department of Home Affairs) | — | 2026-10-20（页面更新） | https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/united-states | signed by the Minister for Trade, Mark Vaile and United States Trade Representative | 第 1 段 | A |
 
 ## 6. 初步事实与时间线
 
@@ -106,6 +107,6 @@
 - **来源风险**：S05 摘要页 SSL 超时、DFAT 页面超时；建议 A 补一条澳大利亚外交贸易部（DFAT）一手来源。
 - **「糖不进协定」两个来源及时间点**：① USTR Summary（S02）**2004-02（谈判结束时）**：https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html ；② DFAT《Guide to the Agreement》3. Agriculture **2005-01-01 生效后（澳方指南）**：https://www.dfat.gov.au/about-us/publications/trade-investment/australia-united-states-free-trade-agreement-guide-to-the-agreement/Pages/3-agriculture 。
 - **待核实**：EV-01–EV-05 的具体日期与出处；「糖不进协定」的官方原文；2002-11-14 启动谈判的 USTR 公告。
-- **对方本方公开来源**：澳方 DFAT 页面在本环境 403/超时；目前 S01/S02/S05 为美澳双方签署/共同摘要文件，澳方本方政府页待补。
+- **对方本方公开来源**：已补 Australian Border Force（澳内政部）页面 S06（签署与生效信息）；DFAT 页面在本环境仍 403/超时。
 - **待 A 决策**：是否把 I5（劳工/环境）换成「政府采购」或「文化例外」。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/us-australia-fta-2004/插画清单.md`。

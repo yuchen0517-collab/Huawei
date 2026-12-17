@@ -19,7 +19,7 @@
 | party_id | 名称 | 机构/角色 | player_selectable | 公开立场摘要 | 公开来源 |
 |---|---|---|---|---|---|
 | us | 美国 | 内政部 / 国际边界和水委员会（IBWC，美方） | 是 | 要求墨西哥在短缺时削减取水，并将节水存入美国水库；反对无上限的额外供水 | S01、S02 |
-| mx | 墨西哥 | 外交部 / 国家水资源委员会（CONAGUA） | 是 | 要求确保 1944 年条约执行、换取美国对海水淡化与边境水基础设施的资金与承诺 | S01、S03 |
+| mx | 墨西哥 | 外交部 / 国家水资源委员会（CONAGUA） | 是 | 要求确保 1944 年条约执行、换取美国对海水淡化与边境水基础设施的资金与承诺 | S01、S03、S06 |
 
 ## 2. 议题（4 个）
 
@@ -47,7 +47,7 @@
 - `vote_rule` 建议：`{"mode":"unanimity","threshold":1,"veto":[]}`
 - 多边 2/3 证据卡：不适用（双边）。
 
-## 5. 来源（5 条，A 级 4）
+## 5. 来源（6 条，A 级 6）
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
@@ -56,6 +56,7 @@
 | S03 | Joint Report of the U.S. and Mexican Sections of the IBWC on Minute 323 | IBWC | — | 2017 | https://www.ibwc.gov/wp-content/uploads/2023/04/Min323_joint_report_eng.pdf | （PDF，需人工摘录） | — | A |
 | S04 | Minutes by Project（IBWC 纪要索引） | IBWC | — | — | https://web.archive.org/web/2023/https://www.ibwc.gov/minutes-by-project | （本环境 504，需浏览器打开） | — | A |
 | S05 | IBWC press release on Minute 323 | IBWC | — | 2017-09-27 | https://web.archive.org/web/2023id_/https://www.ibwc.gov/Files/Press_Release_092717.pdf | （本环境 404；A 浏览器复核） | — | A |
+| S06 | México y Estados Unidos concluyen acuerdo sobre el Río Colorado | CILA / SRE (México) | — | 2017-09-27 | https://cila.sre.gob.mx/cilanorte/index.php/prensa/140-mexeuacuerdorc | con este acuerdo se da certidumbre a las operaciones hidráulicas de ambos países | 墨西哥专员 Roberto Salmón 发言（CILA 新闻稿） | A |
 
 ## 6. 初步事实与时间线
 
@@ -103,6 +104,6 @@
 - **来源风险（高）**：S01–S05 全为 PDF/IBWC 站点，本环境无法抽文本、部分页面 404/504；**5 条 quote 全部需人工摘录**，否则本卡不能进入完整包阶段。
 - **链接更新（2026-12-16）**：ibwc.gov 原站 504/404；S04/S05 改用 Wayback 快照（已验证 200）；S03 备用快照：https://web.archive.org/web/2023id_/https://www.ibwc.gov/wp-content/uploads/2023/04/Min323_joint_report_eng.pdf 。
 - **事实风险**：Minute 323 的具体削减量、储水容量、海水淡化规模等数字未核实；A 补充原文后应替换 §6 的事实。
-- **双方来源结构**：S01/S03 为双方共同签署/联合报告，可视为双方共同来源；S02 为美国国务院文件；墨西哥本方机构页面待补。
+- **双方来源结构**：S01/S03 为双方共同签署/联合报告，可视为双方共同来源；S02 为美国国务院文件；**S06 为墨西哥 CILA/SRE 新闻稿（墨西哥专员发言人）**。
 - **待 A 决策**：是否接受该题；若 PDF 引文补不齐，建议替换为可读性更好的双边水资源案例。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/us-mexico-minute-323/插画清单.md`。
