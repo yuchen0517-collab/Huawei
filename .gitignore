@@ -23,6 +23,12 @@ frontend/dist/
 # 各自有分支和提交历史，禁止用 `git add -A` 把它们并进 A 的提交。
 _incoming/
 
+# B/C/D 交付压缩包：内容已解压并入 cases/，压缩包本身不入库
+cases/*.zip
+
+# B 组已撤下的候选案例（1955）
+cases/B/_removed/
+
 # 本地 API Key 兜底文件（api.py / run_online.bat 会读；禁止入库）
 key.txt
 *.key
