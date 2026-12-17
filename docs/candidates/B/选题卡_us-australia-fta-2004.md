@@ -4,9 +4,9 @@
 - 建议 `case_id`：`us-australia-fta-2004`
 - 类型：史料局·双边
 - 主责方向 / 地区：经贸 / 亚太（美澳）
-- 时间段：2002-11-14 至 2005-01-01
+- 时间段：2002-11-13 至 2005-01-01
 - 决策点：**2004-05-18 美澳自由贸易协定签署前夜**
-- `event_window`：2002-11-14（宣布启动谈判）至 2004-05-17
+- `event_window`：2002-11-13（USTR 宣布启动谈判）至 2004-05-17
 - 一句话冲突：美国要澳大利亚在知识产权、投资审查上让步，澳大利亚要美国立即取消制造业关税并开放农业（糖、牛肉、乳品）。
 - 为什么值得做（3 条内）：
   1. 典型的「南北型」FTA：一方出市场准入，另一方出规则与制度承诺，交换关系清晰。
@@ -49,16 +49,17 @@
 - `vote_rule` 建议：`{"mode":"unanimity","threshold":1,"veto":[]}`
 - 多边 2/3 证据卡：不适用（双边）。
 
-## 5. 来源（6 条，A 级 6）
+## 5. 来源（7 条，A 级 7）
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
 | S01 | United States and Australia Sign Free Trade Agreement | USTR | — | 2004-05-18 | https://ustr.gov/archive/Document_Library/Press_Releases/2004/May/United_States_Australia_Sign_Free_Trade_Agreement_text.html | eliminate more than 99 percent of manufactured goods tariffs between the two countries from day one | 第 1 段 | A |
-| S02 | Summary of the U.S.-Australia Free Trade Agreement | USTR | — | 2004-02 | https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html | most significant immediate reduction of industrial tariffs ever achieved | 制造业段 | A |
+| S02 | Summary of the U.S.-Australia Free Trade Agreement | USTR | — | 2004-02-08 | https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html | most significant immediate reduction of industrial tariffs ever achieved | 制造业段；Agriculture/Sugar、Dairy 段 | A |
 | S03 | Landmark U.S.-Australia Free Trade Agreement Goes Into Effect Today | USTR | — | 2005-01-01 | https://ustr.gov/archive/Document_Library/Press_Releases/2005/January/Lmark_US-Australia_Free_Trade_Agreement_Goes_Into_Effect_Today_text.html | the United States - Australia Free Trade Agreement (FTA) entered into force today | 第 1 段 | A |
 | S04 | Australia Free Trade Agreement（页面） | USTR | — | — | https://ustr.gov/trade-agreements/free-trade-agreements/australian-fta | Australia Free Trade Agreement | 页面标题 | A |
 | S05 | U.S.-Australia Free Trade Agreement: Brief Summary of the Agreement | USTR | — | 2004-02 | https://web.archive.org/web/2016/https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/US-Australia_Free_Trade_Agreement_Brief_Summary_of_the_Agreement_text.html | the agreement uses tariff-rate quotas (TRQ) to respond to these concerns while increasing trade | 农业/Beef 段（Wayback 快照） | A |
 | S06 | Free Trade Agreements — United States | Australian Border Force (Department of Home Affairs) | — | 2026-10-20（页面更新） | https://www.abf.gov.au/importing-exporting-and-manufacturing/fta/free-trade-agreements/united-states | signed by the Minister for Trade, Mark Vaile and United States Trade Representative | 第 1 段 | A |
+| S07 | USTR Zoellick Notifies Congress of Intent To Initiate Free Trade Negotiations With Australia | USTR | — | 2002-11-13 | https://ustr.gov/archive/Document_Library/Press_Releases/2002/November/USTR_Zoellick_Notifies_Congress_of_Intent_To_Initiate_Free_Trade_Negotiations_With_Australia.html | formally notified Congressional leaders of U.S. objectives and goals for negotiations | 第 1 段 | A |
 
 ## 6. 初步事实与时间线
 
@@ -67,13 +68,13 @@
 | F01 | 美澳 2004-05-18 签署 FTA，2005-01-01 生效。 | S01、S03 | signed a landmark Free Trade Agreement; entered into force today | I1–I5 |
 | F02 | 协定自第一天起取消双方 99% 以上制造业关税。 | S01 | more than 99 percent of manufactured goods tariffs … from day one | I1 |
 | F03 | USTR 称其为美国 FTA 史上最大规模的立即工业关税削减。 | S02 | most significant immediate reduction of industrial tariffs | I1 |
-| F04 | 这是 1988 年美加 FTA 之后美国与发达国家的首个 FTA。 | S03 | first FTA between the United States and a developed country since the U.S.-Canada Free Trade Agreement in 1988 | 背景 |
-| F05 | 美国对糖与部分乳品保留例外/配额（待补原文）。 | S02 | — | I2 |
+| F04 | 这是 1988 年美加 FTA 之后美国与发达国家的首个 FTA。 | S03 | first FTA between the United States and a developed country | 背景 |
+| F05 | 美国对糖维持既有配额（澳糖 2004 财年 87,402 吨）；乳品不改变超配额关税。 | S02 | Australia’s current quota access for sugar is unchanged | I2 |
 
 时间线：
 
-- 2002-11-14：宣布启动美澳 FTA 谈判（待补官方出处）
-- 2004-02：USTR 发布 Summary（S02）
+- 2002-11-13：USTR 通知国会并宣布启动美澳 FTA 谈判（S07）
+- 2004-02-08：USTR 发布 Summary（S02）
 - 2004-05-18：签署 FTA（S01）
 - 2005-01-01：FTA 生效（S03）
 
@@ -81,13 +82,13 @@
 
 | event_id | title | date | actors | issue_ids | source_id | text（60–100 字） | effect_suggestion | art | flavor | why |
 |---|---|---|---|---|---|---|---|---|---|---|
-| EV-01 | 美澳宣布启动 FTA 谈判 | 2002-11-14 | us, au | I1,I2 | S04 | 美澳宣布启动自由贸易协定谈判，目标是十年内实现货物与服务贸易自由化。澳大利亚把糖与牛肉列入优先清单，美国则把知识产权与投资规则摆上桌面。 | 双方 trust +1 | EV-01.jpg | 谈判桌上，先摆的是清单。 | 启动 |
+| EV-01 | 美澳宣布启动 FTA 谈判 | 2002-11-13 | us, au | I1,I2 | S07 | 美澳宣布启动自由贸易协定谈判，目标是十年内实现货物与服务贸易自由化。澳大利亚把糖与牛肉列入优先清单，美国则把知识产权与投资规则摆上桌面。 | 双方 trust +1 | EV-01.jpg | 谈判桌上，先摆的是清单。 | 启动 |
 | EV-02 | 农业清单僵持 | 2003-05-20 | us, au | I2 | S02 | 澳方要求把糖与乳品纳入零关税清单，美方坚持糖不进文本；双方在牛肉配额与乳品保障期上讨价还价，谈判转入工作层密集磋商，糖与乳品仍是最后障碍。 | 澳 interest -2；美 trust -1 | EV-02.jpg | 糖罐子，是两国最硬的软肋。 | 农业僵持：决定 I2 的上限 |
 | EV-03 | 制造业零关税换规则 | 2003-10-15 | us, au | I1,I4 | S02 | 美方提出「第一天取消 99% 制造品关税」，但要求澳方接受药品数据保护与专利链接条款；澳方内部对药品成本争议升温，双方开始以制造业准入交换药品规则。 | 美 interest +2；澳 trust -1 | EV-03.jpg | 关税一删，药价就要重算。 | 跨议题交换基本成形 |
 | EV-04 | 谈判收官 | 2004-02-08 | us, au | I1,I2,I3 | S02 | 美澳宣布谈判结束：制造业关税立即归零，牛肉与乳品按配额逐年扩大，糖不进协定；投资审查与知识产权条款同步写入，谈判团队随即进入签字与国内审批准备。 | 双方 interest +2 | EV-04.jpg | 收口的时候，没人再提糖。 | 把交换锁定为文本 |
 | EV-05 | 国会与产业施压 | 2004-04-20 | us | I1,I4 | S01 | 美国国会与工会要求把劳工与环境条款纳入可执行争端解决，否则不批准；澳方担心国内汽车与制药业反弹，谈判代表申请延长签署窗口。 | 美 trust -1；澳 trust -1 | EV-05.jpg | 签名的日期，被国内的麦克风拖住。 | 国内约束：最后一轮修改 |
 
-> 注：EV-01/EV-02/EV-03/EV-04/EV-05 的日期为公开时间线，EV-02/EV-03/EV-05 的日期与事实需 A 浏览器复核；S05 摘要页需人工摘句。
+> 注：EV-01 已核（S07，2002-11-13）；EV-04 已核（S02，2004-02-08）；EV-02/EV-03/EV-05 的日期为推演，未找到逐日一手记录。
 
 ## 7. 可玩性自检
 
@@ -104,9 +105,9 @@
 ## 8. 风险与待确认 / 需协调事项
 
 - **敏感点**：药品数据保护与国内药价，只写条款不写价格政治。
-- **来源风险**：S05 摘要页 SSL 超时、DFAT 页面超时；建议 A 补一条澳大利亚外交贸易部（DFAT）一手来源。
-- **「糖不进协定」两个来源及时间点**：① USTR Summary（S02）**2004-02（谈判结束时）**：https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html ；② DFAT《Guide to the Agreement》3. Agriculture **2005-01-01 生效后（澳方指南）**：https://www.dfat.gov.au/about-us/publications/trade-investment/australia-united-states-free-trade-agreement-guide-to-the-agreement/Pages/3-agriculture 。
-- **待核实**：EV-01–EV-05 的具体日期与出处；「糖不进协定」的官方原文；2002-11-14 启动谈判的 USTR 公告。
+- **来源风险**：S05 摘要页可用 Wayback；DFAT 页面仍 403/超时；澳方来源用 ABF S06。
+- **糖/乳品保留的官方原文**：S02 原文 `Australia’s current quota access for sugar is unchanged`；同页 Dairy 段写明超配额关税不变。DFAT《Guide to the Agreement》3. Agriculture 仍作为澳方对照（链接在本环境 403）：https://www.dfat.gov.au/about-us/publications/trade-investment/australia-united-states-free-trade-agreement-guide-to-the-agreement/Pages/3-agriculture 。
+- **待核实**：EV-02/03/05 的日期（推演）；2002-11-13 的 USTR 公告已补（S07）；糖/乳品条款已核（S02）。
 - **对方本方公开来源**：已补 Australian Border Force（澳内政部）页面 S06（签署与生效信息）；DFAT 页面在本环境仍 403/超时。
 - **待 A 决策**：是否把 I5（劳工/环境）换成「政府采购」或「文化例外」。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/us-australia-fta-2004/插画清单.md`。

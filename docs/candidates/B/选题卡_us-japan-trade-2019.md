@@ -49,7 +49,7 @@
 - 多边：`vote_rule` 建议：`{"mode":"unanimity","threshold":1,"veto":[]}`
 - 多边 2/3 证据卡：不适用（双边）。
 
-## 5. 来源（7 条，A 级 7）
+## 5. 来源（11 条，A 级 11）
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
@@ -60,6 +60,10 @@
 | S05 | Ambassador Lighthizer Lauds Japan's Approval of the U.S.-Japan Trade Agreement and the U.S.-Japan Digital Trade Agreement | USTR | — | 2019-12 | https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/december/ambassador-lighthizer-lauds-japan | to go into effect on January 1, 2020 | 第 1 段 | A |
 | S06 | U.S.-Japan Digital Trade Agreement Text | USTR | — | 2019-10-07 | https://ustr.gov/countries-regions/japan-korea-apec/japan/us-japan-trade-agreement-negotiations/us-japan-digital-trade-agreement-text | The U.S.-Japan Digital Trade Agreement establishes high-standard rules in this area | 首段 | A |
 | S07 | Japan-U.S. Summit Meeting | Ministry of Foreign Affairs of Japan | — | 2019-09-25 | https://web.archive.org/web/20191207073517/https://www.mofa.go.jp/na/na1/us/page4e_001102.html | the both sides reached final agreement on the Japan-United States Trade Agreement | 首脑会谈概要第 2 点（Wayback 快照；原文 https://www.mofa.go.jp/na/na1/us/page4e_001102.html） | A |
+| S08 | Statement from USTR on Meetings to Discuss the United States-Japan Trade Agreement | USTR | — | 2019-04-16 | https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/april/statement-ustr-meetings-discuss | met with Japan’s Economic Revitalization Minister Toshimitsu Motegi on April 15-16 in Washington | 第 1 段 | A |
+| S09 | Japan-U.S. Summit Meeting and Other Events（The Prime Minister in Action） | Prime Minister of Japan and His Cabinet | — | 2019-05-27 | https://japan.kantei.go.jp/98_abe/actions/201905/_00040.html | On May 27, 2019, Prime Minister Shinzo Abe held a summit meeting | 正文第 1 段 | A |
+| S10 | G20 Osaka Summit: First Day（The Prime Minister in Action） | Prime Minister of Japan and His Cabinet | — | 2019-06-28 | https://japan.kantei.go.jp/98_abe/actions/201906/_00064.html | On June 28, 2019, Prime Minister Shinzo Abe ... hosted the G20 Osaka Summit | 正文第 1 段 | A |
+| S11 | 令和元年7月21日執行 参議院議員通常選挙 速報結果 | 総務省（Ministry of Internal Affairs and Communications） | — | 2019-07-21 | https://www.soumu.go.jp/senkyo/senkyo_s/data/sangiin25/ | 令和元年7月21日執行 参議院議員通常選挙 | ページ見出し | A |
 
 ## 6. 初步事实与时间线
 
@@ -73,9 +77,9 @@
 
 时间线：
 
-- 2018-10-16：美方通知国会拟启动对日贸易谈判（待补：USTR 通知页）
-- 2019-04：美日启动贸易谈判（S02）
-- 2019-09-25：美日发表联合声明，宣布就贸易协定达成一致（S01，待核具体日期）
+- 2018-10-16：USTR 正式通知国会拟启动对日贸易谈判（S02）
+- 2019-04-15/16：USTR 与茂木在华盛顿会谈（S08）；S02 记谈判于 2019 年 4 月启动
+- 2019-09-25：美日发表联合声明，宣布就贸易协定达成一致（S02、S07）
 - 2019-10-07：签署 U.S.-Japan Trade Agreement 与 Digital Trade Agreement（S02）
 - 2020-01-01：两项协定生效（S05）
 
@@ -83,13 +87,13 @@
 
 | event_id | title | date | actors | issue_ids | source_id | text（60–100 字） | effect_suggestion | art | flavor | why |
 |---|---|---|---|---|---|---|---|---|---|---|
-| EV-01 | 谈判在华盛顿启动 | 2019-04-15 | us, jp | I1,I2 | S02 | 美日贸易谈判在华盛顿启动，美方要求日本在农产品上给出具体降税表，日方强调汽车关税不能成为新的压力点；双方同意按部门分组磋商。 | 美 trust +1；日 trust -1 | EV-01.jpg | 第一轮，先试探的不是价格，是顺序。 | 确定议程顺序：农产品先行、汽车悬而未决 |
-| EV-02 | 特朗普访日与首脑会谈 | 2019-05-26 | us, jp | I1,I2 | S01 | 特朗普以国宾身份访日，与安倍会谈贸易议题；美方公开称「协议很快达成」，日本坚持按 CP-TPP 水平谈，双方同意加快工作层磋商。 | 美 image +1；日 interest -1 | EV-02.jpg | 首脑的飞机还没落地，文本已经要收口。 | 提高谈判节奏，把「汽车关税」变成时间压力 |
-| EV-03 | 大阪 G20 成为窗口 | 2019-06-28 | us, jp | I2,I3 | S02 | 大阪 G20 期间，美日首脑确认继续谈贸易与数字贸易；美方暗示避免在峰会前升级汽车关税，日方则把数字规则作为可交换的筹码。 | 双方 trust +1 | EV-03.jpg | 峰会的合影，是给谈判用的时钟。 | 把数字贸易议题带入交换 |
-| EV-04 | 日本参议院选举 | 2019-07-21 | jp | I1 | S01 | 日本参议院选举结束，执政联盟保住多数；农业团体要求「不开放敏感品」，谈判代表据此在牛肉、猪肉、乳品上收紧让步幅度，选举结果使谈判代表更谨慎。 | 日 interest -1；美 trust -1 | EV-04.jpg | 选票把谈判桌往回拉了一格。 | 国内约束：农业让步的天花板被压低 |
-| EV-05 | 联合声明宣布达成一致 | 2019-09-25 | us, jp | I1,I2,I3 | S01 | 美日在联大期间发表声明，宣布就贸易协定达成一致：日本开放农产品，美方维持汽车关税现状；数字贸易协定同步公布，等待签署，双方争取年内完成生效程序。 | 双方 trust +2；美/日 image +1 | EV-05.jpg | 文本谈完了，签字还在等一个仪式。 | 决定性事件：把「交换」锁定成两个文本 |
+| EV-01 | 谈判在华盛顿启动 | 2019-04-15 | us, jp | I1,I2 | S08 | 美日贸易谈判在华盛顿启动，美方要求日本在农产品上给出具体降税表，日方强调汽车关税不能成为新的压力点；双方同意按部门分组磋商。 | 美 trust +1；日 trust -1 | EV-01.jpg | 第一轮，先试探的不是价格，是顺序。 | 确定议程顺序：农产品先行、汽车悬而未决 |
+| EV-02 | 特朗普访日与首脑会谈 | 2019-05-27 | us, jp | I1,I2 | S09 | 特朗普以国宾身份访日，与安倍会谈贸易议题；美方公开称「协议很快达成」，日本坚持按 CP-TPP 水平谈，双方同意加快工作层磋商。 | 美 image +1；日 interest -1 | EV-02.jpg | 首脑的飞机还没落地，文本已经要收口。 | 提高谈判节奏，把「汽车关税」变成时间压力 |
+| EV-03 | 大阪 G20 成为窗口 | 2019-06-28 | us, jp | I2,I3 | S02、S10 | 大阪 G20 期间，美日首脑确认继续谈贸易与数字贸易；美方暗示避免在峰会前升级汽车关税，日方则把数字规则作为可交换的筹码。 | 双方 trust +1 | EV-03.jpg | 峰会的合影，是给谈判用的时钟。 | 把数字贸易议题带入交换 |
+| EV-04 | 日本参议院选举 | 2019-07-21 | jp | I1 | S11 | 日本参议院选举结束，执政联盟保住多数；农业团体要求「不开放敏感品」，谈判代表据此在牛肉、猪肉、乳品上收紧让步幅度，选举结果使谈判代表更谨慎。 | 日 interest -1；美 trust -1 | EV-04.jpg | 选票把谈判桌往回拉了一格。 | 国内约束：农业让步的天花板被压低 |
+| EV-05 | 联合声明宣布达成一致 | 2019-09-25 | us, jp | I1,I2,I3 | S07 | 美日在联大期间发表声明，宣布就贸易协定达成一致：日本开放农产品，美方维持汽车关税现状；数字贸易协定同步公布，等待签署，双方争取年内完成生效程序。 | 双方 trust +2；美/日 image +1 | EV-05.jpg | 文本谈完了，签字还在等一个仪式。 | 决定性事件：把「交换」锁定成两个文本 |
 
-> 注：EV-01/EV-02/EV-03/EV-04/EV-05 的具体日期为公开时间线；EV-01/EV-03/EV-04 的日期与事实需 A 用浏览器复核（USTR 页面只记载「2019 年 4 月启动」与签署日）。**待核项已在本卡风险中列出。**
+> 注：EV-01–EV-05 日期均已核：4/15-16（S08）、5/27（S09）、6/28（S10）、7/21（S11）、9/25（S07）。事件内容为谈判过程概括，非逐字会议记录。
 
 ## 7. 可玩性自检
 
@@ -106,10 +110,7 @@
 ## 8. 风险与待确认 / 需协调事项
 
 - **敏感点**：贸易谈判涉及农产品国内政治，不写具体政客表态，只用机构立场。
-- **来源风险**：仅有美方 USTR 页面可稳定访问；日本外务省页面在本环境 403，缺日方一手来源，建议 A 用浏览器补一条日方官方来源（外务省或经产省）。
-- **待核实（A 浏览器复核）**：
-  - EV-01（2019-04-15）、EV-02（2019-05-26）、EV-03（2019-06-28）、EV-04（2019-07-21）的日期与事实出处；
-  - 2019-09-25 联合声明的官方文本链接；
-  - 2018-10-16 美方通知国会的文件。
+- **来源风险**：USTR 页面可访问；日方 S07（外务省，9/25）、S09（首相官邸，5/27）、S10（首相官邸，6/28 G20）、S11（总务省，7/21 选举）已补；经产省/外务省其他页面仍可能 403。
+- **待核实**：无日期待核；EV 内容为谈判过程概括，若 A 要求逐字记录，需另找会议纪要/联合声明全文。
 - **待 A 决策**：是否保留「汽车 232 关税」为议题（若认为太敏感，可换成「工业品原产地规则」）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/us-japan-trade-2019/插画清单.md`。
