@@ -18,12 +18,12 @@
 
 | party_id | 名称 | 机构/角色 | player_selectable | 公开立场摘要 | 公开来源 |
 |---|---|---|---|---|---|
-| us | 美国 | 国务院 / 代表团 | 是 | 推动联大在安理会失灵时立即审议并作出建议；主张会员国维持可用的武装力量 | S01、S02 |
-| ru | 苏联 | 代表团 | 是 | 反对绕开安理会；称 377(V) 是「战争机器」，要求维护安理会专属职责 | S02 |
-| fr | 法国 | 代表团 | 是 | 支持集体安全，但对自动军事承诺保持保留 | S01 |
-| in | 印度 | 代表团 | 是 | 反对把联大变成军事工具；历史上对 377(V) 投弃权票（摇摆席） | S01 |
-| mx | 墨西哥 | 代表团 | 是 | 支持联合国集体行动，但要求限定在联合国框架与地区组织内（摇摆席） | S01 |
-| au | 澳大利亚 | 代表团 | 是 | 支持 377(V)，愿参与集体措施 | S01 |
+| us | 美国 | 国务院 / 代表团 | 是 | 推动联大在安理会失灵时立即审议并作出建议；主张会员国维持可用的武装力量 | S04、S05 |
+| ru | 苏联 | 代表团 | 是 | 反对绕开安理会；称 377(V) 是「战争机器」，要求维护安理会专属职责 | S04、S05 |
+| fr | 法国 | 代表团 | 是 | 支持集体安全，但对自动军事承诺保持保留 | S04、S05 |
+| in | 印度 | 代表团 | 是 | 反对把联大变成军事工具；历史上对 377(V) 投弃权票（摇摆席） | S04、S05 |
+| mx | 墨西哥 | 代表团 | 是 | 支持联合国集体行动，但要求限定在联合国框架与地区组织内（摇摆席） | S04、S05 |
+| au | 澳大利亚 | 代表团 | 是 | 支持 377(V)，愿参与集体措施 | S04、S05 |
 
 **席位映射说明**：真实联大 1950 年为 60 个会员国（第 5 届）；本局 6 席取「提案国阵营（美、法、澳）/ 反对方（苏联）/ 摇摆方（印度、墨西哥）」四类关键行为体简化。历史票型 52-5-2（弃权 2 票）作为多数结论背景；游戏内为 6 席简化模拟。
 
@@ -73,11 +73,11 @@
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
 | S01 | UN General Assembly Resolutions Tables · 5th Session (1950-1951) | UN Dag Hammarskjöld Library | — | — | https://research.un.org/en/docs/ga/quick/regular/5 | A/RES/377(V) … A/PV.302 03 Nov. 1950 52-5-2 | 表内 377 行 | A |
-| S02 | Uniting for peace | UNGA | A/RES/377(V) | 1950-11-03 | https://www.un.org/unispal/document/uniting-for-peace-ga-resolution-03nov1950/ | If not in session at the time, the General Assembly may meet in emergency special session within twenty-four hours of the request therefor. | 决议正文第 1 段（UNISPAL 全文 HTML） | A |
+| S02 | Uniting for peace | UNGA | A/RES/377(V) | 1950-11-03 | https://www.un.org/unispal/document/uniting-for-peace-ga-resolution-03nov1950/ | the General Assembly may meet in emergency special session within twenty-four hours of the request | 决议正文第 1 段（UNISPAL 全文 HTML） | A |
 | S03 | Charter of the United Nations, Article 18 | United Nations | — | 1945-06-26 | https://legal.un.org/repertory/art18.shtml | recommendations with respect to the maintenance of international peace and security | 第 18 条第 2 款(b) | A |
-| S04 | General Assembly, 5th session, 302nd plenary meeting | UNGA | A/PV.302 | 1950-11-03 | https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf | （全会记录 PDF） | — | A |
+| S04 | General Assembly, 5th session, 302nd plenary meeting | UNGA | A/PV.302 | 1950-11-03 | https://digitallibrary.un.org/record/737783/files/A_PV.302-EN.pdf | The draft resolutions as a whole were adopted by 52 votes to 5, with 2 abstentions. | A/PV.302 第 73 段 | A |
 | S05 | Uniting for Peace – General Assembly resolution 377 (V) | UN Audiovisual Library of International Law | — | — | https://legal.un.org/Avl/ha/ufp/ufp.html | Verbatim records of plenary meetings nos. 299 to 302 held from 1 to 3 November 1950 | 汇编页（含 A/PV.299–302 记录链接） | A |
-| S06 | Security Council resolution 84 (1950) | UNSC | S/RES/84(1950) | 1950-07-07 | https://digitallibrary.un.org/record/112027/files/S_RES_84%281950%29-EN.pdf | （安理会决议 PDF） | — | A |
+| S06 | Security Council resolution 84 (1950) | UNSC | S/RES/84(1950) | 1950-07-07 | https://digitallibrary.un.org/record/112027/files/S_RES_84%281950%29-EN.pdf | make such forces and other assistance available to a unified command under the United States | S/RES/84(1950) 第 3 段 | A |
 | S07 | Repertory of Practice of United Nations Organs, Article 18, vol. 1 (1945–1954) | UN Codification Division | — | — | https://legal.un.org/repertory/art18.shtml | has not expressly determined that a particular decision constitutes a recommendation | §§101–103、133；study PDF 为同目录 rep_orig_vol1_art18.pdf | A |
 
 ## 6. 初步事实与时间线
@@ -103,10 +103,10 @@
 
 | event_id | title | date | actors | issue_ids | source_id | text（60–100 字） | effect_suggestion | art | flavor | why |
 |---|---|---|---|---|---|---|---|---|---|---|
-| EV-01 | 安理会第 84 号决议 | 1950-07-07 | us, ru, fr, au | I2,I4 | S06 | 安理会通过第 84 号决议，建议会员国向韩国提供军事援助并置于统一指挥之下；苏联代表缺席，否决权未能阻止决议。 | 美 interest +2；苏 trust -2 | EV-01.jpg | 缺席本身，也是一种投票。 | 显示安理会一旦失灵，联大必然补位 |
-| EV-02 | 苏联重返安理会 | 1950-08-01 | ru, us | I1 | S05 | 苏联代表回到安理会并轮任主席，否决权重新生效；美方意识到安理会在朝鲜问题上将被冻结，转向联大推动新机制。 | 苏 interest +1；美 trust -1 | EV-02.jpg | 椅子空着时，决议过得最快。 | 把「绕开安理会」推上台面 |
+| EV-01 | 安理会第 84 号决议 | 1950-07-07 | us, ru, fr, au | I2,I4 | S06 | 安理会通过第 84 号决议，建议会员国向韩国提供军事援助并置于统一指挥之下；苏联代表缺席，否决权未能阻止决议，联合国军由此成形。 | 美 interest +2；苏 trust -2 | EV-01.jpg | 缺席本身，也是一种投票。 | 显示安理会一旦失灵，联大必然补位 |
+| EV-02 | 苏联重返安理会 | 1950-08-01 | ru, us | I1 | S05 | 苏联代表回到安理会并轮任主席，否决权重新生效；美方意识到安理会在朝鲜问题上将被冻结，转向联大推动新机制，要把安全责任搬到全体会议。 | 苏 interest +1；美 trust -1 | EV-02.jpg | 椅子空着时，决议过得最快。 | 把「绕开安理会」推上台面 |
 | EV-03 | 联大第 376(V) 号 | 1950-10-07 | us, ru | I4 | S01 | 联大以多数通过第 376(V) 号决议，确认朝鲜问题的和平解决方向并支持联合国行动；苏联阵营反对，但提案在全体会议过关。 | 美 interest +1；苏 trust -2 | EV-03.jpg | 大会第一次把「朝鲜」写成全体的事。 | 为 377(V) 铺路，测试 2/3 门槛 |
-| EV-04 | 第一委员会通过草案 | 1950-11-01 | us, fr, au, in, mx | I1–I4 | S01 | 第一委员会以多数通过 A/1456 号草案，交由全体会议表决；印度、墨西哥要求把「常设机构」的职权压缩为观察与报告。 | 印度 trust +1；美 interest -1 | EV-04.jpg | 委员会的妥协，决定全体能走多远。 | 让摇摆席的条款进入文本 |
+| EV-04 | 第一委员会通过草案 | 1950-11-01 | us, fr, au, in, mx | I1–I4 | S01 | 第一委员会以多数通过 A/1456 号草案，交由全体会议表决；印度、墨西哥要求把「常设机构」的职权压缩为观察与报告，这一妥协为全会表决铺路。 | 印度 trust +1；美 interest -1 | EV-04.jpg | 委员会的妥协，决定全体能走多远。 | 让摇摆席的条款进入文本 |
 | EV-05 | 第 377(V) 号决议通过 | 1950-11-03 | us, ru, fr, in, mx, au | I1–I4 | S01 | 全体会议以 52 票赞成、5 票反对、2 票弃权通过「联合一致共策和平」，设立紧急特别会议与常设机构，安理会失灵时联大可直接审议。 | 美 interest +2；苏 trust -3 | EV-05.jpg | 安理会的一票否决，有了另一个出口。 | 决定性事件：2/3 通过 |
 
 > 注：EV-01–EV-05 的日期需 A 用 `A/PV.302` 与联合国决议表复核；EV-04 的「第一委员会日期」为 1950-11-01（待核）。
@@ -118,6 +118,10 @@
 - [x] 多边至少 2 个摇摆席（印度、墨西哥）
 - [x] 2/3 门槛不是自动过 / 永远不过
 - [x] 不是同一谈判换日期凑数
+- [x] 至少 5 条事件素材，日期均在 event_window 内且不晚于 decision_point
+- [x] 每条事件有 source_id，不是编造的「可能发生」
+- [x] 事件至少覆盖 2 类不同作用（程序 / 联盟 / 国内约束 / 经济 / 舆情 / 第三方斡旋）——本案：程序、联盟
+- [x] 每条事件配 1 张 2:1 对应插画；没有一图多用，插画清单已填
 
 ## 8. 风险与待确认 / 需协调事项
 

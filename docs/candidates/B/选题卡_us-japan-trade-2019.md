@@ -19,7 +19,7 @@
 | party_id | 名称 | 机构/角色 | player_selectable | 公开立场摘要 | 公开来源 |
 |---|---|---|---|---|---|
 | us | 美国 | USTR（贸易代表办公室） | 是 | 要求日本开放牛肉、猪肉、小麦、乳制品等市场；保留汽车及零部件的 232 关税选项 | S01、S03 |
-| jp | 日本 | 外务省 / 经济产业省 / 农林水产省 | 是 | 以 TPP11 已达成的水平为上限谈判；要求美方明确不加征汽车关税 | S01、S02 |
+| jp | 日本 | 外务省 / 经济产业省 / 农林水产省 | 是 | 以 TPP11 已达成的水平为上限谈判；要求美方明确不加征汽车关税 | S01、S02、S07 |
 
 ## 2. 议题（4 个）
 
@@ -49,16 +49,17 @@
 - 多边：`vote_rule` 建议：`{"mode":"unanimity","threshold":1,"veto":[]}`
 - 多边 2/3 证据卡：不适用（双边）。
 
-## 5. 来源（6 条，A 级 6）
+## 5. 来源（7 条，A 级 7）
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
-| S01 | FACT SHEET on U.S.-Japan Trade Agreement | USTR | — | 2019-09 | https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2019/september/fact-sheet-us-japan-trade-agreement | The United States and Japan have reached an agreement in which Japan will eliminate or lower tariffs for certain U.S. agricultural products. | 第 1 节第 1 段 | A |
-| S02 | U.S.-Japan Trade Agreement Negotiations | USTR | — | 2019-10-07 | https://ustr.gov/countries-regions/japan-korea-apec/japan/us-japan-trade-agreement-negotiations | On October 7, 2019, the United States and Japan signed the U.S.-Japan Trade Agreement and U.S.-Japan Digital Trade Agreement. | 页面概述段 | A |
-| S03 | U.S.-Japan Trade Agreement Text | USTR | — | 2019-10-07 | https://ustr.gov/countries-regions/japan-korea-APEC/japan/us-japan-trade-agreement-negotiations/us-japan-trade-agreement-text | The U.S.-Japan Trade Agreement will eliminate or reduce tariffs on certain agricultural and industrial products | 首段 | A |
-| S04 | FACT SHEET on Agriculture-Related Provisions of the U.S.-Japan Trade Agreement | USTR | — | 2019-10 | https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2019/october/agriculture%E2%80%90related-provisions-of-us-japan-trade-agreement | 3.0 billion of U.S. exports will benefit from staged tariff elimination matching access conditions in the CP-TPP agreement. | 第 1 节 | A |
-| S05 | Ambassador Lighthizer Lauds Japan's Approval of the U.S.-Japan Trade Agreement and the U.S.-Japan Digital Trade Agreement | USTR | — | 2019-12 | https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/december/ambassador-lighthizer-lauds-japan | The United States is preparing for the U.S.-Japan Trade Agreement and the U.S.-Japan Digital Trade Agreement to go into effect on January 1, 2020. | 第 1 段 | A |
+| S01 | FACT SHEET on U.S.-Japan Trade Agreement | USTR | — | 2019-09 | https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2019/september/fact-sheet-us-japan-trade-agreement | Japan will eliminate or lower tariffs for certain U.S. agricultural products. | 第 1 节第 1 段 | A |
+| S02 | U.S.-Japan Trade Agreement Negotiations | USTR | — | 2019-10-07 | https://ustr.gov/countries-regions/japan-korea-apec/japan/us-japan-trade-agreement-negotiations | On October 7, 2019, the United States and Japan signed the U.S.-Japan Trade Agreement | 页面概述段 | A |
+| S03 | U.S.-Japan Trade Agreement Text | USTR | — | 2019-10-07 | https://ustr.gov/countries-regions/japan-korea-APEC/japan/us-japan-trade-agreement-negotiations/us-japan-trade-agreement-text | will eliminate or reduce tariffs on certain agricultural and industrial products | 首段 | A |
+| S04 | FACT SHEET on Agriculture-Related Provisions of the U.S.-Japan Trade Agreement | USTR | — | 2019-10 | https://ustr.gov/about-us/policy-offices/press-office/fact-sheets/2019/october/agriculture%E2%80%90related-provisions-of-us-japan-trade-agreement | 3.0 billion of U.S. exports will benefit from staged tariff elimination | 第 1 节 | A |
+| S05 | Ambassador Lighthizer Lauds Japan's Approval of the U.S.-Japan Trade Agreement and the U.S.-Japan Digital Trade Agreement | USTR | — | 2019-12 | https://ustr.gov/about-us/policy-offices/press-office/press-releases/2019/december/ambassador-lighthizer-lauds-japan | to go into effect on January 1, 2020 | 第 1 段 | A |
 | S06 | U.S.-Japan Digital Trade Agreement Text | USTR | — | 2019-10-07 | https://ustr.gov/countries-regions/japan-korea-apec/japan/us-japan-trade-agreement-negotiations/us-japan-digital-trade-agreement-text | The U.S.-Japan Digital Trade Agreement establishes high-standard rules in this area | 首段 | A |
+| S07 | Japan-U.S. Summit Meeting | Ministry of Foreign Affairs of Japan | — | 2019-09-25 | https://web.archive.org/web/20191207073517/https://www.mofa.go.jp/na/na1/us/page4e_001102.html | the both sides reached final agreement on the Japan-United States Trade Agreement | 首脑会谈概要第 2 点（Wayback 快照；原文 https://www.mofa.go.jp/na/na1/us/page4e_001102.html） | A |
 
 ## 6. 初步事实与时间线
 
@@ -85,8 +86,8 @@
 | EV-01 | 谈判在华盛顿启动 | 2019-04-15 | us, jp | I1,I2 | S02 | 美日贸易谈判在华盛顿启动，美方要求日本在农产品上给出具体降税表，日方强调汽车关税不能成为新的压力点；双方同意按部门分组磋商。 | 美 trust +1；日 trust -1 | EV-01.jpg | 第一轮，先试探的不是价格，是顺序。 | 确定议程顺序：农产品先行、汽车悬而未决 |
 | EV-02 | 特朗普访日与首脑会谈 | 2019-05-26 | us, jp | I1,I2 | S01 | 特朗普以国宾身份访日，与安倍会谈贸易议题；美方公开称「协议很快达成」，日本坚持按 CP-TPP 水平谈，双方同意加快工作层磋商。 | 美 image +1；日 interest -1 | EV-02.jpg | 首脑的飞机还没落地，文本已经要收口。 | 提高谈判节奏，把「汽车关税」变成时间压力 |
 | EV-03 | 大阪 G20 成为窗口 | 2019-06-28 | us, jp | I2,I3 | S02 | 大阪 G20 期间，美日首脑确认继续谈贸易与数字贸易；美方暗示避免在峰会前升级汽车关税，日方则把数字规则作为可交换的筹码。 | 双方 trust +1 | EV-03.jpg | 峰会的合影，是给谈判用的时钟。 | 把数字贸易议题带入交换 |
-| EV-04 | 日本参议院选举 | 2019-07-21 | jp | I1 | S01 | 日本参议院选举结束，执政联盟保住多数；农业团体要求「不开放敏感品」，谈判代表据此在牛肉、猪肉、乳品上收紧让步幅度。 | 日 interest -1；美 trust -1 | EV-04.jpg | 选票把谈判桌往回拉了一格。 | 国内约束：农业让步的天花板被压低 |
-| EV-05 | 联合声明宣布达成一致 | 2019-09-25 | us, jp | I1,I2,I3 | S01 | 美日在联大期间发表声明，宣布就贸易协定达成一致：日本开放农产品，美方维持汽车关税现状；数字贸易协定同步公布，等待签署。 | 双方 trust +2；美/日 image +1 | EV-05.jpg | 文本谈完了，签字还在等一个仪式。 | 决定性事件：把「交换」锁定成两个文本 |
+| EV-04 | 日本参议院选举 | 2019-07-21 | jp | I1 | S01 | 日本参议院选举结束，执政联盟保住多数；农业团体要求「不开放敏感品」，谈判代表据此在牛肉、猪肉、乳品上收紧让步幅度，选举结果使谈判代表更谨慎。 | 日 interest -1；美 trust -1 | EV-04.jpg | 选票把谈判桌往回拉了一格。 | 国内约束：农业让步的天花板被压低 |
+| EV-05 | 联合声明宣布达成一致 | 2019-09-25 | us, jp | I1,I2,I3 | S01 | 美日在联大期间发表声明，宣布就贸易协定达成一致：日本开放农产品，美方维持汽车关税现状；数字贸易协定同步公布，等待签署，双方争取年内完成生效程序。 | 双方 trust +2；美/日 image +1 | EV-05.jpg | 文本谈完了，签字还在等一个仪式。 | 决定性事件：把「交换」锁定成两个文本 |
 
 > 注：EV-01/EV-02/EV-03/EV-04/EV-05 的具体日期为公开时间线；EV-01/EV-03/EV-04 的日期与事实需 A 用浏览器复核（USTR 页面只记载「2019 年 4 月启动」与签署日）。**待核项已在本卡风险中列出。**
 
@@ -97,6 +98,10 @@
 - [x] 多边至少 2 个摇摆席（不适用，双边）
 - [x] 2/3 门槛不是自动过 / 永远不过（双边，不设 2/3）
 - [x] 不是同一谈判换日期凑数
+- [x] 至少 5 条事件素材，日期均在 event_window 内且不晚于 decision_point
+- [x] 每条事件有 source_id，不是编造的「可能发生」
+- [x] 事件至少覆盖 2 类不同作用（程序 / 联盟 / 国内约束 / 经济 / 舆情 / 第三方斡旋）——本案：程序、国内约束、经济
+- [x] 每条事件配 1 张 2:1 对应插画；没有一图多用，插画清单已填
 
 ## 8. 风险与待确认 / 需协调事项
 

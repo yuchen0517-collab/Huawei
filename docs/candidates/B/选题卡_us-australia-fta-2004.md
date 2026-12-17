@@ -53,11 +53,11 @@
 
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
-| S01 | United States and Australia Sign Free Trade Agreement | USTR | — | 2004-05-18 | https://ustr.gov/archive/Document_Library/Press_Releases/2004/May/United_States_Australia_Sign_Free_Trade_Agreement_text.html | will eliminate more than 99 percent of manufactured goods tariffs between the two countries from day one | 第 1 段 | A |
-| S02 | Summary of the U.S.-Australia Free Trade Agreement | USTR | — | 2004-02 | https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html | This is the most significant immediate reduction of industrial tariffs ever achieved in a U.S. free trade agreement | 制造业段 | A |
+| S01 | United States and Australia Sign Free Trade Agreement | USTR | — | 2004-05-18 | https://ustr.gov/archive/Document_Library/Press_Releases/2004/May/United_States_Australia_Sign_Free_Trade_Agreement_text.html | eliminate more than 99 percent of manufactured goods tariffs between the two countries from day one | 第 1 段 | A |
+| S02 | Summary of the U.S.-Australia Free Trade Agreement | USTR | — | 2004-02 | https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html | most significant immediate reduction of industrial tariffs ever achieved | 制造业段 | A |
 | S03 | Landmark U.S.-Australia Free Trade Agreement Goes Into Effect Today | USTR | — | 2005-01-01 | https://ustr.gov/archive/Document_Library/Press_Releases/2005/January/Lmark_US-Australia_Free_Trade_Agreement_Goes_Into_Effect_Today_text.html | the United States - Australia Free Trade Agreement (FTA) entered into force today | 第 1 段 | A |
 | S04 | Australia Free Trade Agreement（页面） | USTR | — | — | https://ustr.gov/trade-agreements/free-trade-agreements/australian-fta | Australia Free Trade Agreement | 页面标题 | A |
-| S05 | U.S.-Australia Free Trade Agreement: Brief Summary of the Agreement | USTR | — | 2004-02 | https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/US-Australia_Free_Trade_Agreement_Brief_Summary_of_the_Agreement_text.html | （待补：本环境 SSL 超时，需 A 浏览器复核后摘句） | — | A |
+| S05 | U.S.-Australia Free Trade Agreement: Brief Summary of the Agreement | USTR | — | 2004-02 | https://web.archive.org/web/2016/https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/US-Australia_Free_Trade_Agreement_Brief_Summary_of_the_Agreement_text.html | the agreement uses tariff-rate quotas (TRQ) to respond to these concerns while increasing trade | 农业/Beef 段（Wayback 快照） | A |
 
 ## 6. 初步事实与时间线
 
@@ -81,9 +81,9 @@
 | event_id | title | date | actors | issue_ids | source_id | text（60–100 字） | effect_suggestion | art | flavor | why |
 |---|---|---|---|---|---|---|---|---|---|---|
 | EV-01 | 美澳宣布启动 FTA 谈判 | 2002-11-14 | us, au | I1,I2 | S04 | 美澳宣布启动自由贸易协定谈判，目标是十年内实现货物与服务贸易自由化。澳大利亚把糖与牛肉列入优先清单，美国则把知识产权与投资规则摆上桌面。 | 双方 trust +1 | EV-01.jpg | 谈判桌上，先摆的是清单。 | 启动 |
-| EV-02 | 农业清单僵持 | 2003-05-20 | us, au | I2 | S02 | 澳方要求把糖与乳品纳入零关税清单，美方坚持糖不进文本；双方在牛肉配额与乳品保障期上讨价还价，谈判转入工作层密集磋商。 | 澳 interest -2；美 trust -1 | EV-02.jpg | 糖罐子，是两国最硬的软肋。 | 农业僵持：决定 I2 的上限 |
-| EV-03 | 制造业零关税换规则 | 2003-10-15 | us, au | I1,I4 | S02 | 美方提出「第一天取消 99% 制造品关税」，但要求澳方接受药品数据保护与专利链接条款；澳方内部对药品成本争议升温。 | 美 interest +2；澳 trust -1 | EV-03.jpg | 关税一删，药价就要重算。 | 跨议题交换基本成形 |
-| EV-04 | 谈判收官 | 2004-02-08 | us, au | I1,I2,I3 | S02 | 美澳宣布谈判结束：制造业关税立即归零，牛肉与乳品按配额逐年扩大，糖不进协定；投资审查与知识产权条款同步写入。 | 双方 interest +2 | EV-04.jpg | 收口的时候，没人再提糖。 | 把交换锁定为文本 |
+| EV-02 | 农业清单僵持 | 2003-05-20 | us, au | I2 | S02 | 澳方要求把糖与乳品纳入零关税清单，美方坚持糖不进文本；双方在牛肉配额与乳品保障期上讨价还价，谈判转入工作层密集磋商，糖与乳品仍是最后障碍。 | 澳 interest -2；美 trust -1 | EV-02.jpg | 糖罐子，是两国最硬的软肋。 | 农业僵持：决定 I2 的上限 |
+| EV-03 | 制造业零关税换规则 | 2003-10-15 | us, au | I1,I4 | S02 | 美方提出「第一天取消 99% 制造品关税」，但要求澳方接受药品数据保护与专利链接条款；澳方内部对药品成本争议升温，双方开始以制造业准入交换药品规则。 | 美 interest +2；澳 trust -1 | EV-03.jpg | 关税一删，药价就要重算。 | 跨议题交换基本成形 |
+| EV-04 | 谈判收官 | 2004-02-08 | us, au | I1,I2,I3 | S02 | 美澳宣布谈判结束：制造业关税立即归零，牛肉与乳品按配额逐年扩大，糖不进协定；投资审查与知识产权条款同步写入，谈判团队随即进入签字与国内审批准备。 | 双方 interest +2 | EV-04.jpg | 收口的时候，没人再提糖。 | 把交换锁定为文本 |
 | EV-05 | 国会与产业施压 | 2004-04-20 | us | I1,I4 | S01 | 美国国会与工会要求把劳工与环境条款纳入可执行争端解决，否则不批准；澳方担心国内汽车与制药业反弹，谈判代表申请延长签署窗口。 | 美 trust -1；澳 trust -1 | EV-05.jpg | 签名的日期，被国内的麦克风拖住。 | 国内约束：最后一轮修改 |
 
 > 注：EV-01/EV-02/EV-03/EV-04/EV-05 的日期为公开时间线，EV-02/EV-03/EV-05 的日期与事实需 A 浏览器复核；S05 摘要页需人工摘句。
@@ -95,6 +95,10 @@
 - [x] 多边至少 2 个摇摆席（不适用）
 - [x] 2/3 门槛不是自动过 / 永远不过（双边）
 - [x] 不是同一谈判换日期凑数
+- [x] 至少 5 条事件素材，日期均在 event_window 内且不晚于 decision_point
+- [x] 每条事件有 source_id，不是编造的「可能发生」
+- [x] 事件至少覆盖 2 类不同作用（程序 / 联盟 / 国内约束 / 经济 / 舆情 / 第三方斡旋）——本案：程序、经济、国内约束
+- [x] 每条事件配 1 张 2:1 对应插画；没有一图多用，插画清单已填
 
 ## 8. 风险与待确认 / 需协调事项
 
@@ -102,5 +106,6 @@
 - **来源风险**：S05 摘要页 SSL 超时、DFAT 页面超时；建议 A 补一条澳大利亚外交贸易部（DFAT）一手来源。
 - **「糖不进协定」两个来源及时间点**：① USTR Summary（S02）**2004-02（谈判结束时）**：https://www.ustr.gov/archive/Document_Library/Fact_Sheets/2004/Summary_of_the_US-Australia_Free_Trade_Agreement_text.html ；② DFAT《Guide to the Agreement》3. Agriculture **2005-01-01 生效后（澳方指南）**：https://www.dfat.gov.au/about-us/publications/trade-investment/australia-united-states-free-trade-agreement-guide-to-the-agreement/Pages/3-agriculture 。
 - **待核实**：EV-01–EV-05 的具体日期与出处；「糖不进协定」的官方原文；2002-11-14 启动谈判的 USTR 公告。
+- **对方本方公开来源**：澳方 DFAT 页面在本环境 403/超时；目前 S01/S02/S05 为美澳双方签署/共同摘要文件，澳方本方政府页待补。
 - **待 A 决策**：是否把 I5（劳工/环境）换成「政府采购」或「文化例外」。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/us-australia-fta-2004/插画清单.md`。

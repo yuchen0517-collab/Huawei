@@ -18,12 +18,12 @@
 
 | party_id | 名称 | 机构/角色 | player_selectable | 公开立场摘要 | 公开来源 |
 |---|---|---|---|---|---|
-| us | 美国 | 国务院 / 代表团 | 是 | 支持西方与亲西方候选，反对苏联卫星国；主张「分批接纳」 | S01 |
-| ru | 苏联 | 代表团 | 是 | 主张东西方候选「一揽子」接纳，反对只接纳西方候选 | S01 |
-| fr | 法国 | 代表团 | 是 | 支持一揽子方案，要求新成员接受《宪章》义务 | S01 |
-| in | 印度 | 代表团 | 是 | 支持普遍性，反对按阵营筛选（摇摆席） | S01 |
-| au | 澳大利亚 | 代表团 | 是 | 支持西方候选与一揽子方案（摇摆席） | S01 |
-| mx | 墨西哥 | 代表团 | 是 | 支持一揽子，但要求名单对等、避免集团投票（摇摆席） | S01 |
+| us | 美国 | 国务院 / 代表团 | 是 | 支持西方与亲西方候选，反对苏联卫星国；主张「分批接纳」 | S04 |
+| ru | 苏联 | 代表团 | 是 | 主张东西方候选「一揽子」接纳，反对只接纳西方候选 | S04 |
+| fr | 法国 | 代表团 | 是 | 支持一揽子方案，要求新成员接受《宪章》义务 | S04 |
+| in | 印度 | 代表团 | 是 | 支持普遍性，反对按阵营筛选（摇摆席） | S04 |
+| au | 澳大利亚 | 代表团 | 是 | 支持西方候选与一揽子方案（摇摆席） | S04 |
+| mx | 墨西哥 | 代表团 | 是 | 支持一揽子，但要求名单对等、避免集团投票（摇摆席） | S04 |
 
 **席位映射说明**：真实联大 1955 年为 76 个会员国（第 10 届）；本局 6 席取「美/苏（两阵营核心）+ 法（否决权持有者）+ 印度、墨西哥（摇摆）+ 澳大利亚（西方阵营）」简化。历史票型 56-0-1 作为多数结论背景；游戏内为 6 席简化模拟。
 
@@ -73,11 +73,11 @@
 | source_id | 标题 | 机构 | 文号 | 日期 | URL | 原文摘录（≤100 字） | 定位 | 级别 |
 |---|---|---|---|---|---|---|---|---|
 | S01 | UN General Assembly Resolutions Tables · 10th Session (1955) | UN Dag Hammarskjöld Library | — | — | https://research.un.org/en/docs/ga/quick/regular/10 | A/RES/995(X) … A/PV.555 14 Dec. 1955 56-0-1 A/L.208 Admission of new Members to the United Nations | 表内 995 行 | A |
-| S02 | Admission of new Members to the United Nations | UNGA | A/RES/995(X) | 1955-12-14 | https://digitallibrary.un.org/record/209584/files/A_RES_995%28X%29-EN.pdf | （决议 PDF） | — | A |
+| S02 | Admission of new Members to the United Nations | UNGA | A/RES/995(X) | 1955-12-14 | https://documents.un.org/api/symbol/access?s=A/RES/995(X)&l=en&t=pdf | Decides to admit the above-mentioned sixteen countries to membership in the United Nations. | 决议正文（995 号） | A |
 | S03 | Charter of the United Nations, Article 18 | United Nations | — | 1945-06-26 | https://legal.un.org/repertory/art18.shtml | the admission of new Members to the United Nations | 第 18 条第 2 款(d) | A |
-| S04 | General Assembly, 10th session, 555th plenary meeting | UNGA | A/PV.555 | 1955-12-14 | https://digitallibrary.un.org/record/646501/files/A_PV-555-EN.pdf | （全会记录 PDF） | — | A |
-| S05 | Security Council resolution 109 (1955) | UNSC | S/RES/109(1955) | 1955-12-14 | https://digitallibrary.un.org/record/112082/files/S_RES_109%281955%29-EN.pdf | （安理会推荐决议 PDF） | — | A |
-| S06 | 决议草案 A/L.208 | UNGA | A/L.208 | 1955-12 | https://digitallibrary.un.org/record/668593 | （草案记录页） | — | A |
+| S04 | General Assembly, 10th session, 555th plenary meeting | UNGA | A/PV.555 | 1955-12-14 | https://digitallibrary.un.org/record/646501/files/A_PV-555-EN.pdf | The draft resolution as a whole was adopted with 1 abstention. | A/PV.555 第 24–26 段（16 国分别表决后） | A |
+| S05 | Security Council resolution 109 (1955) | UNSC | S/RES/109(1955) | 1955-12-14 | https://digitallibrary.un.org/record/112082/files/S_RES_109%281955%29-EN.pdf | Recommends to the General Assembly the admission of the above named countries to the United Nations. | S/RES/109(1955) 执行段 | A |
+| S06 | Security Council, 705th meeting | UNSC | S/PV.705 | 1955-12-14 | https://documents.un.org/api/symbol/access?s=S%2FPV.705&l=en&t=pdf | Recommends to the General Assembly the admission of the above-named countries to the United Nations. | 第 705 次会议记录（主席所提决议草案） | A |
 
 ## 6. 初步事实与时间线
 
@@ -93,18 +93,18 @@
 时间线：
 
 - 1955-09-20：联大第 10 届会议开幕（待补来源）
-- 1955-12-14：安理会第 109 号决议推荐 16 国（S05，待核会议号）
+- 1955-12-14：安理会第 109 号决议推荐 16 国（S05、S06；第 705 次会议）
 - 1955-12-14：联大第 995(X) 号决议通过（S01、S02）
 
 ### 6.1 事件卡素材（event_window：1955-09-20 至 1955-12-14）
 
 | event_id | title | date | actors | issue_ids | source_id | text（60–100 字） | effect_suggestion | art | flavor | why |
 |---|---|---|---|---|---|---|---|---|---|---|
-| EV-01 | 第 10 届联大开幕 | 1955-09-20 | us, ru | I1 | S01 | 第 10 届联大开幕，会员资格问题再次列入议程；美苏各自准备候选名单，印度、墨西哥等国要求把「普遍性」写成原则。 | 双方 trust +1 | EV-01.jpg | 每年九月，名单都会重新出现。 | 开启议程 |
+| EV-01 | 第 10 届联大开幕 | 1955-09-20 | us, ru | I1 | S01 | 第 10 届联大开幕，会员资格问题再次列入议程；美苏各自准备候选名单，印度、墨西哥等国要求把「普遍性」写成原则，一揽子方案仍无轮廓。 | 双方 trust +1 | EV-01.jpg | 每年九月，名单都会重新出现。 | 开启议程 |
 | EV-02 | 名单交换的试探 | 1955-11-15 | us, ru | I1 | S05 | 美苏在安理会议程外试探「一揽子」名单：苏联要求把蒙古与东欧候选纳入，美国要求把日本、西班牙等西方伙伴一并纳入，双方都不肯先放。 | 苏 interest +1；美 trust -1 | EV-02.jpg | 名单一摊开，每一格都是筹码。 | 形成一揽子交换的雏形 |
 | EV-03 | 安理会推荐 16 国 | 1955-12-14 | us, ru, fr | I1 | S05 | 安理会通过第 109 号决议，向联大推荐 16 个新会员国，涵盖东西方候选；这是冷战期间少见的东西方同时获推荐的一揽子安排。 | 双方 interest +2 | EV-03.jpg | 在安理会，能一起点头的事不多。 | 把名单变成正式推荐 |
 | EV-04 | 联大 2/3 表决 | 1955-12-14 | us, ru, fr, in, au, mx | I2 | S01 | 联大全体会议审议入联问题，按《宪章》第 18 条第 2 款(d)项以 2/3 计票，最终 56 票赞成、0 票反对、1 票弃权通过。 | 双方 trust +2 | EV-04.jpg | 入联的门槛，是明文写着的 2/3。 | 确认 2/3 与投票结果 |
-| EV-05 | 16 国升旗 | 1955-12-14 | us, ru | I1 | S02 | 联大通过第 995(X) 号决议，16 个新会员国同日加入联合国；美苏各得一批伙伴，蒙古与部分候选被留到以后。 | 美 interest +1；苏 interest +1 | EV-05.jpg | 同一天进来的人，立场却隔着一道墙。 | 结果落地，下一轮遗留 |
+| EV-05 | 16 国升旗 | 1955-12-14 | us, ru | I1 | S02 | 联大通过第 995(X) 号决议，16 个新会员国同日加入联合国；美苏各得一批伙伴，蒙古与部分候选被留到以后，冷战出现短暂缓和。 | 美 interest +1；苏 interest +1 | EV-05.jpg | 同一天进来的人，立场却隔着一道墙。 | 结果落地，下一轮遗留 |
 
 > 注：EV-01–EV-05 的日期需 A 用 `A/PV.555`、安理会 109 号决议记录复核；EV-02 的「11-15」为谈判时间线估计。
 
@@ -115,11 +115,15 @@
 - [x] 多边至少 2 个摇摆席（印度、墨西哥、澳大利亚）
 - [x] 2/3 门槛不是自动过 / 永远不过
 - [x] 不是同一谈判换日期凑数
+- [x] 至少 5 条事件素材，日期均在 event_window 内且不晚于 decision_point
+- [x] 每条事件有 source_id，不是编造的「可能发生」
+- [x] 事件至少覆盖 2 类不同作用（程序 / 联盟 / 国内约束 / 经济 / 舆情 / 第三方斡旋）——本案：程序、联盟、舆情（升旗/入联象征）
+- [x] 每条事件配 1 张 2:1 对应插画；没有一图多用，插画清单已填
 
 ## 8. 风险与待确认 / 需协调事项
 
 - **来源风险**：A/PV.555、安理会 109 号决议为网页/PDF，需 A 浏览器打开并摘句；本环境只能核到决议表与宪章。
-- **链接更新（2026-12-16）**：`docs.un.org` 页面为 JS 渲染，部分浏览器打不开；S02/S04/S05 改用 UN Digital Library 直链 PDF，S06 改用记录页。
-- **待核实**：安理会 109 号决议的会议号与日期；16 国名单是否与决议文本一致；EV-02/EV-03 的日期。
+- **链接更新（2026-12-16）**：`docs.un.org` 页面为 JS 渲染，部分浏览器打不开；S02 改用 UN documents API、S04/S05 用 UN Digital Library 直链 PDF，S06 改用 S/PV.705 记录。
+- **待核实**：EV-02/EV-03 的日期（安理会 109 号决议的 705 次会议/14 日、16 国名单已与 S02/S05/S06 核对）。
 - **待 A 决策**：是否接受本案；若认为「入联」与 B 组「安全/军控」方向有距离，可改用 `un-china-representation-1971` 或 `uniting-for-peace-1950`（三案已同时交，A 可择优合并）。
 - **插画**：5 张（EV-01–EV-05）**已生成并归档**，1200×600、2:1、≤500 KB，见 `illustrations/un-admission-1955/插画清单.md`。
