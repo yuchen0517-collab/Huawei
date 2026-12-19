@@ -1046,6 +1046,8 @@
     var url = new URL(PAGE, location.href);
     opens += 1;
     url.searchParams.set("from", "table");
+    /* 完整流程示范打开外交渠道时，直接停在「发出邀请」，方便看到私下联络的实际操作界面。 */
+    if (window.__fullDemoActive) url.searchParams.set("view", "send");
     if (window.__engineBridge) url.searchParams.set("engine", "1");
     if (st && st.round) url.searchParams.set("round", String(st.round));
     url.searchParams.set("open", String(opens));
