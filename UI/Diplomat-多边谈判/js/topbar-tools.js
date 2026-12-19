@@ -165,7 +165,7 @@
     wrap.innerHTML =
       '<button class="brand-tool brand-tool--help" type="button" data-tool="help"' +
       ' aria-haspopup="menu" aria-expanded="false" aria-controls="' + HELP_MENU_ID + '"' +
-      ' aria-label="帮助与资料" title="帮助与资料 · 角色卡 / 简报 / 谈判树 / 使用手册">' +
+      ' aria-label="帮助与资料" title="帮助与资料 · 角色卡 / 简报 / 谈判树 / 新手教学">' +
       '<span class="brand-tool__mark" aria-hidden="true">?</span>' +
       "</button>";
     return wrap;
@@ -178,7 +178,7 @@
       { id: "role-card", label: "角色卡", title: "打开角色卡（公开页 / 机密页）" },
       { id: "briefing", label: "简报", title: "打开谈判简报（背景与议题）" },
       { id: "tree", label: "谈判树", title: "打开谈判树（回合与发言脉络）" },
-      { id: "manual", label: "使用手册", title: "打开使用手册" },
+      { id: "manual", label: "新手教学", title: "重看当前页面教学" },
     ];
     var buttons = "";
     for (var i = 0; i < options.length; i += 1) {
@@ -602,7 +602,11 @@
       var treeButton = document.querySelector('.topbar [data-action="show-tree"]');
       if (treeButton) treeButton.click();
     } else if (action === "manual") {
-      guide.show();
+      if (window.DiplomatTour && typeof window.DiplomatTour.replayCurrentPage === "function") {
+        window.DiplomatTour.replayCurrentPage();
+      } else {
+        guide.show();
+      }
     }
   }
 

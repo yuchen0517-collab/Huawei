@@ -222,6 +222,10 @@
 
   function onFrameKey(event) {
     if (done) return;
+    /* 子页正在显示新手教学时，按键交给教学层处理，避免 Esc 直接关掉简报/角色卡 */
+    try {
+      if (frame && frame.contentDocument && frame.contentDocument.querySelector('.dpt-root')) return;
+    } catch (error) { /* ignore */ }
     if (event.key === 'Escape' || event.key === 'Esc') {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -233,6 +237,8 @@
     if (done) return;
     var el = event.target;
     if (!el || !el.closest) return;
+    /* 教学层的按钮/高亮不属于纸张内容，别让它们触发“点外部关闭” */
+    if (el.closest('.dpt-root')) return;
     trace('frame-click:' + (el.tagName || '?') + '.' + String(el.className || '').slice(0, 28));
 
     if (step === STEP_BRIEF) {

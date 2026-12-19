@@ -337,6 +337,17 @@
     max-width:760px;
     pointer-events:auto;
   }
+  .aux-link{
+    position:relative; z-index:2; margin:18px 0 0;
+    text-align:center; font-size:12px; letter-spacing:.12em;
+    color:rgba(232,213,184,.62); pointer-events:auto;
+  }
+  .aux-link a{
+    color:#e2bf8e; text-decoration:none;
+    border-bottom:1px solid rgba(226,191,142,.34);
+    padding-bottom:2px; transition:color .25s ease,border-color .25s ease;
+  }
+  .aux-link a:hover,.aux-link a:focus-visible{color:#ffe1ab;border-color:rgba(255,225,171,.72);}
   .cta-frame{
     position:relative; display:inline-flex;
     border:0; text-decoration:none; cursor:pointer;
@@ -771,10 +782,11 @@
       <a class="cta-frame cta-primary" href="../select/select%203.0.html" aria-label="开始谈判，进入起手式">
         <span class="cta-rim"><span class="cta-btn"><i class="cta-light" aria-hidden="true"></i>开始谈判</span></span>
       </a>
-      <a class="cta-frame cta-ghost" href="../learn/index.html" aria-label="打开使用手册">
-        <span class="cta-rim"><span class="cta-btn"><i class="cta-light" aria-hidden="true"></i>使用手册</span></span>
+      <a class="cta-frame cta-ghost" href="../select/select%203.0.html?tour=1" aria-label="打开新手教学">
+        <span class="cta-rim"><span class="cta-btn"><i class="cta-light" aria-hidden="true"></i>新手教学</span></span>
       </a>
     </nav>
+    <p class="aux-link"><a href="../learn/index.html">谈判知识 · 三关基础课</a></p>
   </div>
 </main>
 

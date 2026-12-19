@@ -149,6 +149,8 @@
   document.addEventListener('click', function (event) {
     var el = event.target;
     if (!el || !el.closest) return;
+    /* 新手教学层不是“纸张以外”，点它的按钮不应关闭简报 */
+    if (el.closest('.dpt-root')) return;
     if (el.closest('#noticeClose')) {
       event.preventDefault();
       event.stopPropagation();
@@ -159,11 +161,13 @@
   }, true);
 
   document.addEventListener('keydown', function (event) {
+    if (document.querySelector('.dpt-root')) return;
     if (event.key !== 'Escape' && event.key !== 'Esc') return;
     event.preventDefault();
     notify('advance');
   }, true);
 })();
 </script>
+<script src="../learn/tour/tour.js?v=1"></script>
 </body>
 </html>
