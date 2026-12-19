@@ -11062,4 +11062,12 @@ if __name__ == "__main__":
     else:
         print("[mode] offline - 没读到 DEEPSEEK_API_KEY / key.txt，使用离线对手")
 
-    uvicorn.run(app, host="127.0.0.1", port=8765)
+    # NEG_HOST 默认仍然只听本机；局域网试玩时用 NEG_HOST=0.0.0.0 让同网段设备访问。
+    # NEG_PORT 默认 8765；防火墙只放行了别的 Python 时，可让本服务退到回环端口由转发器对外。
+    host = (os.environ.get("NEG_HOST") or "127.0.0.1").strip() or "127.0.0.1"
+    port = int((os.environ.get("NEG_PORT") or "8765").strip() or "8765")
+    if host != "127.0.0.1":
+        print(f"[net] 后端监听 {host}:{port} —— 同局域网设备可访问")
+    else:
+        print(f"[net] 后端监听 {host}:{port}（仅本机）")
+    uvicorn.run(app, host=host, port=port)

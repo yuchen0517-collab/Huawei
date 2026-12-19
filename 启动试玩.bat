@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 set "PY=%~dp0.venv\Scripts\python.exe"
-set "HOME_URL=http://127.0.0.1:8000/play.html"
+set "HOME_URL=http://127.0.0.1:8000/first%%20page/first%%20page%%203.0.html"
 
 if not exist "%PY%" (
   echo [错误] 没找到 .venv\Scripts\python.exe
@@ -53,4 +53,5 @@ start "" "%HOME_URL%"
 echo.
 echo 已打开首页: %HOME_URL%
 echo 后端窗口和前端窗口请保持开启；关掉窗口即停止服务。
+echo 想让同一个局域网的其他设备也能玩：双击 启动试玩_局域网.bat
 pause
