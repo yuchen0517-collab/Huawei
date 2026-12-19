@@ -1,0 +1,374 @@
+/* ================================================================
+   暗线邀请 · 下滑提示条（badge）
+   ================================================================
+   对应组件：../Diplomat-多边谈判/js/invite-badge.js（DOM 与交互）
+
+   为什么会有这一条：
+     暗线（PRD FR-08）里，桌子对面的 Agent 可以主动向玩家递一张交易单
+     （引擎侧 initiated_by=ai、turn=counterparty 的那些 pending 单）。
+     之前牌桌只在「外交渠道」那张卡上开一个入口，邀请本身没有落点：
+     玩家不看右侧栏就永远不知道有人递话。这里补一条从顶栏下方滑下来的提示条，
+     点开与「外交渠道 → 非正式沟通」走同一扇门（#icLayer 装 非正式沟通.html），
+     只是停在「01 查看邀请」并带上这一单的名单与条款。
+
+   形态：
+     .ib-stack   整条栈：固定在顶栏下方、水平居中；窄屏收成一条。
+     .ib-item    一条邀请：斜切角（8px）+ 渐变描边，从上方滑下（--ib-order 错峰）。
+     .ib-main    整条可点：国旗 / 「XX代表团 向您发出邀请」/ 「第 N 轮 · 时间 · 查看邀请单」。
+     .ib-close   右上角的小 ×（在斜切角外侧，故 .ib-item 本身不裁切，底色在 ::before 上）。
+
+   三条约定：
+     · 不用 .cb-input / .cb-select / .glide-select，也不带 data-action：
+       app.js 在 document 上按这几个类名收报价、按 [data-action] 派发命令。
+     · 层级 9880：高于牌桌弹窗（80）与整屏浮层里的内容，低于非正式沟通浮层（9885）、
+       顶栏工具浮层（9890）与突发事件卡（10000）——浮层开了就把提示条盖住。
+     · 动效在 02-base 的 prefers-reduced-motion 里已被统一关掉，这里不再复述；
+       滑入时长 460ms、错峰 70ms 是给正常动效用的。
+   ================================================================ */
+
+.ib-stack {
+  position: fixed;
+  top: var(--ib-top, 86px);
+  left: 50%;
+  z-index: 9880;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(344px, calc(100vw - 24px));
+  margin: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ib-item {
+  position: relative;
+  width: 100%;
+  pointer-events: auto;
+  animation: ib-drop .46s cubic-bezier(.16, .84, .24, 1) both;
+  animation-delay: calc(var(--ib-order, 0) * 70ms);
+}
+
+/* 底色 + 斜切角 + 渐变描边：描边要在斜边上也能画出来，所以用双层 background
+   （border-box 给描边、padding-box 给底色）而不是普通 border。 */
+.ib-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid transparent;
+  /* 底色在前（盖住中间），描边渐变在后（只从边框那一圈透出来）。
+     顺序反了就会变成整张卡蒙一层金，和 21-modal 的面纸一个道理。 */
+  background:
+    linear-gradient(180deg, #1e171b, #120e11) padding-box,
+    linear-gradient(180deg, rgba(201, 160, 97, .52), rgba(181, 160, 206, .3)) border-box;
+  clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, .58));
+  transition: opacity .2s ease;
+}
+
+/* 悬停 / 键盘聚焦时压上去的一层暖光，做法与 21-modal 的面纸一致 */
+.ib-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(201, 160, 97, .07);
+  clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  transition: opacity .2s ease;
+}
+
+.ib-item:hover::after,
+.ib-item:focus-within::after {
+  opacity: 1;
+}
+
+.ib-item:focus-within::after {
+  box-shadow: inset 0 0 0 2px rgba(239, 215, 168, .88);
+}
+
+.ib-item.is-leaving {
+  animation: ib-lift .22s ease-in both;
+  pointer-events: none;
+}
+
+/* ---------- 主行 ---------- */
+
+.ib-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 28px 7px 10px;
+  text-align: left;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.ib-main:focus {
+  outline: none;
+}
+
+.ib-face {
+  display: block;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0 0 1px rgba(201, 160, 97, .46),
+              0 2px 8px rgba(0, 0, 0, .45);
+}
+
+.ib-face > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* 引擎不认识的席位（没有国旗 SVG）：一个字的圆，与 37-opponent-avatars 同一做法 */
+.ib-face.is-letter {
+  display: grid;
+  place-items: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--gold-bright);
+  background: #251b14;
+  box-shadow: 0 0 0 1px rgba(201, 160, 97, .58);
+}
+
+.ib-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ib-title {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: .02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 席位名比「向您发出邀请」大 2px：横幅缩了之后，这一行仍要一眼认出是谁递的话 */
+.ib-title b {
+  color: var(--gold-bright);
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.ib-meta {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: .04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ib-meta .ib-sep {
+  margin: 0 2px;
+  color: rgba(201, 160, 97, .42);
+}
+
+/* 「场下接触」用非正式沟通那一支的淡紫，跟公开会场的话术分开 */
+.ib-meta .ib-tag {
+  color: #c8badf;
+}
+
+.ib-go {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  margin-left: 2px;
+  color: var(--gold-dim);
+  transition: color .2s ease, transform .2s ease;
+}
+
+.ib-main:hover .ib-go {
+  color: var(--gold-bright);
+  transform: translateX(2px);
+}
+
+/* ---------- 右上角小 ×（在斜切角外侧，所以不能挂在裁切层上） ---------- */
+
+.ib-close {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(201, 160, 97, .42);
+  border-radius: 50%;
+  background: #191216;
+  color: var(--gold-dim);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .5);
+  cursor: pointer;
+  opacity: .78;
+  transition: opacity .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.ib-close svg {
+  width: 9px;
+  height: 9px;
+  stroke-width: 2;
+}
+
+.ib-close:hover,
+.ib-close:focus-visible {
+  opacity: 1;
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+
+.ib-close:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes ib-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) scale(.985);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ib-lift {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(.99);
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 900px) {
+  .ib-stack {
+    top: var(--ib-top, 96px);
+  }
+}
+
+@media (max-width: 560px) {
+  .ib-stack {
+    width: calc(100vw - 20px);
+    gap: 7px;
+  }
+
+  .ib-main {
+    gap: 9px;
+    padding: 7px 26px 7px 9px;
+  }
+
+  .ib-face {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ib-face.is-letter {
+    font-size: 11px;
+  }
+
+  .ib-title {
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .ib-title b {
+    font-size: 14.5px;
+  }
+
+  .ib-meta {
+    font-size: 9.5px;
+  }
+
+  .ib-close {
+    top: -5px;
+    right: -5px;
+    width: 19px;
+    height: 19px;
+  }
+}
+
+@media (max-width: 430px) {
+  .ib-go-text {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-item,
+  .ib-item.is-leaving {
+    animation: none;
+  }
+}
+
+/* ---------- catalog 的手写示例（demo.html） ---------- */
+
+.ib-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  background: var(--bg-soft);
+}
+
+/* 示例里栈是静态摆的：不固定、不居中、也不吃 pointer-events 的那套 */
+.ib-demo .ib-stack {
+  position: static;
+  left: auto;
+  transform: none;
+  width: 100%;
+  max-width: 344px;
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.ib-demo .ib-item {
+  animation: none;
+}
+
+.ib-demo-note {
+  margin: 0;
+  max-width: 620px;
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.ib-demo-note b {
+  color: var(--text-soft);
+  font-weight: 500;
+}

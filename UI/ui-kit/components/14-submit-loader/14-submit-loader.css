@@ -1,0 +1,187 @@
+/* ================================================================
+   提交中的四点脉冲 loader
+   ================================================================
+   From Uiverse.io by Li-Deheng - https://uiverse.io/Li-Deheng/bright-firefox-37
+   MIT License, Copyright (c) Li-Deheng (李德恒)
+
+   只出现在 .end-turn[aria-busy="true"] 里，替掉原来的箭头图标。
+   原版 20px 圆点在 44px 高的按钮里太大，这里用 --sl-size / --sl-gap
+   等比缩小；颜色跟随按钮文字（currentColor），动画与延迟保持原样。
+   class / keyframes 全部加 submit-loader 前缀，避免与现有样式冲突。
+================================================================ */
+
+.submit-loader {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  --sl-color: currentColor;
+  --sl-size: 6px;
+  --sl-gap: 2px;
+  --sl-border: 1px;
+  --sl-animation: 2s ease-in-out infinite;
+}
+
+.submit-loader__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--sl-size);
+  height: var(--sl-size);
+  border: var(--sl-border) solid var(--sl-color);
+  border-radius: 50%;
+  margin: 0 var(--sl-gap);
+  background-color: transparent;
+  animation: submit-loader-circle var(--sl-animation);
+}
+
+.submit-loader__dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: calc(var(--sl-size) * .8);
+  height: calc(var(--sl-size) * .8);
+  border-radius: 50%;
+  background-color: var(--sl-color);
+  animation: submit-loader-dot var(--sl-animation);
+}
+
+.submit-loader__outline {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: var(--sl-size);
+  height: var(--sl-size);
+  border-radius: 50%;
+  animation: submit-loader-outline var(--sl-animation);
+}
+
+.submit-loader__circle:nth-child(2) {
+  animation-delay: .3s;
+}
+
+.submit-loader__circle:nth-child(3) {
+  animation-delay: .6s;
+}
+
+.submit-loader__circle:nth-child(4) {
+  animation-delay: .9s;
+}
+
+.submit-loader__circle:nth-child(2) .submit-loader__dot {
+  animation-delay: .3s;
+}
+
+.submit-loader__circle:nth-child(3) .submit-loader__dot {
+  animation-delay: .6s;
+}
+
+.submit-loader__circle:nth-child(4) .submit-loader__dot {
+  animation-delay: .9s;
+}
+
+.submit-loader__circle:nth-child(1) .submit-loader__outline {
+  animation-delay: .9s;
+}
+
+.submit-loader__circle:nth-child(2) .submit-loader__outline {
+  animation-delay: 1.2s;
+}
+
+.submit-loader__circle:nth-child(3) .submit-loader__outline {
+  animation-delay: 1.5s;
+}
+
+.submit-loader__circle:nth-child(4) .submit-loader__outline {
+  animation-delay: 1.8s;
+}
+
+@keyframes submit-loader-circle {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.5);
+    opacity: .5;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes submit-loader-dot {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(0);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes submit-loader-outline {
+  0% {
+    transform: scale(0);
+    outline: solid var(--sl-size) var(--sl-color);
+    outline-offset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+    outline: solid 0 transparent;
+    outline-offset: var(--sl-size);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .submit-loader__circle,
+  .submit-loader__dot,
+  .submit-loader__outline {
+    animation: none;
+  }
+}
+
+.strategy-cards.is-readonly .strategy-card {
+  opacity: .5;
+  filter: saturate(.5);
+}
+
+/* --- 定位策略卡时的闪烁提示 --- */
+
+.strategy-cards.flash .strategy-card {
+  border-color: var(--amber);
+  animation: card-flash 700ms ease-out 2;
+}
+
+@keyframes card-flash {
+  0%,100% {
+    box-shadow: none;
+  }
+  40% {
+    box-shadow: 0 0 0 2px rgba(216,170,98,.38);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .strategy-cards.flash .strategy-card {
+    animation: none;
+    box-shadow: 0 0 0 2px rgba(216,170,98,.38);
+  }
+}
+
+.strategy-cards::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+

@@ -1,0 +1,21 @@
+<div class="ic-demo">
+  <button class="channel-preview ic-card" type="button" data-ic-state="ready" aria-haspopup="dialog" aria-label="非正式沟通 · 本轮 1 次 · 4 方可达">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h8.5V12H7.4L4 14.4z"></path><path d="M13.5 8.5H20V14h-3.2L14 16.2z"></path></svg>
+    <span><strong>非正式沟通<em class="ic-quota" title="每轮额度">1/1</em></strong><small>本轮 1 次 · 4 方可达</small></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg>
+  </button>
+
+  <button class="channel-preview ic-card" type="button" data-ic-state="closed" aria-haspopup="dialog" aria-label="非正式沟通 · 谈判已结束 · 只留回看">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h8.5V12H7.4L4 14.4z"></path><path d="M13.5 8.5H20V14h-3.2L14 16.2z"></path></svg>
+    <span><strong>非正式沟通<em class="ic-quota" title="每轮额度">—</em></strong><small>谈判已结束 · 只留回看</small></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg>
+  </button>
+
+  <button class="channel-preview ic-card" type="button" data-ic-state="closed" disabled aria-label="非正式沟通 · 没有可接触的席位">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h8.5V12H7.4L4 14.4z"></path><path d="M13.5 8.5H20V14h-3.2L14 16.2z"></path></svg>
+    <span><strong>非正式沟通<em class="ic-quota" title="每轮额度">—</em></strong><small>没有可接触的席位</small></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"></path></svg>
+  </button>
+
+  <p class="ic-demo-note">点卡片 = 整屏 iframe 打开 <b>非正式沟通.html</b>（左侧 查看邀请 / 发出邀请 / 暗线历史 三屏），浮层的关闭手势在页面里，这里只画入口。真实内容由 <b>js/informal-channel.js</b> 按当前局面算：席位数取自 <b>serverScenario</b> / 底部席位条，结束态看 <b>state.ended</b>。</p>
+</div>

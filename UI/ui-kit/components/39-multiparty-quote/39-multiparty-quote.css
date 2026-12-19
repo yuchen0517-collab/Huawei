@@ -1,0 +1,242 @@
+/* =================================================================
+   多边报价板 · 席位并排（只在多边会话里出现）
+   =================================================================
+   对应组件：js/multiparty-quote.js
+            + content.js / ClauseBoard.js 吐的那张协议签署板
+
+   · 只挂在 .quote-board 里的 .clause-board.mq-matrix 上。
+     多边会话（服务端 seats ≥ 3 且带 offers）才加这个类；
+     双边牌桌没有这层 DOM，规则空转，报价板一格不动。
+   · 列模板：编号 / 条款 / 我方立场 / N 个席位 / 状态。
+     --mq-n 由脚本按席位数写进来；席位列最小 88px，席位再多就横向滚。
+   · 加宽是靠 .modal-card.mq-wide，只在这张板子打开时加：
+     680 → 1080（屏窄时 94vw），关掉弹窗脚本会把类摘掉，别的弹窗不受影响。
+   · 不定义 .cb-input / .cb-select / .glide-select：app.js 在 document 上
+     按这几个类名收报价，借样式会连行为一起借走。
+   ================================================================= */
+
+
+/* --- 弹窗加宽（只在多边报价板打开时） --- */
+
+.modal-card.mq-wide {
+  width: min(1080px,94vw);
+}
+
+
+/* --- 表格：从「一格对方」变成「每席一列」 --- */
+
+.quote-board .clause-board.mq-matrix {
+  min-width: 640px;
+}
+
+.quote-board .clause-board.mq-matrix .cb-head,
+.quote-board .clause-board.mq-matrix .cb-row {
+  grid-template-columns:
+    20px
+    minmax(190px,1.5fr)
+    134px
+    repeat(var(--mq-n,5), minmax(84px,1fr))
+    132px;
+  gap: 8px;
+}
+
+.quote-board .clause-board.mq-matrix .cb-head {
+  padding-bottom: 8px;
+}
+
+.quote-board .clause-board.mq-matrix .cb-row {
+  padding: 7px 2px;
+}
+
+
+/* --- 席位列头：国旗 + 简称 --- */
+
+.quote-board .clause-board.mq-matrix .mq-seat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 10.5px;
+  letter-spacing: .02em;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+.mq-seat>svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+}
+
+/* 没有国旗的席位（app.js 的 FLAGS 只有 cn / us）：一个字的小圆 */
+.mq-seat>.mq-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.mq-seat>b {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* --- 席位列的值：一行一个数，放不下就省略号（完整值在 title 里） --- */
+
+.quote-board .clause-board.mq-matrix .mq-cell {
+  min-width: 0;
+}
+
+.quote-board .clause-board.mq-matrix .mq-cell .cb-val {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+
+.quote-board .clause-board.mq-matrix .mq-cell .cb-val.none {
+  color: var(--muted);
+}
+
+
+/* --- 表下一行说明：主对手是谁、状态按谁算 --- */
+
+.mq-legend {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.mq-legend b {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+
+/* =================================================================
+   逐条款报价板（clause-quote.js）
+   =================================================================
+   · .cq-mode 只由 clause-quote.js 在多边页挂上，双边牌桌不受影响。
+   · 当前条款可编辑；待讨论 / 表决中 / 已结算的行由脚本禁用控件。
+   · 最右「状态」列从 60/56px 加宽到 132px，容得下「通过 + 票数」两行。
+   ================================================================= */
+
+.quote-board .clause-board.cq-mode .cb-head,
+.quote-board .clause-board.cq-mode .cb-row {
+  grid-template-columns: 20px minmax(122px,1.15fr) 134px minmax(148px,1.2fr) 132px;
+}
+
+.quote-board .clause-board.mq-matrix.cq-mode .cb-head,
+.quote-board .clause-board.mq-matrix.cq-mode .cb-row {
+  grid-template-columns:
+    20px
+    minmax(190px,1.5fr)
+    134px
+    repeat(var(--mq-n,5), minmax(84px,1fr))
+    132px;
+}
+
+
+/* --- 非当前条款：控件变灰、不可点、不可输入 --- */
+
+.quote-board .clause-board.cq-mode .cb-row.cq-locked .glide-select,
+.quote-board .clause-board.cq-mode .cb-row.cq-locked .cb-input,
+.quote-board .clause-board.cq-mode .cb-row.cq-locked .cb-select {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.quote-board .clause-board.cq-mode .cb-row.cq-locked .glide-select {
+  pointer-events: none;
+}
+
+.quote-board .clause-board.cq-mode .cb-row.cq-locked .glide-select__trigger {
+  cursor: not-allowed;
+}
+
+
+/* --- 当前条款：左侧一条金线 + 很轻的底色，给正在谈的那一行定位 --- */
+
+.quote-board .clause-board.cq-mode .cb-row.cq-current {
+  background: linear-gradient(90deg, rgba(201,160,97,.09), transparent 62%);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+
+/* --- 最右状态：主行是结论，副行是票数；完整票面在 title --- */
+
+.quote-board .clause-board .quote-status.cq-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-self: end;
+  gap: 1px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: right;
+  white-space: normal;
+}
+
+.quote-board .clause-board .quote-status.cq-status b {
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quote-board .clause-board .quote-status.cq-status small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+  opacity: .82;
+}
+
+.quote-board .clause-board .quote-status.cq-status.cq-passed {
+  color: var(--green);
+  border-color: var(--green);
+  background: var(--green-bg);
+}
+
+.quote-board .clause-board .quote-status.cq-status.cq-not_passed {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+
+.quote-board .clause-board .quote-status.cq-status.cq-voting {
+  color: var(--amber);
+  border-color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.quote-board .clause-board .quote-status.cq-status.cq-negotiating {
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.quote-board .clause-board .quote-status.cq-status.cq-pending {
+  color: var(--muted);
+  border-color: var(--line-strong);
+  background: transparent;
+}

@@ -1,0 +1,141 @@
+<div class="app-shell">
+    <header class="topbar">
+    <div class="brand-zone">
+      <button class="icon-button back-button" data-action="back" aria-label="返回谈判大厅" title="返回谈判大厅"><svg aria-hidden="true"><use href="#i-back"></use></svg></button>
+      <div class="brand-copy"><strong>DIPLOMAT</strong><span>外交谈判模拟器</span></div><div class="brand-tools"><button class="brand-tool" type="button" data-tool="role-card" aria-haspopup="dialog" title="角色卡 · 公开页 / 机密页"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect><path d="M3.5 9.5h17M7 15.5h5"></path></svg><span class="brand-tool__label">角色卡</span></button><button class="brand-tool" type="button" data-tool="manual" aria-haspopup="dialog" title="手册 · 谈判背景与议题"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.2C10.2 4.8 7.8 4.2 4.5 4.2v12.9c3.3 0 5.7.6 7.5 2 1.8-1.4 4.2-2 7.5-2V4.2c-3.3 0-5.7.6-7.5 2Z"></path><path d="M12 6.2v12.9"></path></svg><span class="brand-tool__label">手册</span></button></div>
+    </div>
+    <div class="topicbar">
+    <div class="topicbar-center">
+      <div class="round-status" aria-label="谈判轮次"><span>ROUND</span><strong id="roundNumber">01</strong><small id="roundTotal">/ 20</small></div>
+      <span class="topicbar-divider" aria-hidden="true"></span>
+      <strong class="topicbar-title" id="topicTitle">全球 AI 治理框架公约</strong>
+    </div>
+  </div>
+    <div class="header-right">
+      <div class="top-actions">
+        <button class="outline-button" data-action="restart">重新谈判</button>
+        <button class="outline-button end-button" data-action="end-negotiation">中止谈判</button>
+      </div>
+      <div class="topicbar-actions">
+        <button class="topic-button event-button" data-action="show-event" aria-label="突发事件" title="突发事件"><svg aria-hidden="true"><use href="#i-bolt"></use></svg><span class="topic-button-label">突发事件</span><span id="eventCount" class="event-count">1</span></button>
+        <button class="topic-button" data-action="show-tree" aria-label="谈判树" title="谈判树"><svg aria-hidden="true"><use href="#i-tree"></use></svg><span class="topic-button-label">谈判树</span></button>
+      </div>
+    </div>
+  </header>
+    <main class="workspace" id="workspace">
+      <aside class="side-panel strategy-panel" id="strategyPanel" aria-label="策略卡区" tabindex="-1">
+    <div class="strategy-cards" id="strategyCards"><div class="sc-col" data-col="0"><button class="strategy-card" data-family="shaping" data-action="toggle-strategy" data-strategy-id="anchor_offer" data-state="ready" aria-pressed="false" title="报价塑造 · 冷却 1 回合 · 可执行：报价">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-shaping"></use></svg>报价塑造</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">锚定报价</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">冷却 1 回合</span></span>
+    <span class="card-acts">可执行 · 报价</span>
+  </button><button class="strategy-card" data-family="shaping" data-action="toggle-strategy" data-strategy-id="conditional_concession" data-state="ready" aria-pressed="false" title="报价塑造 · 冷却 1 回合 · 可执行：反报价 / 报价">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-shaping"></use></svg>报价塑造</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">条件让步</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">冷却 1 回合</span></span>
+    <span class="card-acts">可执行 · 反报价 / 报价</span>
+  </button><button class="strategy-card" data-family="shaping" data-action="toggle-strategy" data-strategy-id="issue_bundle" data-state="ready" aria-pressed="false" title="报价塑造 · 冷却 2 回合 · 可执行：条件交换">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-shaping"></use></svg>报价塑造</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">议题捆绑</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">冷却 2 回合</span></span>
+    <span class="card-acts">可执行 · 条件交换</span>
+  </button><button class="strategy-card" data-family="shaping" data-action="toggle-strategy" data-strategy-id="issue_split" data-state="ready" aria-pressed="false" title="报价塑造 · 每局限 1 次 · 可执行：报价 / 反报价 · MRV 降级实现：只允许把同一议题的两个候选选项拆成组合，不新增条款 id。">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-shaping"></use></svg>报价塑造</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">分拆议题</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">本局 1 次</span></span>
+    <span class="card-acts">可执行 · 报价 / 反报价</span>
+  </button><button class="strategy-card" data-family="clause" data-action="toggle-strategy" data-strategy-id="effective_condition" data-state="ready" aria-pressed="false" title="条款控制 · 冷却 1 回合 · 可执行：报价 / 反报价">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-clause"></use></svg>条款控制</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">附加生效条件</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">冷却 1 回合</span></span>
+    <span class="card-acts">可执行 · 报价 / 反报价</span>
+  </button><button class="strategy-card" data-family="clause" data-action="toggle-strategy" data-strategy-id="performance_node" data-state="ready" aria-pressed="false" title="条款控制 · 冷却 1 回合 · 可执行：报价 / 反报价">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-clause"></use></svg>条款控制</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">设置履约节点</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">冷却 1 回合</span></span>
+    <span class="card-acts">可执行 · 报价 / 反报价</span>
+  </button><button class="strategy-card" data-family="clause" data-action="toggle-strategy" data-strategy-id="exit_clause" data-state="ready" aria-pressed="false" title="条款控制 · 冷却 1 回合 · 可执行：报价 / 反报价">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-clause"></use></svg>条款控制</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">加入退出条款</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">冷却 1 回合</span></span>
+    <span class="card-acts">可执行 · 报价 / 反报价</span>
+  </button></div><div class="sc-col" data-col="1"><button class="strategy-card" data-family="closing" data-action="toggle-strategy" data-strategy-id="final_offer" data-state="ready" aria-pressed="false" title="终局 · 每局限 1 次 · 可执行：最后报价">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-closing"></use></svg>终局</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">最后报价</strong>
+    <span class="card-tags"><span class="card-tag">走报价板</span><span class="card-tag is-dim">本局 1 次</span></span>
+    <span class="card-acts">可执行 · 最后报价</span>
+  </button><button class="strategy-card" data-family="info" data-action="toggle-strategy" data-strategy-id="probe_priority" data-state="ready" aria-pressed="false" title="信息试探 · 冷却 2 回合 · 可执行：试探">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-info"></use></svg>信息试探</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">探询优先级</strong>
+    <span class="card-tags"><span class="card-tag">不走报价板</span><span class="card-tag is-dim">冷却 2 回合</span></span>
+    <span class="card-acts">可执行 · 试探</span>
+  </button><button class="strategy-card" data-family="info" data-action="toggle-strategy" data-strategy-id="demand_basis" data-state="ready" aria-pressed="false" title="信息试探 · 冷却 2 回合 · 可执行：试探">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-info"></use></svg>信息试探</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">要求依据</strong>
+    <span class="card-tags"><span class="card-tag">不走报价板</span><span class="card-tag is-dim">冷却 2 回合</span></span>
+    <span class="card-acts">可执行 · 试探</span>
+  </button><button class="strategy-card" data-family="info" data-action="toggle-strategy" data-strategy-id="verify_capacity" data-state="ready" aria-pressed="false" title="信息试探 · 冷却 3 回合 · 可执行：试探">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-info"></use></svg>信息试探</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">核查履约能力</strong>
+    <span class="card-tags"><span class="card-tag">不走报价板</span><span class="card-tag is-dim">冷却 3 回合</span></span>
+    <span class="card-acts">可执行 · 试探</span>
+  </button><button class="strategy-card" data-family="procedure" data-action="toggle-strategy" data-strategy-id="adjourn" data-state="ready" aria-pressed="false" title="进程控制 · 每局限 1 次 · 可执行：陈述">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-procedure"></use></svg>进程控制</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">暂时休会</strong>
+    <span class="card-tags"><span class="card-tag">不走报价板</span><span class="card-tag is-dim">本局 1 次</span></span>
+    <span class="card-acts">可执行 · 陈述</span>
+  </button><button class="strategy-card" data-family="procedure" data-action="toggle-strategy" data-strategy-id="mediation" data-state="ready" aria-pressed="false" title="进程控制 · 每局限 1 次 · 可执行：陈述">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-procedure"></use></svg>进程控制</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">请求调解</strong>
+    <span class="card-tags"><span class="card-tag">不走报价板</span><span class="card-tag is-dim">本局 1 次</span></span>
+    <span class="card-acts">可执行 · 陈述</span>
+  </button><button class="strategy-card" data-family="stance" data-action="toggle-strategy" data-strategy-id="public_commitment" data-state="ready" aria-pressed="false" title="立场表态 · 冷却 2 回合 · 可执行：陈述">
+    <span class="card-top"><span class="card-fam"><svg aria-hidden="true"><use href="#i-fam-stance"></use></svg>立场表态</span><span class="spacer"></span><span class="card-cost">1</span></span>
+    <strong class="card-name">公开承诺</strong>
+    <span class="card-tags"><span class="card-tag">不走报价板</span><span class="card-tag is-dim">冷却 2 回合</span></span>
+    <span class="card-acts">可执行 · 陈述</span>
+  </button></div></div>
+    <div class="hand-footer" id="handFooter"><div class="action-points"><span>行动点</span><div class="point-diamonds" aria-hidden="true"><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i></div><strong>5 / 5</strong></div>
+    <button class="end-turn" data-action="end-turn" disabled="">结束本轮<svg aria-hidden="true"><use href="#i-chevron"></use></svg></button></div>
+  </aside><button class="reopen-rail reopen-left" data-action="reopen-strategy" aria-label="展开策略卡区" aria-expanded="false"><svg aria-hidden="true"><use href="#i-chevron"></use></svg><span>策略</span></button><aside class="card-detail" id="cardDetail" aria-hidden="true"></aside>
+      <section class="main-stage" aria-label="谈判会场" tabindex="-1">
+    <div class="error-slot" id="errorSlot"></div>
+    <div class="dialogue-scroll" id="dialogueScroll" aria-live="polite"><div class="status-strip-slot" id="statusStrip"></div><article class="speech">
+    <div class="avatar avatar-us" role="img" aria-label="美国代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><path d="M0 0h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v4H0z" fill="#b22234"></path><rect width="29" height="32" fill="#3c3b6e"></rect><g fill="#fff"><circle cx="6" cy="7" r="1.3"></circle><circle cx="14" cy="7" r="1.3"></circle><circle cx="22" cy="7" r="1.3"></circle><circle cx="10" cy="14" r="1.3"></circle><circle cx="18" cy="14" r="1.3"></circle><circle cx="6" cy="21" r="1.3"></circle><circle cx="14" cy="21" r="1.3"></circle><circle cx="22" cy="21" r="1.3"></circle><circle cx="10" cy="28" r="1.3"></circle><circle cx="18" cy="28" r="1.3"></circle></g></svg></div><div class="speech-body"><div class="speech-meta"><strong>美国代表团</strong><span class="speech-round">ROUND 01</span></div><p>我们愿意讨论全球 AI 治理合作，但任何框架都必须包含<strong>可追溯的安全审查</strong>。在核心技术与数据跨境问题上，我们不会接受无条件开放。</p></div>
+  </article><article class="speech self-speech">
+    <div class="avatar avatar-cn" role="img" aria-label="中国代表团 · 我方"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#de2910"></rect><g fill="#ffde00"><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(15 17) scale(1.35)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(29 8) rotate(22) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(34 17) rotate(42) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(33 27) rotate(58) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(27 35) rotate(28) scale(.43)"></path></g></svg></div><div class="speech-body"><div class="speech-meta"><strong>中国代表团 · 我方</strong><span class="speech-round">ROUND 01</span></div><p>合作应建立在平等与互惠之上。我方支持合理安全关切，但审查必须<strong>范围明确、期限有限、程序透明</strong>，不能成为技术壁垒的另一种形式。</p></div>
+  </article><article class="speech">
+    <div class="avatar avatar-us" role="img" aria-label="美国代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><path d="M0 0h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v4H0z" fill="#b22234"></path><rect width="29" height="32" fill="#3c3b6e"></rect><g fill="#fff"><circle cx="6" cy="7" r="1.3"></circle><circle cx="14" cy="7" r="1.3"></circle><circle cx="22" cy="7" r="1.3"></circle><circle cx="10" cy="14" r="1.3"></circle><circle cx="18" cy="14" r="1.3"></circle><circle cx="6" cy="21" r="1.3"></circle><circle cx="14" cy="21" r="1.3"></circle><circle cx="22" cy="21" r="1.3"></circle><circle cx="10" cy="28" r="1.3"></circle><circle cx="18" cy="28" r="1.3"></circle></g></svg></div><div class="speech-body"><div class="speech-meta"><strong>美国代表团</strong><span class="speech-round">ROUND 01</span><em>态度松动</em></div><p>程序透明可以谈。若贵方能在公共算力配额上给出更明确的安排，我们愿意重新评估<strong>逐案许可</strong>的适用范围。</p></div>
+  </article><article class="speech">
+    <div class="avatar avatar-eu" role="img" aria-label="欧盟代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#039"></rect><g fill="#fc0"><circle cx="46" cy="30" r="2.4"></circle><circle cx="43.9" cy="22" r="2.4"></circle><circle cx="38" cy="16.1" r="2.4"></circle><circle cx="30" cy="14" r="2.4"></circle><circle cx="22" cy="16.1" r="2.4"></circle><circle cx="16.1" cy="22" r="2.4"></circle><circle cx="14" cy="30" r="2.4"></circle><circle cx="16.1" cy="38" r="2.4"></circle><circle cx="22" cy="43.9" r="2.4"></circle><circle cx="30" cy="46" r="2.4"></circle><circle cx="38" cy="43.9" r="2.4"></circle><circle cx="43.9" cy="38" r="2.4"></circle></g></svg></div><div class="speech-body"><div class="speech-meta"><strong>欧盟代表团</strong><span class="speech-round">ROUND 01</span></div><p>欧盟强调风险分级治理思路。我们希望公约纳入<strong>统一的风险分级与透明度义务</strong>，避免各搞一套标准。</p></div>
+  </article><article class="speech">
+    <div class="avatar avatar-jp" role="img" aria-label="日本代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><circle cx="30" cy="30" r="13" fill="#bc002d"></circle></svg></div><div class="speech-body"><div class="speech-meta"><strong>日本代表团</strong><span class="speech-round">ROUND 01</span></div><p>日方关注<strong>跨境数据流动与供应链安全</strong>。我们支持建立互认的审查框架，但反对设置歧视性的技术门槛。</p></div>
+  </article><article class="speech">
+    <div class="avatar avatar-ru" role="img" aria-label="俄罗斯代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><rect y="20" width="60" height="20" fill="#0039a6"></rect><rect y="40" width="60" height="20" fill="#d52b1e"></rect></svg></div><div class="speech-body"><div class="speech-meta"><strong>俄罗斯代表团</strong><span class="speech-round">ROUND 01</span></div><p>俄方主张治理框架应尊重<strong>各国主权平等</strong>。任何核查安排都不应成为干涉内政或获取他国敏感数据的工具。</p></div>
+  </article></div>
+    <div class="target-bar" id="targetBar"><span class="target-bar-label">发言对象</span><div class="target-tabs" role="tablist"><button class="target-tab active" data-action="select-target" data-target="us" role="tab" aria-selected="true"><span class="mini-avatar avatar-us" role="img" aria-label="美国代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><path d="M0 0h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v4H0z" fill="#b22234"></path><rect width="29" height="32" fill="#3c3b6e"></rect><g fill="#fff"><circle cx="6" cy="7" r="1.3"></circle><circle cx="14" cy="7" r="1.3"></circle><circle cx="22" cy="7" r="1.3"></circle><circle cx="10" cy="14" r="1.3"></circle><circle cx="18" cy="14" r="1.3"></circle><circle cx="6" cy="21" r="1.3"></circle><circle cx="14" cy="21" r="1.3"></circle><circle cx="22" cy="21" r="1.3"></circle><circle cx="10" cy="28" r="1.3"></circle><circle cx="18" cy="28" r="1.3"></circle></g></svg></span><span class="target-tab-name">美国代表团</span></button><button class="target-tab" data-action="select-target" data-target="eu" role="tab" aria-selected="false"><span class="mini-avatar avatar-eu" role="img" aria-label="欧盟代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#039"></rect><g fill="#fc0"><circle cx="46" cy="30" r="2.4"></circle><circle cx="43.9" cy="22" r="2.4"></circle><circle cx="38" cy="16.1" r="2.4"></circle><circle cx="30" cy="14" r="2.4"></circle><circle cx="22" cy="16.1" r="2.4"></circle><circle cx="16.1" cy="22" r="2.4"></circle><circle cx="14" cy="30" r="2.4"></circle><circle cx="16.1" cy="38" r="2.4"></circle><circle cx="22" cy="43.9" r="2.4"></circle><circle cx="30" cy="46" r="2.4"></circle><circle cx="38" cy="43.9" r="2.4"></circle><circle cx="43.9" cy="38" r="2.4"></circle></g></svg></span><span class="target-tab-name">欧盟代表团</span></button><button class="target-tab" data-action="select-target" data-target="jp" role="tab" aria-selected="false"><span class="mini-avatar avatar-jp" role="img" aria-label="日本代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><circle cx="30" cy="30" r="13" fill="#bc002d"></circle></svg></span><span class="target-tab-name">日本代表团</span></button><button class="target-tab" data-action="select-target" data-target="ru" role="tab" aria-selected="false"><span class="mini-avatar avatar-ru" role="img" aria-label="俄罗斯代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><rect y="20" width="60" height="20" fill="#0039a6"></rect><rect y="40" width="60" height="20" fill="#d52b1e"></rect></svg></span><span class="target-tab-name">俄罗斯代表团</span></button><button type="button" class="target-tab" data-target="all" role="tab" aria-selected="false"><span class="mini-avatar" role="img" aria-label="全场"><svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="30" cy="30" r="30" fill="#33240f"></circle><circle cx="30" cy="30" r="16" fill="none" stroke="#e0b877" stroke-width="1.6" opacity=".9"></circle><circle cx="30" cy="14" r="3.6" fill="#f6e8c8"></circle><circle cx="46" cy="30" r="3.6" fill="#f6e8c8"></circle><circle cx="30" cy="46" r="3.6" fill="#f6e8c8"></circle><circle cx="14" cy="30" r="3.6" fill="#f6e8c8"></circle><circle cx="30" cy="30" r="3.2" fill="#e8a353"></circle></svg></span><span class="target-tab-name">全场</span></button></div></div>
+  </section>
+      <aside class="side-panel situation-panel" id="situationPanel" aria-label="态势分析" tabindex="-1">
+    <div class="coach-slot" id="coachSlot"><section class="coach-panel" id="coachPanel" aria-label="教练建议">
+    <button class="coach-head" data-action="toggle-coach" aria-expanded="false">
+      <span class="coach-title">教练建议</span>
+      <span class="coach-meta">提交本轮后生成</span>
+      <svg class="coach-chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+    </button>
+    
+  </section></div>
+    <details class="fold-section"><summary>三项指数</summary><div class="metric-list" id="metricList"><div class="metric"><div><span>主体利益</span><strong data-metric-value="interest">62</strong></div><div class="metric-track"><i data-metric-bar="interest" style="width:62%"></i></div></div><div class="metric blue"><div><span>国际形象</span><strong data-metric-value="image">74</strong></div><div class="metric-track"><i data-metric-bar="image" style="width:74%"></i></div></div><div class="metric purple"><div><span>盟友信任</span><strong data-metric-value="trust">58</strong></div><div class="metric-track"><i data-metric-bar="trust" style="width:58%"></i></div></div></div></details>
+    <details class="fold-section"><summary>对方态势</summary><div class="opponent-situation">
+    <div class="situation-head"><span class="mini-avatar avatar-us" role="img" aria-label="对方代表团"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><rect width="60" height="60" fill="#fff"></rect><path d="M0 0h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v4H0z" fill="#b22234"></path><rect width="29" height="32" fill="#3c3b6e"></rect><g fill="#fff"><circle cx="6" cy="7" r="1.3"></circle><circle cx="14" cy="7" r="1.3"></circle><circle cx="22" cy="7" r="1.3"></circle><circle cx="10" cy="14" r="1.3"></circle><circle cx="18" cy="14" r="1.3"></circle><circle cx="6" cy="21" r="1.3"></circle><circle cx="14" cy="21" r="1.3"></circle><circle cx="22" cy="21" r="1.3"></circle><circle cx="10" cy="28" r="1.3"></circle><circle cx="18" cy="28" r="1.3"></circle></g></svg></span><strong>对方代表团</strong><em>立场趋硬</em></div>
+    <div class="situation-grid">
+      <div><span>公开形象</span><strong>0</strong></div>
+      <div><span>对我信任</span><strong>0 <i>收紧</i></strong></div>
+      <div><span>核心利益</span><strong>0</strong></div>
+      <div><span>合作窗口</span><strong>收紧</strong></div>
+    </div></div></details>
+    <details class="fold-section"><summary>外交渠道</summary><div class="channel-preview locked" aria-disabled="true"><svg aria-hidden="true"><use href="#i-lock"></use></svg><span><strong>非正式沟通</strong><small>议题已全部达成，无需另开渠道</small></span><svg aria-hidden="true"><use href="#i-lock"></use></svg></div></details>
+    <details class="fold-section"><summary>谈判红线<span>0 条</span></summary><div class="task-list redline-list"><p>本场景没有设定硬红线</p></div></details>
+    <details class="fold-section"><summary>关系矩阵</summary><div id="relationMatrix"><p class="rel-empty">等待服务端成对信任…</p></div></details>
+  </aside>
+    </main>
+  </div>

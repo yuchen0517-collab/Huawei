@@ -1,0 +1,9 @@
+{
+  "name": "flip-card-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flip card 3D 翻转卡片效果演示",
+  "scripts": {
+    "dev": "npx --yes serve ."
+  }
+}

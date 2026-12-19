@@ -33,11 +33,18 @@ cases/B/_removed/
 key.txt
 *.key
 
-# 本地预览截图 / 临时校验目录 / 不含源码的设计原型
-# 这些只留在 _backup/A_工作区快照_*.zip 里，不进版本库。
+# 本地预览截图 / 临时校验目录
 .preview/
 _tmp_checkcases/
-UI/
-event-scroll-demo/
-flip-card-demo/
-Diplomat-多边谈判/
+
+# 公网隧道/局域网试玩在本机生成的凭据与地址（禁止入库）
+runtime/srvus_key
+runtime/srvus_key.pub
+runtime/known_hosts_*
+runtime/public_url.txt
+
+# 当前演示前端 UI/ 入库；以下只保留本地的验证/实验产物
+UI/_verify/
+UI/first/
+UI/first page/*.png
+UI/event-scroll-demo/preview/

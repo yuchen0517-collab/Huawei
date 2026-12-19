@@ -1,0 +1,255 @@
+/* ================================================================
+   对方态势 · 席位列（可展开头像组）
+   ================================================================
+   对应组件：js/app.js 的 Mo()（对方态势块）
+           + ../Diplomat-多边谈判/js/opponent-avatars.js（DOM 与交互）
+
+   为什么另开一个组件：
+     多边牌桌的「对方态势」原来只服务一个对手（一格抬头 + 四格数值）；六方/多方局里
+     对方有五个席位，需要先选人、再看值。这里把「选人」做成一条席位列，
+     数值四格沿用 19-situation-flat 的 .situation-grid 不动。
+     抬头那行（国旗 + 名字 + 立场）不再重复：旗子就在上面的圆里，
+     选中的那一枚用金环标出来，名字在散开时淡入。
+
+   形态：
+     叠起  头像横向叠压，每个圆压住前一个的三分之一（圆径的 2/3 参与错位）。
+           最多 4 个圆：≤4 方全部铺开；>4 方只铺前 3 个，第 4 个圆是「+N」，
+           其余头像压在这个圆下面（opacity 0，点不到）。
+     散开  相邻圆心距 = --oa-size + --oa-gap，第 i 个比前一个晚 40ms 出发，
+           名字在圆下方淡入；最右端出现「收起」胶囊。
+     收回  叠起时延迟反序：最右一个先走，最左一个最后走（右 → 左）。
+     选中  [aria-pressed="true"]：金色双环 + 名字点亮。
+
+   两个约定：
+     · --oa-i 由 JS 写在每个头像上（第几个），--oa-n 写在组容器上（共几方）；
+       40ms 的间隔与反序延迟全靠这两个变量算，JS 不碰 transition。
+     · 名字常驻 DOM、只做淡入淡出：两种状态的行高一致，下面的四格数值不跳。
+
+   三处联动（细节见 opponent-avatars.js）：
+     · 点任一头像 → 散开 + 切到这一席；点「+N」只散开、不换人。
+     · 点「收起」→ 反序收回。
+     · 「对方态势」这一段折叠时直接收起；下次展开回到叠起态（不先播收回）。
+   ================================================================ */
+
+.oa-group {
+  --oa-size: 34px;
+  --oa-gap: 10px;
+  --oa-step: calc(var(--oa-size) + var(--oa-gap));
+  --oa-stack: calc(var(--oa-size) * 2 / 3);
+  --oa-ms: 40ms;
+
+  position: relative;
+  /* 圆 + 名字那一行的固定高度：两种状态都不变，避免下方数值跳动 */
+  height: calc(var(--oa-size) + 20px);
+  margin: 2px 0 10px;
+}
+
+/* ---------- 头像 ---------- */
+
+.oa-avatar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--oa-i) + 1);
+  width: var(--oa-size);
+  height: var(--oa-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-family: inherit;
+  color: var(--text);
+  cursor: pointer;
+
+  transform: translateX(calc(var(--oa-i) * var(--oa-stack)));
+  transition: transform .36s cubic-bezier(.22, .68, .28, 1), opacity .2s ease;
+  /* 叠起时反序：最后一个先动，第一个最后动 */
+  transition-delay: calc((var(--oa-n) - 1 - var(--oa-i)) * var(--oa-ms));
+}
+
+.oa-group[data-expanded="true"] .oa-avatar {
+  transform: translateX(calc(var(--oa-i) * var(--oa-step)));
+  /* 散开时正序：从左往右依次出发 */
+  transition-delay: calc(var(--oa-i) * var(--oa-ms));
+}
+
+/* 第 4 个之后的头像：叠起时压在「+N」圆下面 */
+.oa-avatar[data-buried="1"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(2 * var(--oa-stack)));
+}
+
+.oa-group[data-expanded="true"] .oa-avatar[data-buried="1"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 圆形旗面：一圈卡片底色的描边把叠压的边界切干净，再一圈极细金线 */
+.oa-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px rgba(201, 160, 97, .3);
+  filter: brightness(.82) saturate(.85);
+  transition: filter .2s ease, box-shadow .2s ease;
+}
+
+.oa-face > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+
+/* 没有国旗的席位（引擎不认识的 actor）：圆里放一个字 */
+.oa-face.is-letter {
+  font: 12px/1 "Microsoft YaHei", sans-serif;
+  letter-spacing: 0;
+  color: var(--gold-bright);
+  background: #33240f;
+}
+
+.oa-avatar:hover .oa-face {
+  filter: none;
+}
+
+.oa-avatar:focus-visible {
+  outline: none;
+}
+
+.oa-avatar:focus-visible .oa-face {
+  box-shadow: 0 0 0 2px var(--gold-bright);
+}
+
+.oa-avatar[aria-pressed="true"] .oa-face {
+  filter: none;
+  box-shadow: 0 0 0 2px var(--gold-bright), 0 0 0 6px rgba(201, 160, 97, .14);
+}
+
+/* ---------- 名字（常驻，只淡入淡出） ---------- */
+
+.oa-name {
+  position: absolute;
+  top: calc(var(--oa-size) + 4px);
+  left: 50%;
+  transform: translate(-50%, 2px);
+  max-width: calc(var(--oa-step) + 12px);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+  transition-delay: calc((var(--oa-n) - 1 - var(--oa-i)) * var(--oa-ms));
+}
+
+.oa-group[data-expanded="true"] .oa-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  color: var(--text-soft);
+  /* 比位移晚 60ms：先看到圆散开，再看到名字浮上来 */
+  transition-delay: calc(60ms + var(--oa-i) * var(--oa-ms));
+}
+
+.oa-avatar[aria-pressed="true"] .oa-name {
+  color: var(--gold-bright);
+}
+
+/* ---------- 「+N」圆 ---------- */
+
+.oa-more {
+  z-index: 60;
+  left: calc(3 * var(--oa-stack));
+  transform: none;
+}
+
+.oa-more .oa-face {
+  font: 11px/1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
+  background: #33240f;
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--line-strong);
+  filter: none;
+}
+
+.oa-group[data-expanded="true"] .oa-more {
+  transform: none;
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0ms;
+}
+
+/* ---------- 「收起」胶囊（只在散开时出现） ---------- */
+
+.oa-collapse {
+  position: absolute;
+  top: 0;
+  left: calc(var(--oa-n) * var(--oa-step));
+  z-index: 61;
+  height: var(--oa-size);
+  padding: 0 9px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 10px/1 "Microsoft YaHei", sans-serif;
+  letter-spacing: .08em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, color .18s ease, border-color .18s ease;
+  transition-delay: 0ms;
+}
+
+.oa-group[data-expanded="true"] .oa-collapse {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: calc(var(--oa-n) * var(--oa-ms));
+}
+
+.oa-collapse:hover,
+.oa-collapse:focus-visible {
+  outline: none;
+  color: var(--gold-bright);
+  border-color: var(--gold);
+}
+
+/* ---------- 数值四格：紧跟在席位列下面，不再单独占一行抬头 ---------- */
+
+.oa-group + .situation-grid {
+  margin-top: 2px;
+}
+
+/* ---------- 窄屏：整条席位列瘦一档 ---------- */
+
+@media (max-width: 1180px) {
+  .oa-group {
+    --oa-size: 30px;
+    --oa-gap: 8px;
+  }
+
+  .oa-name {
+    font-size: 9px;
+  }
+}
+
+/* ---------- 减少动效：不散开也不滑，直接到终态 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .oa-avatar,
+  .oa-name,
+  .oa-more,
+  .oa-collapse {
+    transition-duration: .01ms;
+    transition-delay: 0ms;
+  }
+}

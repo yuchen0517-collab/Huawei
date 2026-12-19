@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>行动卡 · 竖向叠牌样品</title>
+<style>
+  :root{
+    --bg:#080604; --card:#18110b;
+    --ink:#f7e9cd; --ink-soft:#e2cfae; --muted:#a89478;
+    --gold:#c9a061; --gold-bright:#efd7a8; --gold-dim:#8b7149;
+    --line:rgba(201,160,97,.22);
+
+    /* 行动卡四族（12·17）：报价 / 信息 / 承诺 / 姿态 */
+    --fam-offer:#E8A353;
+    --fam-info:#A98BE0;
+    --fam-promise:#6FA9DE;
+    --fam-posture:#8CBF6B;
+
+    /* 叠牌尺寸：改这三个数就能调手感 */
+    --card-h:116px;        /* 折叠高度 */
+    --card-open:214px;     /* 展开高度 */
+    --overlap:36px;        /* 被下一张压住的部分 → 露出 80px */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg)}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1000px 520px at 10% -10%, rgba(201,160,97,.10), transparent 62%),
+      radial-gradient(900px 480px at 95% 6%, rgba(111,169,222,.05), transparent 60%),
+      var(--bg);
+    padding:40px 52px 48px;
+  }
+  .wrap{max-width:1240px;margin:0 auto}
+
+  .kicker{font:11px/1 Georgia,serif;letter-spacing:.34em;color:var(--gold-dim);text-transform:uppercase}
+  h1{font-size:28px;font-weight:600;letter-spacing:.06em;margin:11px 0 8px}
+  h1 em{font-style:normal;color:var(--gold-bright)}
+  .sub{color:var(--muted);font-size:12.5px;line-height:1.7;max-width:640px}
+  .sub b{color:var(--ink-soft);font-weight:600}
+
+  .cols{display:grid;grid-template-columns:560px 1fr;gap:64px;margin-top:26px;align-items:start}
+
+  /* ================= 叠牌 ================= */
+  .stack{display:flex;flex-direction:column}
+  .card{
+    position:relative;height:var(--card-h);padding:0 22px;
+    border-radius:19px;overflow:hidden;cursor:pointer;
+    border:1px solid color-mix(in srgb,var(--c) 52%,transparent);
+    background:
+      linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#150e09) 0%,color-mix(in srgb,var(--c) 11%,#0f0b07) 68%),
+      var(--card);
+    transition:height .28s cubic-bezier(.2,.75,.25,1),transform .28s cubic-bezier(.2,.75,.25,1),
+               box-shadow .28s ease,background .28s ease,border-color .28s ease;
+  }
+  .card+.card{margin-top:calc(var(--overlap) * -1)}
+
+  /* 抬起：整卡上浮、加高、族色点亮、投影也带族色 */
+  .card:hover,.card.is-open{
+    height:var(--card-open);z-index:10;transform:translateY(-6px);
+    border-color:color-mix(in srgb,var(--c) 78%,transparent);
+    background:
+      linear-gradient(135deg,color-mix(in srgb,var(--c) 42%,#191008) 0%,color-mix(in srgb,var(--c) 16%,#0f0b07) 70%),
+      var(--card);
+    box-shadow:0 26px 48px -22px color-mix(in srgb,var(--c) 62%,#000),
+               0 6px 16px -8px rgba(0,0,0,.7);
+  }
+  .card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+  .row1{display:flex;align-items:center;gap:8px;height:40px}
+  .fam{display:flex;align-items:center;gap:6px;font:10.5px/1 Georgia,serif;letter-spacing:.16em;
+       color:var(--c);text-transform:uppercase}
+  .fam svg{width:13px;height:13px;flex:none}
+  h3{font-size:21px;font-weight:600;letter-spacing:.05em;color:var(--ink);margin-top:-2px}
+  .pills{display:flex;gap:7px;margin-top:11px}
+  .pill{font-size:10.5px;letter-spacing:.03em;color:var(--c);padding:4px 9px;border-radius:999px;
+        border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+  .pill.dim{color:var(--muted);border-color:var(--line)}
+
+  .go{position:absolute;right:20px;top:12px;width:29px;height:29px;border-radius:50%;
+      display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+      color:var(--c);font:13px/1 Georgia,serif;transition:.28s}
+  .card:hover .go,.card.is-open .go{background:var(--c);color:#140d07;border-color:var(--c)}
+
+  /* 展开后才出现的内容：默认透明，随高度增长淡入 */
+  .more{opacity:0;transform:translateY(6px);
+        transition:opacity .16s ease,transform .22s ease}
+  .card:hover .more,.card.is-open .more{opacity:1;transform:none;transition-delay:.08s}
+  .more p{margin-top:14px;color:var(--ink-soft);font-size:13px;line-height:1.72;max-width:440px}
+  .more .foot{display:flex;align-items:center;gap:9px;margin-top:15px;font-size:11px;color:var(--muted)}
+  .more .foot b{color:var(--c);font-weight:600;letter-spacing:.04em}
+
+  /* 冷却：不置灰，族色压暗 + 淡斜纹，且不响应抬起 */
+  .card.cool{cursor:not-allowed;border-color:color-mix(in srgb,var(--c) 26%,transparent)}
+  .card.cool .fam,.card.cool h3,.card.cool .pills{opacity:.55}
+  .card.cool:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(135deg,rgba(0,0,0,.20) 0 7px,transparent 7px 15px)}
+  .card.cool:hover{height:var(--card-h);transform:none;box-shadow:none;
+    background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#150e09),color-mix(in srgb,var(--c) 11%,#0f0b07) 68%),var(--card)}
+  .card.cool .more{display:none}
+  .card.cool .go{border-color:color-mix(in srgb,var(--c) 26%,transparent);color:color-mix(in srgb,var(--c) 30%,transparent)}
+  .card.cool .go:after{content:"◷"}
+
+  /* ================= 右栏说明 ================= */
+  .notes{position:sticky;top:40px;padding-top:2px}
+  .n-h{font:10px/1 Georgia,serif;letter-spacing:.28em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:14px}
+  .n-t{font-size:15px;font-weight:600;letter-spacing:.05em;margin-bottom:10px}
+  .n-l{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:12.5px;line-height:1.75;margin-bottom:9px}
+  .n-l i{width:5px;height:5px;margin-top:8px;flex:none;background:var(--gold-dim)}
+  .n-l b{color:var(--ink-soft);font-weight:600}
+  .n-l code{font:11.5px Georgia,serif;color:var(--gold-bright);background:rgba(201,160,97,.08);padding:1px 4px}
+  .spec{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+  .spec div{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding:5px 0}
+  .spec span:last-child{font-family:Georgia,serif;color:var(--ink-soft)}
+  .mini{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .mini .card{cursor:default;height:var(--card-h)}
+  .mini .card+.card{margin-top:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);
+               border:1px solid var(--line);padding:5px 9px}
+  .legend span i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+
+  @media (prefers-reduced-motion:reduce){
+    .card,.more,.go{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">ACTION CARD HAND · STACKED</div>
+  <h1>我方手牌<em>竖向叠牌</em>：悬停一张，它就抬起来</h1>
+  <p class="sub">7 张行动卡按四族固定排序叠成一摞，露出 80px 的标题带；<b>鼠标移上去，那张卡上浮 6px、展开到 214px，下面的卡自动让位</b>。一手只出一张卡，松手即回位。</p>
+
+  <div class="cols">
+
+    <!-- ============ 牌堆 ============ -->
+    <div class="stack" id="stack">
+
+      <!-- 报价 3 -->
+      <article class="card" style="--c:var(--fam-offer)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/></svg>报价</span>
+        </div>
+        <h3>表明立场</h3>
+        <div class="pills"><span class="pill">走报价板</span><span class="pill">普通模式</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>唯一常规报价/表态卡。逐条款选择维持、接受、提出修改或拒绝；有变更产生新版本，没有变更记一条公开声明。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>非空修改 → 新版本；无修改 → 公开声明</span></div>
+        </div>
+      </article>
+
+      <article class="card" style="--c:var(--fam-offer)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/></svg>报价</span>
+        </div>
+        <h3>条件交换</h3>
+        <div class="pills"><span class="pill">走报价板</span><span class="pill">交换模式</span><span class="pill">冷却 1 回合</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>我方在条款上让步，向其他席位提出索取；至少一条让步与一条索取才能提交。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>我方让步 + 向他方索取（至少各一条）</span></div>
+        </div>
+      </article>
+
+      <article class="card" style="--c:var(--fam-offer)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/></svg>报价</span>
+        </div>
+        <h3>最终方案</h3>
+        <div class="pills"><span class="pill">走报价板</span><span class="pill">本局 1 次</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>我方最后报价。声明后不能再改条款；每局只能使用一次。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>声明后不可再改条款，双边进入整份接受/拒绝</span></div>
+        </div>
+      </article>
+
+      <!-- 信息 1 -->
+      <article class="card" style="--c:var(--fam-info)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>信息</span>
+        </div>
+        <h3>试探</h3>
+        <div class="pills"><span class="pill dim">直接提交</span><span class="pill">冷却 2 回合</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>一次问完三问：议题优先级、主张依据、履约能力与可信度。对方可以择项回答或回避。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>一次问完三问，记录已回答/未回答项</span></div>
+        </div>
+      </article>
+
+      <!-- 承诺 2 -->
+      <article class="card" style="--c:var(--fam-promise)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 15v4h14v-4"/></svg>承诺</span>
+        </div>
+        <h3>公开承诺</h3>
+        <div class="pills"><span class="pill dim">直接提交</span><span class="pill">冷却 2 回合</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>把当前公开立场（待讨论/讨论中条款）锁定为可追责的具体承诺。无额外输入。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>快照当前立场，写入具体承诺账本</span></div>
+        </div>
+      </article>
+
+      <article class="card" style="--c:var(--fam-promise)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 15v4h14v-4"/></svg>承诺</span>
+        </div>
+        <h3>建设性模糊</h3>
+        <div class="pills"><span class="pill dim">直接提交</span><span class="pill">冷却 2 回合</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>给出带承诺意味但不绑定具体条款取值的模糊表态；不参与终局守约判定。无额外输入。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>写入模糊承诺账本，可被试探追问</span></div>
+        </div>
+      </article>
+
+      <!-- 姿态 1 -->
+      <article class="card" style="--c:var(--fam-posture)" tabindex="0">
+        <div class="row1">
+          <span class="fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>姿态</span>
+        </div>
+        <h3>战略沉默</h3>
+        <div class="pills"><span class="pill dim">直接提交</span></div>
+        <span class="go">→</span>
+        <div class="more">
+          <p>一手不公开发言、不改条款的行动；可连续使用，不占过渡次数。</p>
+          <div class="foot"><b>效果</b><span>·</span><span>不发言、不改条款、不产生新版本</span></div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- ============ 说明 ============ -->
+    <aside class="notes">
+      <div class="n-h">HOW IT BEHAVES</div>
+      <div class="n-t">四条规则，其余交给 CSS</div>
+
+      <div class="n-l"><i></i><div><b>叠：</b>每张比上一张低 80px，下一张的圆角压住上一张的底边 36px，所以每张刚好露出「族名 + 卡名」，标签与说明都留给悬停。</div></div>
+      <div class="n-l"><i></i><div><b>抬：</b>hover 时上浮 6px、高度 116 → 214，下面的卡随之让位。不用 JS，纯 <code>height</code> + <code>transform</code> 过渡。</div></div>
+      <div class="n-l"><i></i><div><b>亮：</b>同时把族色从 30% 提到 42%，投影也染族色——抬起的那张自己会发光，不需要额外的边框动画。</div></div>
+      <div class="n-l"><i></i><div><b>冷却卡不抬：</b>压暗族色 + 淡斜纹 + 「冷却至第 6 回合」，<code>cursor:not-allowed</code>，hover 不响应——抬不起来本身就是反馈。</div></div>
+
+      <div class="spec">
+        <div><span>折叠高度</span><span>116 px</span></div>
+        <div><span>展开高度</span><span>214 px</span></div>
+        <div><span>露出高度 / 每张步进</span><span>80 px</span></div>
+        <div><span>压盖</span><span>36 px</span></div>
+        <div><span>抬起位移</span><span>-6 px</span></div>
+        <div><span>过渡</span><span>280 ms · cubic-bezier(.2,.75,.25,1)</span></div>
+        <div><span>整摞高度（7 张）</span><span>596 px</span></div>
+      </div>
+
+      <div class="n-l" style="margin-top:16px"><i></i><div><b>为什么改成整卡染色：</b>上一版只在卡左留 3px 竖条，叠起来以后竖条被下一张压掉一半，几乎看不见；整卡淡染 30%，重叠之后"这是哪一族"仍然一眼可辨。</div></div>
+      <div class="n-l"><i></i><div><b>不会来回抖：</b>展开锚定在卡顶，只有它下面的卡让位，光标所在那张的顶边始终不动——扫过整摞时不会在两张之间反复弹。</div></div>
+      <div class="n-l"><i></i><div><b>一手一张：</b>7 张行动卡一屏直接展示，只选一张；没有行动点钻石、没有多选组合。卡牌四族配色见 <code>01-tokens.css</code> 的 <code>--fam-*</code>。</div></div>
+      <div class="n-l"><i></i><div><b>键盘可达：</b>每张带 <code>tabindex</code> 与 <code>:focus-visible</code>，Tab 走一遍、Enter 出牌；<code>prefers-reduced-motion</code> 下关掉全部过渡。</div></div>
+
+      <div class="mini">
+        <div class="n-t" style="font-size:13px;margin-bottom:10px">两种异常态</div>
+        <div class="card cool" style="--c:var(--fam-info)" tabindex="-1">
+          <div class="row1"><span class="fam">信息</span></div>
+          <h3 style="font-size:19px">试探</h3>
+          <div class="pills"><span class="pill dim">冷却至第 6 回合</span></div>
+          <span class="go"></span>
+        </div>
+        <div class="card" style="--c:var(--fam-offer);opacity:.5" tabindex="-1">
+          <div class="row1"><span class="fam">报价</span></div>
+          <h3 style="font-size:19px">最终方案</h3>
+          <div class="pills"><span class="pill dim">本局 1 次 · 已用尽</span></div>
+          <span class="go">—</span>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span style="--c:var(--fam-offer)"><i></i>报价 3</span>
+        <span style="--c:var(--fam-info)"><i></i>信息 1</span>
+        <span style="--c:var(--fam-promise)"><i></i>承诺 2</span>
+        <span style="--c:var(--fam-posture)"><i></i>姿态 1</span>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  // 只为截图用：file:///...html?shot=1 时强制展开第 6 张，把 hover 效果拍下来
+  if (location.search.includes('shot')) {
+    var cards = document.querySelectorAll('.stack .card');
+    if (cards[5]) cards[5].classList.add('is-open');
+  }
+</script>
+</body>
+</html>

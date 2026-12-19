@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>简报 · DIPLOMAT</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="scroll.css" />
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<div class="scene" id="scene">
+  <h1 class="sr-only" id="pageTitle">简报 · 谈判公告栏</h1>
+
+  <main class="stage">
+    <div class="book" id="scroll" aria-label="谈判公告栏">
+      <div class="book__shadow" aria-hidden="true"></div>
+
+      <div class="book__cover">
+        <header class="notice-header">
+          <p class="book__series">DIPLOMAT / NOTICE</p>
+          <p class="notice-header__title">谈判公告</p>
+          <p class="notice-header__meta">CASE LIBRARY · VOL. 01</p>
+          <button class="notice-close" id="noticeClose" type="button" aria-label="返回上一页">×</button>
+        </header>
+
+        <aside class="book__left" aria-label="公告列表">
+          <div class="book__left-inner">
+            <p class="book__title">简报</p>
+            <div class="book__rule" aria-hidden="true"><span></span></div>
+
+            <div class="book__intro">
+              <p class="book__index-label">公告导读</p>
+              <p class="book__description">从事件脉络到谈判议题，再回到原始资料。选择下方公告，快速建立谈判前的完整认知。</p>
+            </div>
+
+            <div class="book__index">
+              <p class="book__index-label">公告列表</p>
+              <nav class="tabs" id="tabs" role="tablist" aria-label="公告列表" aria-orientation="vertical">
+                <button class="tab is-active" id="tab-event" type="button" role="tab" aria-selected="true" aria-controls="panel-event" tabindex="0">
+                  <span class="tab__no">01</span>
+                  <span class="tab__label">事件档案<small>EVENTS</small></span>
+                  <svg class="tab__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+                </button>
+                <button class="tab" id="tab-issues" type="button" role="tab" aria-selected="false" aria-controls="panel-issues" tabindex="-1">
+                  <span class="tab__no">02</span>
+                  <span class="tab__label">核心议题<small>ISSUES</small></span>
+                  <svg class="tab__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+                </button>
+                <button class="tab" id="tab-sources" type="button" role="tab" aria-selected="false" aria-controls="panel-sources" tabindex="-1">
+                  <span class="tab__no">03</span>
+                  <span class="tab__label">资料来源<small>SOURCES</small></span>
+                  <svg class="tab__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" /></svg>
+                </button>
+              </nav>
+            </div>
+
+            <div class="book__left-foot" aria-hidden="true">
+              <span>CASE LIBRARY</span>
+              <span>VOL. 01</span>
+            </div>
+          </div>
+        </aside>
+
+        <section class="book__right" aria-label="公告正文">
+          <div class="paper-window" id="paperWindow">
+            <article class="paper" id="paper">
+              <span class="paper__fibres" aria-hidden="true"></span>
+
+              <div class="paper__content" id="pageHost">
+                <section class="page is-active" id="panel-event" role="tabpanel" aria-labelledby="tab-event" tabindex="0">
+                  <header class="page-head">
+                    <h2 id="eventTitle">事件档案</h2>
+                    <p class="page-deck" id="eventDeck">正在读取案例背景</p>
+                  </header>
+
+                  <div class="event-meta rise" id="eventMeta" style="--i:0"></div>
+                  <section class="block rise" id="backgroundBlock" style="--i:1"></section>
+                  <section class="block rise" id="partiesBlock" style="--i:2"></section>
+                  <section class="block block--timeline rise" id="timelineBlock" style="--i:3"></section>
+                </section>
+
+                <section class="page" id="panel-issues" role="tabpanel" aria-labelledby="tab-issues" tabindex="0" aria-hidden="true" inert>
+                  <header class="page-head">
+                    <h2 id="issuesTitle">核心议题</h2>
+                  </header>
+
+                  <div class="issues" id="issues"></div>
+                </section>
+
+                <section class="page" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" tabindex="0" aria-hidden="true" inert>
+                  <header class="page-head">
+                    <h2>查看资料，<br class="br-mobile" />详细了解议题</h2>
+                    <p class="page-deck" id="sourcesDeck">案例资料 · 原始链接与摘录</p>
+                  </header>
+
+                  <div class="source-summary rise" id="sourceSummary" style="--i:0"></div>
+                  <div class="sources" id="sources"></div>
+                </section>
+              </div>
+
+              <div class="data-state" id="dataState" role="status" aria-live="polite">
+                <span>正在读取案例档案…</span>
+              </div>
+
+              <span class="scroll-cue" id="scrollCue" aria-hidden="true">
+                向下滚动
+                <svg viewBox="0 0 16 16"><path d="M8 3v9M4.5 8.5 8 12l3.5-3.5" /></svg>
+              </span>
+            </article>
+          </div>
+        </section>
+
+        <div class="page-turn" id="pageTurn" aria-hidden="true">
+          <div class="page-turn__face page-turn__front" id="pageTurnFront"></div>
+        </div>
+      </div>
+
+      <span class="sr-only" id="liveStatus" aria-live="polite"></span>
+    </div>
+  </main>
+</div>
+
+<noscript>此背景卡需要 JavaScript 读取本地 case.json 并渲染内容。</noscript>
+<script src="case-adapter.js?v=20261210-4"></script>
+<script src="briefing-view.js?v=20261210-4"></script>
+<script src="scroll.js?v=20261210-2"></script>
+<script>
+/* ---------------------------------------------------------------------------
+   嵌入态（被开场引导放进 iframe）把关闭手势交给宿主。
+   原生 × 执行 history.back()，在容器里会顺着会话历史把整页退回去；
+   这里在捕获阶段拦下，改发 postMessage。父页拿不到本页 document（file:// 跨源）
+   时也能收到，所以三种手势在两种协议下都成立。
+   -------------------------------------------------------------------------- */
+(function () {
+  if (window.parent === window) return;
+
+  var lastSent = 0;
+  function notify(action) {
+    var now = Date.now();
+    if (now - lastSent < 300) return;
+    lastSent = now;
+    try {
+      window.parent.postMessage({ namespace: 'diplomat-intro', action: action || 'advance' }, '*');
+    } catch (error) { /* ignore */ }
+  }
+
+  document.addEventListener('click', function (event) {
+    var el = event.target;
+    if (!el || !el.closest) return;
+    if (el.closest('#noticeClose')) {
+      event.preventDefault();
+      event.stopPropagation();
+      notify('advance');
+      return;
+    }
+    if (!el.closest('.book')) notify('advance');   /* 纸张以外 = 空白处 */
+  }, true);
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' && event.key !== 'Esc') return;
+    event.preventDefault();
+    notify('advance');
+  }, true);
+})();
+</script>
+</body>
+</html>

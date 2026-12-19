@@ -1,0 +1,536 @@
+/* ================================================================
+   角色卡浮层（FR-02 · 公开页/机密页 翻转卡）
+   ================================================================
+   对应组件：js/role-card.js（DOM + 交互补丁）
+
+   · 浮层外观对齐 css/32-event-card.css 的 .ec-overlay：
+     暗色半透明底 + backdrop-filter 虚化谈判页 + 发牌式入场动画。
+   · 卡片结构与交互来自 flip-card-demo（公开页 .pub / 机密页 .sec），
+     所有选择器统一挂在 .rc-overlay 之下，与谈判页已有样式完全隔离。
+   · 触发按钮 .brand-tool（角色卡 / 手册）在顶栏标题右侧，
+     样式见 css/35-topbar-tools.css；本文件只管浮层本身。
+================================================================ */
+
+
+/* ============ 浮层（参照 .ec-overlay 的虚化效果） ============ */
+.rc-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9900; /* 低于事件卡的 10000：事件卡弹出时仍在最上层 */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 5, 8, 0.76);
+  backdrop-filter: blur(14px) saturate(0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(0.72);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.rc-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.rc-overlay * { box-sizing: border-box; margin: 0; padding: 0; }
+.rc-overlay button { font: inherit; }
+
+/* 发卡舞台：整体随 --rc-scale 缩放（JS 按视口计算），保证小屏完整可见 */
+.rc-stage {
+  --rc-scale: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  perspective: 1600px;
+  transform: scale(var(--rc-scale));
+  transform-origin: 50% 50%;
+  outline: none;
+}
+.rc-overlay.open .rc-stage { animation: rc-deal 0.55s cubic-bezier(0.18, 0.78, 0.24, 1.08) both; }
+.rc-overlay.closing .rc-stage { animation: rc-away 0.24s ease both; }
+
+@keyframes rc-deal {
+  0%   { opacity: 0; transform: scale(var(--rc-scale)) translateY(90px) rotate(-5deg); }
+  65%  { opacity: 1; transform: scale(var(--rc-scale)) translateY(-7px) rotate(0.8deg); }
+  100% { opacity: 1; transform: scale(var(--rc-scale)); }
+}
+@keyframes rc-away {
+  to { opacity: 0; transform: scale(var(--rc-scale)) translateY(35px) rotate(2deg); }
+}
+
+/* ============ 卡片本体（flip-card 核心，变量沿用 demo 值） ============ */
+.rc-overlay .flip-card {
+  --fc-w: 420px;
+  --fc-h: 620px;
+  --fc-radius: 18px;
+  --fc-bg: var(--panel);
+  --fc-ink: var(--text);
+  --fc-shadow: #000000;
+  --fc-shadow-o: 0.6;
+  --fc-glare: 0.07;
+  position: relative;
+  display: inline-block;
+  width: var(--fc-w);
+  max-width: 100%;
+  height: var(--fc-h);
+  border-radius: var(--fc-radius);
+  outline: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+}
+.rc-overlay .flip-card[data-dragging] { cursor: grabbing; }
+
+.rc-overlay .flip-card__shadow {
+  position: absolute;
+  inset: 12% 9% -5%;
+  border-radius: var(--fc-radius);
+  background: rgba(0, 0, 0, 0.6);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.rc-overlay .flip-card__rotor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.rc-overlay .flip-card__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--fc-radius);
+  background: var(--fc-bg);
+  color: var(--fc-ink);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+  will-change: transform;
+}
+.rc-overlay .flip-card__face--back { transform: rotateY(180deg) translateZ(0); }
+
+.rc-overlay .flip-card__glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle farthest-side at var(--fc-gx, 50%) var(--fc-gy, 50%),
+    rgba(255, 255, 255, var(--fc-glare)) 0%,
+    rgba(255, 255, 255, calc(var(--fc-glare) * 0.76)) 12%,
+    rgba(255, 255, 255, calc(var(--fc-glare) * 0.5)) 26%,
+    rgba(255, 255, 255, calc(var(--fc-glare) * 0.28)) 42%,
+    rgba(255, 255, 255, calc(var(--fc-glare) * 0.12)) 60%,
+    rgba(255, 255, 255, calc(var(--fc-glare) * 0.04)) 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: var(--fc-sheen, 0);
+  pointer-events: none;
+}
+
+/* ============ 正面 · 公开页 ============ */
+.rc-overlay .pub {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 26px 26px 20px;
+  border-radius: inherit;
+  background: linear-gradient(165deg, #181109 0%, #0f0b07 55%, #0b0805 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 160, 97, 0.3);
+}
+.rc-overlay .pub__top { display: flex; justify-content: space-between; align-items: center; }
+.rc-overlay .pub__badge {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  border: 1px solid rgba(201, 160, 97, 0.45);
+  border-radius: 999px;
+  padding: 4px 11px;
+  text-transform: uppercase;
+}
+.rc-overlay .pub__case { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); }
+
+.rc-overlay .pub__head { display: flex; align-items: center; gap: 14px; }
+.rc-overlay .pub__flag {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(201, 160, 97, 0.6);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.rc-overlay .pub__flag svg { width: 100%; height: 100%; }
+.rc-overlay .pub__name {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 12px rgba(201, 160, 97, 0.25);
+}
+.rc-overlay .pub__org { margin-top: 4px; font-size: 12px; color: var(--text-soft); letter-spacing: 0.04em; }
+
+.rc-overlay .role-chip {
+  display: inline-block;
+  vertical-align: 4px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  border: 1px solid rgba(170, 150, 120, 0.4);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.rc-overlay .role-chip--me {
+  color: var(--green);
+  border-color: rgba(128, 190, 160, 0.55);
+  background: rgba(128, 190, 160, 0.1);
+}
+
+.rc-overlay .pub__divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 160, 97, 0.55), transparent);
+}
+
+.rc-overlay .pub__label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.rc-overlay .pub__label::before { content: "▪ "; color: var(--gold-dim); }
+.rc-overlay .pub__text { font-size: 13px; line-height: 1.8; color: var(--text-soft); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+
+.rc-overlay .pub__row { display: flex; gap: 20px; }
+.rc-overlay .pub__row > .pub__section { flex: 1; min-width: 0; }
+
+.rc-overlay .pub__list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.rc-overlay .pub__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.rc-overlay .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; transform: translateY(-1px); }
+.rc-overlay .dot--amber { background: var(--amber); box-shadow: 0 0 8px rgba(216, 170, 98, 0.6); }
+
+.rc-overlay #rcPubQuotes { display: flex; flex-direction: column; gap: 8px; }
+.rc-overlay .pub__quote {
+  border-left: 2px solid var(--gold);
+  background: rgba(201, 160, 97, 0.08);
+  border-radius: 0 10px 10px 0;
+  padding: 12px 14px;
+}
+.rc-overlay .pub__quote p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  font-style: italic;
+  font-weight: 700;
+}
+.rc-overlay .pub__quote p::before { content: "“"; color: var(--gold); }
+.rc-overlay .pub__quote p::after { content: "”"; color: var(--gold); }
+.rc-overlay .pub__quote cite {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-style: normal;
+  color: var(--muted);
+  text-align: right;
+}
+
+.rc-overlay .pub__footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 160, 97, 0.18);
+  display: flex;
+  justify-content: flex-end;
+}
+.rc-overlay .pub__hint { font-size: 11px; color: var(--gold-dim); }
+
+/* 正面水印：平铺防伪纹（小国旗 + 主体名） */
+.rc-overlay .pub__wm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(118% 92% at 50% 48%, rgba(0, 0, 0, 0.7) 30%, black 70%);
+  mask-image: radial-gradient(118% 92% at 50% 48%, rgba(0, 0, 0, 0.7) 30%, black 70%);
+}
+.rc-overlay .pub__wm .wm-tile { opacity: 0.15; }
+.rc-overlay .pub__wm .wm-tile svg { box-shadow: 0 0 0 1px rgba(240, 223, 189, 0.1); }
+.rc-overlay .pub > :not(.pub__wm) { position: relative; z-index: 1; }
+.rc-overlay .wm-tile {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transform: rotate(-24deg);
+  opacity: 0.18;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.rc-overlay .wm-tile svg {
+  width: 42px;
+  height: 28px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(240, 223, 189, 0.25);
+}
+.rc-overlay .wm-tile span {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--text);
+}
+
+/* ============ 背面 · 机密页 ============ */
+.rc-overlay .sec { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: #0b0805; }
+.rc-overlay .sec__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(168deg, rgba(8, 6, 4, 0.88) 0%, rgba(8, 6, 4, 0.6) 42%, rgba(8, 6, 4, 0.92) 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 160, 97, 0.3);
+}
+.rc-overlay .sec__content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 24px 18px;
+}
+/* 机密页滚动区：目标 / 红线 / BATNA / 隐藏任务进这里，
+   头部与胜利条件固定在卡面上。案例长的（如芯片 4 条红线）也不会溢出卡面。 */
+.rc-overlay .sec__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 8px;
+  margin-right: -8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 160, 97, 0.35) transparent;
+}
+.rc-overlay .sec__scroll > * { min-width: 0; }
+.rc-overlay .sec__scroll::-webkit-scrollbar { width: 4px; }
+.rc-overlay .sec__scroll::-webkit-scrollbar-track { background: transparent; }
+.rc-overlay .sec__scroll::-webkit-scrollbar-thumb {
+  background: rgba(201, 160, 97, 0.35);
+  border-radius: 2px;
+}
+/* 下方还有内容：底部渐隐，滚到底整段露出来（与 flip-card-demo 同） */
+.rc-overlay .sec__scroll.is-scrollable {
+  -webkit-mask-image: linear-gradient(180deg, black calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(180deg, black calc(100% - 34px), transparent 100%);
+}
+.rc-overlay .sec__head { display: flex; align-items: center; gap: 13px; flex-shrink: 0; min-width: 0; }
+.rc-overlay .sec__avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(216, 134, 115, 0.65);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.rc-overlay .sec__avatar svg { width: 100%; height: 100%; }
+.rc-overlay .sec__id { flex: 1; min-width: 0; }
+.rc-overlay .sec__org { font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; overflow-wrap: anywhere; }
+.rc-overlay .sec__name {
+  margin-top: 3px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold-bright);
+  overflow-wrap: anywhere;
+}
+.rc-overlay .sec__stamp {
+  flex-shrink: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--red);
+  border: 1px solid rgba(216, 134, 115, 0.65);
+  border-radius: 6px;
+  padding: 6px 8px;
+  transform: rotate(6deg);
+  background: rgba(216, 134, 115, 0.08);
+}
+
+.rc-overlay .sec__label {
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.rc-overlay .sec__label::before { content: "▪ "; color: var(--gold-dim); }
+.rc-overlay .sec__label--red { color: var(--red); } .rc-overlay .sec__label--red::before { color: var(--red); }
+.rc-overlay .sec__label--amber { color: var(--amber); } .rc-overlay .sec__label--amber::before { color: var(--amber); }
+.rc-overlay .sec__label--purple { color: var(--purple); } .rc-overlay .sec__label--purple::before { color: var(--purple); }
+.rc-overlay .sec__text { font-size: 12.5px; line-height: 1.95; color: var(--text-soft); }
+
+.rc-overlay .sec__goals { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.rc-overlay .goal { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.rc-overlay .goal__label { width: 118px; color: var(--text-soft); flex-shrink: 0; }
+.rc-overlay .goal__rank { width: 20px; flex-shrink: 0; color: var(--gold); font-weight: 600; }
+.rc-overlay .goal__rank + .goal__label { width: auto; min-width: 96px; }
+.rc-overlay .goal__target {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rc-overlay .goal__value { width: 34px; text-align: right; color: var(--gold-bright); font-size: 11px; }
+
+.rc-overlay .sec__box { border-radius: 0 10px 10px 0; padding: 9px 13px; }
+.rc-overlay .sec__box--red { background: rgba(216, 134, 115, 0.08); border-left: 2px solid var(--red); margin-top: 2px; }
+.rc-overlay .sec__box--amber { background: rgba(216, 170, 98, 0.08); border-left: 2px solid var(--amber); }
+.rc-overlay .sec__box--purple { background: rgba(181, 160, 206, 0.08); border-left: 2px solid var(--purple); }
+.rc-overlay .sec__box .sec__label { margin-bottom: 4px; }
+
+.rc-overlay .sec__redlines { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.rc-overlay .sec__redlines li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--text-soft);
+}
+.rc-overlay .sec__redlines b { color: var(--text); font-weight: 600; flex-shrink: 0; }
+.rc-overlay .sec__redlines b::after { content: "："; font-weight: 400; color: var(--muted); }
+
+.rc-overlay .chip {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  border-radius: 4px;
+  padding: 2px 6px;
+  transform: translateY(-1px);
+}
+.rc-overlay .chip--hard {
+  color: var(--red);
+  border: 1px solid rgba(216, 134, 115, 0.6);
+  background: rgba(216, 134, 115, 0.1);
+}
+.rc-overlay .chip--soft {
+  color: var(--amber);
+  border: 1px solid rgba(216, 170, 98, 0.6);
+  background: rgba(216, 170, 98, 0.1);
+}
+
+.rc-overlay .sec__win {
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid rgba(201, 160, 97, 0.18);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.rc-overlay .sec__win-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  border: 1px solid rgba(201, 160, 97, 0.4);
+  border-radius: 5px;
+  padding: 3px 9px;
+  flex-shrink: 0;
+}
+.rc-overlay .sec__win-text { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+
+/* 机密页统一排版：除主体名字外全部 11.5px 加粗。
+   头部三件（机构 / 名字 / 机密章）留自己的字号，否则长名字
+   （如「美国（BIS/商务部）」）会被挤到换行。 */
+.rc-overlay .sec__content :not(.sec__name):not(.sec__org):not(.sec__stamp):not(.sec__avatar) {
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.rc-overlay .sec__content .sec__section > .sec__label { font-size: 13px; }
+.rc-overlay .sec__content .sec__goals li,
+.rc-overlay .sec__content .sec__goals li * { font-size: 12.5px; }
+
+/* ============ 浮层内辅助控件 ============ */
+/* 关闭按钮（右上） */
+.rc-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 10;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 160, 97, 0.35);
+  border-radius: 50%;
+  background: rgba(24, 17, 11, 0.7);
+  color: var(--gold-bright);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.rc-close:hover { opacity: 1; background: rgba(33, 24, 15, 0.9); transform: scale(1.06); }
+.rc-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* 席位切换 + 提示（卡片下方） */
+.rc-below {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--text);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.rc-below__label { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; }
+.rc-seats { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.rc-btn {
+  border: 1px solid rgba(201, 160, 97, 0.3);
+  background: rgba(24, 17, 11, 0.8);
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.rc-btn:hover { background: rgba(33, 24, 15, 0.9); border-color: rgba(201, 160, 97, 0.55); }
+.rc-btn:active { transform: scale(0.96); }
+.rc-btn[aria-pressed='true'] {
+  background: rgba(201, 160, 97, 0.18);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+.rc-below__hint { font-size: 11px; color: var(--gold-dim); letter-spacing: 0.05em; }
+
+/* 锁定本人席位（.is-locked，由 role-card.js 按 open({ seat }) 打上）：
+   席位列整排收起，只留一行提示。别的席位的机密页不在这块屏上出现，
+   所以不给切换入口，也别让人以为还能换。 */
+.rc-overlay.is-locked .rc-below__label,
+.rc-overlay.is-locked .rc-seats {
+  display: none;
+}
+
+/* 触发按钮已挪到顶栏标题右侧：见 css/35-topbar-tools.css 的 .brand-tool */
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-overlay { transition: none; }
+  .rc-overlay.open .rc-stage,
+  .rc-overlay.closing .rc-stage { animation: none; }
+}

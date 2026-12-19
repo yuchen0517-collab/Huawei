@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行动卡 · 单卡组件</title>
+
+<!--
+  =========================================================================
+  单张行动卡组件（12·17 版），没有叠牌、没有展开动效，卡高随内容自动撑开。
+  7 张行动卡 / 4 个族见 card_registry.json；改示例只动 CARD 和 FAMILY 两个对象。
+
+      FAMILY.name   左上角的族名（报价 / 信息 / 承诺 / 姿态）
+      FAMILY.color  整张卡的主色（边框、族名、标签、箭头全跟着它变）
+      FAMILY.icon   图标名字，见 ICONS
+      CARD.name     卡名（最大的那行）
+      CARD.mode     右上角的模式胶囊（交换模式 / 最终方案 / 普通报价板；不填则不显示）
+      CARD.tags     卡名下面那排小胶囊，写几条都行
+      CARD.desc     正文说明
+      CARD.foot     底部一行，第一个字会亮成族色
+
+  一手一张卡：卡面不再有行动点钻石，也不做多选。
+  尺寸：<style> 里的 --card-w（卡宽）
+
+  演示：地址栏加 ?theme=light 看明色主题。
+  =========================================================================
+-->
+
+<style>
+:root{
+  --card-w:240px;        /* 卡宽 */
+  --card-h:260px;        /* 卡高 */
+  --card-radius:16px;    /* 圆角 */
+}
+
+/* 主题色板 */
+:root{
+  --base-hi:#150e09;
+  --base-lo:#0f0b07;
+  --ink:#f7e9cd;
+  --ink-soft:#e2cfae;
+  --muted:#a89478;
+  --line:rgba(201,160,97,.22);
+  --gold:#c9a061;
+  --gold-bright:#efd7a8;
+}
+:root[data-theme="light"]{
+  --base-hi:#fffdf7;
+  --base-lo:#fffaf1;
+  --ink:#302417;
+  --ink-soft:#57462e;
+  --muted:#766349;
+  --line:rgba(139,106,56,.24);
+  --gold:#9c773c;
+  --gold-bright:#8a642e;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;padding:48px 24px;min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  background:radial-gradient(900px 460px at 50% -12%, rgba(201,160,97,.10), transparent 62%),#080604;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+:root[data-theme="light"] body{
+  background:radial-gradient(900px 460px at 50% -12%, rgba(160,124,63,.10), transparent 62%),#f7efdf;
+}
+
+/* ---------- 卡本体 ---------- */
+.dcard{
+  width:var(--card-w);height:var(--card-h);
+  display:flex;flex-direction:column;
+  padding:14px 16px 16px;
+  border-radius:var(--card-radius);
+  border:1px solid color-mix(in srgb,var(--c) 52%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 32%,var(--base-hi)) 0%,
+                                     color-mix(in srgb,var(--c) 12%,var(--base-lo)) 68%);
+  transition:border-color .25s ease,background .25s ease,box-shadow .25s ease;
+}
+
+/* 顶栏：族名 左 ←→ 模式 右（不再有行动点钻石） */
+.dcard-top{display:flex;align-items:center;gap:8px;height:28px}
+.dcard-fam{display:flex;align-items:center;gap:6px;
+  font:11px/1 "PingFang SC","Microsoft YaHei",sans-serif;font-weight:700;letter-spacing:.08em;
+  color:var(--c);white-space:nowrap}
+.dcard-fam svg{width:14px;height:14px;flex:none}
+.dcard-top .spacer{flex:1}
+.dcard-mode{flex:none;font-size:10px;font-weight:600;letter-spacing:.03em;padding:3px 8px;
+  border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);
+  color:var(--c);white-space:nowrap}
+
+/* 卡名居中 */
+.dcard h2{font-size:20px;font-weight:600;letter-spacing:.06em;color:var(--ink);
+  margin:2px 0 0;line-height:1.3;text-align:center}
+
+.dcard-tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.dcard-tag{font-size:10.5px;font-weight:500;letter-spacing:.02em;color:var(--c);padding:4px 8px;
+  border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  white-space:nowrap}
+.dcard-tag.is-dim{color:var(--muted);border-color:var(--line)}
+
+/* 正文吃掉剩余高度，最多 4 行，超出截断——保证卡永远是 260 高 */
+.dcard p{margin:12px 0 0;flex:1;min-height:0;overflow:hidden;
+  color:var(--ink-soft);font-size:12.5px;font-weight:600;line-height:1.6;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+
+.dcard-foot{display:flex;align-items:center;gap:7px;margin-top:10px;
+  font-size:11.5px;font-weight:500;color:var(--ink-soft);white-space:nowrap;overflow:hidden}
+.dcard-foot b{color:var(--c);font-weight:800;letter-spacing:.03em}
+
+/* 极轻的悬停反馈：只亮一点，不改变尺寸（不想要就整段删掉） */
+.dcard:hover{
+  border-color:color-mix(in srgb,var(--c) 72%,transparent);
+  box-shadow:0 18px 40px -24px color-mix(in srgb,var(--c) 60%,#000);
+}
+
+/* 明色主题的族色由脚本直接换成 colorLight，这里不用再覆盖 */
+
+@media (prefers-reduced-motion:reduce){
+  .dcard{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="dcard" id="card"></div>
+
+<script>
+/* ============================================================
+   ① 族：名字、颜色、图标（四族：报价 / 信息 / 承诺 / 姿态）
+   ============================================================ */
+const FAMILY = {
+  name:'报价',
+  color:'#E8A353',        // 暗色主题下的主色
+  colorLight:'#9A6A1C',   // 明色主题下换成深一档（不填就沿用上面那个）
+  icon:'offer',
+};
+
+/* ============================================================
+   ② 这张卡的内容（示例：条件交换 conditional_exchange）
+   ============================================================ */
+const CARD = {
+  name:'条件交换',
+  mode:'交换模式',
+  tags:['走报价板','冷却 1 回合'],
+  desc:'我方在条款上让步，向其他席位提出索取；至少一条让步与一条索取才能提交。',
+  foot:['效果','让步 + 索取（至少各一条）'],
+};
+
+/* 图标库：24×24 描边路径（行动卡四族） */
+const ICONS = {
+  offer:   '<path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/>',
+  info:    '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  promise: '<path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 15v4h14v-4"/>',
+  posture: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+};
+
+/* ============================================================
+   渲染（一般不用改）
+   ============================================================ */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const light = new URLSearchParams(location.search).get('theme') === 'light';
+if (light) document.documentElement.setAttribute('data-theme', 'light');
+
+const color = light && FAMILY.colorLight ? FAMILY.colorLight : FAMILY.color;
+const cardEl = document.getElementById('card');
+cardEl.style.setProperty('--c', color);   // 先上色，避免首帧闪
+
+cardEl.innerHTML = `
+  <div class="dcard-top">
+    <span class="dcard-fam">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+           stroke-linejoin="round">${ICONS[FAMILY.icon] || ''}</svg>${esc(FAMILY.name)}
+    </span>
+    <span class="spacer"></span>
+    ${CARD.mode ? `<span class="dcard-mode">${esc(CARD.mode)}</span>` : ''}
+  </div>
+  <h2>${esc(CARD.name)}</h2>
+  <div class="dcard-tags">
+    ${(CARD.tags || []).map(t => `<span class="dcard-tag">${esc(t)}</span>`).join('')}
+  </div>
+  <p>${esc(CARD.desc)}</p>
+  <div class="dcard-foot">
+    ${(CARD.foot || []).map((f, i) => i === 0 ? `<b>${esc(f)}</b>` : `<span>·</span><span>${esc(f)}</span>`).join('')}
+  </div>
+`;
+</script>
+</body>
+</html>

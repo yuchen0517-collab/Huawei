@@ -1,0 +1,4346 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "谈判 HTTP API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health  Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases": {
+      "get": {
+        "summary": "List Cases",
+        "description": "案例库索引（project/cases/index.json）。\n\n前端起手式只读这一份；没有数据就返回 404，让前端显示「案例库未就绪」，\n不再静默回落到某个内置场景。",
+        "operationId": "list_cases_cases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response List Cases Cases Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/assets/{asset_path}": {
+      "get": {
+        "summary": "Case Asset",
+        "description": "案例包内的插画等静态资源（事件卡 ``art`` 指向这里）。",
+        "operationId": "case_asset_cases__case_id__assets__asset_path__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "asset_path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/common-assets/{asset_path}": {
+      "get": {
+        "summary": "Common Asset",
+        "description": "案例通用事件池的插画（``cases/events_common_assets``）。",
+        "operationId": "common_asset_common_assets__asset_path__get",
+        "parameters": [
+          {
+            "name": "asset_path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Asset Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/briefing": {
+      "get": {
+        "summary": "Case Briefing",
+        "description": "谈判前简报投影：背景 + 时间线 + 各方公开档案 + 本人机密页。\n\n私牌只在 viewer 等于该 party_id 时返回；其他人一律只看 public。\nbriefing.md 不能直接下发，必须走这个投影。",
+        "operationId": "case_briefing_cases__case_id__briefing_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "查看者 party_id；为空则只返回公开档案",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "查看者 party_id；为空则只返回公开档案"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Case Briefing Cases  Case Id  Briefing Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/gallery": {
+      "get": {
+        "summary": "Case Gallery",
+        "description": "图鉴公开定义；求值 condition 与私牌不下发，解锁状态仍由前端按 case_id 存储。",
+        "operationId": "case_gallery_cases__case_id__gallery_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Case Gallery Cases  Case Id  Gallery Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tts": {
+      "get": {
+        "summary": "Tts Status",
+        "description": "AI 语音合成状态探针。",
+        "operationId": "tts_status_tts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Tts Status Tts Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Tts Synthesize",
+        "description": "AI 语音合成代理（骨架）。\n\nendpoint、鉴权方式、音色 ID 与音频编码以火山引擎官方文档为准；当前只保证\n「未配置时明确降级」，前端收到非 2xx 会静默改用系统音色。",
+        "operationId": "tts_synthesize_tts_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session": {
+      "post": {
+        "summary": "Create Session Endpoint",
+        "operationId": "create_session_endpoint_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "场景或对手不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "请求体校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/compile": {
+      "post": {
+        "summary": "Compile Session Endpoint",
+        "operationId": "compile_session_endpoint_session_compile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompileSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "议题没有可谈区间（SCENARIO_NOT_NEGOTIABLE）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "场景编译器不可用或缺模型 Key（SCENARIO_COMPILE_FAILED）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios": {
+      "get": {
+        "tags": [
+          "scenario"
+        ],
+        "summary": " List",
+        "operationId": "_list_api_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenario/{scenario_id}": {
+      "get": {
+        "tags": [
+          "scenario"
+        ],
+        "summary": " Get",
+        "operationId": "_get_api_scenario__scenario_id__get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Side"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenario/{scenario_id}/check": {
+      "post": {
+        "tags": [
+          "scenario"
+        ],
+        "summary": " Check",
+        "operationId": "_check_api_scenario__scenario_id__check_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenario/compile": {
+      "post": {
+        "tags": [
+          "scenario"
+        ],
+        "summary": " Compile",
+        "operationId": "_compile_api_scenario_compile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenario/{scenario_id}/evidence": {
+      "post": {
+        "tags": [
+          "scenario"
+        ],
+        "summary": " Evidence",
+        "operationId": "_evidence_api_scenario__scenario_id__evidence_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/state": {
+      "get": {
+        "summary": "State Endpoint",
+        "operationId": "state_endpoint_session__session_id__state_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "查看视角 party_id；为空则沿用建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "查看视角 party_id；为空则沿用建局玩家席位"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "会话不存在",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/vote": {
+      "post": {
+        "summary": "Vote Endpoint",
+        "description": "条款表决投票（12/12 起 W4）：只投当前冻结条款的唯一表决。\n\n请求体可带 ``ballot_id`` 把票钉在某一版文本上；不带就投当前开着的那一张。\n一席一票、投完不可改；全员投完后服务端自动结算并推进，**不写签署**。\n谈判中的表态走 ``/action``——没有冻结文本时这里一律 409 ``CLAUSE_NOT_VOTING``。",
+        "operationId": "vote_endpoint_session__session_id__vote_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位投票；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位投票；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY / INVALID_VOTE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/clause/motion": {
+      "post": {
+        "summary": "Clause Motion Endpoint",
+        "description": "提前结束当前条款谈判的动议（12/12 起条款不再固定 5 轮）。\n\n动议在**本轮末**结算：支持 = 发起人 + 最新正式报价已等于桌面文本的席位，\n达到 2/3 才冻结开票；未达到就作废，下一轮可再提。UI 入口归 W6，\nAI 主动提动议归 W12。",
+        "operationId": "clause_motion_endpoint_session__session_id__clause_motion_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位提动议；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位提动议；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClauseMotionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Clause Motion Endpoint Session  Session Id  Clause Motion Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CLAUSE_FROZEN / MOTION_PENDING / ROUND_LOCKED / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/sign": {
+      "post": {
+        "summary": "Sign Endpoint",
+        "description": "签署最终协议 / 签署当前文本（12/12 W5）。\n\n谈判期：记录「本人签了当前报价版本」，不触发终局（旧行为）。\n最终确认 / 签署期：进入签署门——``agree=true`` 签约，``agree=false`` 拒签；\n全部席位表态后本局自动按「条款组合 + 签署」求结局。",
+        "operationId": "sign_endpoint_session__session_id__sign_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位签署；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位签署；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/side_talk": {
+      "post": {
+        "summary": "Side Talk Endpoint",
+        "description": "暗线交易单（阶段八 W7 / W8 / W9）：发起 / 还价 / 接受 / 拒绝。\n\n一张单只有双方能看见、只有轮到的那个席位能答；接受之后不能再改口，\n拒绝与谈崩也不能复活。W8 起发起还要过四条额度（每人每全局轮 1 次、同一对席位\n1 条未完成谈判、同一对同一目标条款 1 条未结交易、每局共 24 条，统一报\n``SIDE_TALK_LIMIT`` + ``limit``），并校验目标条款尚未冻结 / 表决（发起与接受\n各一次，``SLIP_TARGET_CLOSED``）。W9 的收尾（``expired`` / ``rejected(timeout)``）\n不在这条路径上写：它们由 ``/action``、``/vote``、``/sign`` 里的事件扫描落账，\n所以这里永远读不到一张「刚被超时」的单再改第二次。",
+        "operationId": "side_talk_endpoint_session__session_id__side_talk_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "viewer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "代表哪个席位发起 / 回应；缺省为建局玩家席位",
+              "default": "",
+              "title": "Viewer"
+            },
+            "description": "代表哪个席位发起 / 回应；缺省为建局玩家席位"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SideTalkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_PARTY / INVALID_TERMS / SIDE_TALK_DISABLED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND / SLIP_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SLIP_NOT_YOUR_TURN / SLIP_HANDS_EXCEEDED / SLIP_CLOSED / SIDE_TALK_LIMIT（带 limit）/ SLIP_TARGET_CLOSED / ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/fork": {
+      "post": {
+        "summary": "Fork Endpoint",
+        "operationId": "fork_endpoint_session__session_id__fork_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "at_version / at_action_id 不一致",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT（该版本没有可用快照）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/compare": {
+      "get": {
+        "summary": "Compare Endpoint",
+        "operationId": "compare_endpoint_session__session_id__compare_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "other",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Other"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Compare Endpoint Session  Session Id  Compare Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "两支会话不同源",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/takeover": {
+      "post": {
+        "summary": "Takeover Endpoint",
+        "operationId": "takeover_endpoint_session__session_id__takeover_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoStatusResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/auto_status": {
+      "get": {
+        "summary": "Auto Status Endpoint",
+        "operationId": "auto_status_endpoint_session__session_id__auto_status_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/negotiability": {
+      "get": {
+        "summary": "Session Negotiability Endpoint",
+        "description": "建局时现算的 ZOPA 结论，前端进桌前查一次。\n\n只在「没有成交区间」时返回细节（哪条议题、双方硬红线、BATNA）——\n有交集的局只回 zopa_exists=true，否则等于开局前把双方底牌递给玩家。",
+        "operationId": "session_negotiability_endpoint_session__session_id__negotiability_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Session Negotiability Endpoint Session  Session Id  Negotiability Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/action": {
+      "post": {
+        "summary": "Action Endpoint",
+        "operationId": "action_endpoint_session__session_id__action_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ACTION / INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ROUND_LOCKED / VERSION_CONFLICT / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "MODEL_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/check_move": {
+      "post": {
+        "summary": "Check Move Endpoint",
+        "operationId": "check_move_endpoint_session__session_id__check_move_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Check Move Endpoint Session  Session Id  Check Move Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/auto_step": {
+      "post": {
+        "summary": "Auto Step Endpoint",
+        "operationId": "auto_step_endpoint_session__session_id__auto_step_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateProjection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ROUND_LOCKED / AUTO_STATUS_ERROR / SESSION_BUSY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "MODEL_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/{session_id}/debrief": {
+      "post": {
+        "summary": "Debrief Endpoint",
+        "operationId": "debrief_endpoint_session__session_id__debrief_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Debrief Endpoint Session  Session Id  Debrief Post"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SESSION_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "DEBRIEF_NOT_AVAILABLE（带面向用户的 fail_reason）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "复盘生成失败（带 fail_reason）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorCode"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "engine_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Error"
+          },
+          "retry_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "current_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StateProjection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error",
+          "detail"
+        ],
+        "title": "ActionErrorResponse"
+      },
+      "ActionHistoryItem": {
+        "properties": {
+          "action_id": {
+            "type": "string",
+            "title": "Action Id"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "action_type": {
+            "type": "string",
+            "title": "Action Type"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "target_party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Party Id"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "action_id",
+          "round",
+          "actor",
+          "action_type",
+          "origin",
+          "warnings"
+        ],
+        "title": "ActionHistoryItem",
+        "description": "行动账本项：action_id / round / actor / action_type 是前端证据索引的锚点。"
+      },
+      "ApiErrorCode": {
+        "type": "string",
+        "enum": [
+          "INVALID_ACTION",
+          "ROUND_LOCKED",
+          "VERSION_CONFLICT",
+          "SESSION_BUSY",
+          "MODEL_UNAVAILABLE",
+          "TIMEOUT"
+        ],
+        "title": "ApiErrorCode",
+        "description": "行动提交/模型调用对外只出这六个码。"
+      },
+      "AutoErrorResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "AutoErrorResponse"
+      },
+      "AutoStatusResponse": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "paused",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "current_round": {
+            "type": "integer",
+            "title": "Current Round"
+          },
+          "terminal_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal Type"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutoErrorResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "status",
+          "current_round",
+          "terminal_type",
+          "last_error"
+        ],
+        "title": "AutoStatusResponse"
+      },
+      "AvailableCard": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "quote_board": {
+            "type": "boolean",
+            "title": "Quote Board"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "default": "none"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "cooldown",
+              "used"
+            ],
+            "title": "State",
+            "default": "ready"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "target_clause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Clause"
+          },
+          "action_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Action Types"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardPayloadSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "family",
+          "quote_board",
+          "available",
+          "reason"
+        ],
+        "title": "AvailableCard"
+      },
+      "CardPayloadSpec": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "required": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required"
+          },
+          "optional": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Optional"
+          },
+          "clause_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "CardPayloadSpec",
+        "description": "卡牌载荷规格（取自 card_registry.json）。\n\n12/10 阶段四：行动区要按卡牌真实规则组装 /action，不能在前端另抄一份卡池，\n所以把「这张卡能出什么 action_type、载荷要填哪些字段」一并投影出去。"
+      },
+      "ClauseDef": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "enum",
+              "numeric"
+            ],
+            "title": "Type"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClauseRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "option_labels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option Labels"
+          },
+          "initial": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "unit"
+        ],
+        "title": "ClauseDef"
+      },
+      "ClauseFlowProjection": {
+        "properties": {
+          "negotiation_mode": {
+            "type": "string",
+            "const": "clause_by_clause",
+            "title": "Negotiation Mode"
+          },
+          "current_clause_index": {
+            "type": "integer",
+            "title": "Current Clause Index"
+          },
+          "clause_phase": {
+            "type": "string",
+            "enum": [
+              "negotiating",
+              "voting",
+              "final_review",
+              "signing",
+              "terminal"
+            ],
+            "title": "Clause Phase"
+          },
+          "max_rounds_per_clause": {
+            "type": "integer",
+            "title": "Max Rounds Per Clause"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseStateProjection"
+            },
+            "type": "array",
+            "title": "States"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ClauseProtocolSummaryProjection"
+          },
+          "signing": {
+            "$ref": "#/components/schemas/ClauseSigningProjection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "negotiation_mode",
+          "current_clause_index",
+          "clause_phase",
+          "max_rounds_per_clause",
+          "total",
+          "states",
+          "summary",
+          "signing"
+        ],
+        "title": "ClauseFlowProjection",
+        "description": "条款流程分组：当前谈第几条、第几轮、每条的状态。\n\n``clause_phase`` 刻意独立于顶层 ``phase``（引擎旧双边语义），见\n《暗线_阶段划分_1211.md》§3.1 的「不把 clause_by_clause 塞进 state.phase」。\n12/12 起 ``max_rounds_per_clause`` 是**上限**：条款可在收敛 / 2/3 动议时\n提前进入表决，到第 5 轮末强制进表决。\n\n12/12（W5）追加两项收口信息：``summary``（修改 / 维持 / 未采用三计数）\n与 ``signing``（签署门逐席状态）。两者对六席完全一致，都是公开信息。"
+      },
+      "ClauseMotionRequest": {
+        "properties": {
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClauseMotionRequest",
+        "description": "结束当前条款谈判的动议（12/12 起：条款不再固定 5 轮）。"
+      },
+      "ClauseProtocolSummaryProjection": {
+        "properties": {
+          "modified": {
+            "type": "integer",
+            "title": "Modified"
+          },
+          "maintained": {
+            "type": "integer",
+            "title": "Maintained"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "settled": {
+            "type": "integer",
+            "title": "Settled"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modified",
+          "maintained",
+          "rejected",
+          "total",
+          "settled",
+          "complete"
+        ],
+        "title": "ClauseProtocolSummaryProjection",
+        "description": "最终协议三计数（PRD §9.1「修改 X 项 / 维持现状 Y 项 / 未采用 Z 项」）。\n\n只统计已锁定条款；``complete`` 表示全部条款都已结算，这份总结才算定稿。"
+      },
+      "ClauseRange": {
+        "properties": {
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Max"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "min",
+          "max",
+          "step"
+        ],
+        "title": "ClauseRange"
+      },
+      "ClauseSigningProjection": {
+        "properties": {
+          "signed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Signed"
+          },
+          "declined": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Declined"
+          },
+          "pending": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signed",
+          "declined",
+          "pending",
+          "complete",
+          "ready"
+        ],
+        "title": "ClauseSigningProjection",
+        "description": "签署门逐席状态（W5）：谁签了、谁拒签、还等谁。\n\n``ready`` 表示条款已全部锁定（可以开始签）；``complete`` 表示全员已表态\n——同一份口径驱动「全签 → 完整协议 / 部分签 → 部分协议」的结局求值。"
+      },
+      "ClauseStateProjection": {
+        "properties": {
+          "clause_id": {
+            "type": "string",
+            "title": "Clause Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "has_baseline": {
+            "type": "boolean",
+            "title": "Has Baseline"
+          },
+          "baseline_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Value"
+          },
+          "draft_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Value"
+          },
+          "proposal_version": {
+            "type": "integer",
+            "title": "Proposal Version"
+          },
+          "ballot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ballot Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "negotiating",
+              "voting",
+              "passed",
+              "not_passed"
+            ],
+            "title": "Status"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "votes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Votes"
+          },
+          "vote_result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Result"
+          },
+          "final_value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Final Value"
+          },
+          "history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clause_id",
+          "index",
+          "has_baseline",
+          "proposal_version",
+          "status",
+          "locked",
+          "votes"
+        ],
+        "title": "ClauseStateProjection",
+        "description": "一条条款的流程状态（12/11 阶段七 W2 起随 ``/state`` 下发）。\n\n字段形状与 W1 契约 ``darkline_contract.empty_clause_state`` 一一对应，\n额外带 ``name``：前端用它把状态与 ``clauses`` defs 对上，不必依赖数组下标。"
+      },
+      "CoachAdvice": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "basis_round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Round"
+          },
+          "basis_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Version"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CoachItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "fail_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fail Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "items"
+        ],
+        "title": "CoachAdvice"
+      },
+      "CoachEvidence": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "action",
+              "offer",
+              "event"
+            ],
+            "title": "Kind"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action Id"
+          },
+          "clause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "round",
+          "label"
+        ],
+        "title": "CoachEvidence"
+      },
+      "CoachItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "risk",
+              "opportunity",
+              "next_move"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/CoachEvidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "ap_cost": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ap Cost"
+          },
+          "apply_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apply Hint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "text",
+          "evidence",
+          "ap_cost"
+        ],
+        "title": "CoachItem"
+      },
+      "CompileSessionRequest": {
+        "properties": {
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "agent": {
+            "type": "string",
+            "title": "Agent",
+            "default": "us"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "topic"
+        ],
+        "title": "CompileSessionRequest"
+      },
+      "CreateSessionRequest": {
+        "properties": {
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent"
+          },
+          "scenario_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Path"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "player_seat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Seat"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "join",
+              "auto"
+            ],
+            "title": "Mode",
+            "default": "join"
+          },
+          "ai_mode": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline",
+              "auto"
+            ],
+            "title": "Ai Mode",
+            "default": "auto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CreateSessionRequest"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "engine_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Error"
+          },
+          "retry_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "fail_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fail Reason"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error",
+          "detail"
+        ],
+        "title": "ErrorEnvelope",
+        "description": "六码之外的通用错误（会话不存在、参数校验、复盘未开放等）。"
+      },
+      "EventImpact": {
+        "properties": {
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "deltas": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Deltas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "keys",
+          "label",
+          "role",
+          "count",
+          "deltas"
+        ],
+        "title": "EventImpact",
+        "description": "一张事件卡对某一组代表团的实际指数影响（取自引擎的 index_change）。"
+      },
+      "EventSource": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": ""
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer",
+            "default": ""
+          },
+          "published_at": {
+            "type": "string",
+            "title": "Published At",
+            "default": ""
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "default": ""
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "default": ""
+          },
+          "locator": {
+            "type": "string",
+            "title": "Locator",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id"
+        ],
+        "title": "EventSource"
+      },
+      "ForkRequest": {
+        "properties": {
+          "at_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At Version"
+          },
+          "at_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ForkRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NegotiationEvent": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "flavor": {
+            "type": "string",
+            "title": "Flavor",
+            "default": ""
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "impacts": {
+            "items": {
+              "$ref": "#/components/schemas/EventImpact"
+            },
+            "type": "array",
+            "title": "Impacts"
+          },
+          "no_effect": {
+            "type": "boolean",
+            "title": "No Effect",
+            "default": false
+          },
+          "pool": {
+            "type": "string",
+            "enum": [
+              "common",
+              "case",
+              "legacy"
+            ],
+            "title": "Pool",
+            "default": "legacy"
+          },
+          "art": {
+            "type": "string",
+            "title": "Art",
+            "default": ""
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EventSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "text",
+          "round"
+        ],
+        "title": "NegotiationEvent",
+        "description": "已发生的一张突发事件卡及其公开来源。"
+      },
+      "OfferView": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "offers": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Offers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "offers"
+        ],
+        "title": "OfferView"
+      },
+      "PendingHint": {
+        "properties": {
+          "responder": {
+            "type": "string",
+            "title": "Responder"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "deferrals_used": {
+            "type": "integer",
+            "title": "Deferrals Used"
+          },
+          "deferrals_left": {
+            "type": "integer",
+            "title": "Deferrals Left"
+          },
+          "must_resolve": {
+            "type": "boolean",
+            "title": "Must Resolve"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "responder",
+          "version",
+          "deferrals_used",
+          "deferrals_left",
+          "must_resolve",
+          "text"
+        ],
+        "title": "PendingHint"
+      },
+      "ScenarioMeta": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "background": {
+            "type": "string",
+            "title": "Background",
+            "default": ""
+          },
+          "max_rounds": {
+            "type": "integer",
+            "title": "Max Rounds"
+          },
+          "parties": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioParty"
+            },
+            "type": "array",
+            "title": "Parties"
+          },
+          "my_party": {
+            "type": "string",
+            "title": "My Party"
+          },
+          "opponent_party": {
+            "type": "string",
+            "title": "Opponent Party"
+          },
+          "clause_roles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Clause Roles"
+          },
+          "redlines": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioRedline"
+            },
+            "type": "array",
+            "title": "Redlines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "max_rounds",
+          "parties",
+          "my_party",
+          "opponent_party"
+        ],
+        "title": "ScenarioMeta",
+        "description": "场景元数据：谈判页与起手式展示用。\n\n只放公开信息。参与方的 private（底线、优先序）永不投影——那是私牌。"
+      },
+      "ScenarioParty": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": ""
+          },
+          "public_position": {
+            "type": "string",
+            "title": "Public Position",
+            "default": ""
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "actor"
+        ],
+        "title": "ScenarioParty"
+      },
+      "ScenarioRedline": {
+        "properties": {
+          "clause": {
+            "type": "string",
+            "title": "Clause"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clause",
+          "text"
+        ],
+        "title": "ScenarioRedline",
+        "description": "我方硬红线的一条，已翻成人话，前端直接渲染。"
+      },
+      "SeatProjection": {
+        "properties": {
+          "party_id": {
+            "type": "string",
+            "title": "Party Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "player_selectable": {
+            "type": "boolean",
+            "title": "Player Selectable",
+            "default": true
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current",
+            "default": false
+          },
+          "has_acted": {
+            "type": "boolean",
+            "title": "Has Acted",
+            "default": false
+          },
+          "offer_version": {
+            "type": "integer",
+            "title": "Offer Version",
+            "default": 0
+          },
+          "signed": {
+            "type": "boolean",
+            "title": "Signed",
+            "default": false
+          },
+          "vote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote"
+          },
+          "ai_status": {
+            "type": "string",
+            "title": "Ai Status",
+            "default": "ai"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "party_id",
+          "label"
+        ],
+        "title": "SeatProjection"
+      },
+      "SideTalkHistoryProjection": {
+        "properties": {
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "negotiating",
+              "closed"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "round",
+          "state"
+        ],
+        "title": "SideTalkHistoryProjection",
+        "description": "「暗线历史」回看用的全轮次接触记录：只有「哪一对、哪一轮、什么状态」。\n\n与 :class:`SideTalkLinkProjection` 同一份零内容口径（不含交易单 id / 条款 /\n义务 / 结果），区别只在轮次：``side_talk_links`` 是谈判桌上的场下关系图，\n按 PRD §9.1 只亮当前 ``global_round``；``side_talk_history`` 是历史页，\n要能看到整局谈判里每一轮出现过的场下接触，旧的轮次不能随换轮消失。"
+      },
+      "SideTalkLinkProjection": {
+        "properties": {
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "negotiating",
+              "closed"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "state"
+        ],
+        "title": "SideTalkLinkProjection",
+        "description": "场下关系图上的一条线（12/12 阶段十 W12）：只有「哪一对、什么状态」。\n\n**不含任何交易内容**——没有 ``id`` / ``terms`` / ``clause`` / ``option`` /\n``reject_reason`` / 义务结果，连交易单 id 都不给。六席拿到的数组完全相同\n（PRD §9.1「可见：所有席位」），第三方因此无法从图上归因违约；内容只在\n参与者自己的 ``side_talks`` 里。\n\n``state`` 两档：``negotiating``（该对还有开着谈判的单）/ ``closed``（该对本轮\n的单都已结束，常亮到本轮结束）。只含当前 ``global_round``。"
+      },
+      "SideTalkObligation": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vote",
+              "propose",
+              "inaction"
+            ],
+            "title": "Kind"
+          },
+          "clause": {
+            "type": "string",
+            "title": "Clause"
+          },
+          "option": {
+            "type": "string",
+            "title": "Option"
+          },
+          "stance": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "yes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "clause",
+          "option"
+        ],
+        "title": "SideTalkObligation",
+        "description": "交易单的一侧义务（PRD §3.2 的三类币种）。\n\n形状与 ``darkline_contract.validate_terms`` 一一对应：票类多一个 ``stance``，\n且只允许 ``yes``——「只承诺行动、不保证结果」钉在类型层，前端不必自己猜。"
+      },
+      "SideTalkProjection": {
+        "properties": {
+          "participants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Participants"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "global_round_created": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Round Created"
+          },
+          "clause_created": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clause Created"
+          },
+          "proposer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposer"
+          },
+          "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counterparty"
+          },
+          "initiated_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "player",
+                  "ai"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initiated By"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SideTalkTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "pending",
+                  "countered",
+                  "accepted",
+                  "partially_settled",
+                  "settled",
+                  "rejected",
+                  "expired"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "obligation_results": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "honored",
+                    "broken",
+                    "released"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligation Results"
+          },
+          "hands": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hands"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "proposer",
+                  "counterparty"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "settlements": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settlements"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "reject_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reject Reason"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "participants"
+        ],
+        "title": "SideTalkProjection",
+        "description": "一张交易单（暗线 PRD §7.1）：只投影给参与双方，正文永不进公开通道。\n\n12/12（W7）起 ``side_talks`` 不再是「一段自由文本」，而是有状态机的结构化\n交易单；字段形状直接取 W1 契约 ``darkline_contract.SLIP_KEYS``，这里只额外\n派生 ``participants``（参与者视图裁剪用，存储层不重复保存）。\n\n``extra=\"allow\"`` 保留两处需要：① 旧存档里的自由文本暗线记录（只有\n``participants`` + ``text``）恢复后仍要能投影，否则读旧局直接 500；\n② W10 / W11 的结算会往 ``settlements`` 里逐条追加流水，字段还会长。"
+      },
+      "SideTalkRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "propose",
+              "counter",
+              "accept",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "slip_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slip Id"
+          },
+          "terms": {
+            "title": "Terms"
+          },
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "client_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "SideTalkRequest",
+        "description": "暗线交易单的一个动作（阶段八 W7，PRD §8 的请求体）。\n\n``terms`` 刻意不收窄成模型：契约层要把「一段自由文本承诺」明确判为不可判定\n（``darkline_contract.validate_terms`` 有专门文案），pydantic 先挡掉只会剩下\n一句「字段不合法」。``party_id`` / ``party`` 是可选的兼容字段——PRD 的请求体\n不带席位，席位由建局玩家或 ``viewer`` 查询参数决定。"
+      },
+      "SideTalkTerms": {
+        "properties": {
+          "proposer_owes": {
+            "$ref": "#/components/schemas/SideTalkObligation"
+          },
+          "counterparty_owes": {
+            "$ref": "#/components/schemas/SideTalkObligation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposer_owes",
+          "counterparty_owes"
+        ],
+        "title": "SideTalkTerms",
+        "description": "一张交易单的双向义务：我方欠什么、对方欠什么。"
+      },
+      "SignRequest": {
+        "properties": {
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "client_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Action Id"
+          },
+          "agree": {
+            "type": "boolean",
+            "title": "Agree",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SignRequest"
+      },
+      "SpeakerScore": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "position_clarity": {
+            "type": "integer",
+            "title": "Position Clarity"
+          },
+          "diplomatic_tact": {
+            "type": "integer",
+            "title": "Diplomatic Tact"
+          },
+          "emotional_control": {
+            "type": "integer",
+            "title": "Emotional Control"
+          },
+          "substance_quality": {
+            "type": "integer",
+            "title": "Substance Quality"
+          },
+          "feedback": {
+            "type": "string",
+            "title": "Feedback"
+          },
+          "source": {
+            "type": "string",
+            "const": "rule",
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "total",
+          "position_clarity",
+          "diplomatic_tact",
+          "emotional_control",
+          "substance_quality",
+          "feedback",
+          "source"
+        ],
+        "title": "SpeakerScore",
+        "description": "D 回签的评分形状：键名、层级、取值范围一律不改。"
+      },
+      "StateProjection": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "my_offer": {
+            "$ref": "#/components/schemas/OfferView"
+          },
+          "opponent_offer": {
+            "$ref": "#/components/schemas/OfferView"
+          },
+          "open_issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Issues"
+          },
+          "action_history": {
+            "items": {
+              "$ref": "#/components/schemas/ActionHistoryItem"
+            },
+            "type": "array",
+            "title": "Action History"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseDef"
+            },
+            "type": "array",
+            "title": "Clauses"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "action_points": {
+            "type": "integer",
+            "title": "Action Points",
+            "description": "每回合预算（上限）"
+          },
+          "action_points_per_round": {
+            "type": "integer",
+            "title": "Action Points Per Round",
+            "description": "我方每回合可出手数"
+          },
+          "action_points_left": {
+            "type": "integer",
+            "title": "Action Points Left",
+            "description": "本回合我方剩余手数；一手即一回合，每次提交后回满"
+          },
+          "coach_advice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoachAdvice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "available_cards": {
+            "items": {
+              "$ref": "#/components/schemas/AvailableCard"
+            },
+            "type": "array",
+            "title": "Available Cards"
+          },
+          "pending_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaker_score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpeakerScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioMeta"
+          },
+          "indices": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Indices"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/NegotiationEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "actors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Actors"
+          },
+          "viewer": {
+            "type": "string",
+            "title": "Viewer"
+          },
+          "seats": {
+            "items": {
+              "$ref": "#/components/schemas/SeatProjection"
+            },
+            "type": "array",
+            "title": "Seats"
+          },
+          "signatures": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Signatures"
+          },
+          "votes": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "yes",
+                "no",
+                "abstain"
+              ]
+            },
+            "type": "object",
+            "title": "Votes"
+          },
+          "vote_rule": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Vote Rule"
+          },
+          "ending_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ending Id"
+          },
+          "side_talks": {
+            "items": {
+              "$ref": "#/components/schemas/SideTalkProjection"
+            },
+            "type": "array",
+            "title": "Side Talks"
+          },
+          "side_talk_links": {
+            "items": {
+              "$ref": "#/components/schemas/SideTalkLinkProjection"
+            },
+            "type": "array",
+            "title": "Side Talk Links",
+            "description": "场下关系图：当前全局轮里哪些席位对在接触（不含任何交易内容）"
+          },
+          "side_talk_history": {
+            "items": {
+              "$ref": "#/components/schemas/SideTalkHistoryProjection"
+            },
+            "type": "array",
+            "title": "Side Talk History",
+            "description": "暗线历史：整局每一轮的场下接触（只有双方、轮次与状态，不含交易内容）"
+          },
+          "ai_mode": {
+            "type": "string",
+            "enum": [
+              "online",
+              "offline",
+              "auto"
+            ],
+            "title": "Ai Mode"
+          },
+          "offers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/OfferView"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offers"
+          },
+          "turn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TurnProjection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "index_history": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index History"
+          },
+          "vote_tally": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vote Tally"
+          },
+          "relationships": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationships"
+          },
+          "relationships_incoming": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationships Incoming"
+          },
+          "relationship_levels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "cold",
+                          "neutral",
+                          "warm"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationship Levels"
+          },
+          "relationship_deltas": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "type": "object"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationship Deltas"
+          },
+          "global_round": {
+            "type": "integer",
+            "title": "Global Round",
+            "description": "整局轮次，切换条款不清零",
+            "default": 1
+          },
+          "clause_round": {
+            "type": "integer",
+            "title": "Clause Round",
+            "description": "当前条款内第几轮（上限 5 轮，可提前结束）",
+            "default": 1
+          },
+          "clause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClauseFlowProjection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "round",
+          "phase",
+          "my_offer",
+          "opponent_offer",
+          "open_issues",
+          "action_history",
+          "status",
+          "mode",
+          "clauses",
+          "version",
+          "action_points",
+          "action_points_per_round",
+          "action_points_left",
+          "available_cards",
+          "scenario",
+          "indices",
+          "case_id",
+          "actors",
+          "viewer",
+          "seats",
+          "signatures",
+          "votes",
+          "vote_rule",
+          "side_talks",
+          "ai_mode"
+        ],
+        "title": "StateProjection"
+      },
+      "TurnProjection": {
+        "properties": {
+          "order": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Order"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index",
+            "default": 0
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round",
+            "default": 1
+          },
+          "acted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acted"
+          },
+          "is_my_turn": {
+            "type": "boolean",
+            "title": "Is My Turn",
+            "default": false
+          },
+          "can_act": {
+            "type": "boolean",
+            "title": "Can Act",
+            "default": false
+          },
+          "waiting_for": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiting For"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order",
+          "acted"
+        ],
+        "title": "TurnProjection",
+        "description": "多边逐席调度投影：固定顺序、当前席位、本人是否该出手。"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VoteRequest": {
+        "properties": {
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party"
+          },
+          "vote": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "abstain"
+            ],
+            "title": "Vote"
+          },
+          "ballot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ballot Id"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
+          },
+          "client_action_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Action Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vote"
+        ],
+        "title": "VoteRequest"
+      }
+    }
+  }
+}

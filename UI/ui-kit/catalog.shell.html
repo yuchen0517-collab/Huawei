@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080604">
+<meta name="description" content="Diplomat 谈判桌组件库：34 个组件的样式、真实标记与状态预览，两个牌桌共用。">
+<title>Diplomat · 谈判桌组件库</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="catalog.css">
+</head>
+<body class="kat">
+
+<!-- 图标 sprite：从跑着的牌桌上抓下来的 16 个 symbol，
+     组件标记里的 <use href="#i-xxx"> 靠它点亮。 -->
+<!--KAT_SPRITE-->
+
+<div class="kat-wrap">
+
+  <header class="kat-head">
+    <div class="kat-head-row">
+      <div>
+        <div class="kat-eyebrow">Diplomat · Design System</div>
+        <h1 class="kat-title">谈判桌 <em>组件库</em>
+          <span class="kat-count"><!--KAT_COUNT--></span></h1>
+      </div>
+      <div class="kat-head-links">
+        <a href="kit.css">kit.css</a>
+        <a href="manifest.json">manifest.json</a>
+        <a href="README.md">README.md</a>
+      </div>
+    </div>
+    <div class="kat-filters">
+      <input class="kat-search" id="katSearch" type="search"
+             placeholder="搜组件名 / class / 变量…（按 / 聚焦）" autocomplete="off">
+      <div class="kat-chips"><!--KAT_CHIPS--></div>
+    </div>
+  </header>
+
+  <div class="kat-body">
+    <nav class="kat-rail" id="katRail"><!--KAT_RAIL--></nav>
+    <main>
+      <!--KAT_COMPONENTS-->
+      <div class="kat-empty" id="katEmpty" hidden>没有匹配的组件，换个词试试。</div>
+    </main>
+  </div>
+
+</div>
+
+<script src="catalog.js"></script>
+</body>
+</html>

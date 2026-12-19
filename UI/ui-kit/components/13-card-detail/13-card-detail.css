@@ -1,0 +1,472 @@
+/* ================================================================
+   悬停浮层：贴在卡右侧的详情面板（定位由 main.js 的 placeDetail 算）
+   ================================================================ */
+
+.card-detail {
+  --fam: var(--gold);
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 224px;
+  padding: 12px 13px;
+  border: 1px solid color-mix(in srgb,var(--fam) 42%,transparent);
+  border-radius: 12px;
+  background: linear-gradient(160deg,color-mix(in srgb,var(--fam) 18%,var(--panel-solid)) 0%,color-mix(in srgb,var(--fam) 5%,var(--bg-soft)) 72%);
+  box-shadow: 0 26px 52px -26px rgba(0,0,0,.95),0 2px 8px -4px rgba(0,0,0,.7);
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity .16s ease,transform .2s cubic-bezier(.2,.75,.25,1);
+  z-index: 40;
+}
+
+.card-detail.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.card-detail.is-left {
+  transform: translateX(6px);
+}
+
+.card-detail.is-left.is-on {
+  transform: none;
+}
+
+/* 左边缘一道族色细线，暗示它属于哪张卡 */
+.card-detail:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb,var(--fam) 70%,transparent);
+}
+
+.cd-fam {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--fam);
+}
+
+.cd-fam svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+.cd-name {
+  margin: 7px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.cd-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.cd-tag {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.3;
+  color: var(--fam);
+  white-space: nowrap;
+}
+
+.cd-tag.is-dim {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.cd-desc {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.cd-eff {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.cd-eff span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: color-mix(in srgb,var(--fam) 75%,var(--text));
+  opacity: .85;
+}
+
+.cd-eff p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.cd-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.cd-foot b {
+  color: var(--fam);
+  font-weight: 700;
+}
+
+/* 不可用原因：冷却到第几回合 / 本局用完 */
+.cd-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb,var(--fam) 32%,transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb,var(--fam) 10%,transparent);
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.cd-state span {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--fam);
+  flex: none;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .strategy-card, .card-detail {
+    transition: none;
+  }
+}
+
+/* 窄屏是整页竖向排布，卡区两侧没有空间放浮层，直接不显示（卡面已有标签可执行） */
+@media (max-width:900px) {
+  .card-detail {
+    display: none;
+  }
+}
+
+/* --- 六族配色：--fam 由 data-family 决定 --- */
+
+.strategy-card[data-family="shaping"], .card-detail[data-family="shaping"] {
+  --fam: var(--fam-shaping);
+}
+
+.strategy-card[data-family="clause"], .card-detail[data-family="clause"] {
+  --fam: var(--fam-clause);
+}
+
+.strategy-card[data-family="info"], .card-detail[data-family="info"] {
+  --fam: var(--fam-info);
+}
+
+.strategy-card[data-family="procedure"], .card-detail[data-family="procedure"] {
+  --fam: var(--fam-procedure);
+}
+
+.strategy-card[data-family="stance"], .card-detail[data-family="stance"] {
+  --fam: var(--fam-stance);
+}
+
+.strategy-card[data-family="closing"], .card-detail[data-family="closing"] {
+  --fam: var(--fam-closing);
+}
+
+.hand-footer {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  flex-wrap: nowrap;
+  min-height: 58px;
+}
+
+.action-points {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-points>span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.action-points strong {
+  font: 700 14px Georgia,serif;
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+
+.point-diamonds {
+  display: flex;
+  gap: 7px;
+}
+
+.point-diamonds i {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border: 1px solid var(--line-strong);
+}
+
+.point-diamonds i.filled {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.end-turn {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 2px solid var(--line-strong);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 未选卡时按钮保持完整可见（只锁交互，不做透明化）；
+   悬浮变色只给「已选卡、可结束本轮」的可用态，见下一条。 */
+.end-turn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.end-turn:not(:disabled):hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.end-turn svg {
+  width: 13px;
+}
+
+@media (max-width:1180px) and (min-width:901px) {
+  .hand-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .end-turn {
+    justify-content: center;
+  }
+  .action-points {
+    justify-content: center;
+  }
+}
+
+/* 窄屏：卡区铺满整行，两摞仍是两列，卡略放大 */
+@media (max-width:900px) {
+  .strategy-cards {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    gap: 10px;
+  }
+  .strategy-card {
+    --sc-peek: 78px;
+    --sc-overlap: 32px;
+    --sc-open: 176px;
+  }
+  .card-name {
+    font-size: 15.5px;
+  }
+  .hand-footer {
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width:560px) {
+  .hand-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .action-points {
+    justify-content: center;
+  }
+  .end-turn {
+    justify-content: center;
+  }
+}
+
+/* --- Action point feedback --- */
+
+.point-diamonds i {
+  position: relative;
+}
+
+.point-diamonds i.out {
+  animation: point-out 260ms cubic-bezier(.4,.1,.3,1) both;
+  animation-delay: var(--pd,0ms);
+}
+
+.point-diamonds i.out::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  pointer-events: none;
+  animation: point-spark 300ms ease-out both;
+  animation-delay: var(--pd,0ms);
+}
+
+.point-diamonds i.in {
+  animation: point-in 280ms ease-out both;
+  animation-delay: var(--pd,0ms);
+}
+
+.point-diamonds.exhausted i {
+  animation: point-exhaust 360ms ease-out both;
+}
+
+.action-points.shake {
+  animation: point-shake 200ms ease-in-out;
+}
+
+@keyframes point-out {
+  0% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.18);
+  }
+  55% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.02);
+  }
+  100% {
+    background: transparent;
+    border-color: var(--line-strong);
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes point-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(-45deg) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-45deg) translateY(-12px) scale(.5);
+  }
+}
+
+@keyframes point-in {
+  0% {
+    background: transparent;
+    border-color: var(--line-strong);
+    transform: rotate(45deg) scale(1);
+  }
+  60% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.12);
+  }
+  100% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes point-exhaust {
+  0% {
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: rotate(45deg) scale(1.14);
+  }
+  45% {
+    background: var(--red-bg);
+    border-color: var(--red);
+    transform: rotate(45deg) scale(1.04);
+  }
+  100% {
+    background: transparent;
+    border-color: var(--line-strong);
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes point-shake {
+  0%,100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .point-diamonds i.out::after {
+    display: none!important;
+  }
+}
+
+/* --- 手牌区底部：草稿提示 + 提交中 --- */
+
+.hand-footer {
+  flex-wrap: nowrap;
+}
+
+.end-turn[aria-busy="true"] {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  opacity: .92;
+}
+
+.end-turn[aria-busy="true"]:hover {
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  transform: none;
+}
+

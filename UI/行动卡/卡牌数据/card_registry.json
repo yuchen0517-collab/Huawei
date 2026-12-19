@@ -1,0 +1,152 @@
+{
+  "schema_version": 3,
+  "cooldown_unit": "round",
+  "cooldown_semantics": "在 R 回合使用后，R+1 … R+cooldown 回合内不可再用，最早可用回合为 R + cooldown + 1。例：cooldown=1 表示「下一回合不能用」。",
+  "strict": {
+    "max_deferrals": 1,
+    "require_card_for_action": true,
+    "allow_self_revision": false
+  },
+  "families": {
+    "offer": {
+      "name": "报价",
+      "quote_board": true,
+      "produces": "version|statement",
+      "note": "经由报价球/报价板完成报价与表态。"
+    },
+    "info": {
+      "name": "信息",
+      "quote_board": false,
+      "produces": "information",
+      "note": "一次试探问完三问，记录进入信息集，不产生版本。"
+    },
+    "promise": {
+      "name": "承诺",
+      "quote_board": false,
+      "produces": "commitment",
+      "note": "写入承诺账本，不产生版本。"
+    },
+    "posture": {
+      "name": "姿态",
+      "quote_board": false,
+      "produces": "silence",
+      "note": "不发言、不改条款、不产生版本的一手。"
+    }
+  },
+  "cards": [
+    {
+      "id": "declare_position",
+      "name": "表明立场",
+      "desc": "唯一常规报价/表态卡。逐条款选择维持、接受、提出修改或拒绝；有变更时产生新报价版本，没有变更时记一条公开声明。",
+      "family": "offer",
+      "quote_board": true,
+      "mode": "position",
+      "action_types": ["offer", "counter_offer", "conditional_exchange", "statement", "accept", "reject"],
+      "payload": {"kind": "quote_board", "required": [], "optional": []},
+      "cooldown": 0,
+      "uses_per_game": null
+    },
+    {
+      "id": "conditional_exchange",
+      "name": "条件交换",
+      "desc": "我方在条款上让步，向其他席位提出索取；至少一条让步与一条索取才能提交。",
+      "family": "offer",
+      "quote_board": true,
+      "mode": "exchange",
+      "action_types": ["conditional_exchange"],
+      "payload": {"kind": "offer_patch_asks", "required": ["offer_patch", "asks"], "optional": []},
+      "cooldown": 1,
+      "uses_per_game": null
+    },
+    {
+      "id": "final_plan",
+      "name": "最终方案",
+      "desc": "我方最后报价。声明后不能再改条款；每局只能使用一次。",
+      "family": "offer",
+      "quote_board": true,
+      "mode": "final",
+      "action_types": ["final_offer"],
+      "payload": {"kind": "offer_patch", "required": ["offer_patch"], "optional": []},
+      "cooldown": 0,
+      "uses_per_game": 1
+    },
+    {
+      "id": "probe",
+      "name": "试探",
+      "desc": "一次问完三问：议题优先级、主张依据、履约能力与可信度。对方可以择项回答或回避。",
+      "family": "info",
+      "quote_board": false,
+      "mode": "none",
+      "action_types": ["probe"],
+      "payload": {"kind": "probe", "required": [], "optional": ["target", "clause"]},
+      "cooldown": 2,
+      "uses_per_game": null
+    },
+    {
+      "id": "public_pledge",
+      "name": "公开承诺",
+      "desc": "把当前公开立场（待讨论/讨论中条款）锁定为可追责的具体承诺。无额外输入。",
+      "family": "promise",
+      "quote_board": false,
+      "mode": "none",
+      "action_types": ["statement"],
+      "payload": {"kind": "generated", "required": [], "optional": []},
+      "cooldown": 2,
+      "uses_per_game": null
+    },
+    {
+      "id": "constructive_ambiguity",
+      "name": "建设性模糊",
+      "desc": "给出带承诺意味但不绑定具体条款取值的模糊表态；不参与终局守约判定。无额外输入。",
+      "family": "promise",
+      "quote_board": false,
+      "mode": "none",
+      "action_types": ["statement"],
+      "payload": {"kind": "generated", "required": [], "optional": []},
+      "cooldown": 2,
+      "uses_per_game": null
+    },
+    {
+      "id": "strategic_silence",
+      "name": "战略沉默",
+      "desc": "一手不公开发言、不改条款的行动；可连续使用，不占过渡次数。",
+      "family": "posture",
+      "quote_board": false,
+      "mode": "none",
+      "action_types": ["silence"],
+      "payload": {"kind": "none", "required": [], "optional": []},
+      "cooldown": 0,
+      "uses_per_game": null
+    }
+  ],
+  "basic_actions": [
+    {"action_type": "walk_away", "name": "宣布退出", "quote_board": false, "card_free": true}
+  ],
+  "payload_kinds": {
+    "offer_patch": {
+      "carrier": "action.offer_patch",
+      "note": "条款变更；非空即产生新版本。"
+    },
+    "offer_patch_asks": {
+      "carrier": "action.offer_patch + action.asks",
+      "note": "我方让步写入 offer_patch；对其他席位的索取写入独立 asks。"
+    },
+    "quote_board": {
+      "carrier": "action.offer_patch",
+      "note": "表明立场：非空 patch 产生新版本；空 patch 且 action_type=statement 记公开声明；回应最终方案时为 accept/reject。"
+    },
+    "probe": {
+      "carrier": "action.card_payload",
+      "required": {},
+      "optional": {"target": "被试探方 party id（多边由发言对象决定，双边默认对方）", "clause": "希望试探的具体议题名"}
+    },
+    "generated": {
+      "carrier": "server",
+      "note": "由服务端按当前公开状态生成快照或模糊表态，客户端无需载荷。"
+    },
+    "none": {
+      "carrier": "none",
+      "note": "无载荷。"
+    }
+  }
+}

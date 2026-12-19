@@ -1,0 +1,57 @@
+/* ============================================================
+   Diplomat 谈判桌 · 组件库入口（kit.css）
+   ============================================================
+
+   两个牌桌共用这一份样式表：
+     · Diplomat-多边谈判/index.html      多边牌桌
+     · Diplomat-单文件版/index.html      双边牌桌
+
+   改 UI 只动 ui-kit/components/ 下的文件，两个界面一起变。
+   下面 @import 的顺序就是级联顺序，和拆库之前 index.html 里那批
+   <link> 的顺序逐一对应——不要随意调换。
+   特别注意 03-controls 必须排在各组件之前：.icon-button /
+   .outline-button / .solid-button 是基础按钮类，组件里的修饰类
+   （.collapse-button / .end-button / .secondary-button）靠写在后面才生效。
+
+   想看每个组件长什么样、用哪几条 class：打开同目录的 catalog.html。
+   ============================================================ */
+
+@import url("components/01-tokens/01-tokens.css?v=20261217-4");
+@import url("components/02-base/02-base.css?v=1797086793");
+@import url("components/03-controls/03-controls.css?v=1797086793");
+@import url("components/04-layout/04-layout.css?v=1797086793");
+@import url("components/05-path-b-adapter/05-path-b-adapter.css?v=1797086793");
+@import url("components/06-sidebar-collapse/06-sidebar-collapse.css?v=1797086793");
+@import url("components/07-scrollbars/07-scrollbars.css?v=1797086793");
+@import url("components/08-topbar/08-topbar.css?v=1797086793");
+@import url("components/09-topicbar/09-topicbar.css?v=1797086793");
+@import url("components/10-strategy/10-strategy.css?v=1797086793");
+@import url("components/11-strategy-flat/11-strategy-flat.css?v=1797086793");
+@import url("components/12-strategy-cards/12-strategy-cards.css?v=20261217-5");
+@import url("components/13-card-detail/13-card-detail.css?v=1797086793");
+@import url("components/14-submit-loader/14-submit-loader.css?v=1797086793");
+@import url("components/15-actionbar/15-actionbar.css?v=1797086793");
+@import url("components/16-coach/16-coach.css?v=1797086793");
+@import url("components/17-dialogue/17-dialogue.css?v=1797321290");
+@import url("components/18-situation/18-situation.css?v=1797086793");
+@import url("components/19-situation-flat/19-situation-flat.css?v=1797086793");
+@import url("components/20-error-banner/20-error-banner.css?v=1797086793");
+@import url("components/21-modal/21-modal.css?v=1797086793");
+@import url("components/22-quote-submit/22-quote-submit.css?v=1797086793");
+@import url("components/23-report/23-report.css?v=1797086793");
+@import url("components/24-tree-drawer/24-tree-drawer.css?v=1797496878");
+@import url("components/25-clause-board/25-clause-board.css?v=1797086793");
+@import url("components/26-quote-board/26-quote-board.css?v=1797086793");
+@import url("components/27-fab/27-fab.css?v=1797086793");
+@import url("components/28-toast/28-toast.css?v=1797086793");
+@import url("components/29-aux-content/29-aux-content.css?v=1797086793");
+@import url("components/30-glide-select/30-glide-select.css?v=1797086793");
+@import url("components/31-demo-badge/31-demo-badge.css?v=1797086793");
+@import url("components/32-event-card/32-event-card.css?v=1797086793");
+@import url("components/33-target-bar/33-target-bar.css?v=1797086793");
+@import url("components/35-topbar-tools/35-topbar-tools.css?v=1797321029");
+@import url("components/37-opponent-avatars/37-opponent-avatars.css?v=1797092062");
+@import url("components/38-informal-channel/38-informal-channel.css?v=1797331108");
+@import url("components/39-multiparty-quote/39-multiparty-quote.css?v=1797262486");
+@import url("components/40-invite-badge/40-invite-badge.css?v=1797176928");
+@import url("components/41-voice-control/41-voice-control.css?v=1797229023");

@@ -1,0 +1,227 @@
+/* ================================================================
+   索引对象 · 席位（发言对象索引条）
+   ================================================================
+   对应组件：js/app.js 的 renderTargetBar() + js/index-object.js
+
+   形态：一排居中的圆形席位，无卡片外框、无桌沿线。
+   席位 = 44 圆形国旗；名字跟在下面；卡面和文章都只有这两样东西。
+
+   三态：
+     静止   国旗压暗（brightness .72），名字低对比
+     悬停   国旗提亮，位置不动
+     选中   整枚上浮 4px ＋ 金色双环光晕，名字点亮
+
+   选中 = 本轮我方发言「致」该方；「全场」= 不指定单方（state.targetParty 为 null）。
+
+   抬升量很小（4px），顶部留 14px 就够，不会把对话流顶得抖动；
+   横向是滚动容器，窄屏靠它兜住。
+=============================================================== */
+
+/* 主舞台三行：错误条 / 对话流 / 席位条 */
+.main-stage {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.main-stage > .error-slot { grid-row: 1; }
+.main-stage > .dialogue-scroll { grid-row: 2; }
+.main-stage > .target-bar { grid-row: 3; }
+
+/* 席位条：整条居中，无背景无描边，浮在会场底部 */
+.target-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 18px 20px;
+}
+
+/* 「发言对象」文字标签隐藏（DOM 保留，逻辑不动） */
+.target-bar-label {
+  display: none;
+}
+
+/* ================================================================
+   席位排
+   ================================================================ */
+.target-tabs {
+  --sc-size: 44px;
+  --sc-lift: 4px;
+  --sc-gap: 38px;
+
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sc-gap);
+  /* 顶部留白接住上浮的 4px，高度恒定，不受横向滚动容器裁剪 */
+  padding-top: 14px;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.target-tabs::-webkit-scrollbar { display: none; }
+
+/* ================================================================
+   席位
+   ================================================================ */
+.target-tab {
+  --fam: var(--fam-shaping);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 64px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .22s cubic-bezier(.2, .75, .25, 1);
+}
+
+/* 圆形国旗：只留一圈极细描边，不加投影（阴影会糊在暖色背景上） */
+.target-tab .mini-avatar {
+  display: block;
+  width: var(--sc-size);
+  height: var(--sc-size);
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 0 0 1px rgba(201, 160, 97, .4);
+  filter: brightness(.72) saturate(.8);
+  transition: filter .2s ease, box-shadow .22s ease;
+}
+
+.target-tab .mini-avatar > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+
+.target-tab-name {
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: .06em;
+  color: rgba(201, 160, 97, .55);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s ease;
+}
+
+/* 悬停 / 聚焦：只提亮，不移位 */
+.target-tab:hover .mini-avatar,
+.target-tab:focus-visible .mini-avatar {
+  filter: brightness(.95) saturate(.95);
+}
+
+.target-tab:hover .target-tab-name,
+.target-tab:focus-visible .target-tab-name {
+  color: rgba(239, 215, 168, .82);
+}
+
+/* 键盘聚焦：不加矩形/椭圆聚焦框（席位是「圆 ＋ 名字」的竖排，套框会变椭圆），
+   直接把圆环点亮。这条写在选中态之前，选中时的金环优先级更高。 */
+.target-tab:focus-visible { outline: none; }
+
+.target-tab:focus-visible .mini-avatar {
+  box-shadow: 0 0 0 2px rgba(201, 160, 97, .8);
+}
+
+/* 选中：整枚上浮 ＋ 金色双环光晕 */
+.target-tab.active {
+  transform: translateY(calc(var(--sc-lift) * -1));
+}
+
+.target-tab.active .mini-avatar {
+  filter: none;
+  box-shadow: 0 0 0 2px var(--gold-bright),
+              0 0 0 8px rgba(201, 160, 97, .13);
+}
+
+.target-tab.active .target-tab-name {
+  color: var(--gold-bright);
+}
+
+/* 「全场」席位：圆桌示意图标，和国旗区分开。
+   必须带 :not(.active) —— 否则这里的 box-shadow 会把选中态的金色双环盖掉
+   （两条规则特异性相同，写在后面的赢）。 */
+.target-tab[data-target="all"]:not(.active) .mini-avatar {
+  background: #33240f;
+  box-shadow: 0 0 0 1px rgba(201, 160, 97, .55);
+}
+
+/* ================================================================
+   两种异常态：冷却中 / 已用尽（这一版没启用，接引擎时用 data-state 触发）
+   ================================================================ */
+.target-tab[data-state="cooldown"],
+.target-tab[data-state="used"] { cursor: not-allowed; }
+
+.target-tab[data-state="cooldown"] .mini-avatar,
+.target-tab[data-state="cooldown"] .target-tab-name { opacity: .45; }
+
+.target-tab[data-state="used"] .mini-avatar,
+.target-tab[data-state="used"] .target-tab-name { opacity: .35; }
+
+/* 斜纹只给冷却，已用尽不加 */
+.target-tab[data-state="cooldown"] .mini-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, rgba(0, 0, 0, .22) 0 7px, transparent 7px 15px);
+}
+
+/* 已用尽不抬：悬停 / 聚焦照旧不动 */
+.target-tab[data-state="used"]:hover { transform: none; }
+
+/* 对话流里的「致某方」标记 */
+.speech-target {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: .1em;
+  padding: 2px 8px;
+  border: 1px solid rgba(201, 160, 97, .5);
+  border-radius: 999px;
+  color: #e7c98a;
+  background: rgba(201, 160, 97, .14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .target-tab { transition: none; }
+}
+
+@media (max-width: 900px) {
+  /* 窄屏整页滚动，席位条 sticky 吸底；.main-stage 的 overflow:hidden 会困住 sticky */
+  .main-stage { overflow: visible; }
+  .target-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 22;
+    padding: 0 12px 12px;
+    background: linear-gradient(180deg,
+      rgba(10, 7, 4, 0) 0%,
+      rgba(10, 7, 4, .88) 30%,
+      rgba(8, 6, 3, .96) 100%);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+  .target-tabs {
+    --sc-size: 36px;
+    --sc-gap: 24px;
+    --sc-lift: 3px;
+  }
+  .target-tab { width: 54px; }
+  .target-tab-name { font-size: 9.5px; }
+}

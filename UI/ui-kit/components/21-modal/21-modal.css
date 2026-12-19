@@ -1,0 +1,99 @@
+/* ================================================================
+   弹窗
+   ================================================================
+   对应组件：Modal.js
+
+   · 遮罩 .modal-overlay、卡片 .modal-card、头 / 身 / 脚三段。
+   · .solid-button 主按钮与 .secondary-button 次按钮只在这里定义，全站共用。
+   · .modal-note 是脚注（在报价板里占左侧）。
+
+   本文件由 src/styles.css 按组件拆分而来，规则顺序与原文件一致。
+   只改这个组件的外观，正常只动这一个文件即可。
+================================================================ */
+
+
+.modal-header>div.no-kicker h2 {
+  margin-top: 0;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4,2,1,.76);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: min(680px,96vw);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  transform: translateY(10px) scale(.98);
+  transition: transform .22s ease;
+}
+
+.modal-overlay.open .modal-card {
+  transform: none;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(110deg,var(--gold-soft),transparent);
+}
+
+.modal-header>div>span {
+  font: 10px Georgia,serif;
+  letter-spacing: .2em;
+  color: var(--gold);
+}
+
+.modal-header h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  margin-top: 6px;
+}
+
+.modal-content {
+  padding: 22px 24px;
+  overflow-y: auto;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.modal-content p {
+  margin-bottom: 12px;
+}
+
+.modal-content strong {
+  color: var(--text);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+}
+

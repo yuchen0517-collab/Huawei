@@ -1,0 +1,14 @@
+{
+  "name": "diplomat-scroll-briefing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:cases": "node scripts/build-case-fallbacks.mjs",
+    "test:cases": "node scripts/test-case-loading.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

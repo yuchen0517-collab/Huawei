@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080504">
+<meta name="description" content="Diplomat 非正式沟通：场下接触的邀请、发出与暗线记录。">
+<title>非正式沟通 · Diplomat</title>
+<link rel="stylesheet" href="非正式沟通/styles.css?v=20261217a">
+</head>
+<body>
+<main class="stage">
+  <section class="invite" id="invite" role="dialog" aria-modal="true" aria-labelledby="inviteTitle" aria-describedby="inviteDesc" tabindex="-1">
+    <header class="invite-head">
+      <div class="head-main">
+        <span class="seal-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><use href="#i-lock"></use></svg>
+        </span>
+        <div class="head-copy">
+          <p class="kicker">DIPLOMAT / CHANNEL</p>
+          <h1 id="inviteTitle">非正式沟通</h1>
+          <p class="lede" id="inviteDesc">对方主动提出私下交换意向；你的选择均会影响结果</p>
+        </div>
+      </div>
+      <div class="head-side">
+        <p class="round-meta"><span id="roundMetaRound">第 2 轮</span><span class="dot-sep">·</span><span>场下接触</span></p>
+        <span class="quota" id="headQuota" title="本轮场下接触额度">
+          <span class="quota-dot" aria-hidden="true"></span>
+          本轮 <b id="quotaText">1 / 1</b>
+        </span>
+        <button class="close-btn" id="closeBtn" type="button" aria-label="关闭非正式沟通">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="invite-main">
+      <aside class="rail" aria-labelledby="railTitle">
+        <div class="rail-brand">
+          <p class="rail-kicker">CASE FILE · 01</p>
+          <h2 class="rail-title" id="railTitle">暗线</h2>
+          <div class="rail-rule" aria-hidden="true"><span></span></div>
+          <p class="rail-lede">场下接触不进公开日志。选择下方分组，查看对方递来的邀请、发起新的递话，或翻阅已归档的暗线记录。</p>
+        </div>
+
+        <nav class="rail-nav" role="tablist" aria-orientation="vertical" aria-label="非正式沟通分组">
+          <button class="rail-item" id="tab-invite" type="button" role="tab" aria-selected="true" aria-controls="view-invite" data-view="invite" tabindex="0">
+            <span class="rail-no">01</span>
+            <span class="rail-copy">
+              <span class="rail-name">查看邀请</span>
+              <span class="rail-en" aria-hidden="true">INVITATION</span>
+            </span>
+            <svg class="rail-go" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+
+          <button class="rail-item" id="tab-send" type="button" role="tab" aria-selected="false" aria-controls="view-send" data-view="send" tabindex="-1">
+            <span class="rail-no">02</span>
+            <span class="rail-copy">
+              <span class="rail-name">发出邀请</span>
+              <span class="rail-en" aria-hidden="true">OUTREACH</span>
+            </span>
+            <svg class="rail-go" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+
+          <button class="rail-item" id="tab-log" type="button" role="tab" aria-selected="false" aria-controls="view-log" data-view="log" tabindex="-1">
+            <span class="rail-no">03</span>
+            <span class="rail-copy">
+              <span class="rail-name">暗线历史</span>
+              <span class="rail-en" aria-hidden="true">ARCHIVE</span>
+            </span>
+            <svg class="rail-go" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+        </nav>
+      </aside>
+
+      <div class="workspace">
+        <!-- ---------------- 01 · 查看邀请 ---------------- -->
+        <section class="view" id="view-invite" role="tabpanel" aria-labelledby="tab-invite" tabindex="0">
+          <header class="view-head">
+            <div class="view-head-copy">
+              <p class="view-kicker">INVITATION <span class="dot-sep">·</span> 01</p>
+              <h2 class="view-title"><span id="inviteTitleText">韩国代表团发出邀请</span><span class="view-title-meta" id="inviteMeta">第 2 轮 09:40 · 经授权团队转递</span></h2>
+            </div>
+          </header>
+
+          <section class="sheet" id="inviteSheet" aria-labelledby="sheetTitle">
+            <h3 class="sr-only" id="sheetTitle">邀请条款</h3>
+            <p class="sheet-empty" id="inviteEmpty" hidden></p>
+
+            <div class="sheet-block">
+              <p class="sheet-head">
+                <span class="sheet-title"><span class="party-mark" id="inviteOfferFlag" aria-hidden="true"><svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#FFFFFF"/><image x="0" y="10" width="60" height="40" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSItNzIgLTQ4IDE0NCA5NiI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTS03Mi00OHY5Nkg3MnYtOTZ6Ii8+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiPjxwYXRoIGQ9Ik0tMzQuOTQ2LTM3LjcyLTQ4LjI2LTE3Ljc1bTQuOTkyIDMuMzI4IDEzLjMxMy0xOS45N200Ljk5MiAzLjMyOS0xMy4zMTIgMTkuOTY5bTYzLjIzNiA0Mi4xNTcgNi4xMDEtOS4xNTJtMS4xMS0xLjY2NCA2LjEwMS05LjE1M200Ljk5MyAzLjMyOC02LjEwMiA5LjE1M20tMS4xMSAxLjY2NC02LjEwMSA5LjE1Mm00Ljk5MiAzLjMyOSA2LjEwMi05LjE1M20xLjExLTEuNjY0IDYuMS05LjE1M00tNDguMjU5IDE3Ljc1bDEzLjMxMyAxOS45N200Ljk5Mi0zLjMyOS02LjEwMi05LjE1Mm0tMS4xMDktMS42NjQtNi4xMDItOS4xNTNtNC45OTMtMy4zMjggMTMuMzEyIDE5Ljk3bTYzLjIzNi00Mi4xNTgtNi4xMDEtOS4xNTNtLTEuMTEtMS42NjQtNi4xMDEtOS4xNTJtNC45OTItMy4zMjggMTMuMzEzIDE5Ljk2OW00Ljk5Mi0zLjMyOC02LjEwMi05LjE1M20tMS4xMS0xLjY2NC02LjEtOS4xNTMiLz48L2c+PHBhdGggZmlsbD0iI2NkMmUzYSIgZD0iTTkuOTg1IDYuNjU2QTE4IDE4IDAgMSAxLTE5Ljk3LTEzLjMxM2EyNCAyNCAwIDEgMSAzOS45MzggMjYuNjI2Ii8+PHBhdGggZmlsbD0iIzAwNDdhMCIgZD0iTTAgMGExMiAxMiAwIDEgMSAxOS45NyAxMy4zMTMgMjQgMjQgMCAxIDEtMzkuOTQtMjYuNjI2QTEyIDEyIDAgMSAwIDAgMCIvPjwvc3ZnPg=="/></svg></span><b id="inviteOfferName">韩国代表团</b> 提供</span>
+              </p>
+              <dl class="sheet-values" id="inviteOfferValues">
+                <div class="sheet-value">
+                  <dt>态度</dt>
+                  <dd class="sheet-lean is-oppose">反对</dd>
+                </div>
+                <div class="sheet-value">
+                  <dt>议题</dt>
+                  <dd>核查与重返机制</dd>
+                </div>
+                <div class="sheet-value">
+                  <dt>立场</dt>
+                  <dd class="sheet-quote">「单边强制核查」</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="sheet-swap" aria-hidden="true">
+              <span class="swap-rail"></span>
+              <svg class="swap-mark" viewBox="0 0 24 24"><use href="#i-exchange"></use></svg>
+              <span class="swap-rail"></span>
+            </div>
+
+            <div class="sheet-block">
+              <p class="sheet-head">
+                <span class="sheet-title">期待 <span class="party-mark" id="inviteAskFlag" aria-hidden="true"><svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#de2910"></rect><g fill="#ffde00"><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(15 17) scale(1.35)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(29 8) rotate(22) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(34 17) rotate(42) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(33 27) rotate(58) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(27 35) rotate(28) scale(.43)"></path></g></svg></span><b id="inviteAskName">中国代表团</b> 提供</span>
+              </p>
+              <dl class="sheet-values" id="inviteAskValues">
+                <div class="sheet-value">
+                  <dt>态度</dt>
+                  <dd class="sheet-lean is-support">支持</dd>
+                </div>
+                <div class="sheet-value">
+                  <dt>议题</dt>
+                  <dd>无核化目标</dd>
+                </div>
+                <div class="sheet-value">
+                  <dt>立场</dt>
+                  <dd class="sheet-quote">「分阶段、同步走」</dd>
+                </div>
+              </dl>
+            </div>
+
+            <p class="sheet-message" id="inviteMessage" hidden></p>
+
+            <div class="sheet-foot">
+              <p class="sheet-result" id="sheetResult" role="status" hidden>已拒绝 · 未产生任何收益或约束</p>
+              <div class="sheet-actions">
+                <button class="btn btn-reject" id="rejectBtn" type="button">拒绝</button>
+                <button class="btn btn-modify" id="modifyBtn" type="button">修改</button>
+                <button class="btn btn-confirm" id="confirmBtn" type="button" aria-describedby="confirmHint">接受</button>
+                <span class="sr-only" id="confirmHint">此操作需要先从手牌中使用一张正式卡牌。</span>
+              </div>
+            </div>
+          </section>
+
+          <p class="sheet-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye-off"></use></svg>
+            <span>本页内容仅参与者与授权团队可见。</span>
+          </p>
+        </section>
+
+        <!-- ---------------- 02 · 发出邀请 ---------------- -->
+        <section class="view" id="view-send" role="tabpanel" aria-labelledby="tab-send" tabindex="0" hidden>
+          <header class="view-head">
+            <div class="view-head-copy">
+              <p class="view-kicker">OUTREACH <span class="dot-sep">·</span> 02</p>
+              <h2 class="view-title">发出邀请</h2>
+            </div>
+            <p class="head-meta">
+              <span class="head-note" id="sendQuota">本轮剩余 1 次 · 不扣行动点</span>
+              <span class="dot-sep" aria-hidden="true">·</span>
+              <span class="head-note">须向授权团队备案</span>
+              <span class="public-note">不进入公开直播</span>
+            </p>
+          </header>
+
+          <div class="compose">
+            <div class="target-row">
+              <p class="row-label">
+                聊天对象
+                <span class="row-hint">点击头像切换聊天对象</span>
+              </p>
+              <div class="targets" id="partyChips" role="group" aria-label="聊天对象">
+                <button class="target" type="button" data-party="kr" aria-pressed="true">
+                  <span class="target-face" aria-hidden="true">
+                    <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#FFFFFF"/><image x="0" y="10" width="60" height="40" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSItNzIgLTQ4IDE0NCA5NiI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTS03Mi00OHY5Nkg3MnYtOTZ6Ii8+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiPjxwYXRoIGQ9Ik0tMzQuOTQ2LTM3LjcyLTQ4LjI2LTE3Ljc1bTQuOTkyIDMuMzI4IDEzLjMxMy0xOS45N200Ljk5MiAzLjMyOS0xMy4zMTIgMTkuOTY5bTYzLjIzNiA0Mi4xNTcgNi4xMDEtOS4xNTJtMS4xMS0xLjY2NCA2LjEwMS05LjE1M200Ljk5MyAzLjMyOC02LjEwMiA5LjE1M20tMS4xMSAxLjY2NC02LjEwMSA5LjE1Mm00Ljk5MiAzLjMyOSA2LjEwMi05LjE1M20xLjExLTEuNjY0IDYuMS05LjE1M00tNDguMjU5IDE3Ljc1bDEzLjMxMyAxOS45N200Ljk5Mi0zLjMyOS02LjEwMi05LjE1Mm0tMS4xMDktMS42NjQtNi4xMDItOS4xNTNtNC45OTMtMy4zMjggMTMuMzEyIDE5Ljk3bTYzLjIzNi00Mi4xNTgtNi4xMDEtOS4xNTNtLTEuMTEtMS42NjQtNi4xMDEtOS4xNTJtNC45OTItMy4zMjggMTMuMzEzIDE5Ljk2OW00Ljk5Mi0zLjMyOC02LjEwMi05LjE1M20tMS4xMS0xLjY2NC02LjEtOS4xNTMiLz48L2c+PHBhdGggZmlsbD0iI2NkMmUzYSIgZD0iTTkuOTg1IDYuNjU2QTE4IDE4IDAgMSAxLTE5Ljk3LTEzLjMxM2EyNCAyNCAwIDEgMSAzOS45MzggMjYuNjI2Ii8+PHBhdGggZmlsbD0iIzAwNDdhMCIgZD0iTTAgMGExMiAxMiAwIDEgMSAxOS45NyAxMy4zMTMgMjQgMjQgMCAxIDEtMzkuOTQtMjYuNjI2QTEyIDEyIDAgMSAwIDAgMCIvPjwvc3ZnPg=="/></svg>
+                  </span>
+                  <span class="target-name">韩国代表团</span>
+                </button>
+                <button class="target" type="button" data-party="us" aria-pressed="false">
+                  <span class="target-face" aria-hidden="true">
+                    <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#fff"></rect><path d="M0 0h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v7H0zm0 14h60v4H0z" fill="#b22234"></path><rect width="29" height="32" fill="#3c3b6e"></rect><g fill="#fff"><circle cx="6" cy="7" r="1.3"></circle><circle cx="14" cy="7" r="1.3"></circle><circle cx="22" cy="7" r="1.3"></circle><circle cx="10" cy="14" r="1.3"></circle><circle cx="18" cy="14" r="1.3"></circle><circle cx="6" cy="21" r="1.3"></circle><circle cx="14" cy="21" r="1.3"></circle><circle cx="22" cy="21" r="1.3"></circle><circle cx="10" cy="28" r="1.3"></circle><circle cx="18" cy="28" r="1.3"></circle></g></svg>
+                  </span>
+                  <span class="target-name">美国代表团</span>
+                </button>
+                <button class="target" type="button" data-party="kp" aria-pressed="false">
+                  <span class="target-face" aria-hidden="true">
+                    <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#024fa2"></rect><rect y="16" width="60" height="3" fill="#fff"></rect><rect y="19" width="60" height="22" fill="#ed1c27"></rect><rect y="41" width="60" height="3" fill="#fff"></rect><circle cx="21" cy="30" r="9" fill="#fff"></circle><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" fill="#ed1c27" transform="translate(21 30) scale(1.05)"></path></svg>
+                  </span>
+                  <span class="target-name">朝鲜代表团</span>
+                </button>
+                <button class="target" type="button" data-party="jp" aria-pressed="false">
+                  <span class="target-face" aria-hidden="true">
+                    <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#fff"></rect><circle cx="30" cy="30" r="13" fill="#bc002d"></circle></svg>
+                  </span>
+                  <span class="target-name">日本代表团</span>
+                </button>
+                <button class="target" type="button" data-party="ru" aria-pressed="false">
+                  <span class="target-face" aria-hidden="true">
+                    <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#fff"></rect><rect y="20" width="60" height="20" fill="#0039a6"></rect><rect y="40" width="60" height="20" fill="#d52b1e"></rect></svg>
+                  </span>
+                  <span class="target-name">俄罗斯代表团</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="deals" id="deals">
+              <p class="deal-head">
+                <span class="deal-title"><span class="party-mark" id="giveFlag" aria-hidden="true"><svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#de2910"></rect><g fill="#ffde00"><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(15 17) scale(1.35)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(29 8) rotate(22) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(34 17) rotate(42) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(33 27) rotate(58) scale(.43)"></path><path d="M0-6l1.8 4.1H6L2.7 1 3.8 5 0 2.5-3.8 5-2.7 1-6-1.9h4.2z" transform="translate(27 35) rotate(28) scale(.43)"></path></g></svg></span><b id="giveName">中国代表团</b> 提供</span>
+              </p>
+
+              <div class="deal-row" role="group" aria-label="我方提供">
+                <div class="sel">
+                  <label class="sel-label" for="attitudeMine">态度</label>
+                  <span class="sel-box">
+                    <select class="select" id="attitudeMine" title="态度 = 支持 / 反对"></select>
+                    <svg class="sel-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+                  </span>
+                </div>
+                <div class="sel">
+                  <label class="sel-label" for="issueMine">议题</label>
+                  <span class="sel-box">
+                    <select class="select" id="issueMine"></select>
+                    <svg class="sel-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+                  </span>
+                </div>
+                <div class="sel">
+                  <label class="sel-label" for="positionMine">立场</label>
+                  <span class="sel-box">
+                    <select class="select" id="positionMine" title="立场 = 维持现立场 / 接受对方版本 / 提出修改 / 拒绝该条"></select>
+                    <svg class="sel-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+                  </span>
+                </div>
+              </div>
+
+              <p class="deal-link">
+                <span class="link-rail" aria-hidden="true"></span>
+                <svg class="link-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sync"></use></svg>
+                <span class="link-rail" aria-hidden="true"></span>
+                <span class="sr-only">议题与下方双向联动，任一侧切换会同步另一侧</span>
+              </p>
+
+              <p class="deal-head">
+                <span class="deal-title">期望 <span class="party-mark" id="askFlag" aria-hidden="true"><svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="60" height="60" fill="#FFFFFF"/><image x="0" y="10" width="60" height="40" preserveAspectRatio="xMidYMid meet" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSItNzIgLTQ4IDE0NCA5NiI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTS03Mi00OHY5Nkg3MnYtOTZ6Ii8+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiPjxwYXRoIGQ9Ik0tMzQuOTQ2LTM3LjcyLTQ4LjI2LTE3Ljc1bTQuOTkyIDMuMzI4IDEzLjMxMy0xOS45N200Ljk5MiAzLjMyOS0xMy4zMTIgMTkuOTY5bTYzLjIzNiA0Mi4xNTcgNi4xMDEtOS4xNTJtMS4xMS0xLjY2NCA2LjEwMS05LjE1M200Ljk5MyAzLjMyOC02LjEwMiA5LjE1M20tMS4xMSAxLjY2NC02LjEwMSA5LjE1Mm00Ljk5MiAzLjMyOSA2LjEwMi05LjE1M20xLjExLTEuNjY0IDYuMS05LjE1M00tNDguMjU5IDE3Ljc1bDEzLjMxMyAxOS45N200Ljk5Mi0zLjMyOS02LjEwMi05LjE1Mm0tMS4xMDktMS42NjQtNi4xMDItOS4xNTNtNC45OTMtMy4zMjggMTMuMzEyIDE5Ljk3bTYzLjIzNi00Mi4xNTgtNi4xMDEtOS4xNTNtLTEuMTEtMS42NjQtNi4xMDEtOS4xNTJtNC45OTItMy4zMjggMTMuMzEzIDE5Ljk2OW00Ljk5Mi0zLjMyOC02LjEwMi05LjE1M20tMS4xMS0xLjY2NC02LjEtOS4xNTMiLz48L2c+PHBhdGggZmlsbD0iI2NkMmUzYSIgZD0iTTkuOTg1IDYuNjU2QTE4IDE4IDAgMSAxLTE5Ljk3LTEzLjMxM2EyNCAyNCAwIDEgMSAzOS45MzggMjYuNjI2Ii8+PHBhdGggZmlsbD0iIzAwNDdhMCIgZD0iTTAgMGExMiAxMiAwIDEgMSAxOS45NyAxMy4zMTMgMjQgMjQgMCAxIDEtMzkuOTQtMjYuNjI2QTEyIDEyIDAgMSAwIDAgMCIvPjwvc3ZnPg=="/></svg></span><b id="askName">韩国代表团</b> 提供</span>
+              </p>
+
+              <div class="deal-row" role="group" aria-label="期望对方提供">
+                <div class="sel">
+                  <label class="sel-label" for="attitudeTheirs">态度</label>
+                  <span class="sel-box">
+                    <select class="select" id="attitudeTheirs" title="态度 = 支持 / 反对"></select>
+                    <svg class="sel-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+                  </span>
+                </div>
+                <div class="sel">
+                  <label class="sel-label" for="issueTheirs">议题</label>
+                  <span class="sel-box">
+                    <select class="select" id="issueTheirs"></select>
+                    <svg class="sel-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+                  </span>
+                </div>
+                <div class="sel">
+                  <label class="sel-label" for="positionTheirs">立场</label>
+                  <span class="sel-box">
+                    <select class="select" id="positionTheirs" title="立场 = 维持现立场 / 接受对方版本 / 提出修改 / 拒绝该条"></select>
+                    <svg class="sel-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="result" id="sendResult" role="status" hidden>
+              <span class="result-badge" id="sendResultBadge">已递话</span>
+              <p class="result-text" id="sendResultText">已向韩国代表团递话 · 本次内容不进公开日志</p>
+              <button class="btn btn-ghost" id="gotoLog" type="button">查看记录</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------- 03 · 暗线历史 ---------------- -->
+        <section class="view" id="view-log" role="tabpanel" aria-labelledby="tab-log" tabindex="0" hidden>
+          <header class="view-head">
+            <div class="view-head-copy">
+              <p class="view-kicker">ARCHIVE <span class="dot-sep">·</span> 03</p>
+              <h2 class="view-title">暗线记录</h2>
+            </div>
+            <span class="head-note" id="logCount">共 5 条 · 均已备案</span>
+          </header>
+
+          <div class="filters" id="logFilters" role="group" aria-label="按谁发出筛选">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true" title="Agent 之间 + Agent 与用户">全部 <b data-count>5</b></button>
+            <button class="filter" type="button" data-filter="out" aria-pressed="false" title="我方发出 · 用户 → Agent">发出 <b data-count>2</b></button>
+            <button class="filter" type="button" data-filter="in" aria-pressed="false" title="Agent 发给用户 · Agent → 我方">接收 <b data-count>2</b></button>
+            <button class="filter" type="button" data-filter="other" aria-pressed="false" title="Agent 之间 · 不涉及我方">其他 <b data-count>1</b></button>
+          </div>
+
+          <ol class="log-list" id="logList">
+            <li class="log-entry" data-status="logged" data-dir="in">
+              <button class="log-row" type="button" aria-expanded="false" aria-controls="log-detail-1">
+                <span class="log-when"><b>第 2 轮</b><em>09:40</em></span>
+                <span class="log-main">
+                  <span class="log-name">
+                    <span class="log-route"><b>韩国代表团</b><svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg><span class="sr-only">发给</span><em>我方</em></span>
+                  </span>
+                  <span class="log-summary">议程顺序调整 <span class="swap">↔</span> 技术援助</span>
+                </span>
+                <span class="log-status is-logged">仅记录</span>
+                <svg class="log-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+              </button>
+              <div class="log-detail" id="log-detail-1" hidden>
+                <p><strong>可见性</strong>仅参与者与授权团队可见</p>
+                <p><strong>我方提供</strong>以「议程顺序调整」换取韩国在表决上的支持</p>
+                <p><strong>对方提供</strong>以「技术援助」换取中国在表决上的支持</p>
+                <p class="log-ledger"><strong>落账</strong>未结算 · 公开确认后生效</p>
+              </div>
+            </li>
+
+            <li class="log-entry" data-status="logged" data-dir="out">
+              <button class="log-row" type="button" aria-expanded="false" aria-controls="log-detail-2">
+                <span class="log-when"><b>第 2 轮</b><em>08:15</em></span>
+                <span class="log-main">
+                  <span class="log-name">
+                    <span class="log-route"><b>我方</b><svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg><span class="sr-only">发给</span><em>美国代表团</em></span>
+                  </span>
+                  <span class="log-summary">询问「全面、可核查」措辞的可接受范围</span>
+                </span>
+                <span class="log-status is-logged">仅记录</span>
+                <svg class="log-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+              </button>
+              <div class="log-detail" id="log-detail-2" hidden>
+                <p><strong>可见性</strong>仅参与者与授权团队可见</p>
+                <p><strong>内容</strong>探询对方对核查条款的底线，未交换任何筹码。</p>
+                <p><strong>回话</strong>只复述公开立场；对方的私牌没有数字，不作推测。</p>
+                <p class="log-ledger"><strong>落账</strong>无收益 · 信任不变</p>
+              </div>
+            </li>
+
+            <li class="log-entry is-sealed" data-status="logged" data-dir="other">
+              <div class="log-row">
+                <span class="log-when"><b>第 1 轮</b><em>22:40</em></span>
+                <span class="log-main">
+                  <span class="log-name">
+                    <span class="log-route"><b>美国代表团</b><svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exchange"></use></svg><span class="sr-only">与</span><em>朝鲜代表团</em></span>
+                  </span>
+                </span>
+                <span class="log-status is-logged">仅记录</span>
+                <svg class="log-sealed" viewBox="0 0 24 24" aria-hidden="true" focusable="false" title="内容不公开"><use href="#i-eye-off"></use></svg>
+                <span class="sr-only">内容不公开，仅可见双方席位</span>
+              </div>
+            </li>
+
+            <li class="log-entry" data-status="accepted" data-dir="in">
+              <button class="log-row" type="button" aria-expanded="false" aria-controls="log-detail-4">
+                <span class="log-when"><b>第 1 轮</b><em>21:05</em></span>
+                <span class="log-main">
+                  <span class="log-name">
+                    <span class="log-route"><b>日本代表团</b><svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg><span class="sr-only">发给</span><em>我方</em></span>
+                  </span>
+                  <span class="log-summary">能源援助 <span class="swap">↔</span> 措辞让步</span>
+                </span>
+                <span class="log-status is-accepted">已接受</span>
+                <svg class="log-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+              </button>
+              <div class="log-detail" id="log-detail-4" hidden>
+                <p><strong>可见性</strong>仅参与者与授权团队可见</p>
+                <p><strong>我方提供</strong>在能源合作条款上接受日方附件表述。</p>
+                <p><strong>对方提供</strong>在第三款措辞上放弃「不可逆」限定。</p>
+                <p class="log-ledger"><strong>落账</strong>信任 +3 · 合作窗口 +1 · 已在公开记录确认</p>
+              </div>
+            </li>
+
+            <li class="log-entry" data-status="rejected" data-dir="out">
+              <button class="log-row" type="button" aria-expanded="false" aria-controls="log-detail-5">
+                <span class="log-when"><b>第 1 轮</b><em>16:20</em></span>
+                <span class="log-main">
+                  <span class="log-name">
+                    <span class="log-route"><b>我方</b><svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"></use></svg><span class="sr-only">发给</span><em>朝鲜代表团</em></span>
+                  </span>
+                  <span class="log-summary">回绝绕开正式草案的双边停火接触</span>
+                </span>
+                <span class="log-status is-rejected">已拒绝</span>
+                <svg class="log-caret" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caret"></use></svg>
+              </button>
+              <div class="log-detail" id="log-detail-5" hidden>
+                <p><strong>可见性</strong>仅参与者与授权团队可见</p>
+                <p><strong>回绝原因</strong>议题尚未进入正式草案，绕开会场会留下秘密约束。</p>
+                <p><strong>后续</strong>对方仍可在正式议题捆绑卡上重新提出。</p>
+                <p class="log-ledger"><strong>落账</strong>无收益 · 未产生任何义务</p>
+              </div>
+            </li>
+          </ol>
+
+          <p class="log-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye-off"></use></svg>
+            <span>公开日志只记「双方进行了场下磋商」，本页内容仅参与者与授权团队可见。</span>
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="invite-foot">
+      <button class="btn btn-back" id="backBtn" type="button">返回公开会场</button>
+
+      <div class="foot-group" id="actions-invite">
+        <span class="foot-note"><span class="quota-dot" aria-hidden="true"></span>场下接触 · 不进公开直播</span>
+      </div>
+
+      <div class="foot-group" id="actions-send" hidden>
+        <button class="link-btn" id="resetBtn" type="button">恢复默认</button>
+        <button class="btn btn-save" id="saveBtn" type="button" aria-describedby="saveHint">保存</button>
+        <span class="sr-only" id="saveHint">只保存草案，不会发出，也不进暗线记录。</span>
+        <button class="btn btn-send" id="sendBtn" type="button">发出邀请</button>
+      </div>
+
+      <div class="foot-group" id="actions-log" hidden>
+        <button class="btn btn-ghost" id="copyBtn" type="button">复制记录</button>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-text"></span>
+    </div>
+  </section>
+
+  <section class="closed-state" id="closedState" hidden aria-labelledby="closedTitle">
+    <p class="closed-kicker">INFORMAL CHANNEL</p>
+    <h2 id="closedTitle">已返回公开会场</h2>
+    <p class="closed-text" id="closedText">密语渠道已收起，公开记录不受影响。</p>
+    <button class="btn btn-back" id="reopenBtn" type="button">重新打开非正式沟通</button>
+  </section>
+</main>
+
+<svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-lock" viewBox="0 0 24 24">
+    <rect x="5" y="10" width="14" height="10" rx="1.6"></rect>
+    <path d="M8.6 10V7.6a3.4 3.4 0 0 1 6.8 0V10"></path>
+    <path d="M12 14.2v2.4"></path>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18"></path>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M4.5 12h14"></path>
+    <path d="m13 6.5 5.5 5.5L13 17.5"></path>
+  </symbol>
+  <symbol id="i-caret" viewBox="0 0 24 24">
+    <path d="m6.5 9.5 5.5 5.5 5.5-5.5"></path>
+  </symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24">
+    <path d="M4 4 20 20"></path>
+    <path d="M9.8 5.6A9.4 9.4 0 0 1 12 5.3c5.1 0 8.6 4.7 9.5 6.7-.4 1-1.2 2.2-2.4 3.4"></path>
+    <path d="M6.2 7.3C4.7 8.5 3.6 10.1 2.5 12c1 2.6 4.5 6.7 9.5 6.7 1.2 0 2.3-.2 3.3-.7"></path>
+    <path d="M10.2 10.2a2.5 2.5 0 0 0 3.6 3.6"></path>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 6v5.5c0 4.2-2.8 7.4-7 9.1-4.2-1.7-7-4.9-7-9.1V6l7-2.8Z"></path>
+    <path d="m8.8 12.1 2.2 2.2 4.3-4.5"></path>
+  </symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24">
+    <path d="M8.5 18.5V6.4"></path>
+    <path d="m5.2 9.7 3.3-3.3 3.3 3.3"></path>
+    <path d="M15.5 5.5v12.1"></path>
+    <path d="m18.8 14.3-3.3 3.3-3.3-3.3"></path>
+  </symbol>
+  <symbol id="i-exchange" viewBox="0 0 24 24">
+    <path d="M5 8.5h13"></path>
+    <path d="m14.5 5 3.5 3.5-3.5 3.5"></path>
+    <path d="M19 15.5H6"></path>
+    <path d="M9.5 12 6 15.5 9.5 19"></path>
+  </symbol>
+</svg>
+
+<script src="非正式沟通/app.js?v=20261217h"></script>
+</body>
+</html>

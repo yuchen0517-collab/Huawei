@@ -1,0 +1,573 @@
+/* ================================================================
+   顶栏工具组 · 角色卡 / 手册
+   ================================================================
+   对应组件：js/topbar-tools.js（DOM + 交互补丁）
+
+   · .brand-tools 挂在 .brand-zone 里、.brand-copy 之后，即
+     「DIPLOMAT · 外交谈判模拟器」右边；.brand-tool 就是截图里那枚
+     深底金边的胶囊按钮，只是顶栏里压到 34px 高。
+   · 两枚按钮同款：卡片图标 +「角色卡」、书本简笔画 +「手册」。
+     图标 16px、1.6 笔宽，跟 .rc-fab 原来那枚一致。
+   · 窄屏先收文字只留图标（.brand-tool__label 隐藏），宁可变小也不让
+     顶栏换行——顶栏的右半部分是「重新谈判 / 中止谈判 / 突发事件 / 谈判树」。
+   · .bm-overlay 是两枚入口共用的整屏 iframe 浮层：
+     手册装 event-scroll-demo/背景卡ing.html，角色卡装 flip-card-demo/index.html
+     （就是开场那两屏，卡面/简报的文字与排版因此完全一致）。
+     关闭手势在子页里，载入失败才露出 .bm-close；角色卡那份子页没有自带 ×，
+     所以 .bm-overlay--card 里的 .bm-close 常驻。
+================================================================ */
+
+
+/* ============ 两枚入口按钮 ============ */
+.brand-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  flex: none;
+}
+
+.brand-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px 0 12px;
+  border: 1px solid rgba(201, 160, 97, 0.42);
+  border-radius: 999px;
+  background: rgba(16, 12, 8, 0.92);
+  color: var(--gold-bright);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 208, 0.12);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.brand-tool svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-tool:hover {
+  transform: translateY(-1px);
+  border-color: rgba(201, 160, 97, 0.7);
+  background: rgba(28, 20, 13, 0.95);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 208, 0.16);
+}
+
+.brand-tool:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.brand-tool[data-tool="manual"] svg {
+  /* 书本的横线比卡片多一条，视觉上略重，收 0.2px 配平 */
+  stroke-width: 1.5;
+}
+
+/* ============ 问号圆钮（多边顶栏的「帮助与资料」入口） ============ */
+.brand-tool.brand-tool--help {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.brand-tool__mark {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  transform: translateY(-0.5px);
+}
+
+.brand-tool.brand-tool--help[aria-expanded="true"] {
+  border-color: rgba(201, 160, 97, 0.78);
+  background: rgba(28, 20, 13, 0.97);
+  color: var(--gold-bright);
+  box-shadow: 0 0 0 3px rgba(201, 160, 97, 0.12), 0 6px 18px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 240, 208, 0.16);
+}
+
+.brand-tool.brand-tool--help:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+/* ============ 问号小框：四项快捷入口 ============
+   DOM 由 topbar-tools.js 挂在 body 上（和语音面板一样，顶栏里的层级压不过侧栏）。
+   left / top / --help-tail 由 JS 按圆钮位置算，这里只管长相。 */
+.help-menu {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 316px;
+  max-width: calc(100vw - 16px);
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  color: var(--text-soft);
+  animation: help-menu-in 0.16s ease;
+}
+
+.help-menu[hidden] {
+  display: none;
+}
+
+@keyframes help-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 小尾巴：指回问号圆钮的中心 */
+.help-menu::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: var(--help-tail, 24px);
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--panel-solid);
+  border-left: 1px solid var(--line-strong);
+  border-top: 1px solid var(--line-strong);
+}
+
+/* 下方贴底时翻到圆钮上面，尾巴跟着换到小框底边 */
+.help-menu.is-above::before {
+  top: auto;
+  bottom: -5px;
+  border-left: 0;
+  border-top: 0;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.help-menu__title {
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.help-menu__opts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.help-menu__opt {
+  height: 32px;
+  padding: 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.help-menu__opt:hover,
+.help-menu__opt:focus-visible {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  outline: none;
+}
+
+.help-menu__opt:active {
+  transform: translateY(1px);
+}
+
+.help-menu__hint {
+  margin: 9px 0 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+/* 顶栏在 1081~1400 已经收掉右侧两个入口的文字，这里同步压一点 */
+@media (max-width: 1400px) and (min-width: 1081px) {
+  .brand-tool {
+    height: 32px;
+    padding: 0 12px 0 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .brand-tool svg {
+    width: 15px;
+    height: 15px;
+  }
+  .brand-tool.brand-tool--help {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .brand-tool__mark {
+    font-size: 17px;
+  }
+}
+
+/* 窄屏：只留图标（34→30 的方胶囊），顶栏一行还能站住 */
+@media (max-width: 720px) {
+  .brand-tools {
+    gap: 6px;
+    margin-left: 2px;
+  }
+  .brand-tool {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .brand-tool.brand-tool--help {
+    width: 30px;
+    height: 30px;
+  }
+  .brand-tool__mark {
+    font-size: 16px;
+  }
+  .brand-tool__label {
+    display: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .brand-tool {
+    width: 28px;
+    height: 28px;
+  }
+  .brand-tool svg {
+    width: 14px;
+    height: 14px;
+  }
+  .brand-tool.brand-tool--help {
+    width: 28px;
+    height: 28px;
+  }
+  .brand-tool__mark {
+    font-size: 15px;
+  }
+}
+
+/* ============ 使用手册浮层 ============
+   从问号小框的第四项打开：居中卡片，不跳页、不动当前对局。 */
+.guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9890;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 2, 1, 0.72);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  backdrop-filter: blur(8px) saturate(0.92);
+  -webkit-backdrop-filter: blur(8px) saturate(0.92);
+}
+
+.guide-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(84vh, 760px);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  transform: translateY(6px) scale(0.985);
+  transition: transform 0.2s ease;
+}
+
+.guide-overlay.open .guide-card {
+  transform: none;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex: none;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(110deg, var(--gold-soft), transparent);
+}
+
+.guide-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guide-kicker {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+}
+
+.guide-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--gold-bright);
+}
+
+.guide-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: 1px solid rgba(201, 160, 97, 0.46);
+  border-radius: 50%;
+  background: rgba(10, 8, 6, 0.6);
+  color: var(--gold-bright);
+  font: 400 20px/1 Georgia, serif;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.guide-close:hover,
+.guide-close:focus-visible {
+  border-color: var(--gold-bright);
+  background: var(--gold-soft);
+  color: var(--gold-bright);
+  outline: none;
+}
+
+.guide-lead {
+  flex: none;
+  margin: 0;
+  padding: 16px 24px 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  flex: 1;
+  min-height: 0;
+  padding: 18px 24px 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.guide-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--gold-bright);
+}
+
+.guide-section h3 b {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.guide-section ul,
+.guide-section ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 16px;
+}
+
+.guide-section li {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.guide-section li::marker {
+  color: var(--gold);
+}
+
+.guide-section li strong {
+  color: var(--gold-bright);
+  font-weight: 500;
+}
+
+.guide-foot {
+  flex: none;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 640px) {
+  .guide-overlay {
+    padding: 12px;
+  }
+  .guide-card {
+    max-height: calc(100vh - 24px);
+  }
+  .guide-head {
+    padding: 16px 18px 14px;
+  }
+  .guide-head h2 {
+    font-size: 18px;
+  }
+  .guide-lead {
+    padding: 14px 18px 0;
+  }
+  .guide-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px 18px 18px;
+  }
+  .guide-foot {
+    padding: 11px 18px;
+  }
+}
+
+
+/* ============ 手册浮层（iframe 载入背景卡） ============ */
+.bm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9890; /* 低于角色卡 9900、事件卡 10000：谁开谁在上 */
+  background: #050403;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.26s ease, visibility 0.26s ease;
+}
+
+.bm-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.bm-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  background: #050403;
+}
+
+/* 载入提示：纸张还没铺满时先给一句话，别让人对着黑屏等 */
+.bm-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--gold-dim);
+  font-family: "Noto Serif SC", "Songti SC", STSong, "SimSun", serif;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.bm-loading.is-hidden {
+  opacity: 0;
+}
+
+/* 兜底关闭：只在 iframe 8 秒没起来时露出来（正常靠书自带的 ×） */
+.bm-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(201, 160, 97, 0.5);
+  border-radius: 50%;
+  background: rgba(10, 8, 6, 0.74);
+  color: var(--gold-bright);
+  font: 400 22px/1 Georgia, serif;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.bm-close.is-shown {
+  display: grid;
+}
+
+/* 角色卡那份子页（flip-card-demo 锁定态）自己没有 ×，外层这枚常驻 */
+.bm-overlay--card .bm-close {
+  display: grid;
+}
+
+@media (max-width: 560px) {
+  .bm-close {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-overlay,
+  .bm-loading,
+  .brand-tool,
+  .help-menu,
+  .guide-overlay,
+  .guide-card {
+    transition: none;
+    animation: none;
+  }
+}

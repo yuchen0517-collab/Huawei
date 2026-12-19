@@ -1,0 +1,842 @@
+{
+  "kit": "ui-kit",
+  "entry": "kit.css",
+  "count": 39,
+  "groups": [
+    "基础层",
+    "骨架",
+    "顶栏",
+    "策略卡",
+    "行动与对话",
+    "态势",
+    "浮层与弹窗",
+    "反馈",
+    "悬浮件"
+  ],
+  "components": [
+    {
+      "id": "01-tokens",
+      "dir": "components/01-tokens",
+      "css": "components/01-tokens/01-tokens.css",
+      "name": "设计令牌",
+      "group": "基础层",
+      "owner": "—（全站共用）",
+      "selector": ":root",
+      "states": [
+        "暗色唯一主题"
+      ],
+      "bytes": 3073,
+      "rules": 3,
+      "frame": 980,
+      "height": 0,
+      "scale": 1,
+      "demo": "tokens",
+      "note": "全站共用层：catalog 直接把 tokens.css 里的 :root 变量渲染成色板 / 数值表。"
+    },
+    {
+      "id": "02-base",
+      "dir": "components/02-base",
+      "css": "components/02-base/02-base.css",
+      "name": "基础重置与排版",
+      "group": "基础层",
+      "owner": "—（全站共用）",
+      "selector": "html / body / .svg-defs / .grain",
+      "states": [
+        "—"
+      ],
+      "bytes": 2508,
+      "rules": 12,
+      "frame": 0,
+      "height": 0,
+      "scale": 1,
+      "demo": "none",
+      "note": "全站共用层：只有 reset、字体栈、.svg-defs 图标容器和 .grain 颗粒层，没有独立视觉块。"
+    },
+    {
+      "id": "03-controls",
+      "dir": "components/03-controls",
+      "css": "components/03-controls/03-controls.css",
+      "name": "基础控件 · 按钮族",
+      "group": "基础层",
+      "owner": "—（被顶栏/侧栏/弹窗/签署板共用）",
+      "selector": ".icon-button / .outline-button / .solid-button / .secondary-button / .collapse-button",
+      "states": [
+        "默认",
+        "hover",
+        "disabled"
+      ],
+      "bytes": 2954,
+      "rules": 14,
+      "frame": 720,
+      "height": 92,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：这套按钮由各个组件分别渲染，页面上不存在一处「按钮墙」。"
+    },
+    {
+      "id": "04-layout",
+      "dir": "components/04-layout",
+      "css": "components/04-layout/04-layout.css",
+      "name": "页面骨架 · 三栏栅格",
+      "group": "骨架",
+      "owner": "NegotiationApp.js",
+      "selector": ".app-shell / .workspace / .side-panel / .main-stage",
+      "states": [
+        "展开",
+        "策略栏收起 (.strategy-collapsed)"
+      ],
+      "bytes": 6742,
+      "rules": 23,
+      "frame": 1400,
+      "height": 960,
+      "scale": 0.5,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "05-path-b-adapter",
+      "dir": "components/05-path-b-adapter",
+      "css": "components/05-path-b-adapter/05-path-b-adapter.css",
+      "name": "Path B 对接层",
+      "group": "骨架",
+      "owner": "—",
+      "selector": ".main-stage",
+      "states": [
+        "—"
+      ],
+      "bytes": 432,
+      "rules": 1,
+      "frame": 0,
+      "height": 0,
+      "scale": 1,
+      "demo": "none",
+      "note": "只有一条 .main-stage 覆盖规则，改的是中栏栅格，没有独立标记。"
+    },
+    {
+      "id": "06-sidebar-collapse",
+      "dir": "components/06-sidebar-collapse",
+      "css": "components/06-sidebar-collapse/06-sidebar-collapse.css",
+      "name": "侧栏收起",
+      "group": "骨架",
+      "owner": "NegotiationApp.js",
+      "selector": ".workspace.strategy-collapsed .strategy-panel",
+      "states": [
+        "收起态"
+      ],
+      "bytes": 576,
+      "rules": 1,
+      "frame": 1400,
+      "height": 960,
+      "scale": 0.5,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "07-scrollbars",
+      "dir": "components/07-scrollbars",
+      "css": "components/07-scrollbars/07-scrollbars.css",
+      "name": "隐藏滚动条",
+      "group": "基础层",
+      "owner": "—",
+      "selector": ".side-panel",
+      "states": [
+        "—"
+      ],
+      "bytes": 396,
+      "rules": 2,
+      "frame": 0,
+      "height": 0,
+      "scale": 1,
+      "demo": "none",
+      "note": "只有两条隐藏滚动条的规则，挂在 .side-panel 上，没有自己的标记。"
+    },
+    {
+      "id": "08-topbar",
+      "dir": "components/08-topbar",
+      "css": "components/08-topbar/08-topbar.css",
+      "name": "顶栏 · 品牌 / 全局操作",
+      "group": "顶栏",
+      "owner": "Topbar.js",
+      "selector": ".topbar / .brand-zone / .top-actions",
+      "states": [
+        "默认",
+        "突发事件有红点"
+      ],
+      "bytes": 5524,
+      "rules": 16,
+      "frame": 1400,
+      "height": 84,
+      "scale": 0.68,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "09-topicbar",
+      "dir": "components/09-topicbar",
+      "css": "components/09-topicbar/09-topicbar.css",
+      "name": "顶栏中段 · 轮次 + 议题",
+      "group": "顶栏",
+      "owner": "Topicbar.js",
+      "selector": ".topicbar / .topicbar-center / .round-status",
+      "states": [
+        "默认"
+      ],
+      "bytes": 2818,
+      "rules": 8,
+      "frame": 700,
+      "height": 56,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "10-strategy",
+      "dir": "components/10-strategy",
+      "css": "components/10-strategy/10-strategy.css",
+      "name": "策略卡区 · 容器",
+      "group": "策略卡",
+      "owner": "StrategyPanel.js",
+      "selector": ".strategy-cards / .hand-footer",
+      "states": [
+        "默认"
+      ],
+      "bytes": 1113,
+      "rules": 0,
+      "frame": 270,
+      "height": 640,
+      "scale": 1,
+      "demo": "captured",
+      "note": "文件里只剩注释：真正的卡牌规则已并入 12-strategy-cards。"
+    },
+    {
+      "id": "11-strategy-flat",
+      "dir": "components/11-strategy-flat",
+      "css": "components/11-strategy-flat/11-strategy-flat.css",
+      "name": "策略卡区 · 去外框",
+      "group": "策略卡",
+      "owner": "StrategyPanel.js",
+      "selector": ".strategy-panel",
+      "states": [
+        "默认"
+      ],
+      "bytes": 1036,
+      "rules": 1,
+      "frame": 270,
+      "height": 640,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "12-strategy-cards",
+      "dir": "components/12-strategy-cards",
+      "css": "components/12-strategy-cards/12-strategy-cards.css",
+      "name": "策略卡 · 双列叠牌",
+      "group": "策略卡",
+      "owner": "StrategyPanel.js",
+      "selector": ".strategy-card / .sc-col",
+      "states": [
+        "ready",
+        "selected",
+        "cooldown",
+        "used",
+        "focus-visible"
+      ],
+      "bytes": 7851,
+      "rules": 31,
+      "frame": 270,
+      "height": 510,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "13-card-detail",
+      "dir": "components/13-card-detail",
+      "css": "components/13-card-detail/13-card-detail.css",
+      "name": "悬停浮层 · 卡牌详情",
+      "group": "策略卡",
+      "owner": "StrategyPanel.js",
+      "selector": ".card-detail / .cd-*",
+      "states": [
+        "关闭",
+        "打开 (.is-on)",
+        "左侧弹出 (.is-left)"
+      ],
+      "bytes": 9089,
+      "rules": 45,
+      "frame": 260,
+      "height": 260,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "14-submit-loader",
+      "dir": "components/14-submit-loader",
+      "css": "components/14-submit-loader/14-submit-loader.css",
+      "name": "提交中 loader",
+      "group": "行动与对话",
+      "owner": "StrategyPanel.js",
+      "selector": ".submit-loader",
+      "states": [
+        "idle",
+        "loading",
+        "readonly",
+        "flash"
+      ],
+      "bytes": 3999,
+      "rules": 17,
+      "frame": 330,
+      "height": 130,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：只在提交中（.end-turn[aria-busy=true]）出现几百毫秒，抓不到静态快照。"
+    },
+    {
+      "id": "15-actionbar",
+      "dir": "components/15-actionbar",
+      "css": "components/15-actionbar/15-actionbar.css",
+      "name": "行动条",
+      "group": "行动与对话",
+      "owner": "ActionBar.js",
+      "selector": ".action-bar / .action-bar-btn",
+      "states": [
+        "默认",
+        "选中 (aria-pressed)",
+        "主按钮 (.is-primary)"
+      ],
+      "bytes": 1307,
+      "rules": 5,
+      "frame": 520,
+      "height": 70,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：这套行动条当前未上屏（规则保留）。"
+    },
+    {
+      "id": "16-coach",
+      "dir": "components/16-coach",
+      "css": "components/16-coach/16-coach.css",
+      "name": "顾问建议面板",
+      "group": "态势",
+      "owner": "CoachPanel.js",
+      "selector": ".coach-panel / .coach-item",
+      "states": [
+        "收起",
+        "展开",
+        "空态",
+        "重试",
+        "过期 (.stale)"
+      ],
+      "bytes": 6036,
+      "rules": 32,
+      "frame": 340,
+      "height": 190,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "17-dialogue",
+      "dir": "components/17-dialogue",
+      "css": "components/17-dialogue/17-dialogue.css",
+      "name": "中栏对话流",
+      "group": "行动与对话",
+      "owner": "DialogueStage.js",
+      "selector": ".dialogue-scroll / .speech",
+      "states": [
+        "他人发言",
+        "我方发言 (.self-speech)",
+        "系统提示 (.system-speech)",
+        "待表态条 (.status-strip / .urgent)"
+      ],
+      "bytes": 8368,
+      "rules": 48,
+      "frame": 860,
+      "height": 620,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "18-situation",
+      "dir": "components/18-situation",
+      "css": "components/18-situation/18-situation.css",
+      "name": "右侧态势栏 · 容器",
+      "group": "态势",
+      "owner": "SituationPanel.js",
+      "selector": ".situation-panel",
+      "states": [
+        "默认"
+      ],
+      "bytes": 819,
+      "rules": 0,
+      "frame": 0,
+      "height": 0,
+      "scale": 1,
+      "demo": "none",
+      "note": "文件里只剩注释：真正的态势栏规则已并入 19-situation-flat。"
+    },
+    {
+      "id": "19-situation-flat",
+      "dir": "components/19-situation-flat",
+      "css": "components/19-situation-flat/19-situation-flat.css",
+      "name": "态势栏 · 折叠模块 / 指标 / 关系矩阵",
+      "group": "态势",
+      "owner": "SituationPanel.js",
+      "selector": ".fold-section / .metric / .opponent-situation / .rel-matrix",
+      "states": [
+        "折叠 close",
+        "展开 open",
+        "指标 up/down/flat",
+        "关系矩阵空态"
+      ],
+      "bytes": 9692,
+      "rules": 73,
+      "frame": 340,
+      "height": 440,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "20-error-banner",
+      "dir": "components/20-error-banner",
+      "css": "components/20-error-banner/20-error-banner.css",
+      "name": "错误横幅",
+      "group": "反馈",
+      "owner": "ErrorBanner.js",
+      "selector": ".error-banner / .eb-*",
+      "states": [
+        "error",
+        "warn"
+      ],
+      "bytes": 2787,
+      "rules": 15,
+      "frame": 720,
+      "height": 250,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：错误横幅要真实报错才出现，这里按 20-error-banner.css 的类名复刻两态。"
+    },
+    {
+      "id": "21-modal",
+      "dir": "components/21-modal",
+      "css": "components/21-modal/21-modal.css",
+      "name": "弹窗 · 壳",
+      "group": "浮层与弹窗",
+      "owner": "Modal.js",
+      "selector": ".modal-overlay / .modal-card",
+      "states": [
+        "关闭",
+        "打开 (.open)"
+      ],
+      "bytes": 2141,
+      "rules": 12,
+      "frame": 1020,
+      "height": 800,
+      "scale": 0.7,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "22-quote-submit",
+      "dir": "components/22-quote-submit",
+      "css": "components/22-quote-submit/22-quote-submit.css",
+      "name": "报价板主按钮",
+      "group": "浮层与弹窗",
+      "owner": "ClauseBoard.js",
+      "selector": ".fx-submit / .modal-note",
+      "states": [
+        "默认",
+        "提交中 (.ld)",
+        "成功 (.ok)"
+      ],
+      "bytes": 3224,
+      "rules": 11,
+      "frame": 200,
+      "height": 60,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "23-report",
+      "dir": "components/23-report",
+      "css": "components/23-report/23-report.css",
+      "name": "战报弹窗内容",
+      "group": "浮层与弹窗",
+      "owner": "content.js · ReportContent",
+      "selector": ".report-hero / .report-stats / .report-log / .endgame-tone",
+      "states": [
+        "tone-gold",
+        "tone-amber",
+        "tone-neutral",
+        "tone-danger"
+      ],
+      "bytes": 3302,
+      "rules": 24,
+      "frame": 760,
+      "height": 640,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：战报要谈判结束才渲染，这里按 23-report.css 的类名复刻。"
+    },
+    {
+      "id": "24-tree-drawer",
+      "dir": "components/24-tree-drawer",
+      "css": "components/24-tree-drawer/24-tree-drawer.css",
+      "name": "谈判树抽屉",
+      "group": "浮层与弹窗",
+      "owner": "Drawer.js · TreeContent",
+      "selector": "#treeDrawer / .tree-node-card / .drawer-backdrop",
+      "states": [
+        "关闭",
+        "打开 (.open)",
+        "当前节点 (.node-current)"
+      ],
+      "bytes": 7276,
+      "rules": 51,
+      "frame": 460,
+      "height": 800,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "25-clause-board",
+      "dir": "components/25-clause-board",
+      "css": "components/25-clause-board/25-clause-board.css",
+      "name": "协议签署板",
+      "group": "浮层与弹窗",
+      "owner": "ClauseBoard.js",
+      "selector": ".clause-board / .cb-*",
+      "states": [
+        "默认",
+        "输入脏标记 ([data-dirty])"
+      ],
+      "bytes": 4845,
+      "rules": 29,
+      "frame": 860,
+      "height": 450,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "26-quote-board",
+      "dir": "components/26-quote-board",
+      "css": "components/26-quote-board/26-quote-board.css",
+      "name": "报价板弹窗",
+      "group": "浮层与弹窗",
+      "owner": "content.js · 报价板",
+      "selector": ".quote-board / .quote-row / .quote-status",
+      "states": [
+        "decided",
+        "pending",
+        "open",
+        "changed"
+      ],
+      "bytes": 5470,
+      "rules": 34,
+      "frame": 920,
+      "height": 430,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "27-fab",
+      "dir": "components/27-fab",
+      "css": "components/27-fab/27-fab.css",
+      "name": "报价悬浮球",
+      "group": "反馈",
+      "owner": "DialogueStage.js · ReportFab",
+      "selector": ".report-fab / .fab-*",
+      "states": [
+        "待机",
+        "hover",
+        "按下 (.pressed)",
+        "拖动 (.dragging)",
+        "谈判树打开时隐藏"
+      ],
+      "bytes": 6482,
+      "rules": 18,
+      "frame": 110,
+      "height": 110,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "28-toast",
+      "dir": "components/28-toast",
+      "css": "components/28-toast/28-toast.css",
+      "name": "轻提示",
+      "group": "反馈",
+      "owner": "Toast.js",
+      "selector": ".toast",
+      "states": [
+        "隐藏",
+        "显示 (.show)"
+      ],
+      "bytes": 925,
+      "rules": 2,
+      "frame": 330,
+      "height": 90,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "29-aux-content",
+      "dir": "components/29-aux-content",
+      "css": "components/29-aux-content/29-aux-content.css",
+      "name": "辅助弹窗内容",
+      "group": "浮层与弹窗",
+      "owner": "content.js · OpponentIntel / Channel / EventLog",
+      "selector": ".intel-list / .channel-room / .event-log",
+      "states": [
+        "默认",
+        "空态 (.event-log-empty)"
+      ],
+      "bytes": 3516,
+      "rules": 20,
+      "frame": 680,
+      "height": 200,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "30-glide-select",
+      "dir": "components/30-glide-select",
+      "css": "components/30-glide-select/30-glide-select.css",
+      "name": "Glide Select 下拉",
+      "group": "悬浮件",
+      "owner": "GlideSelect.js",
+      "selector": ".glide-select / .glide-select__menu",
+      "states": [
+        "关闭",
+        "打开 (data-state=open)",
+        "选中 (aria-selected)",
+        "禁用"
+      ],
+      "bytes": 7498,
+      "rules": 34,
+      "frame": 200,
+      "height": 52,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "31-demo-badge",
+      "dir": "components/31-demo-badge",
+      "css": "components/31-demo-badge/31-demo-badge.css",
+      "name": "自动演示角标",
+      "group": "反馈",
+      "owner": "app.js · demo",
+      "selector": ".demo-badge",
+      "states": [
+        "默认",
+        "focus-visible"
+      ],
+      "bytes": 1828,
+      "rules": 3,
+      "frame": 250,
+      "height": 64,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "32-event-card",
+      "dir": "components/32-event-card",
+      "css": "components/32-event-card/32-event-card.css",
+      "name": "突发事件卡",
+      "group": "浮层与弹窗",
+      "owner": "app.js · 事件卡",
+      "selector": ".ec-overlay / .ec-*",
+      "states": [
+        "默认"
+      ],
+      "bytes": 8124,
+      "rules": 0,
+      "frame": 0,
+      "height": 0,
+      "scale": 1,
+      "demo": "none",
+      "note": "未出预览：事件卡由引擎在突发事件时整屏插入，静态抓不到。直接改 32-event-card.css。"
+    },
+    {
+      "id": "33-target-bar",
+      "dir": "components/33-target-bar",
+      "css": "components/33-target-bar/33-target-bar.css",
+      "name": "索引对象 · 席位条",
+      "group": "行动与对话",
+      "owner": "app.js renderTargetBar + index-object.js",
+      "selector": "#targetBar / .target-tab / .speech-target",
+      "states": [
+        "默认",
+        "选中 (.active)",
+        "cooldown",
+        "used"
+      ],
+      "bytes": 6679,
+      "rules": 17,
+      "frame": 800,
+      "height": 110,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "35-topbar-tools",
+      "dir": "components/35-topbar-tools",
+      "css": "components/35-topbar-tools/35-topbar-tools.css",
+      "name": "顶栏工具组 · 角色卡 / 手册",
+      "group": "顶栏",
+      "owner": "topbar-tools.js",
+      "selector": ".brand-tools / .brand-tool / .bm-overlay",
+      "states": [
+        "宽屏（带文字）",
+        "≤720px（只留图标）",
+        "浮层打开 (.open)"
+      ],
+      "bytes": 12830,
+      "rules": 47,
+      "frame": 280,
+      "height": 46,
+      "scale": 1,
+      "demo": "captured",
+      "note": ""
+    },
+    {
+      "id": "37-opponent-avatars",
+      "dir": "components/37-opponent-avatars",
+      "css": "components/37-opponent-avatars/37-opponent-avatars.css",
+      "name": "对方态势 · 席位列（可展开头像组）",
+      "group": "态势",
+      "owner": "app.js Mo() + opponent-avatars.js",
+      "selector": ".oa-group / .oa-avatar / .oa-name",
+      "states": [
+        "叠起",
+        "散开 ([data-expanded=true])",
+        "选中 (aria-pressed)",
+        "多于 4 方 (+N)"
+      ],
+      "bytes": 7434,
+      "rules": 22,
+      "frame": 340,
+      "height": 250,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：上排叠起（5 方 → 3 个圆 + 「+2」），下排散开（圆心距 44px、名字淡入、末尾「收起」）。两排是同一棵 DOM 的两种 data-expanded；真实内容由 js/opponent-avatars.js 按服务端席位现渲染。"
+    },
+    {
+      "id": "38-informal-channel",
+      "dir": "components/38-informal-channel",
+      "css": "components/38-informal-channel/38-informal-channel.css",
+      "name": "外交渠道 · 非正式沟通（暗线）",
+      "group": "态势",
+      "owner": "app.js ko() + informal-channel.js",
+      "selector": ".ic-card / .ic-quota / .ic-layer / .ic-frame",
+      "states": [
+        "可打开",
+        "已结束（只留回看）",
+        "无席位（禁用）",
+        "浮层：整屏 iframe / 载入中 / 兜底关闭"
+      ],
+      "bytes": 12431,
+      "rules": 51,
+      "frame": 720,
+      "height": 310,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：三张卡分别是可打开 / 已结束（只留回看）/ 无席位禁用。点开是整屏 iframe 装 ../非正式沟通.html（三屏：查看邀请 / 发出邀请 / 暗线历史），所以浮层不在这里出预览；真实内容由 js/informal-channel.js 按当前局面算席位与结束态。"
+    },
+    {
+      "id": "39-multiparty-quote",
+      "dir": "components/39-multiparty-quote",
+      "css": "components/39-multiparty-quote/39-multiparty-quote.css",
+      "name": "多边报价板 · 席位并排",
+      "group": "浮层与弹窗",
+      "owner": "ClauseBoard.js + multiparty-quote.js",
+      "selector": ".mq-matrix / .mq-seat / .mq-cell / .mq-legend",
+      "states": [
+        "多边：N 席并排",
+        "窄屏：收起单列",
+        "双边：不出现"
+      ],
+      "bytes": 6495,
+      "rules": 28,
+      "frame": 1000,
+      "height": 470,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：多边报价板把「对方立场」按席位摊成 N 列的样子。真实表格由 js/multiparty-quote.js 在弹窗打开时现展开（数据取服务端 offers，双边会话不出现这一层）；国旗从席位条借，没有国旗的席位退化成「一个字的圆」。"
+    },
+    {
+      "id": "40-invite-badge",
+      "dir": "components/40-invite-badge",
+      "css": "components/40-invite-badge/40-invite-badge.css",
+      "name": "暗线邀请 · 下滑提示条",
+      "group": "反馈",
+      "owner": "invite-badge.js",
+      "selector": ".ib-stack / .ib-item / .ib-main / .ib-close",
+      "states": [
+        "单条（滑入）",
+        "多条叠放（最多 3 条）",
+        "收起 (.is-leaving)",
+        "窄屏收窄",
+        "国旗缺失（首字圆）"
+      ],
+      "bytes": 8678,
+      "rules": 29,
+      "frame": 720,
+      "height": 370,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：两条邀请分别是「席位条里有国旗」与「引擎不认识的席位（首字圆）」。真实位置在顶栏下方、水平居中，最多同时画 3 条；内容与滑入动效由 js/invite-badge.js 现渲染（数据取服务端 side_talks 或 window.__diplomat.invite()），点主行与「外交渠道」同一扇门打开 非正式沟通.html 的「01 查看邀请」。"
+    },
+    {
+      "id": "41-voice-control",
+      "dir": "components/41-voice-control",
+      "css": "components/41-voice-control/41-voice-control.css",
+      "name": "顶栏 · 朗读（开关 / 语速）+ 气泡原位标记",
+      "group": "顶栏",
+      "owner": "voice-control.js",
+      "selector": ".voice-toggle-wrap / .voice-rate / .voice-rate-menu / .speech.is-reading",
+      "states": [
+        "关",
+        "开（待播）",
+        "正在朗读",
+        "语速面板",
+        "不可用（无中文音色）"
+      ],
+      "bytes": 12849,
+      "rules": 41,
+      "frame": 900,
+      "height": 260,
+      "scale": 1,
+      "demo": "manual",
+      "note": "手写示例：五枚胶囊对应 关 / 开 / 播中 / 不可用 / 语速面板；下面是正在朗读的那条发言（金色左轨 +「朗读中」+ ⏭）。真实状态由 js/voice-control.js 驱动：开关与倍速存 localStorage，播报走 speechSynthesis（无麦克风、不需要 HTTPS），发言只读对方，不回放开启前的历史；事件卡与暗线邀请插队播报。"
+    }
+  ],
+  "unused": [
+    {
+      "id": "34-role-card",
+      "css": "unused/34-role-card/34-role-card.css",
+      "bytes": 17937,
+      "why": "页面已不加载（role-card.js 已下线，改由开场角色卡 iframe 承担）"
+    },
+    {
+      "id": "36-server-integration",
+      "css": "unused/36-server-integration/36-server-integration.css",
+      "bytes": 7441,
+      "why": "页面与 JS 都没引用这份样式"
+    }
+  ]
+}

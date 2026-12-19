@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>角色卡 · 公开页 / 机密页</title>
+  <link rel="stylesheet" href="flip-card.css" />
+  <link rel="stylesheet" href="demo.css" />
+  <style>
+    /* 入场：轻微的旋转 + 起幅，落定后完全交还给卡片自己的 3D 翻转 */
+    .card-enter { display: flex; justify-content: center; width: 100%; }
+    @keyframes card-enter {
+      from { opacity: 0; transform: rotate(-6deg) scale(.94) translateY(12px); }
+      60%  { opacity: 1; }
+      to   { opacity: 1; transform: rotate(0deg) scale(1) translateY(0); }
+    }
+    .card-enter {
+      animation: card-enter .72s cubic-bezier(.22, 1, .36, 1) both;
+      transform-origin: 50% 78%;
+      /* 别把 stage 的透视挡在这一层 */
+      transform-style: preserve-3d;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card-enter { animation: none; }
+    }
+    /* 被开场引导拉起时（?seat=）整条控制栏不出现：只留卡本身 */
+    [data-seat-lock] .controls { display: none !important; }
+    /* 顶部那行（品牌 / 角色卡 / 决策点）也去掉，只留卡。
+       注意只隐藏不删节点：app.js 会往 #caseLine 写字。 */
+    [data-seat-lock] .demo-header { display: none !important; }
+    /* 嵌入时页面级滚动条也收掉（机密页自己有内部滚动） */
+    [data-seat-lock], [data-seat-lock] body { scrollbar-width: none; }
+    [data-seat-lock]::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  </style>
+  <script>
+  /* 锁定标记必须在首帧前就打上，否则控制栏会先闪一下再消失 */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var seat = q.get('seat');
+    if (seat && q.get('lock') !== '0') document.documentElement.setAttribute('data-seat-lock', seat);
+  })();
+  </script>
+</head>
+<body>
+  <header class="demo-header">
+    <p class="demo-header__brand">DIPLOMAT · 谈判前简报 · FR-02</p>
+    <h1>角色卡</h1>
+    <p class="demo-header__sub" id="caseLine">正面 · 公开页 ／ 背面 · 机密页 —— 点击或拖拽翻转</p>
+  </header>
+
+  <main class="stage">
+    <div class="card-enter">
+    <div class="flip-card" id="card" data-axis="y" data-draggable tabindex="0" role="button" aria-label="角色卡，点击翻转查看机密页">
+      <div class="flip-card__shadow"></div>
+      <div class="flip-card__rotor" id="rotor">
+
+        <!-- ===== 正面：公开页 ===== -->
+        <div class="flip-card__face flip-card__face--front">
+          <div class="pub">
+            <div class="pub__wm" id="pubWm" aria-hidden="true"></div>
+            <div class="pub__top">
+              <span class="pub__badge">公开资料</span>
+              <span class="pub__case" id="pubCase"></span>
+            </div>
+
+            <div class="pub__head">
+              <span class="pub__flag" id="pubFlag"></span>
+              <div>
+                <h2 class="pub__name"><span id="pubName"></span> <span class="role-chip" id="pubRole"></span></h2>
+                <p class="pub__org" id="pubOrg"></p>
+              </div>
+            </div>
+            <div class="pub__divider"></div>
+
+            <div class="pub__section">
+              <p class="pub__label">公开立场</p>
+              <p class="pub__text" id="pubStance"></p>
+            </div>
+
+            <div class="pub__row">
+              <div class="pub__section">
+                <p class="pub__label">风格</p>
+                <p class="pub__text" id="pubStyle"></p>
+              </div>
+
+              <div class="pub__section">
+                <p class="pub__label">公开约束</p>
+                <ul class="pub__list" id="pubConstraints"></ul>
+              </div>
+            </div>
+
+            <div id="pubQuotes"></div>
+
+            <div class="pub__footer">
+              <span class="pub__hint">点击卡片 · 查看机密页 ⟲</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 背面：机密页（仅本人可见） ===== -->
+        <div class="flip-card__face flip-card__face--back">
+          <div class="sec">
+            <div class="sec__veil" aria-hidden="true"></div>
+
+            <div class="sec__content">
+              <div class="sec__head">
+                <span class="sec__avatar" id="secAvatar"></span>
+                <div class="sec__id">
+                  <p class="sec__org" id="secOrg"></p>
+                  <h2 class="sec__name" id="secName"></h2>
+                </div>
+                <span class="sec__stamp">机密<br />仅本人可见</span>
+              </div>
+
+              <div class="sec__scroll" id="secScroll">
+                <div class="sec__section">
+                  <p class="sec__label">目标 · 优先级 goals × priority</p>
+                  <ol class="sec__goals" id="secGoals"></ol>
+                </div>
+
+                <div class="sec__box sec__box--red">
+                  <p class="sec__label sec__label--red">红线 redlines</p>
+                  <ul class="sec__redlines" id="secRedlines"></ul>
+                </div>
+
+                <div class="sec__box sec__box--amber">
+                  <p class="sec__label sec__label--amber">BATNA · 最佳替代方案</p>
+                  <p class="sec__text" id="secBatna"></p>
+                </div>
+
+                <div class="sec__box sec__box--purple">
+                  <p class="sec__label sec__label--purple">隐藏任务</p>
+                  <p class="sec__text" id="secHidden"></p>
+                </div>
+              </div>
+
+              <div class="sec__win">
+                <span class="sec__win-label">胜利条件</span>
+                <p class="sec__win-text" id="secWin"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="flip-card__glare"></div>
+    </div>
+    </div>
+  </main>
+
+  <section class="controls">
+    <button class="btn btn--primary" id="btnFlip">翻转卡片</button>
+    <span class="divider"></span>
+    <span class="group-label">席位</span>
+    <span id="partyBtns" class="controls__parties"></span>
+    <span class="divider"></span>
+    <button class="btn" id="btnDrag" aria-pressed="true">拖拽：开</button>
+    <button class="btn" id="btnPubWm" aria-pressed="true">正面水印：开</button>
+  </section>
+
+  <!-- 游戏壳可带 ?case= 指定案例数据；不传仍读 data.js（六方会谈）。
+       其他案例由 build_data.py 从 cases/<id>/case.json 生成 data.<id>.js。 -->
+  <script>
+    (function () {
+      var id = new URLSearchParams(location.search).get('case');
+      var known = {
+        'sixparty-2005': 1, 'chip-2025': 1, 'us-france-dst-2021': 1, 'un-natural-resources-1962': 1,
+        'nile-waters-1959': 1, 'itaipu-treaty-1973': 1, 'bakassi-greentree-2006': 1,
+        'un-nauru-trusteeship-1947': 1, 'un-southwest-africa-trusteeship-1947': 1,
+        'un-palestine-partition-1947': 1
+      };
+      var file = id && known[id] && id !== 'sixparty-2005' ? 'data.' + id + '.js' : 'data.js';
+      document.write('<script src="' + file + '"><\/script>');
+    })();
+  </script>
+  <script>
+  /* 锁定席位：只保留本人那一方，其它主体的机密页根本不下发到这一页。
+     ?seat=cn 是依据；?lock=0 可退出锁定（仅用于单独演示整副牌）。 */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var seat = q.get('seat');
+    if (!seat || q.get('lock') === '0') return;
+    if (!window.CASE_DATA || !window.CASE_DATA.parties) return;
+    var mine = window.CASE_DATA.parties.filter(function (p) { return p.party_id === seat; });
+    if (!mine.length) {
+      /* 该案例没有这个席位：撤掉锁定标记，退回整副演示，别装成已锁定 */
+      document.documentElement.removeAttribute('data-seat-lock');
+      return;
+    }
+    /* 锁定态这一方就是本人：「我方 / 对方」按席位算，
+       不信数据里写死的那枚（chip-2025、us-france 都是按某个固定席位生成的）。 */
+    mine[0].role_label = '我方';
+    window.CASE_DATA.parties = mine;
+    document.documentElement.setAttribute('data-seat-lock', seat);
+  })();
+  </script>
+<script src="app.js?v=20261217i"></script>
+  <script>
+  /* 入场动画结束就撤掉自身的 transform，
+     让卡片重新直接处在 .stage 的透视下（否则 3D 翻转会被压平）。 */
+  (function () {
+    var enter = document.querySelector('.card-enter');
+    if (!enter) return;
+    enter.addEventListener('animationend', function () {
+      enter.style.animation = 'none';
+      enter.style.transform = 'none';
+    }, { once: true });
+  })();
+  </script>
+  <script>
+  /* ?seat=cn 定位席位（锁定态下整条控制栏已由 CSS 收起） */
+  (function () {
+    var seat = new URLSearchParams(location.search).get('seat');
+    if (!seat) return;
+    var btn = document.querySelector('#partyBtns .btn[data-pid="' + seat + '"]');
+    if (btn) btn.click();
+  })();
+  </script>
+  <script>
+  /* 嵌入态：Esc / 点卡片以外 交给宿主关闭（本页自己没有 ×）。
+     用 postMessage 而不是直接操作父页，file:// 跨源也能通。 */
+  (function () {
+    if (window.parent === window) return;
+    var lastSent = 0;
+    function notify(action, detail) {
+      var now = Date.now();
+      if (now - lastSent < 300) return;
+      lastSent = now;
+      try {
+        window.parent.postMessage({ namespace: 'diplomat-intro', action: action, detail: detail || '' }, '*');
+      } catch (error) { /* ignore */ }
+    }
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' && event.key !== 'Esc') return;
+      event.preventDefault();
+      notify('close', 'key');
+    }, true);
+    document.addEventListener('click', function (event) {
+      var el = event.target;
+      if (!el || !el.closest) return;
+      if (el.closest('.stage') || el.closest('.controls') || el.closest('.demo-header')) return;
+      notify('close', (el.tagName || '?') + '.' + String(el.className || '').slice(0, 40) +
+        '@' + Math.round(event.clientX) + ',' + Math.round(event.clientY) +
+        ' scroll=' + Math.round(window.scrollY));
+    }, true);
+  })();
+  </script>
+</body>
+</html>

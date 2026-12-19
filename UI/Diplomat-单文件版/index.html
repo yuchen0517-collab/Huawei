@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080604">
+<meta name="description" content="Diplomat 外交谈判模拟器：通过策略组合推进全球 AI 治理框架谈判。">
+<title>Diplomat · 外交谈判模拟器</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<!-- 组件库：样式全在 ../ui-kit/components/，两个牌桌共用。 -->
+<link rel="stylesheet" href="../ui-kit/kit.css?v=20261215-3">
+</head>
+<body>
+<div id="app"></div>
+<script src="js/app.js?v=20261217-12"></script>
+<script src="js/engine-bridge.js?v=20261217-2"></script>
+<script src="js/engine-controls.js?v=20261217-3"></script>
+<!-- 顶栏工具组：角色卡 / 手册两个入口。 -->
+<script src="js/topbar-tools.js?v=20261212-1"></script>
+<!-- 顶栏 · 朗读：优先走 speechSynthesis；浏览器没有语音引擎时退回
+     voice/server.py（127.0.0.1:8770）本地语音包。中途关闭再打开会补念
+     关闭期间新到的对方发言 / 事件卡。 -->
+<script src="js/voice-control.js?v=20261217-4"></script>
+<!-- 开场引导：背景卡 → 角色卡 → 牌桌（?intro=0 可跳过） -->
+<script src="../intro-sequence.js"></script>
+<!-- 条件交换 · 交换模式报价板：提交时把 asks 合并进 /action 请求体。 -->
+<script src="js/exchange-mode.js?v=20261217-1"></script>
+</body>
+</html>

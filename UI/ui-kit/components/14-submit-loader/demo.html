@@ -1,0 +1,23 @@
+<div style="display:flex;flex-direction:column;gap:22px;align-items:flex-start">
+
+  <!-- 只在 .end-turn[aria-busy="true"] 里出现，替掉原来的箭头图标 -->
+  <button class="end-turn" type="button" aria-busy="true" style="display:inline-flex;align-items:center;gap:10px;padding:0 18px;min-height:44px">
+    <span>提交中</span>
+    <div class="submit-loader" role="status" aria-label="提交中">
+      <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+      <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+      <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+      <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+    </div>
+  </button>
+
+  <!-- 单独一颗（放大到 --sl-size 才看得清四点脉冲） -->
+  <div class="submit-loader" role="status" aria-label="提交中"
+       style="--sl-size:14px;--sl-gap:5px;--sl-border:1.5px;color:var(--gold-bright)">
+    <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+    <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+    <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+    <span class="submit-loader__circle"><span class="submit-loader__dot"></span><span class="submit-loader__outline"></span></span>
+  </div>
+
+</div>

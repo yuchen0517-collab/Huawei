@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行动卡 · 单列叠牌 + 悬停浮层</title>
+
+<!--
+  =========================================================================
+  复刻自 Diplomat-单文件版.html 的「行动卡区」叠牌动效，外加一个悬停浮层（方案②）。
+
+  叠牌部分（12·17 行动卡版）：
+    · 7 张行动卡来自 card_registry.json，单列自上而下
+    · 折叠高 100（露出 70、被压 30），悬停 / 聚焦展开到 136
+    · 类名沿用：.strategy-cards / .sc-col / .strategy-card / .card-*
+    · 一手一张卡，不再有行动点钻石与多选
+
+  新增的浮层（原文件没有）：
+    · 鼠标停在卡上 → 右侧 224 宽的详情面板，装「正文 + 效果 + 可执行」
+    · 两种异常态（冷却中 ◷ / 已用尽 ✕）由 availabilityOf() 算出来，
+      规则与服务端 negotiation_rules.available_cards() 一致
+    · 面板竖直对齐到那张卡，超出上下边界会自动夹住
+    · 叠牌本身不动、不换行，单列扫视 7 张卡名的节奏不受影响
+
+  卡面文案：desc / action_types / cooldown / uses_per_game 来自 card_registry.json，
+  effect 来自 frontend/src/domain/cardCopy.js。
+  =========================================================================
+-->
+
+<style>
+:root{
+  --bg:#080604; --bg-soft:#0d0906; --card:#18110b;
+  --text:#f0dfbd; --muted:#aa9678;
+  --line:rgba(201,160,97,.22);
+  --gold:#c9a061; --gold-bright:#efd7a8;
+
+  /* 行动卡四族（12·17）：报价 / 信息 / 承诺 / 姿态 */
+  --fam-offer:#E8A353;
+  --fam-info:#A98BE0;
+  --fam-promise:#6FA9DE;
+  --fam-posture:#8CBF6B;
+
+  --card-w:146px;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;padding:40px 24px;min-height:100vh;
+  background:radial-gradient(900px 460px at 40% -12%, rgba(201,160,97,.10), transparent 62%),var(--bg);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* 卡区 + 浮层的定位上下文 */
+.hand{position:relative;width:var(--card-w);margin:0 auto}
+
+/* ================================================================
+   行动卡 · 单列叠牌
+   ================================================================ */
+.strategy-cards{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  align-content:start;
+}
+
+.sc-col{display:flex;flex-direction:column;min-width:0}
+
+.strategy-card{
+  --fam:var(--gold);
+  --sc-peek:70px;
+  --sc-overlap:30px;
+  --sc-open:136px;
+  width:var(--card-w);
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  height:calc(var(--sc-peek) + var(--sc-overlap));
+  padding:7px 9px 9px;text-align:left;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--fam) 30%,var(--card)) 0%,
+    color-mix(in srgb,var(--fam) 10%,var(--bg-soft)) 70%);
+  transition:height .28s cubic-bezier(.2,.75,.25,1),transform .28s cubic-bezier(.2,.75,.25,1),
+             box-shadow .28s ease,background .28s ease,border-color .28s ease;
+}
+
+.sc-col .strategy-card + .strategy-card{margin-top:calc(var(--sc-overlap) * -1)}
+.sc-col .strategy-card:last-child{height:var(--sc-peek)}
+
+.sc-col .strategy-card:hover,
+.sc-col .strategy-card:focus-visible{
+  height:var(--sc-open);z-index:10;transform:translateY(-4px);
+  border-color:color-mix(in srgb,var(--fam) 80%,transparent);
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--fam) 40%,var(--card)) 0%,
+    color-mix(in srgb,var(--fam) 14%,var(--bg-soft)) 70%);
+  box-shadow:0 20px 34px -18px color-mix(in srgb,var(--fam) 70%,#000);
+}
+.sc-col .strategy-card:last-child:hover,
+.sc-col .strategy-card:last-child:focus-visible{height:var(--sc-open)}
+
+.strategy-card:focus-visible{outline:2px solid color-mix(in srgb,var(--fam) 60%,transparent);outline-offset:1px}
+
+.strategy-card.selected{
+  border-color:color-mix(in srgb,var(--fam) 92%,transparent);
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--fam) 46%,var(--card)) 0%,
+    color-mix(in srgb,var(--fam) 16%,var(--bg-soft)) 70%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fam) 55%,transparent);
+}
+.strategy-card.selected:hover,
+.strategy-card.selected:focus-visible{
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fam) 55%,transparent),
+             0 20px 34px -18px color-mix(in srgb,var(--fam) 70%,#000);
+}
+
+.card-top{display:flex;align-items:center;gap:5px;height:20px;flex:none}
+.card-fam{display:flex;align-items:center;gap:4px;min-width:0;
+  font-size:9.5px;line-height:1;font-weight:700;letter-spacing:.05em;color:var(--fam);
+  white-space:nowrap;overflow:hidden}
+.card-fam svg{width:11px;height:11px;flex:none}
+.card-top .spacer{flex:1}
+.card-mode{flex:none;padding:1px 6px;
+  border:1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius:999px;color:var(--fam);
+  font-size:8.5px;line-height:1.5;white-space:nowrap}
+.card-state{display:grid;place-items:center;width:16px;height:16px;flex:none;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--fam) 42%,transparent);
+  background:color-mix(in srgb,var(--fam) 9%,transparent);
+  color:color-mix(in srgb,var(--fam) 88%,#fff);
+  font-size:10px;line-height:1}
+.card-check{display:grid;place-items:center;width:14px;height:14px;flex:none;
+  border-radius:50%;background:var(--fam);color:var(--bg)}
+.card-check svg{width:9px;height:9px}
+
+.card-name{margin:6px 0 0;flex:none;font-size:14.5px;font-weight:600;line-height:1.25;
+  letter-spacing:.04em;text-align:center;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;padding-top:20px;overflow:hidden}
+.card-tag{padding:2px 7px;border:1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius:999px;font-size:9px;line-height:1.3;font-weight:500;letter-spacing:.02em;
+  color:var(--fam);white-space:nowrap}
+.card-tag.is-dim{color:var(--muted);border-color:var(--line)}
+
+.card-acts{margin-top:8px;flex:none;font-size:8.5px;letter-spacing:.02em;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-acts.is-locked{color:var(--muted)}
+
+.strategy-card[data-family="offer"],   .card-detail[data-family="offer"]{--fam:var(--fam-offer)}
+.strategy-card[data-family="info"],    .card-detail[data-family="info"]{--fam:var(--fam-info)}
+.strategy-card[data-family="promise"], .card-detail[data-family="promise"]{--fam:var(--fam-promise)}
+.strategy-card[data-family="posture"], .card-detail[data-family="posture"]{--fam:var(--fam-posture)}
+
+/* ================================================================
+   两种异常态：冷却中 / 已用尽
+   ----------------------------------------------------------------
+   不整张变灰——那样就看不出是哪一族了。做法：
+     · 冷却中：内容压到 45% + 族色淡斜纹 + 右上状态圆点显示 ◷，**悬停照常抬起**（还能看规则）
+     · 已用尽：内容压到 35%，不加斜纹（只是颜色压下去）+ 状态圆点显示 ✕，**悬停不抬起**
+   两种卡都点不动，但都能 hover 看浮层里的原因。
+   ================================================================ */
+.strategy-card[data-state="cooldown"],
+.strategy-card[data-state="used"]{cursor:not-allowed}
+
+.strategy-card[data-state="cooldown"] .card-fam,
+.strategy-card[data-state="cooldown"] .card-name,
+.strategy-card[data-state="cooldown"] .card-tags,
+.strategy-card[data-state="cooldown"] .card-acts{opacity:.45}
+
+.strategy-card[data-state="used"] .card-fam,
+.strategy-card[data-state="used"] .card-name,
+.strategy-card[data-state="used"] .card-tags,
+.strategy-card[data-state="used"] .card-acts{opacity:.35}
+
+/* 斜纹只给冷却，已用尽不加 */
+.strategy-card[data-state="cooldown"]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(0,0,0,.22) 0 7px,transparent 7px 15px);
+}
+
+/* 已用尽卡不抬：撤销 hover / focus 的展开与上浮 */
+.sc-col .strategy-card[data-state="used"]:hover,
+.sc-col .strategy-card[data-state="used"]:focus-visible{
+  height:calc(var(--sc-peek) + var(--sc-overlap));
+  transform:none;z-index:auto;box-shadow:none;
+  border-color:color-mix(in srgb,var(--fam) 45%,transparent);
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--fam) 30%,var(--card)) 0%,
+    color-mix(in srgb,var(--fam) 10%,var(--bg-soft)) 70%);
+}
+.sc-col .strategy-card[data-state="used"]:last-child:hover,
+.sc-col .strategy-card[data-state="used"]:last-child:focus-visible{
+  height:var(--sc-peek);
+}
+
+/* 已用尽卡的状态圆点压暗 */
+.strategy-card[data-state="used"] .card-state{
+  border-color:var(--line);color:var(--muted);background:transparent;
+}
+
+/* ================================================================
+   悬停浮层：贴在卡区右侧，竖直对齐到当前这张卡
+   ================================================================ */
+.card-detail{
+  --fam:var(--gold);
+  position:absolute;left:calc(100% + 14px);top:0;
+  width:224px;padding:12px 13px 12px;
+  border:1px solid color-mix(in srgb,var(--fam) 42%,transparent);
+  border-radius:12px;
+  background:
+    linear-gradient(160deg,
+      color-mix(in srgb,var(--fam) 18%,#14100b) 0%,
+      color-mix(in srgb,var(--fam) 5%,#0d0906) 72%);
+  box-shadow:0 26px 52px -26px rgba(0,0,0,.95), 0 2px 8px -4px rgba(0,0,0,.7);
+  opacity:0;transform:translateX(-6px);pointer-events:none;
+  transition:opacity .16s ease,transform .2s cubic-bezier(.2,.75,.25,1);
+  z-index:30;
+}
+.card-detail.is-on{opacity:1;transform:none}
+.card-detail.is-left{left:auto;right:calc(100% + 14px);transform:translateX(6px)}
+.card-detail.is-left.is-on{transform:none}
+/* 左边缘一道族色细线，暗示它属于哪张卡 */
+.card-detail:before{
+  content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;
+  background:color-mix(in srgb,var(--fam) 70%,transparent);
+}
+
+.cd-fam{display:flex;align-items:center;gap:5px;
+  font-size:9.5px;line-height:1;font-weight:700;letter-spacing:.06em;color:var(--fam)}
+.cd-fam svg{width:11px;height:11px;flex:none}
+
+.cd-name{margin:7px 0 0;font-size:16px;font-weight:700;letter-spacing:.04em;
+  color:var(--text);line-height:1.2}
+
+.cd-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.cd-tag{padding:2px 7px;border:1px solid color-mix(in srgb,var(--fam) 45%,transparent);
+  border-radius:999px;font-size:9px;line-height:1.3;color:var(--fam);white-space:nowrap}
+.cd-tag.is-dim{color:var(--muted);border-color:var(--line)}
+
+.cd-desc{margin:10px 0 0;font-size:11.5px;line-height:1.6;color:var(--text)}
+
+.cd-eff{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.cd-eff span{display:block;font-size:8.5px;font-weight:700;letter-spacing:.14em;
+  color:color-mix(in srgb,var(--fam) 85%,#fff);opacity:.75}
+.cd-eff p{margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--muted)}
+
+.cd-foot{margin-top:10px;display:flex;align-items:center;gap:6px;
+  font-size:9.5px;color:var(--muted)}
+.cd-foot b{color:var(--fam);font-weight:700}
+
+/* 浮层里的不可用原因：冷却到第几回合 / 本局用完 */
+.cd-state{display:flex;align-items:center;gap:7px;margin-top:10px;padding:7px 9px;
+  border:1px solid color-mix(in srgb,var(--fam) 32%,transparent);
+  border-radius:8px;
+  background:color-mix(in srgb,var(--fam) 10%,transparent);
+  font-size:10.5px;line-height:1.35;color:#e8cda6}
+.cd-state span{font-size:12px;line-height:1;color:var(--fam);flex:none}
+
+@media (prefers-reduced-motion:reduce){
+  .strategy-card,.card-detail{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="hand">
+  <div class="strategy-cards" id="strategyCards"></div>
+  <aside class="card-detail" id="cardDetail" aria-hidden="true"></aside>
+</div>
+
+<script>
+/* ============================================================
+   ① 卡池：与 Huawei/card_registry.json 一一对应（12·17 行动卡版）
+   effect 来自 frontend/src/domain/cardCopy.js
+   ============================================================ */
+const REGISTRY = { cards: [
+  { id:"declare_position", name:"表明立场", family:"offer", quote_board:true, mode:"position",
+    action_types:["offer","counter_offer","conditional_exchange","statement","accept","reject"],
+    cooldown:0, uses_per_game:null,
+    desc:"唯一常规报价/表态卡。逐条款选择维持、接受、提出修改或拒绝；有变更时产生新报价版本，没有变更时记一条公开声明。",
+    effect:"有条款变更 → 新版本；条款不变 → 公开声明；回应最终方案 → 接受 / 拒绝" },
+  { id:"conditional_exchange", name:"条件交换", family:"offer", quote_board:true, mode:"exchange",
+    action_types:["conditional_exchange"], cooldown:1, uses_per_game:null,
+    desc:"我方在条款上让步，向其他席位提出索取；至少一条让步与一条索取才能提交。",
+    effect:"我方让步记入报价，向其他席位提出的索取单独记录；对方后续把条款改到要求值才兑现" },
+  { id:"final_plan", name:"最终方案", family:"offer", quote_board:true, mode:"final",
+    action_types:["final_offer"], cooldown:0, uses_per_game:1,
+    desc:"我方最后报价。声明后不能再改条款；每局只能使用一次。",
+    effect:"产生新版本并记录最终方案声明；双边进入整份接受/拒绝" },
+
+  { id:"probe", name:"试探", family:"info", quote_board:false, mode:"none",
+    action_types:["probe"], cooldown:2, uses_per_game:null,
+    desc:"一次问完三问：议题优先级、主张依据、履约能力与可信度。对方可以择项回答或回避。",
+    effect:"记录已回答/未回答项进入信息集；不产生新版本" },
+
+  { id:"public_pledge", name:"公开承诺", family:"promise", quote_board:false, mode:"none",
+    action_types:["statement"], cooldown:2, uses_per_game:null,
+    desc:"把当前公开立场（待讨论/讨论中条款）锁定为可追责的具体承诺。无额外输入。",
+    effect:"写入具体承诺账本，终局比较守约；不产生新版本" },
+  { id:"constructive_ambiguity", name:"建设性模糊", family:"promise", quote_board:false, mode:"none",
+    action_types:["statement"], cooldown:2, uses_per_game:null,
+    desc:"给出带承诺意味但不绑定具体条款取值的模糊表态；不参与终局守约判定。无额外输入。",
+    effect:"写入模糊承诺账本，不参与守约判定，可被试探追问" },
+
+  { id:"strategic_silence", name:"战略沉默", family:"posture", quote_board:false, mode:"none",
+    action_types:["silence"], cooldown:0, uses_per_game:null,
+    desc:"一手不公开发言、不改条款的行动；可连续使用，不占过渡次数。",
+    effect:"记录公开沉默事件；不产生新版本；双边最终回应阶段不可用" },
+]};
+
+/* ============================================================
+   ② 族 / 图标（报价 / 信息 / 承诺 / 姿态）
+   ============================================================ */
+const FAMILIES = {
+  offer:   { label:"报价", icon:"offer" },
+  info:    { label:"信息", icon:"search" },
+  promise: { label:"承诺", icon:"promise" },
+  posture: { label:"姿态", icon:"posture" },
+};
+const MODE_LABEL = { position:"普通报价板", exchange:"交换模式", final:"最终方案", none:"" };
+
+const ACTION_LABEL = {
+  offer:"报价", counter_offer:"反报价", conditional_exchange:"条件交换",
+  accept:"接受整份", reject:"拒绝整份", walk_away:"退出",
+  probe:"试探", statement:"声明", final_offer:"最终方案", silence:"沉默",
+};
+
+const ICONS = {
+  offer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 3h7l9 9-8 8-9-9V3z"/><circle cx="8.2" cy="7.2" r="1.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>',
+  promise:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3v10M8 9l4 4 4-4"/><path d="M5 15v4h14v-4"/></svg>',
+  posture:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+};
+
+/* ============================================================
+   ③ 可用性判定：复刻 negotiation_rules.available_cards()
+   ------------------------------------------------------------
+   服务端那份在 Huawei/negotiation_rules.py:367，返回
+   { id, name, family, quote_board, available, reason }，
+   前端只需要吃 available + reason 两个字段。
+
+   冷却语义（card_registry.json 的 cooldown_semantics）：
+     在 R 回合用过之后，R+1 … R+cooldown 都不可用，
+     最早可用 = R + cooldown + 1。
+   ============================================================ */
+
+/* demo 状态：一局打到第 4 回合，下面几张已经用过了 */
+const DEMO_STATE = {
+  round: 4,
+  actions: [
+    { round: 3, card_id: "conditional_exchange" }, // 冷却 1 → 最早第 5 回合
+    { round: 2, card_id: "probe" },                // 冷却 2 → 最早第 5 回合
+    { round: 2, card_id: "final_plan" },           // 每局 1 次 → 已用尽
+  ],
+};
+
+const lastUseRound = (state, cardId) =>
+  state.actions.filter(a => a.card_id === cardId)
+               .reduce((max, a) => Math.max(max, a.round), null) ?? null;
+
+const useCount = (state, cardId) =>
+  state.actions.filter(a => a.card_id === cardId).length;
+
+function availabilityOf(card, state){
+  const cooldown = Number(card.cooldown || 0);
+  const last = lastUseRound(state, card.id);
+
+  if (cooldown > 0 && last !== null) {
+    const backAt = last + cooldown + 1;
+    if (state.round < backAt)
+      return { available:false, kind:"cooldown", reason:`冷却至第 ${backAt} 回合` };
+  }
+
+  const limit = card.uses_per_game;
+  if (limit != null && useCount(state, card.id) >= Number(limit)) {
+    return { available:false, kind:"used", reason:`本局限用 ${limit} 次，已用尽` };
+  }
+
+  return { available:true, kind:"ready", reason:"" };
+}
+
+/* ============================================================
+   ④ 注册表 → 卡面字段（与原文件 L = Mt.cards.map(...) 同一套规则）
+   ============================================================ */
+const UI_CARDS = REGISTRY.cards.map(card => {
+  const tags = [ card.quote_board ? "走报价板" : "直接提交" ];
+  if (card.cooldown > 0) tags.push(`冷却 ${card.cooldown} 回合`);
+  if (card.uses_per_game) tags.push(`本局 ${card.uses_per_game} 次`);
+
+  const actions = (card.action_types || []).map(a => ACTION_LABEL[a] || a);
+  const modeLabel = MODE_LABEL[card.mode || "none"] || "";
+
+  const hint = [
+    FAMILIES[card.family].label,
+    card.cooldown > 0 ? `冷却 ${card.cooldown} 回合` : "",
+    card.uses_per_game ? `每局限 ${card.uses_per_game} 次` : "",
+    actions.length ? `可执行：${actions.join(" / ")}` : "",
+    card.note || "",
+  ].filter(Boolean).join(" · ");
+
+  const state = availabilityOf(card, DEMO_STATE);
+
+  return { id:card.id, name:card.name, family:card.family, mode:card.mode || "none", modeLabel,
+           tags, actions, hint, desc:card.desc, effect:card.effect, note:card.note,
+           available:state.available, reason:state.reason, stateKey:state.kind };
+});
+
+/* ============================================================
+   渲染
+   ============================================================ */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const famKey = f => f;
+
+function cardHTML(s, selected){
+  const key = famKey(s.family);
+  const fam = FAMILIES[key] || FAMILIES.offer;
+  const tags = (s.tags || []).slice(0, 2);
+  const acts = (s.actions || []).join(" / ");
+  const locked = !s.available;
+  const stateMark = s.stateKey === "cooldown" ? "◷" : s.stateKey === "used" ? "✕" : "";
+
+  return `<button class="strategy-card${selected ? " selected" : ""}"
+      data-family="${key}" data-strategy-id="${esc(s.id)}" data-state="${s.stateKey}"
+      aria-pressed="${selected}"${locked ? ` aria-disabled="true"` : ""}
+      title="${esc(locked ? s.reason : s.hint)}">
+    <span class="card-top">
+      <span class="card-fam">${ICONS[fam.icon]}${esc(fam.label)}</span>
+      <span class="spacer"></span>
+      ${s.modeLabel ? `<span class="card-mode">${esc(s.modeLabel)}</span>` : ""}
+      ${selected ? `<span class="card-check">${ICONS.check}</span>` : ""}
+      ${locked ? `<span class="card-state">${stateMark}</span>` : ""}
+    </span>
+    <strong class="card-name">${esc(s.name)}</strong>
+    ${tags.length ? `<span class="card-tags">${tags.map((t, i) =>
+      `<span class="card-tag${i ? " is-dim" : ""}">${esc(t)}</span>`).join("")}</span>` : ""}
+    ${locked ? `<span class="card-acts is-locked">${esc(s.reason)}</span>`
+      : acts ? `<span class="card-acts">可执行 · ${esc(acts)}</span>` : ""}
+  </button>`;
+}
+
+function deckHTML(cards, selectedIds){
+  return `<div class="sc-col" data-col="0">${
+    cards.map(s => cardHTML(s, selectedIds.includes(s.id))).join("")
+  }</div>`;
+}
+
+const deck = document.getElementById("strategyCards");
+const detail = document.getElementById("cardDetail");
+const hand = document.querySelector(".hand");
+let selectedId = null;
+
+deck.innerHTML = deckHTML(UI_CARDS, []);
+
+/* ============================================================
+   浮层：hover / focus 任意一张卡 → 右侧显示完整信息
+   ============================================================ */
+function detailHTML(s){
+  const key = famKey(s.family);
+  const fam = FAMILIES[key] || FAMILIES.offer;
+  const tags = (s.tags || []).slice(0, 2);
+
+  return `
+    <div class="cd-fam">${ICONS[fam.icon]}${esc(fam.label)}</div>
+    <div class="cd-name">${esc(s.name)}</div>
+    <div class="cd-tags">${tags.map((t, i) =>
+      `<span class="cd-tag${i ? " is-dim" : ""}">${esc(t)}</span>`).join("")}</div>
+    ${s.available ? "" : `<div class="cd-state"><span>${s.stateKey === "cooldown" ? "◷" : "✕"}</span>${esc(s.reason)}</div>`}
+    <p class="cd-desc">${esc(s.desc || "")}</p>
+    ${s.effect ? `<div class="cd-eff"><span>效果</span><p>${esc(s.effect)}</p></div>` : ""}
+    <div class="cd-foot"><b>可执行</b><span>·</span><span>${esc((s.actions || []).join(" / "))}</span></div>`;
+}
+
+function showFor(cardEl){
+  const s = UI_CARDS.find(c => c.id === cardEl.dataset.strategyId);
+  if (!s) return;
+
+  detail.dataset.family = famKey(s.family);
+  detail.innerHTML = detailHTML(s);
+  detail.classList.add("is-on");
+  detail.setAttribute("aria-hidden", "false");
+
+  /* 竖直对齐到这张卡，超出上下边界就夹住 */
+  const handBox = hand.getBoundingClientRect();
+  const cardBox = cardEl.getBoundingClientRect();
+  const h = detail.offsetHeight;
+  const maxTop = hand.offsetHeight - h;
+  const top = Math.min(Math.max(cardBox.top - handBox.top - 6, 0), Math.max(0, maxTop));
+  detail.style.top = top + "px";
+
+  /* 右边放不下就翻到左侧 */
+  const room = window.innerWidth - handBox.right;
+  detail.classList.toggle("is-left", room < 224 + 24);
+}
+
+function hideDetail(){
+  detail.classList.remove("is-on");
+  detail.setAttribute("aria-hidden", "true");
+}
+
+deck.addEventListener("pointerover", e => {
+  const card = e.target.closest(".strategy-card");
+  if (card && !card.contains(e.relatedTarget)) showFor(card);
+});
+deck.addEventListener("pointerout", e => {
+  const card = e.target.closest(".strategy-card");
+  if (card && !card.contains(e.relatedTarget)) hideDetail();
+});
+deck.addEventListener("focusin", e => {
+  const card = e.target.closest(".strategy-card");
+  if (card) showFor(card);
+});
+deck.addEventListener("focusout", hideDetail);
+hand.addEventListener("pointerleave", hideDetail);
+
+/* 一手一张卡：单选，点另一张会清掉上一张；冷却 / 已用尽的卡不响应 */
+function syncSelection(){
+  deck.querySelectorAll(".strategy-card").forEach(btn => {
+    const on = btn.dataset.strategyId === selectedId;
+    btn.classList.toggle("selected", on);
+    btn.setAttribute("aria-pressed", String(on));
+
+    const top = btn.querySelector(".card-top");
+    const check = top.querySelector(".card-check");
+    if (on && !check) {
+      const state = top.querySelector(".card-state");
+      const html = `<span class="card-check">${ICONS.check}</span>`;
+      if (state) state.insertAdjacentHTML("beforebegin", html);
+      else top.insertAdjacentHTML("beforeend", html);
+    } else if (!on && check) {
+      check.remove();
+    }
+  });
+}
+
+deck.addEventListener("click", e => {
+  const btn = e.target.closest(".strategy-card");
+  if (!btn || btn.dataset.state !== "ready") return;
+  const id = btn.dataset.strategyId;
+  selectedId = selectedId === id ? null : id;
+  syncSelection();
+});
+</script>
+</body>
+</html>

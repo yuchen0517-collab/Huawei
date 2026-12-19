@@ -1,0 +1,23 @@
+<header class="topbar">
+    <div class="brand-zone">
+      <button class="icon-button back-button" data-action="back" aria-label="返回谈判大厅" title="返回谈判大厅"><svg aria-hidden="true"><use href="#i-back"></use></svg></button>
+      <div class="brand-copy"><strong>DIPLOMAT</strong><span>外交谈判模拟器</span></div><div class="brand-tools"><button class="brand-tool" type="button" data-tool="role-card" aria-haspopup="dialog" title="角色卡 · 公开页 / 机密页"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect><path d="M3.5 9.5h17M7 15.5h5"></path></svg><span class="brand-tool__label">角色卡</span></button><button class="brand-tool" type="button" data-tool="manual" aria-haspopup="dialog" title="手册 · 谈判背景与议题"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.2C10.2 4.8 7.8 4.2 4.5 4.2v12.9c3.3 0 5.7.6 7.5 2 1.8-1.4 4.2-2 7.5-2V4.2c-3.3 0-5.7.6-7.5 2Z"></path><path d="M12 6.2v12.9"></path></svg><span class="brand-tool__label">手册</span></button></div>
+    </div>
+    <div class="topicbar">
+    <div class="topicbar-center">
+      <div class="round-status" aria-label="谈判轮次"><span>ROUND</span><strong id="roundNumber">01</strong><small id="roundTotal">/ 20</small></div>
+      <span class="topicbar-divider" aria-hidden="true"></span>
+      <strong class="topicbar-title" id="topicTitle">全球 AI 治理框架公约</strong>
+    </div>
+  </div>
+    <div class="header-right">
+      <div class="top-actions">
+        <button class="outline-button" data-action="restart">重新谈判</button>
+        <button class="outline-button end-button" data-action="end-negotiation">中止谈判</button>
+      </div>
+      <div class="topicbar-actions">
+        <button class="topic-button event-button" data-action="show-event" aria-label="突发事件" title="突发事件"><svg aria-hidden="true"><use href="#i-bolt"></use></svg><span class="topic-button-label">突发事件</span><span id="eventCount" class="event-count">1</span></button>
+        <button class="topic-button" data-action="show-tree" aria-label="谈判树" title="谈判树"><svg aria-hidden="true"><use href="#i-tree"></use></svg><span class="topic-button-label">谈判树</span></button>
+      </div>
+    </div>
+  </header>

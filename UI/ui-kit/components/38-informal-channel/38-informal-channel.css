@@ -1,0 +1,470 @@
+/* ================================================================
+   外交渠道 · 非正式沟通（暗线）
+   ================================================================
+   对应组件：js/app.js 的 ko()（外交渠道里那张「非正式沟通」卡）
+           + ../Diplomat-多边谈判/js/informal-channel.js（DOM 与交互）
+
+   为什么另开一个组件：
+     app.js 的 ko() 只渲染一张写死的灰卡——两个 lock 图标 + 「本场景未开放该渠道」，
+     `.channel-preview.locked` 里没有任何可交互的东西（它连点击都不接）。
+     场下接触（PRD FR-08 暗线）在引擎侧有契约，但牌桌上一直没入口。
+     这里把那张卡升级成入口：卡片本体沿用 19-situation-flat 的 .channel-preview
+     （虚线紫边、12px 外边距都不动），只补「可点」的状态与一个整屏浮层。
+
+   形态：
+     卡片 .ic-card
+       ready   图标换成两枚对话泡、右侧是 Chevron，主行右侧一枚额度胶囊（1/1）；
+       closed  谈判已结束：.5 透明度，仍可点开回看；
+       [disabled] 一个席位都没有：不接点击。
+     浮层 .ic-layer（整屏 iframe）
+       装的就是设计稿那一页 ../非正式沟通.html（左侧三屏：查看邀请 / 发出邀请 /
+       暗线历史），和顶栏「角色卡 / 手册」同一套做法：不另做一版，卡面、字号、
+       版式天然与设计稿一致。关闭手势在页面里（× / 返回公开会场 / Esc），
+       载入失败才露出 .ic-layer-close 兜底。
+
+   两条约定：
+     · 不用 .cb-input / .cb-select / .glide-select，也不带 data-action：
+       app.js 在 document 上按这几个类名收报价、按 [data-action] 派发命令，
+       借它们的样式就会被它一起收走（填报价板、开谈判树）。
+     · 额度只在卡片上报数（1/1），牌桌里不改它：每轮 1 次场下接触由页面自己算，
+       这里不碰 state.log / state.speeches / stanceDrafts。
+
+   2026-12-13：卡片下方常驻一组「沟通显示」（见文件末尾 .ic-link*）：
+   六方各一枚国家球排成六边形，球面 = 国旗裁进圆 + 球体明暗与高光，
+   我方那枚多一圈虚线金环。2026-12-14：改成「这一轮谁和谁在暗线」——
+   谁参与就在谁之间拉一条金色双箭头，数据由 window.__covertLinks 喂
+   （或从引擎 side_talks / 本地记录里读），底下那行文字已经删掉。
+   标记由 js/informal-channel.js 生成（国家球不在 HTML 里写死）。
+   ================================================================ */
+
+/* ---------- 卡片（沿用 .channel-preview 的底子） ---------- */
+
+.ic-card {
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ic-card:hover {
+  border-color: var(--purple);
+  background: rgba(159, 126, 190, .17);
+}
+
+.ic-card:active {
+  transform: translateY(1px);
+}
+
+/* 已结束（谈判收桌）仍可点开回看，所以只压暗、不改光标 */
+.ic-card[data-ic-state="closed"] {
+  opacity: .5;
+}
+
+.ic-card[data-ic-state="closed"]:hover {
+  border-color: var(--purple);
+}
+
+/* 一个席位都没有时才真正禁用 */
+.ic-card[disabled] {
+  cursor: not-allowed;
+}
+
+.ic-card[disabled]:hover {
+  border-color: rgba(181, 160, 206, .35);
+  background: var(--purple-bg);
+}
+
+.ic-card:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+/* 额度胶囊：主行右侧，跟着标题走，不加高卡片 */
+.ic-quota {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  color: var(--gold-bright);
+  vertical-align: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ic-card[data-ic-state="closed"] .ic-quota {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+/* 有 Agent 递话时：标题后亮一枚淡紫小点。
+   横幅（40-invite-badge）收起 / 暂不处理之后，这一单只能靠这里找回来，
+   所以卡片状态行同时改写成「N 条邀请待答复 · X 方可达」。 */
+.ic-invite-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 0 3px rgba(181, 160, 206, .13);
+  vertical-align: 1px;
+}
+
+.ic-card.has-invite:hover .ic-invite-dot {
+  background: #d7c8ea;
+  box-shadow: 0 0 0 3px rgba(181, 160, 206, .22);
+}
+
+/* ---------- 整屏浮层：iframe 装 ../非正式沟通.html ---------- */
+
+.ic-layer {
+  position: fixed;
+  inset: 0;
+  /* 高于牌桌的弹窗（21-modal 80 / 谈判树 76），
+     低于顶栏工具浮层 9890 与突发事件卡 10000：谁开谁在上 */
+  z-index: 9885;
+  background: #050403;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .26s ease, visibility .26s ease;
+}
+
+.ic-layer:focus {
+  outline: none;
+}
+
+.ic-layer.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.ic-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #080504;
+}
+
+/* 页面还没铺满时先给一句话，别让人对着黑屏等 */
+.ic-layer-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--gold-dim);
+  font-family: "Noto Serif SC", "Songti SC", STSong, "SimSun", serif;
+  font-size: 13px;
+  letter-spacing: .24em;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.ic-layer-loading.is-hidden {
+  opacity: 0;
+}
+
+/* 兜底关闭：只在 iframe 8 秒没起来、或载入的不是那一页时露出来 */
+.ic-layer-close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(201, 160, 97, .5);
+  border-radius: 50%;
+  background: rgba(10, 8, 6, .74);
+  color: var(--gold-bright);
+  font: 400 22px/1 Georgia, serif;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.ic-layer-close.is-shown {
+  display: grid;
+}
+
+@media (max-width: 560px) {
+  .ic-layer-close {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-layer,
+  .ic-layer-loading {
+    transition: none;
+  }
+}
+
+/* ================================================================
+   沟通显示 · 国家球 · 六方链路（卡片下方，常驻）
+   ================================================================
+   标记由 ../Diplomat-多边谈判/js/informal-channel.js 的 syncLink() 生成，
+   这里只管长相：球面（国旗 → 圆）+ 球体明暗 / 高光 / 金边，
+   链路（双箭头 + 沿线流动的一小段高光）。
+
+   图里没有任何文字标注：谁和谁在暗线，看球外的名字 + 中间的箭头就够了，
+   底下那行「谁 ⟷ 谁」在 2026-12-14 拿掉了（接口喂数据之后不再需要）。
+   未参与的球压到 .58，参与的那几枚满亮并呼吸。
+   ================================================================ */
+
+.ic-link {
+  display: block;
+  width: calc(100% - 24px);
+  max-width: 380px;
+  margin: 0 12px 12px;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ic-link-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* 02-base 有一条全局 `svg { fill:none; stroke:currentColor; stroke-width:1.65 }`：
+      描边是继承属性，不清掉的话每颗球都会多一圈金边（高光球直接变成空心圆）。
+      旗子本身是嵌进球里的第二层 <svg>（viewBox 0 0 60 60），也会被那条全局规则命中，
+      于是太极、五角星、圆点每个图形都多一圈金色描边；所以这里连子 svg 一起清掉，
+      所有笔触交给各自元素上的 fill / stroke 属性。 */
+  fill: none;
+  stroke: none;
+  stroke-width: 0;
+}
+
+/* 旗面是嵌在球里的第二层 <svg>，会再次命中 02-base 的全局 svg 规则；
+   只清继承下来的描边，不动它的几何尺寸（旗子自己用 x/y/width/height 定位）。 */
+.ic-link-scene svg {
+  fill: none;
+  stroke: none;
+  stroke-width: 0;
+}
+
+.ic-link-scene:focus {
+  outline: none;
+}
+
+/* 六边形导引线：只勾轮廓，不抢球和箭头 */
+.ic-link-guide {
+  fill: none;
+  stroke: rgba(201, 160, 97, .14);
+  stroke-width: 1;
+}
+
+/* ---------- 国家球 ---------- */
+
+.ic-link-ball {
+  opacity: .58;
+  transition: opacity .6s ease;
+}
+
+.ic-link-ball.is-active {
+  opacity: 1;
+}
+
+.ball-pulse {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.ball-halo {
+  opacity: .1;
+  transition: opacity .6s ease;
+}
+
+/* 我方：球外一圈虚线金环，和参与者 / 旁观者都区分得开 */
+.ball-self {
+  stroke: rgba(239, 215, 168, .5);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.ic-link-ball.is-active .ball-halo {
+  opacity: .9;
+  animation: icLinkHalo 3s ease-in-out infinite;
+}
+
+.ic-link-ball.is-active .ball-pulse {
+  animation: icLinkBreathe 3s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+.ic-link-ball.is-active .ball-rim {
+  animation: icLinkRim 3s ease-in-out infinite;
+}
+
+/* 名字：字号跟 informal-channel.js 的 LINK_FONT 保持一致（那边用它算 viewBox 高度） */
+.ic-link-name {
+  font: 400 11.5px/1 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  letter-spacing: .1em;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: rgba(8, 6, 4, .9);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+  transition: fill .5s ease;
+}
+
+/* 引擎不认识的席位：球里写首字 */
+.ic-link-initial {
+  font: 400 12px/1 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  fill: var(--gold-bright);
+  user-select: none;
+}
+
+.ic-link-ball.is-active .ic-link-name {
+  fill: var(--gold-bright);
+}
+
+.ic-link-ball.is-self .ic-link-name {
+  fill: var(--gold);
+}
+
+.ic-link-ball.is-self.is-active .ic-link-name {
+  fill: var(--gold-bright);
+}
+
+@keyframes icLinkBreathe {
+  0%, 100% { transform: scale(.985); }
+  50%      { transform: scale(1.055); }
+}
+
+@keyframes icLinkHalo {
+  0%, 100% { opacity: .2; }
+  50%      { opacity: .9; }
+}
+
+@keyframes icLinkRim {
+  0%, 100% { stroke-opacity: .55; }
+  50%      { stroke-opacity: 1; }
+}
+
+/* ---------- 链路（双箭头） ---------- */
+
+.ic-link-arc {
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+.ic-link-arc.is-in {
+  opacity: 1;
+}
+
+.ic-link-arc.is-out {
+  opacity: 0;
+  transition-duration: .22s;
+}
+
+.ic-link-arc path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.ic-link-arc .arc-glow-a {
+  stroke: #b9853a;
+  stroke-width: 12;
+  stroke-opacity: .13;
+  animation: icLinkGlow 3s ease-in-out infinite;
+}
+
+.ic-link-arc .arc-glow-b {
+  stroke: #e6ba72;
+  stroke-width: 5.4;
+  stroke-opacity: .2;
+  animation: icLinkGlow 3s ease-in-out infinite;
+}
+
+.ic-link-arc .arc-core {
+  stroke: #f6dcab;
+  stroke-width: 2.4;
+}
+
+.ic-link-arc .arc-comet {
+  stroke: #fffaea;
+  stroke-width: 2.8;
+  stroke-opacity: .95;
+}
+
+.ic-link-arc .arc-comet.go {
+  animation: icLinkTravel 3.6s linear infinite;
+}
+
+@keyframes icLinkGlow {
+  0%, 100% { opacity: .5; }
+  50%      { opacity: 1; }
+}
+
+@keyframes icLinkTravel {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: var(--run); }
+}
+
+/* 牌桌窄到一列时（<900）卡片铺满整行：图形放宽一点并居中，别贴着左边 */
+@media (max-width: 900px) {
+  .ic-link {
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-link-ball,
+  .ball-halo,
+  .ic-link-name,
+  .ic-link-arc {
+    transition: none;
+  }
+  .ic-link-ball.is-active .ball-halo,
+  .ic-link-ball.is-active .ball-pulse,
+  .ic-link-ball.is-active .ball-rim,
+  .ic-link-arc .arc-glow-a,
+  .ic-link-arc .arc-glow-b,
+  .ic-link-arc .arc-comet.go {
+    animation: none;
+  }
+}
+
+/* ---------- catalog 的手写示例（demo.html） ---------- */
+
+.ic-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--bg-soft);
+}
+
+/* 真实牌桌里 .channel-preview 自带 12px 外边距；示例里挨着摆，收掉 */
+.ic-demo .channel-preview {
+  width: 100%;
+  margin: 0;
+}
+
+.ic-demo-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.ic-demo-note b {
+  color: var(--text-soft);
+  font-weight: 500;
+}
