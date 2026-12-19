@@ -104,7 +104,13 @@
     var k = e.key;
     if (k === 'Escape' || k === 'Esc') {
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-      exitTour();
+      /* 简报 / 角色卡的最后一步，Esc 应该等于“关掉这张卡继续”，
+         而不是退出整个新手教学。 */
+      if ((st_.page === 'briefing' || st_.page === 'role') && st_.index === st_.steps.length - 1) {
+        advance();
+      } else {
+        exitTour();
+      }
     } else if (k === 'ArrowRight' || k === 'Enter') {
       if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
       e.preventDefault(); e.stopPropagation(); advance();
@@ -531,6 +537,17 @@
       showCompletion();
       return;
     }
+    /* 背景卡 / 角色卡讲完最后一步：替用户按“进入下一张卡 / 进入谈判桌”，
+       不要让教学停在角色卡上等用户自己猜怎么关。 */
+    if (!manual && (page === 'briefing' || page === 'role')) {
+      setTimeout(function () {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ namespace: 'diplomat-intro', action: 'advance' }, '*');
+          }
+        } catch (err) { /* ignore */ }
+      }, 160);
+    }
     if (page === 'table' || manual) { /* keep triggers alive while active */ }
     maybeStartTriggers();
   }
@@ -564,7 +581,7 @@
         { target: '#panel-issues', title: '要谈的问题', text: '这里列出这次要谈的条款。谈判时会一条一条谈。' },
         { target: '#tab-sources', type: 'click', title: '点开资料来源', text: '点左边的「资料来源」，可以核对依据和原文。' },
         { target: '#panel-sources', title: '资料和依据', text: '这里能看到原始出处。不熟悉可以先跳过。' },
-        { target: '#noticeClose', title: '看完了', text: '点右上角 ×、按 Esc，或点纸张外面，就能关掉，进入角色卡。' }
+        { target: '.book', title: '背景卡看完了', text: '点下面的「进入角色卡」继续。也可以按 Esc 关闭简报。', primary: '进入角色卡' }
       ]
     },
     role: {
@@ -575,7 +592,7 @@
         { target: '.sec__box--red', title: '红线', text: '红线是绝对不能让步的条件。报价和承诺时不要碰它。' },
         { target: '.sec__box--amber', title: 'BATNA', text: 'BATNA 是谈不成时你的最佳退路，帮你判断什么时候该坚持、什么时候该接受。' },
         { target: '.sec__box--purple', title: '隐藏任务和胜利条件', text: '隐藏任务是这一局额外要完成的事；胜利条件告诉你怎么算做得好。' },
-        { target: '#card', title: '看完进桌', text: '再点一下翻回去，按 Esc 或点卡片外面关闭，进入谈判桌。' }
+        { target: '#card', title: '看完进桌', text: '点下面的「进入谈判桌」继续。也可以按 Esc 关闭角色卡。', primary: '进入谈判桌' }
       ]
     },
     table: {
