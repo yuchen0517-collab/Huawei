@@ -307,9 +307,12 @@
   }
 
   function exitTour() {
+    var customCancel = st_.customCancel;
+    st_.customCancel = null;
     clearTutorial();
     hideOverlay();
     if (st_.triggers) st_.triggers = false;
+    if (customCancel) setTimeout(customCancel, 80);
   }
 
   /* ---------- 目标准备 ---------- */
@@ -451,7 +454,10 @@
       var act = b.getAttribute('data-dpt');
       if (act === 'next') advance();
       else if (act === 'prev') back();
-      else if (act === 'skip') exitTour();
+      else if (act === 'skip') {
+        if (st_.currentStep && st_.currentStep.skipKeepTutorial) finishPageTour();
+        else exitTour();
+      }
       else if (act === 'voice') {
         voiceOn = !voiceOn;
         b.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
@@ -510,6 +516,15 @@
     if (st_.lastAdvance && Date.now() - st_.lastAdvance < 180) return;
     st_.lastAdvance = Date.now();
     var step = st_.currentStep;
+    if (step && step.isFullDemoOffer) {
+      hideOverlay();
+      if (window.DiplomatFullDemo && typeof window.DiplomatFullDemo.start === 'function') {
+        window.DiplomatFullDemo.start();
+      } else {
+        finishPageTour();
+      }
+      return;
+    }
     if (step && step.type === 'click' && st_.target) {
       // 点“下一步”时等同于点击高亮目标，避免用户跳过内容。
       try { st_.busy = true; st_.target.click(); } catch (e) { /* ignore */ }
@@ -528,6 +543,9 @@
     var manual = st_.manual;
     var trigger = st_.triggerId;
     var wasReport = page === 'report';
+    var customFinish = st_.customFinish;
+    st_.customFinish = null;
+    st_.customCancel = null;
     hideOverlay();
     if (trigger) markTrigger(trigger);
     else if (!manual) markSeen(page);
@@ -537,6 +555,7 @@
       showCompletion();
       return;
     }
+    if (customFinish) setTimeout(customFinish, 120);
     /* 背景卡 / 角色卡讲完最后一步：替用户按“进入下一张卡 / 进入谈判桌”，
        不要让教学停在角色卡上等用户自己猜怎么关。 */
     if (!manual && (page === 'briefing' || page === 'role')) {
@@ -601,7 +620,7 @@
         { target: '.brand-zone', title: '返回与品牌', text: '左上角的圆形返回箭头，可以回谈判大厅。离开当前这一局前，建议先看完复盘。' },
         { target: '.topicbar', title: '轮次和议题', text: '中间显示第几轮、当前议题。轮次会随着所有席位行动一格一格往后走。' },
         { target: '.top-actions', title: '重新谈判 / 中止谈判', text: '「重新谈判」是重新开始，「中止谈判」是提前结束并生成复盘。' },
-        { target: '.brand-tool--help', title: '帮助与资料', text: '点问号「?」，可以打开角色卡、简报、谈判树和新手教学。' },
+        { target: '.brand-tool--help', title: '帮助与资料', text: '点问号「?」，可以打开角色卡、简报、谈判树、新手教学，以及完整流程演示。' },
         { target: '.event-button', title: '突发事件', text: '这里可以回看发生过的事件卡。' },
         { target: '.voice-toggle-wrap', title: '朗读', text: '控制游戏里的语音播报：左边开关，右边语速。' },
         { target: '#strategyPanel', title: '左边：行动卡', text: '每手只能选一张行动卡，没有行动点。灰色卡表示现在不能用；鼠标停在卡上可以看详细说明。左上角可以收起左栏，收起后点左边的「行动」标签重新打开。' },
@@ -618,7 +637,15 @@
         { target: function () { return first([q('#coachSlot'), q('#situationPanel')]); }, title: '红线与教练', text: '红线是不能碰的条件；教练建议只是提示，可以听，也可以不听。右栏每一块都能点标题折叠或展开。' },
         { target: function () { return first([q('#relationMatrix'), q('#situationPanel')]); }, title: '外交渠道 / 关系矩阵', text: '「外交渠道」是场下私聊入口；「关系矩阵」看其他席位怎么看你的。' },
         { target: '#ebBadge', title: '状态提示', text: '这里会告诉你：轮到你、正在表决，还是正在签署。跟着它做。' },
-        { target: '.report-fab', title: '报价入口', text: '选中需要报价的卡后，点这个金色按钮，打开报价板。' }
+        { target: '.report-fab', title: '报价入口', text: '选中需要报价的卡后，点这个金色按钮，打开报价板。' },
+        {
+          title: '要不要看一整局？',
+          text: '接下来可以用六方会谈的固定历史路线，自动走完一整局：从出牌、条款表决到复盘，中途会打开「外交渠道」展示私下联络。点击右上角「先自己玩」也可以直接开始自己操作。',
+          primary: '开始完整演示',
+          skipLabel: '先自己玩',
+          isFullDemoOffer: true,
+          skipKeepTutorial: true
+        }
       ]
     },
     vote: {
@@ -832,9 +859,25 @@
     }
   }
 
+  /* ---------- 自定义讲解（供完整流程演示使用） ---------- */
+  function runCustom(steps, options) {
+    if (!Array.isArray(steps) || !steps.length) return;
+    var opts = options || {};
+    if (st_.root) hideOverlay();
+    st_.page = 'custom';
+    st_.manual = true;
+    st_.triggerId = null;
+    st_.customFinish = typeof opts.onFinish === 'function' ? opts.onFinish : null;
+    st_.customCancel = typeof opts.onCancel === 'function' ? opts.onCancel : null;
+    st_.steps = steps;
+    st_.index = 0;
+    showIndex(0);
+  }
+
   /* ---------- 对外 API ---------- */
   window.DiplomatTour = {
     replayCurrentPage: replayCurrentPage,
+    runCustom: runCustom,
     active: active,
     page: PAGE,
     skip: exitTour,

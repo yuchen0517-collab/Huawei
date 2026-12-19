@@ -179,6 +179,7 @@
       { id: "briefing", label: "简报", title: "打开谈判简报（背景与议题）" },
       { id: "tree", label: "谈判树", title: "打开谈判树（回合与发言脉络）" },
       { id: "manual", label: "新手教学", title: "重看当前页面教学" },
+      { id: "full-demo", label: "完整流程演示", title: "用六方会谈固定路线完整演示一局，直到复盘" },
     ];
     var buttons = "";
     for (var i = 0; i < options.length; i += 1) {
@@ -606,6 +607,10 @@
         window.DiplomatTour.replayCurrentPage();
       } else {
         guide.show();
+      }
+    } else if (action === "full-demo") {
+      if (window.DiplomatFullDemo && typeof window.DiplomatFullDemo.start === "function") {
+        window.DiplomatFullDemo.start();
       }
     }
   }

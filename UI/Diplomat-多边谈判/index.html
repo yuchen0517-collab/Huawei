@@ -13,7 +13,9 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="js/app.js?v=20261217-16"></script>
+<!-- 完整流程固定示范：需在 app.js 之前加载，以便先暂停自动推演、等待教学讲解。 -->
+<script src="../learn/tour/full-demo.js?v=1"></script>
+<script src="js/app.js?v=20261219-1"></script>
 <!-- 引擎桥接：把 app.js 的旧口径行动请求适配到 3.1 /action，并在多边局
      自动推进 AI 席位；表决/签署/条款动议界面由 engine-controls.js 补齐。 -->
 <script src="js/engine-bridge.js?v=20261217-2"></script>
@@ -22,7 +24,7 @@
 <!-- 对方态势 · 席位列：把「对方态势」升级成全部对方席位的头像组。 -->
 <script src="js/opponent-avatars.js?v=20261213-4"></script>
 <!-- 顶栏工具组：角色卡 / 简报 / 谈判树 / 使用手册。 -->
-<script src="js/topbar-tools.js?v=20261217-1"></script>
+<script src="js/topbar-tools.js?v=20261219-1"></script>
 <!-- 顶栏 · 朗读：优先走 speechSynthesis；浏览器没有语音引擎时退回
      voice/server.py（127.0.0.1:8770）本地语音包。中途关闭再打开会补念
      关闭期间新到的对方发言 / 事件卡 / 暗线邀请。 -->
@@ -30,7 +32,7 @@
 <!-- 暗线邀请 · 下滑提示条。 -->
 <script src="js/invite-badge.js?v=20261215-4"></script>
 <!-- 外交渠道 · 非正式沟通（暗线）：整屏 iframe 入口 + 沟通显示。 -->
-<script src="js/informal-channel.js?v=20261217-11"></script>
+<script src="js/informal-channel.js?v=20261219-1"></script>
 <!-- 开场引导：背景卡 → 角色卡 → 牌桌（?intro=0 可跳过） -->
 <script src="../intro-sequence.js?v=20261217-1"></script>
 <!-- 多边报价板 · 席位并排。 -->
@@ -39,6 +41,6 @@
 <script src="js/clause-quote.js?v=20261214-1"></script>
 <!-- 条件交换 · 交换模式报价板：提交时把 asks 合并进 /action 请求体。 -->
 <script src="js/exchange-mode.js?v=20261217-1"></script>
-<script src="../learn/tour/tour.js?v=2"></script>
+<script src="../learn/tour/tour.js?v=3"></script>
 </body>
 </html>

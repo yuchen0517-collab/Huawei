@@ -219,7 +219,7 @@
             Number(slip.global_round_created) === round) used += 1;
       });
       engine = {
-        disabled: actors.length < 3 || playMode === "auto",
+        disabled: actors.length < 3 || (playMode === "auto" && !window.__fullDemoActive),
         quotaLeft: Math.max(0, QUOTA - used)
       };
     }
@@ -1173,7 +1173,7 @@
         return seat && seat.party_id;
       }).filter(Boolean);
     var ended = !!(st.ended || server.status === "ended");
-    var enabled = actors.length >= 3 && playMode !== "auto" && !ended;
+    var enabled = actors.length >= 3 && (playMode !== "auto" || window.__fullDemoActive) && !ended;
     var used = 0;
     slips.forEach(function (slip) {
       if (slip && String(slip.proposer || "") === viewer &&
